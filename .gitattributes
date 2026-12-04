@@ -1,0 +1,8 @@
+# Normalize line endings so Windows and other systems produce the same files
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.webp binary
+*.ogg binary
+*.mp3 binary
+*.woff2 binary
