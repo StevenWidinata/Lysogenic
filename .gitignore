@@ -1,31 +1,60 @@
-# Dependencies
-node_modules/
+# Unity generated folders (rebuilt by the editor, never commit)
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
 
-# Build output
-dist/
-build/
-.turbo/
-*.tsbuildinfo
+# Asset store tools and crash reports
+/[Aa]ssets/AssetStoreTools*
+/[Aa]ssets/Plugins/Editor/JetBrains*
+sysinfo.txt
+crashlytics-build.properties
 
-# Environment (secrets) - commit only .env.example
+# IDE generated files
+.vs/
+.vscode/
+.idea/
+*.csproj
+*.sln
+*.slnx
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.unityproj
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+
+# Build artifacts
+*.apk
+*.aab
+*.unitypackage
+*.app
+*.ipa
+
+# Environment and secrets: commit only .env.example
 .env
 .env.*
 !.env.example
-
-# Tests
-coverage/
-playwright-report/
-test-results/
-blob-report/
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
 
 # Logs
 *.log
-npm-debug.log*
 
-# OS / editor
+# OS
 .DS_Store
 Thumbs.db
-.idea/
 
 # Local tool settings
 .claude/settings.local.json

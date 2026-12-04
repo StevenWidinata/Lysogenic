@@ -1,5 +1,8 @@
 # Lysogenic
 
-A web RPG/adventure with a virus and biology theme.
+A single-player 3D adventure in Unity. You're a virus spreading through the human body before the immune system clears you out.
 
-> Status: early setup. Gameplay and story are being designed.
+- Design: [docs/GDD.md](docs/GDD.md)
+- Setup: [docs/SETUP.md](docs/SETUP.md)
+
+> Status: Phase 2, Unity project setup.
