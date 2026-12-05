@@ -85,7 +85,7 @@ namespace Lysogenic.Movement
 
         private void FixedUpdate()
         {
-            if (swimmer.Riding != null)
+            if (swimmer.Riding != null || swimmer.IsHeld)
             {
                 if (IsCrawling) StopCrawling(0f);
                 return;

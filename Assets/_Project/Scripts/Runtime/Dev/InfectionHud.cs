@@ -1,0 +1,206 @@
+using Lysogenic.Infection;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace Lysogenic.Dev
+{
+    /// <summary>
+    /// Prototype-only infection UI: the aiming dot, scan progress, the two docking meters, the encyclopedia card
+    /// after each scan and the notebook (Tab). The real, notebook-styled UI comes in Phase 17.
+    /// </summary>
+    public sealed class InfectionHud : MonoBehaviour
+    {
+        private static readonly Color Paper = new(0.96f, 0.94f, 0.88f, 0.97f);
+        private static readonly Color Ink = new(0.16f, 0.13f, 0.18f);
+        private static readonly Color Mint = new(0.55f, 0.95f, 0.78f);
+        private static readonly Color Plum = new(0.62f, 0.26f, 0.42f);
+
+        [SerializeField] private Scanner scanner;
+        [SerializeField] private DockingController docker;
+        [SerializeField] private float cardSeconds = 9f;
+
+        private EncyclopediaEntry card;
+        private float cardUntil;
+        private bool notebook;
+        private Vector2 notebookScroll;
+        private GUIStyle text, title, small, centred, ink, inkSmall;
+
+        public void Configure(Scanner scan, DockingController dock)
+        {
+            scanner = scan;
+            docker = dock;
+        }
+
+        private void OnEnable() => Encyclopedia.Learned += ShowCard;
+        private void OnDisable() => Encyclopedia.Learned -= ShowCard;
+
+        private void ShowCard(EncyclopediaEntry entry)
+        {
+            card = entry;
+            cardUntil = Time.unscaledTime + cardSeconds;
+        }
+
+        private void Update()
+        {
+            Keyboard k = Keyboard.current;
+            if (k != null && k.tabKey.wasPressedThisFrame) notebook = !notebook;
+        }
+
+        private void OnGUI()
+        {
+            if (docker == null) return;
+            MakeStyles();
+            float cx = Screen.width * 0.5f, cy = Screen.height * 0.5f;
+
+            switch (docker.State)
+            {
+                case DockingController.Phase.None:
+                    Reticle(cx, cy);
+                    ScanReadout(cx, cy);
+                    if (!string.IsNullOrEmpty(docker.Prompt)) Banner(docker.Prompt, Screen.height - 90f);
+                    break;
+                case DockingController.Phase.Docking:
+                    DockingReadout(cx);
+                    break;
+                case DockingController.Phase.Entering:
+                case DockingController.Phase.Inside:
+                    string n = docker.Cell != null ? docker.Cell.ScanName.ToLowerInvariant() : "cell";
+                    Banner($"Inside the {n}. It's yours now, and your respawn point.   <b>E</b> leave", Screen.height - 90f);
+                    break;
+            }
+
+            if (notebook) Notebook();
+            else if (card != null && Time.unscaledTime < cardUntil) Card(card, new Rect(Screen.width - 376f, 130f, 360f, 250f));
+        }
+
+        private void Reticle(float cx, float cy)
+        {
+            Fill(new Rect(cx - 3f, cy - 3f, 6f, 6f), new Color(0f, 0f, 0f, 0.6f));
+            Fill(new Rect(cx - 2f, cy - 2f, 4f, 4f), Color.white);
+        }
+
+        private void ScanReadout(float cx, float cy)
+        {
+            IScannable target = scanner != null ? scanner.Target : null;
+            if (target == null) return;
+            bool known = Encyclopedia.IsKnown(target.Entry);
+            string line = known
+                ? $"{target.ScanName}   (scanned, <b>Tab</b> notebook)"
+                : $"{target.ScanName}   hold <b>right mouse</b> to scan";
+            GUI.Label(new Rect(cx - 220f, cy + 16f, 440f, 22f), line, centred);
+            if (scanner.Progress > 0f) Bar(new Rect(cx - 80f, cy + 40f, 160f, 6f), scanner.Progress, Mint);
+        }
+
+        private void DockingReadout(float cx)
+        {
+            float y = Screen.height - 150f;
+            var box = new Rect(cx - 190f, y, 380f, 104f);
+            Fill(box, new Color(0f, 0f, 0f, 0.55f));
+            string fit = docker.Fits ? "<b>It fits.</b> Hold it there." : "Turn your spike to fit the receptor.";
+            GUI.Label(new Rect(box.x + 12f, box.y + 8f, box.width - 24f, 22f), fit, text);
+            GUI.Label(new Rect(box.x + 12f, box.y + 34f, 90f, 20f), "Lock", small);
+            Bar(new Rect(box.x + 100f, box.y + 40f, 266f, 8f), docker.Lock, Mint);
+            GUI.Label(new Rect(box.x + 12f, box.y + 56f, 90f, 20f), "Suspicion", small);
+            Bar(new Rect(box.x + 100f, box.y + 62f, 266f, 8f), docker.Suspicion, Plum);
+            GUI.Label(new Rect(box.x + 12f, box.y + 78f, box.width - 24f, 20f), "<b>A</b> / <b>D</b> turn    <b>E</b> back off", small);
+        }
+
+        private void Notebook()
+        {
+            float height = Encyclopedia.Entries.Count == 0 ? 90f : Mathf.Min(560f, Screen.height - 150f);
+            var r = new Rect(Screen.width - 396f, 130f, 380f, height);
+            Fill(r, Paper);
+            GUI.Label(new Rect(r.x + 16f, r.y + 10f, r.width - 32f, 26f), $"Notebook   ({Encyclopedia.Entries.Count} entries, <b>Tab</b> closes)", title);
+            if (Encyclopedia.Entries.Count == 0)
+            {
+                GUI.Label(new Rect(r.x + 16f, r.y + 44f, r.width - 32f, 60f), "Nothing yet. Hold right mouse on a cell to scan it.", ink);
+                return;
+            }
+            var view = new Rect(r.x + 8f, r.y + 42f, r.width - 16f, r.height - 52f);
+            float h = 0f;
+            foreach (EncyclopediaEntry e in Encyclopedia.Entries) h += EntryHeight(e, view.width - 32f) + 16f;
+            notebookScroll = GUI.BeginScrollView(view, notebookScroll, new Rect(0f, 0f, view.width - 20f, h));
+            float y = 0f;
+            foreach (EncyclopediaEntry e in Encyclopedia.Entries)
+            {
+                float eh = EntryHeight(e, view.width - 32f);
+                DrawEntry(e, new Rect(8f, y, view.width - 32f, eh));
+                y += eh + 16f;
+            }
+            GUI.EndScrollView();
+        }
+
+        private void Card(EncyclopediaEntry e, Rect r)
+        {
+            r.height = EntryHeight(e, r.width - 32f) + 44f;
+            Fill(r, Paper);
+            GUI.Label(new Rect(r.x + 16f, r.y + 8f, r.width - 32f, 20f), "New notebook entry", inkSmall);
+            DrawEntry(e, new Rect(r.x + 16f, r.y + 30f, r.width - 32f, r.height - 40f));
+        }
+
+        private float EntryHeight(EncyclopediaEntry e, float width)
+        {
+            float h = 26f;
+            foreach (string part in Parts(e)) h += ink.CalcHeight(new GUIContent(part), width) + 6f;
+            return h;
+        }
+
+        private void DrawEntry(EncyclopediaEntry e, Rect r)
+        {
+            GUI.Label(new Rect(r.x, r.y, r.width, 24f), e.title, title);
+            float y = r.y + 26f;
+            foreach (string part in Parts(e))
+            {
+                float h = ink.CalcHeight(new GUIContent(part), r.width);
+                GUI.Label(new Rect(r.x, y, r.width, h), part, ink);
+                y += h + 6f;
+            }
+        }
+
+        private static string[] Parts(EncyclopediaEntry e) => new[]
+        {
+            $"<b>What it is.</b> {e.whatItIs}",
+            $"<b>What it does.</b> {e.whatItDoes}",
+            $"<b>What it means for you.</b> {e.whatItMeansForYou}",
+        };
+
+        private void Banner(string message, float y)
+        {
+            float w = Mathf.Min(720f, Screen.width - 40f);
+            var r = new Rect((Screen.width - w) * 0.5f, y, w, 34f);
+            Fill(r, new Color(0f, 0f, 0f, 0.55f));
+            GUI.Label(r, message, centred);
+        }
+
+        private static void Bar(Rect r, float value, Color color)
+        {
+            Fill(r, new Color(0f, 0f, 0f, 0.5f));
+            Fill(new Rect(r.x, r.y, r.width * Mathf.Clamp01(value), r.height), color);
+        }
+
+        private static void Fill(Rect r, Color c)
+        {
+            Color old = GUI.color;
+            GUI.color = c;
+            GUI.DrawTexture(r, Texture2D.whiteTexture);
+            GUI.color = old;
+        }
+
+        private void MakeStyles()
+        {
+            if (text != null) return;
+            text = new GUIStyle(GUI.skin.label) { fontSize = 14, richText = true, wordWrap = true };
+            small = new GUIStyle(text) { fontSize = 12 };
+            centred = new GUIStyle(text) { alignment = TextAnchor.MiddleCenter, wordWrap = false };
+            centred.normal.textColor = Color.white;
+            text.normal.textColor = Color.white;
+            small.normal.textColor = new Color(1f, 1f, 1f, 0.85f);
+            // Paper cards use ink-coloured text; the rest of the HUD is white on dark.
+            ink = new GUIStyle(text);
+            ink.normal.textColor = Ink;
+            inkSmall = new GUIStyle(small);
+            inkSmall.normal.textColor = new Color(Ink.r, Ink.g, Ink.b, 0.7f);
+            title = new GUIStyle(ink) { fontSize = 17, fontStyle = FontStyle.Bold };
+        }
+    }
+}

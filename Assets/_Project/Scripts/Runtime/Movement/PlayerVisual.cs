@@ -1,3 +1,4 @@
+using Lysogenic.Infection;
 using UnityEngine;
 
 namespace Lysogenic.Movement
@@ -11,6 +12,7 @@ namespace Lysogenic.Movement
     {
         [SerializeField] private SwimController swimmer;
         [SerializeField] private CrawlController crawler;
+        [SerializeField] private DockingController docker;
         [SerializeField] private Transform[] legs = new Transform[0];
         [SerializeField] private float turnSharpness = 7f;
         [SerializeField] private float upSharpness = 9f;
@@ -27,10 +29,14 @@ namespace Lysogenic.Movement
 
         private Vector3 facing = Vector3.forward, up = Vector3.up;
         private float crawlBlend;
+        private Renderer[] renderers = new Renderer[0];
+        private bool hidden;
 
         private void Awake()
         {
             if (transform.parent != null) facing = transform.parent.forward;
+            renderers = GetComponentsInChildren<Renderer>(true);
+            if (docker == null) docker = GetComponentInParent<DockingController>();
         }
 
         public void Configure(SwimController swimController, CrawlController crawlController, Transform[] legPivots)
@@ -44,7 +50,16 @@ namespace Lysogenic.Movement
         {
             if (swimmer == null) return;
             float dt = Time.deltaTime;
-            bool riding = swimmer.Riding != null;
+            // Inside a cell there's nothing to see.
+            bool inside = docker != null && docker.IsInside;
+            if (inside != hidden)
+            {
+                hidden = inside;
+                foreach (Renderer r in renderers) r.enabled = !inside;
+            }
+
+            bool held = swimmer.IsHeld;
+            bool riding = swimmer.Riding != null || held;
             bool crawling = !riding && crawler != null && crawler.IsCrawling;
             crawlBlend = Mathf.MoveTowards(crawlBlend, crawling ? 1f : 0f, modeBlendSpeed * dt);
 
@@ -53,7 +68,8 @@ namespace Lysogenic.Movement
 
             // What to face: the ride's direction, the way you're walking, or the way you're swimming.
             Vector3 want;
-            if (riding) want = swimmer.Riding.Velocity;
+            if (held) want = docker != null ? docker.Facing : facing;
+            else if (riding) want = swimmer.Riding.Velocity;
             else if (crawling) want = crawler.MoveDirection.sqrMagnitude > 0.01f ? crawler.MoveDirection : Vector3.ProjectOnPlane(facing, up);
             else want = swimmer.Intent.sqrMagnitude > 0.01f ? swimmer.Intent : swimmer.Velocity - swimmer.Flow;
             if (want.sqrMagnitude > 0.04f)

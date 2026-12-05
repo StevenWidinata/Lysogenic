@@ -1,0 +1,74 @@
+using Lysogenic.Audio;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace Lysogenic.Infection
+{
+    /// <summary>
+    /// Hold Scan with something in the middle of the screen to learn what it is: a cell's receptor shape and its
+    /// encyclopedia entry. Walls in the way block the scan.
+    /// </summary>
+    public sealed class Scanner : MonoBehaviour
+    {
+        [SerializeField] private Transform cameraTransform;
+        [Tooltip("How far beyond the camera you can scan, m.")]
+        [SerializeField] private float range = 18f;
+        [SerializeField] private float scanTime = 1.1f;
+        [SerializeField] private float aimRadius = 0.35f;
+
+        private InputAction scan;
+        private Rigidbody ownBody;
+        private DockingController docker;
+        private readonly RaycastHit[] hits = new RaycastHit[16];
+        private IScannable last;
+
+        /// <summary>What's under the reticle right now, or null.</summary>
+        public IScannable Target { get; private set; }
+        public float Progress { get; private set; }
+
+        public void Configure(Transform cam) => cameraTransform = cam;
+
+        private void Awake()
+        {
+            scan = InputSystem.actions.FindAction("Player/Scan", true);
+            ownBody = GetComponent<Rigidbody>();
+            docker = GetComponent<DockingController>();
+            if (cameraTransform == null && Camera.main != null) cameraTransform = Camera.main.transform;
+        }
+
+        private void Update()
+        {
+            bool busy = docker != null && docker.State != DockingController.Phase.None;
+            Target = busy || cameraTransform == null ? null : FindTarget();
+
+            if (Target == null || Target != last || !scan.IsPressed() || Encyclopedia.IsKnown(Target.Entry))
+                Progress = 0f;
+            last = Target;
+            if (Target == null || !scan.IsPressed() || Encyclopedia.IsKnown(Target.Entry)) return;
+
+            Progress += Time.deltaTime / scanTime;
+            if (Progress >= 1f)
+            {
+                Progress = 0f;
+                if (Encyclopedia.Learn(Target.Entry)) PlaceholderSfx.Play(Sfx.Scanned, 0.5f);
+            }
+        }
+
+        private IScannable FindTarget()
+        {
+            Vector3 origin = cameraTransform.position;
+            Vector3 dir = cameraTransform.forward;
+            int n = Physics.SphereCastNonAlloc(origin, aimRadius, dir, hits, range, ~0, QueryTriggerInteraction.Ignore);
+            float best = float.MaxValue;
+            Collider nearest = null;
+            for (int i = 0; i < n; i++)
+            {
+                if (hits[i].rigidbody == ownBody && ownBody != null) continue;
+                if (hits[i].distance <= 0f || hits[i].distance >= best) continue;
+                best = hits[i].distance;
+                nearest = hits[i].collider;
+            }
+            return nearest != null ? nearest.GetComponentInParent<IScannable>() : null;
+        }
+    }
+}

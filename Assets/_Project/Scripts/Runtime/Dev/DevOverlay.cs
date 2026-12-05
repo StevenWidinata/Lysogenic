@@ -1,4 +1,5 @@
 using Lysogenic.Body;
+using Lysogenic.Infection;
 using Lysogenic.Movement;
 using Lysogenic.World;
 using UnityEngine;
@@ -8,7 +9,7 @@ namespace Lysogenic.Dev
 {
     /// <summary>
     /// Prototype-only readout, control hints and teleports. F1 hides it, F2 jumps to the vessel, F3 to the crawl course,
-    /// F4 to the breathing room. F5 opens the body rhythm panel.
+    /// F4 to the breathing room, F6 to the infection room. F5 opens the body rhythm panel.
     /// Replaced by the real HUD in Phase 17.
     /// </summary>
     public sealed class DevOverlay : MonoBehaviour
@@ -18,12 +19,17 @@ namespace Lysogenic.Dev
         [SerializeField] private Transform vesselSpawn;
         [SerializeField] private Transform courseSpawn;
         [SerializeField] private Transform breathingSpawn;
+        [SerializeField] private Transform infectionSpawn;
+        [SerializeField] private DockingController docker;
         private bool visible = true;
         private GUIStyle style;
 
-        public void Configure(SwimController swim, CrawlController crawl, Transform vessel, Transform course, Transform breathing)
+        public void Configure(SwimController swim, CrawlController crawl, Transform vessel, Transform course, Transform breathing,
+            Transform infection, DockingController dock)
         {
             breathingSpawn = breathing;
+            infectionSpawn = infection;
+            docker = dock;
             swimmer = swim;
             crawler = crawl;
             vesselSpawn = vessel;
@@ -38,6 +44,7 @@ namespace Lysogenic.Dev
             if (k.f2Key.wasPressedThisFrame && vesselSpawn != null) swimmer.Teleport(vesselSpawn.position);
             if (k.f3Key.wasPressedThisFrame && courseSpawn != null) swimmer.Teleport(courseSpawn.position);
             if (k.f4Key.wasPressedThisFrame && breathingSpawn != null) swimmer.Teleport(breathingSpawn.position);
+            if (k.f6Key.wasPressedThisFrame && infectionSpawn != null) swimmer.Teleport(infectionSpawn.position);
         }
 
         private void OnGUI()
@@ -46,7 +53,9 @@ namespace Lysogenic.Dev
             style ??= new GUIStyle(GUI.skin.label) { fontSize = 15, richText = true };
 
             bool crawling = crawler != null && crawler.IsCrawling;
-            string mode = swimmer.Riding != null ? "Riding" : crawling ? "Crawling" : "Swimming";
+            string mode = docker != null && docker.State == DockingController.Phase.Docking ? "Docking"
+                : docker != null && docker.State != DockingController.Phase.None ? "Inside a cell"
+                : swimmer.Riding != null ? "Riding" : crawling ? "Crawling" : "Swimming";
             float rel = (swimmer.Velocity - swimmer.Flow).magnitude;
             string controls = crawling
                 ? "<b>WASD</b> crawl   <b>Space</b> spring off   <b>Ctrl</b> let go"
@@ -60,12 +69,14 @@ namespace Lysogenic.Dev
                 : body.Still ? "   Body still"
                 : $"   Heart {body.HeartRate:0}   {(body.IsInhaling ? "Breathing in" : "Breathing out")}";
             string markers = TouchMarker.Total > 0 ? $"   Markers {TouchMarker.Touched}/{TouchMarker.Total}" : "";
+            if (docker != null && HostCell.Cells.Count > 0)
+                markers += $"   Infected {HostCell.InfectedCount}/{HostCell.CountWithReceptor(docker.Spike)}   Spike: {docker.Spike}";
 
             string text =
                 $"<b>{mode}</b>   {swimmer.Velocity.magnitude:0.0} m/s   (yours {rel:0.0}, current {swimmer.Flow.magnitude:0.0}){markers}{rhythm}\n" +
                 $"{controls}\n" +
-                $"{mouse}   <b>F2</b> vessel  <b>F3</b> crawl course  <b>F4</b> breathing room  <b>F5</b> rhythm  <b>F1</b> hide\n{ride}";
-            var box = new Rect(16, 16, 780, 96);
+                $"{mouse}   <b>F2</b> vessel  <b>F3</b> crawl course  <b>F4</b> breathing  <b>F6</b> infection room  <b>F5</b> rhythm  <b>R</b> last infected cell  <b>F1</b> hide\n{ride}";
+            var box = new Rect(16, 16, Mathf.Min(980, Screen.width - 32), 96);
             GUI.color = new Color(0, 0, 0, 0.55f);
             GUI.DrawTexture(box, Texture2D.whiteTexture);
             GUI.color = Color.white;

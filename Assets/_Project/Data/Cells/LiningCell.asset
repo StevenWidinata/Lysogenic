@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1569cdb723e51da4e93bde07288d91c1, type: 3}
+  m_Name: LiningCell
+  m_EditorClassIdentifier: Lysogenic.Runtime::Lysogenic.Infection.CellType
+  displayName: Lining cell
+  receptor: 3
+  wobbleAmplitude: 18
+  wobbleSpeed: 1.2
+  beatKick: 10
+  fitTolerance: 11
+  lockTime: 1.1
+  suspicionTime: 7
+  entry:
+    id: lining-cell
+    title: Airway lining cell
+    whatItIs: A flat cell packed tightly with its neighbours, lining the airways like tiles on a wall.
+    whatItDoes: Keeps the airway sealed, so dust and germs stay on the outside of the body.
+    whatItMeansForYou: Its receptor is a Wedge, the same shape as your spike, and it barely moves. Easy to get into, but the cells around it will hear about it.

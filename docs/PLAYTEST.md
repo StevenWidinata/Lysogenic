@@ -19,10 +19,30 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 | Grab or let go of a red blood cell | E or left click | Right trigger |
 | Free the mouse | Esc | Start |
 | Hide the readout | F1 | |
-| Jump to the vessel / crawl course / breathing room | F2 / F3 / F4 | |
+| Scan (hold, with the cell in the middle of the screen) | Right mouse | Left trigger |
+| Dock with a cell / leave it | E or left click | Right trigger |
+| Turn your spike while docking | A / D | Left stick |
+| Notebook | Tab | |
+| Back to your last infected cell | R | |
+| Jump to the vessel / crawl course / breathing room / infection room | F2 / F3 / F4 / F6 | |
 | Body rhythm panel (frees the mouse) | F5 | |
 
-You start in the breathing room. **F2** is the Phase 3 vessel, **F3** the Phase 4 crawl course, **F4** brings you back.
+You start in the infection room. **F2** is the Phase 3 vessel, **F3** the Phase 4 crawl course, **F4** the Phase 5 breathing room, **F6** brings you back.
+
+## Phase 6: what to try (about ten minutes)
+
+The infection room has twelve cells: six lining cells, four ciliated cells and two goblet cells. Your spike is a **Wedge**; the readout counts the ten cells it can open.
+
+1. Put a cell in the middle of the screen and hold **right mouse** to scan it. A notebook card appears. **Tab** opens the notebook.
+2. Swim up to the receptor (the dark shape on the cell) until the prompt says **E dock**. Press E.
+3. Turn your spike (the mint shape) with **A / D** until it sits inside the socket. Hold it there while the lock bar fills. The socket swings, and jolts on every heartbeat.
+4. Too slow and the suspicion bar fills: the cell throws you off and raises its shield.
+5. Once inside, **E** leaves. The cell stays yours. **R** brings you back to it from anywhere.
+6. A few seconds after each infection the alarm goes off: nearby cells put up a shield (a pale bubble) for about 18 seconds, then pass the warning one ring further. Plan the order you take cells in.
+7. Try a goblet cell. Its receptor is a Block, which your Wedge can't open.
+8. Infect all ten.
+
+The question: **does the tenth cell still feel good?** Say which part got dull (the scan, the swim over, the turning, the waiting for shields) and whether the ciliated cells were hard in a fun way or an annoying way.
 
 ## Phase 5: what to try (about five minutes)
 
@@ -81,5 +101,7 @@ Crawling has its own asset, `Assets/_Project/Data/CrawlSettings.asset`:
 - **Camera Turn Sharpness / Camera Return Sharpness**: how fast the camera rolls onto a new surface, and back to level when you swim
 
 The body rhythm is on the **Body Rhythm** object: base heart and breathing rates, how much of each breath is breathing in, how long the valves stay open, and how fast the rates change. Each moving piece (Breath Gate, Air Sac, Heart Valve, Breath Updraft, Valve Current, the Vessel) has a rhythm component where you pick its channel, a phase offset and invert.
+
+Each cell type is an asset in `Assets/_Project/Data/Cells/` (Lining, Ciliated, Goblet): receptor shape, how far and fast the receptor swings, how hard it jolts on the beat, how close the fit must be, how long the lock takes, how long until the cell gets suspicious, and its notebook entry. The alarm timings (delay, radius, shield time) are on each cell's **Host Cell** component; change them on one, or select all twelve and change them together. Rebuilding the sandbox resets the cell-type numbers to the ones in `SandboxBuilder.cs`.
 
 The current itself is on the **Vessel** object (`Base Flow Speed`, `Max Flow Speed`, `Wall Slowdown`). The vessel's shape is in `SandboxBuilder.cs`. Run Lysogenic → Rebuild Sandbox after changing it.

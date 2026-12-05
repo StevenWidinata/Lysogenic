@@ -1,3 +1,4 @@
+using Lysogenic.Infection;
 using Lysogenic.World;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -9,6 +10,7 @@ namespace Lysogenic.Movement
     /// Vertical moves straight up or down. Velocity eases toward "the current plus what you're steering",
     /// so letting go means drifting with the fluid, not stopping dead.
     /// While a <see cref="CrawlController"/> has you stuck to a surface, it drives the body instead.
+    /// Something can also hold the body in place (docking with a cell): see <see cref="HoldAt"/>.
     /// </summary>
     [RequireComponent(typeof(Rigidbody))]
     public sealed class SwimController : MonoBehaviour
@@ -18,6 +20,7 @@ namespace Lysogenic.Movement
 
         private Rigidbody rb;
         private CrawlController crawler;
+        private DockingController docker;
         private InputAction move, vertical, dock;
         private float strokeTime;
 
@@ -31,6 +34,9 @@ namespace Lysogenic.Movement
         public Rideable Riding { get; private set; }
         public Rideable NearbyRide { get; private set; }
         public bool IsCrawling => crawler != null && crawler.IsCrawling;
+        /// <summary>The point the body is pinned to while docking, or null.</summary>
+        public Transform HeldBy { get; private set; }
+        public bool IsHeld => HeldBy != null;
 
         public void Configure(SwimSettings swimSettings, Transform cam)
         {
@@ -42,6 +48,7 @@ namespace Lysogenic.Movement
         {
             rb = GetComponent<Rigidbody>();
             crawler = GetComponent<CrawlController>();
+            docker = GetComponent<DockingController>();
             rb.useGravity = false;
             rb.linearDamping = 0f;
             rb.angularDamping = 0f;
@@ -64,14 +71,16 @@ namespace Lysogenic.Movement
             Vector3 dir = cam.forward * m.y + cam.right * m.x + Vector3.up * v;
             Intent = Vector3.ClampMagnitude(dir, 1f);
 
-            NearbyRide = Riding == null ? Rideable.FindNearest(rb.position, settings.rideReach) : null;
+            NearbyRide = Riding == null && !IsHeld ? Rideable.FindNearest(rb.position, settings.rideReach) : null;
             if (dock.WasPressedThisFrame())
             {
-                if (Riding != null) Release();
+                // Docking with a cell takes priority over grabbing a ride.
+                if (docker != null && docker.HandleDockPress()) { }
+                else if (Riding != null) Release();
                 else if (NearbyRide != null) Latch(NearbyRide);
             }
 
-            float effort = Riding == null && !IsCrawling ? Intent.magnitude : 0f;
+            float effort = Riding == null && !IsCrawling && !IsHeld ? Intent.magnitude : 0f;
             strokeTime += Time.deltaTime * settings.strokeFrequency * Mathf.Lerp(0.35f, 1f, effort);
             StrokePhase = strokeTime % 1f;
         }
@@ -79,6 +88,11 @@ namespace Lysogenic.Movement
         private void FixedUpdate()
         {
             float dt = Time.fixedDeltaTime;
+            if (HeldBy != null)
+            {
+                rb.MovePosition(HeldBy.position);
+                return;
+            }
             if (Riding != null)
             {
                 rb.MovePosition(Riding.LatchPoint);
@@ -99,6 +113,8 @@ namespace Lysogenic.Movement
         /// <summary>Dev and checkpoint use: drop whatever you're holding and appear somewhere else, standing still.</summary>
         public void Teleport(Vector3 position)
         {
+            if (docker != null) docker.ForceEnd();
+            if (HeldBy != null) ReleaseHold(Vector3.zero);
             if (Riding != null)
             {
                 Riding.Occupied = false;
@@ -109,6 +125,32 @@ namespace Lysogenic.Movement
             rb.position = position;
             transform.position = position;
             rb.linearVelocity = Vector3.zero;
+        }
+
+        /// <summary>Pin the body to <paramref name="anchor"/> (kinematic) until <see cref="ReleaseHold"/>.</summary>
+        public void HoldAt(Transform anchor)
+        {
+            if (Riding != null)
+            {
+                Riding.Occupied = false;
+                Riding = null;
+            }
+            if (crawler != null) crawler.ForceSwim();
+            HeldBy = anchor;
+            rb.isKinematic = true;
+        }
+
+        /// <summary>Let go of the hold with a push, optionally from somewhere else.</summary>
+        public void ReleaseHold(Vector3 velocity, Vector3? at = null)
+        {
+            HeldBy = null;
+            rb.isKinematic = false;
+            if (at.HasValue)
+            {
+                rb.position = at.Value;
+                transform.position = at.Value;
+            }
+            rb.linearVelocity = velocity;
         }
 
         private void Latch(Rideable ride)

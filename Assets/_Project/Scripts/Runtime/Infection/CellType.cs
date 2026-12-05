@@ -1,0 +1,29 @@
+using UnityEngine;
+
+namespace Lysogenic.Infection
+{
+    /// <summary>A kind of host cell: its receptor, how hard it is to dock with, and its encyclopedia entry.</summary>
+    [CreateAssetMenu(fileName = "CellType", menuName = "Lysogenic/Cell Type")]
+    public sealed class CellType : ScriptableObject
+    {
+        public string displayName = "Cell";
+        public ReceptorShape receptor = ReceptorShape.Wedge;
+
+        [Header("Docking")]
+        [Tooltip("How far the receptor swings back and forth while you dock, degrees.")]
+        public float wobbleAmplitude = 18f;
+        [Tooltip("How fast it swings, radians per second.")]
+        public float wobbleSpeed = 1.2f;
+        [Tooltip("Sudden twist on every heartbeat, degrees.")]
+        public float beatKick = 10f;
+        [Tooltip("How close your spike's angle must be to count as fitting, degrees either way.")]
+        public float fitTolerance = 11f;
+        [Tooltip("Seconds of fitting needed to get in.")]
+        public float lockTime = 1.1f;
+        [Tooltip("Seconds before the cell throws you off, if you fit the whole time. Misfitting runs it down faster.")]
+        public float suspicionTime = 7f;
+
+        [Header("Encyclopedia")]
+        public EncyclopediaEntry entry = new();
+    }
+}

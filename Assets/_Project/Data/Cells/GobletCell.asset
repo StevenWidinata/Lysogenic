@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1569cdb723e51da4e93bde07288d91c1, type: 3}
+  m_Name: GobletCell
+  m_EditorClassIdentifier: Lysogenic.Runtime::Lysogenic.Infection.CellType
+  displayName: Goblet cell
+  receptor: 4
+  wobbleAmplitude: 10
+  wobbleSpeed: 1
+  beatKick: 6
+  fitTolerance: 10
+  lockTime: 1.2
+  suspicionTime: 7
+  entry:
+    id: goblet-cell
+    title: Goblet cell
+    whatItIs: A lining cell shaped like a wine glass, filled with mucus.
+    whatItDoes: It releases mucus onto the airway wall, where it catches dust and germs.
+    whatItMeansForYou: 'Its receptor is a Block. Your Wedge spike can''t open it: you''d need to mutate a new spike first.'

@@ -1,6 +1,7 @@
 using Lysogenic.Body;
 using Lysogenic.Cameras;
 using Lysogenic.Dev;
+using Lysogenic.Infection;
 using Lysogenic.Movement;
 using Lysogenic.World;
 using UnityEditor;
@@ -16,7 +17,9 @@ namespace Lysogenic.EditorTools
     /// Phase 4: a closed crawl course (walls, ceiling, pillar, tunnel, floating island, open water) with markers to touch.
     /// Phase 5: a breathing room where a gate opens on the inhale, air sacs swell, an updraft only blows while breathing
     /// in, and a heart valve opens on each beat; plus the body rhythm itself, a placeholder heartbeat and the vessel
-    /// surging on every beat. The player starts in the breathing room; F2/F3/F4 jump between the three.
+    /// surging on every beat.
+    /// Phase 6: an infection room with twelve host cells (three types) to scan, dock with and infect.
+    /// The player starts in the infection room; F2/F3/F4/F6 jump between the four areas.
     /// Rebuild any time from Lysogenic > Rebuild Sandbox.
     /// </summary>
     public static class SandboxBuilder
@@ -37,6 +40,8 @@ namespace Lysogenic.EditorTools
         private static readonly Vector3 Course = new(200f, 0f, 0f);
         // The breathing room is 24 x 16 x 60 m, on the other side.
         private static readonly Vector3 Breathing = new(-200f, 0f, 0f);
+        // The infection room is 36 x 18 x 36 m, behind the vessel.
+        private static readonly Vector3 Infection = new(0f, 0f, -200f);
 
         /// <summary>Command line: rebuild the sandbox, then make the WebGL build.</summary>
         public static void BuildAndExport()
@@ -69,6 +74,15 @@ namespace Lysogenic.EditorTools
             Material markerOnMat = GetMaterial("Greybox_MarkerOn", new Color(0.55f, 0.95f, 0.78f), 0.5f);
             Material sacMat = GetMaterial("Greybox_Sac", new Color(0.78f, 0.64f, 0.64f), 0.55f);
             Material valveMat = GetMaterial("Greybox_Valve", new Color(0.45f, 0.3f, 0.34f), 0.45f);
+            var cellMats = new CellMaterials
+            {
+                Body = GetMaterial("Greybox_CellBody", new Color(0.8f, 0.76f, 0.72f), 0.45f),
+                Infected = GetMaterial("Greybox_CellInfected", new Color(0.5f, 0.86f, 0.7f), 0.5f),
+                Socket = darkMat,
+                Key = markerOnMat,
+                Shield = GetMaterial("Greybox_Shield", new Color(0.62f, 0.8f, 1f, 0.22f), 0.8f),
+            };
+            MakeTransparent(cellMats.Shield);
             SwimSettings swim = GetAsset<SwimSettings>("SwimSettings");
             CrawlSettings crawl = GetAsset<CrawlSettings>("CrawlSettings");
 
@@ -118,6 +132,7 @@ namespace Lysogenic.EditorTools
             var vesselSpawn = new GameObject("Spawn: Vessel").transform;
             vesselSpawn.SetPositionAndRotation(vesselStart.Position, Quaternion.LookRotation(vesselStart.Tangent));
             Transform courseSpawn = BuildCrawlCourse(floorMat, wallMat, ceilingMat, markerMat, markerOnMat);
+            Transform infectionSpawn = BuildInfectionRoom(floorMat, wallMat, ceilingMat, cellMats);
             Transform breathingSpawn = BuildBreathingRoom(floorMat, wallMat, ceilingMat, darkMat, sacMat, valveMat, jetMat, markerMat, markerOnMat);
 
             // The body's clock, a placeholder heartbeat you can hear, and the F5 panel to play with both.
@@ -128,7 +143,7 @@ namespace Lysogenic.EditorTools
 
             // Player: sphere collider body, visual child with eyes for facing and four legs.
             var player = new GameObject("Player") { tag = "Player" };
-            player.transform.SetPositionAndRotation(breathingSpawn.position, breathingSpawn.rotation);
+            player.transform.SetPositionAndRotation(infectionSpawn.position, infectionSpawn.rotation);
             var body = player.AddComponent<Rigidbody>();
             body.mass = 1f;
             var sphere = player.AddComponent<SphereCollider>();
@@ -137,6 +152,9 @@ namespace Lysogenic.EditorTools
             controller.Configure(swim, camGo.transform);
             var crawler = player.AddComponent<CrawlController>();
             crawler.Configure(crawl, camGo.transform);
+            var docker = player.AddComponent<DockingController>();
+            var scanner = player.AddComponent<Scanner>();
+            scanner.Configure(camGo.transform);
 
             var visual = new GameObject("Visual");
             visual.transform.SetParent(player.transform, false);
@@ -158,8 +176,10 @@ namespace Lysogenic.EditorTools
             }
             visual.AddComponent<PlayerVisual>().Configure(controller, crawler, legs);
 
-            camGo.AddComponent<ThirdPersonCamera>().Configure(player.transform, body);
-            camGo.transform.SetPositionAndRotation(breathingSpawn.position - breathingSpawn.forward * 4.5f + Vector3.up, breathingSpawn.rotation);
+            var follow = camGo.AddComponent<ThirdPersonCamera>();
+            follow.Configure(player.transform, body);
+            docker.Configure(follow);
+            camGo.transform.SetPositionAndRotation(infectionSpawn.position - infectionSpawn.forward * 4.5f + Vector3.up, infectionSpawn.rotation);
 
             // Red blood cells riding the current at different depths and angles.
             var cells = new GameObject("Red Blood Cells");
@@ -188,8 +208,9 @@ namespace Lysogenic.EditorTools
                 .transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
 
             var dev = new GameObject("Dev Overlay");
-            dev.AddComponent<DevOverlay>().Configure(controller, crawler, vesselSpawn, courseSpawn, breathingSpawn);
+            dev.AddComponent<DevOverlay>().Configure(controller, crawler, vesselSpawn, courseSpawn, breathingSpawn, infectionSpawn, docker);
             dev.AddComponent<RhythmPanel>();
+            dev.AddComponent<InfectionHud>().Configure(scanner, docker);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             Debug.Log($"[Lysogenic] Sandbox rebuilt: vessel {tube.Path.Length:0} m long.");
@@ -351,6 +372,173 @@ namespace Lysogenic.EditorTools
             var spawn = new GameObject("Spawn: Breathing Room").transform;
             spawn.SetPositionAndRotation(Breathing + new Vector3(0f, 0.6f, -25f), Quaternion.identity);
             return spawn;
+        }
+
+        private struct CellMaterials
+        {
+            public Material Body, Infected, Socket, Key, Shield;
+        }
+
+        /// <summary>
+        /// A closed room lined with host cells. Six lining cells (easy), four ciliated cells (they twitch and jolt
+        /// hard on the beat) and two goblet cells whose Block receptor your Wedge spike can't open. Some sit in the
+        /// walls; some float and turn, so you swim round to their receptor. Neighbours are close enough that the
+        /// interferon alarm shapes the order you take them in.
+        /// </summary>
+        private static Transform BuildInfectionRoom(Material floor, Material wall, Material ceiling, CellMaterials mats)
+        {
+            EnsureFolder(DataDir, "Cells");
+            CellType lining = CellTypeAsset("LiningCell", "Lining cell", ReceptorShape.Wedge, 18f, 1.2f, 10f, 11f, 1.1f, 7f,
+                "lining-cell", "Airway lining cell",
+                "A flat cell packed tightly with its neighbours, lining the airways like tiles on a wall.",
+                "Keeps the airway sealed, so dust and germs stay on the outside of the body.",
+                "Its receptor is a Wedge, the same shape as your spike, and it barely moves. Easy to get into, but the cells around it will hear about it.");
+            CellType ciliated = CellTypeAsset("CiliatedCell", "Ciliated cell", ReceptorShape.Wedge, 34f, 2.1f, 26f, 10f, 1.2f, 6f,
+                "ciliated-cell", "Ciliated cell",
+                "A lining cell covered in hundreds of tiny hairs called cilia.",
+                "The cilia beat together to sweep mucus, and whatever is stuck in it, up and out of the lungs.",
+                "Its receptor fits your Wedge spike, but all that beating makes it shake, and it jolts on every heartbeat. Fit your spike between the jolts.");
+            CellType goblet = CellTypeAsset("GobletCell", "Goblet cell", ReceptorShape.Block, 10f, 1f, 6f, 10f, 1.2f, 7f,
+                "goblet-cell", "Goblet cell",
+                "A lining cell shaped like a wine glass, filled with mucus.",
+                "It releases mucus onto the airway wall, where it catches dust and germs.",
+                "Its receptor is a Block. Your Wedge spike can't open it: you'd need to mutate a new spike first.");
+            Mesh wedge = GetPolygonMesh(3), block = GetPolygonMesh(4);
+
+            var root = new GameObject("Infection Room");
+            root.transform.position = Infection;
+            root.AddComponent<CrawlSurface>();
+            Transform r = root.transform;
+
+            // Shell: inside faces at x and z +-18, y 0 and 18.
+            Block("Floor", r, new Vector3(0f, -0.5f, 0f), new Vector3(38f, 1f, 38f), floor);
+            Block("Ceiling", r, new Vector3(0f, 18.5f, 0f), new Vector3(38f, 1f, 38f), ceiling);
+            Block("Wall East", r, new Vector3(18.5f, 9f, 0f), new Vector3(1f, 18f, 38f), wall);
+            Block("Wall West", r, new Vector3(-18.5f, 9f, 0f), new Vector3(1f, 18f, 38f), wall);
+            Block("Wall North", r, new Vector3(0f, 9f, 18.5f), new Vector3(38f, 18f, 1f), wall);
+            Block("Wall South", r, new Vector3(0f, 9f, -18.5f), new Vector3(38f, 18f, 1f), wall);
+
+            var cells = new GameObject("Host Cells").transform;
+            cells.SetParent(r, false);
+            // Cells in the walls sit 0.6 m deep, receptor facing into the room.
+            (string name, CellType type, Vector3 pos, Vector3 normal, float spin, float bob)[] layout =
+            {
+                ("Lining Cell 1", lining, new Vector3(-17.4f, 3f, -8f), Vector3.right, 0f, 0f),
+                ("Lining Cell 2", lining, new Vector3(-17.4f, 9f, 2f), Vector3.right, 0f, 0f),
+                ("Goblet Cell 1", goblet, new Vector3(-17.4f, 5f, 10f), Vector3.right, 0f, 0f),
+                ("Lining Cell 3", lining, new Vector3(17.4f, 4f, 8f), Vector3.left, 0f, 0f),
+                ("Ciliated Cell 1", ciliated, new Vector3(17.4f, 10f, -6f), Vector3.left, 0f, 0f),
+                ("Goblet Cell 2", goblet, new Vector3(17.4f, 3f, -12f), Vector3.left, 0f, 0f),
+                ("Lining Cell 4", lining, new Vector3(-6f, 6f, 17.4f), Vector3.back, 0f, 0f),
+                ("Ciliated Cell 2", ciliated, new Vector3(6f, 12f, 17.4f), Vector3.back, 0f, 0f),
+                ("Lining Cell 5", lining, new Vector3(8f, 7f, -17.4f), Vector3.forward, 0f, 0f),
+                ("Lining Cell 6", lining, new Vector3(-4f, 8f, -2f), Vector3.forward, 14f, 0.6f),
+                ("Ciliated Cell 3", ciliated, new Vector3(5f, 5f, 4f), Vector3.left, -18f, 0.8f),
+                ("Ciliated Cell 4", ciliated, new Vector3(0f, 13f, 8f), Vector3.right, 22f, 1f),
+            };
+            foreach (var c in layout)
+                HostCellObject(c.name, cells, c.pos, c.normal, c.type, c.type.receptor == ReceptorShape.Block ? block : wedge, mats, c.spin, c.bob);
+
+            var spawn = new GameObject("Spawn: Infection Room").transform;
+            spawn.SetPositionAndRotation(Infection + new Vector3(0f, 0.6f, -14f), Quaternion.identity);
+            return spawn;
+        }
+
+        private static void HostCellObject(string name, Transform parent, Vector3 localPos, Vector3 normal, CellType type, Mesh shape,
+            CellMaterials mats, float spin, float bob)
+        {
+            const float radius = 1.2f;
+            var cell = new GameObject(name);
+            cell.transform.SetParent(parent, false);
+            cell.transform.SetLocalPositionAndRotation(localPos, Quaternion.LookRotation(normal, Vector3.up));
+            var rb = cell.AddComponent<Rigidbody>();
+            rb.isKinematic = true;
+            GameObject body = Primitive(PrimitiveType.Sphere, "Body", cell.transform, Vector3.zero, Vector3.one * radius * 2f, mats.Body);
+
+            var receptor = new GameObject("Receptor").transform;
+            receptor.SetParent(cell.transform, false);
+            receptor.localPosition = new Vector3(0f, 0f, radius);
+            Transform socket = Flat("Socket", receptor, shape, 0.02f, 0.55f, mats.Socket);
+            Transform key = Flat("Key", receptor, shape, 0.06f, 0.42f, mats.Key);
+            var dock = new GameObject("Dock Point").transform;
+            dock.SetParent(receptor, false);
+            dock.localPosition = new Vector3(1.0f, 0f, 0.85f);
+
+            GameObject shield = Primitive(PrimitiveType.Sphere, "Shield", cell.transform, Vector3.zero, Vector3.one * radius * 2.7f, mats.Shield);
+            Object.DestroyImmediate(shield.GetComponent<Collider>());
+
+            cell.AddComponent<HostCell>().Configure(type, receptor, socket, key, dock, body.GetComponent<Renderer>(),
+                socket.GetComponent<Renderer>(), shield, mats.Infected, mats.Key, spin, bob);
+        }
+
+        /// <summary>A flat polygon facing the parent's forward: the receptor socket and the spike key.</summary>
+        private static Transform Flat(string name, Transform parent, Mesh mesh, float outward, float size, Material mat)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = new Vector3(0f, 0f, outward);
+            go.transform.localScale = Vector3.one * size;
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            go.AddComponent<MeshRenderer>().sharedMaterial = mat;
+            return go.transform;
+        }
+
+        private static CellType CellTypeAsset(string asset, string displayName, ReceptorShape receptor, float wobble, float wobbleSpeed,
+            float beatKick, float tolerance, float lockTime, float suspicionTime, string id, string title, string what, string does, string forYou)
+        {
+            var t = GetAsset<CellType>($"Cells/{asset}");
+            t.displayName = displayName;
+            t.receptor = receptor;
+            t.wobbleAmplitude = wobble;
+            t.wobbleSpeed = wobbleSpeed;
+            t.beatKick = beatKick;
+            t.fitTolerance = tolerance;
+            t.lockTime = lockTime;
+            t.suspicionTime = suspicionTime;
+            t.entry = new EncyclopediaEntry { id = id, title = title, whatItIs = what, whatItDoes = does, whatItMeansForYou = forYou };
+            EditorUtility.SetDirty(t);
+            return t;
+        }
+
+        /// <summary>A flat regular polygon in the XY plane, one corner pointing up, facing +Z. Saved as an asset so scenes keep it.</summary>
+        private static Mesh GetPolygonMesh(int corners)
+        {
+            string path = $"{GreyboxDir}/Receptor_{corners}.asset";
+            var existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (existing != null) return existing;
+            var verts = new Vector3[corners + 1];
+            var normals = new Vector3[corners + 1];
+            var tris = new int[corners * 3];
+            normals[0] = Vector3.forward;
+            for (int i = 0; i < corners; i++)
+            {
+                float a = Mathf.PI * 0.5f + i * Mathf.PI * 2f / corners;
+                verts[i + 1] = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f);
+                normals[i + 1] = Vector3.forward;
+                // Wound so the face shows to someone looking at it from +Z.
+                tris[i * 3] = 0;
+                tris[i * 3 + 1] = i + 1;
+                tris[i * 3 + 2] = (i + 1) % corners + 1;
+            }
+            var mesh = new Mesh { name = $"Receptor {corners}", vertices = verts, normals = normals, triangles = tris };
+            mesh.RecalculateBounds();
+            AssetDatabase.CreateAsset(mesh, path);
+            return mesh;
+        }
+
+        private static void MakeTransparent(Material m)
+        {
+            m.SetFloat("_Surface", 1f);
+            m.SetFloat("_Blend", 0f);
+            m.SetOverrideTag("RenderType", "Transparent");
+            m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+            m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            m.SetFloat("_SrcBlendAlpha", (float)BlendMode.One);
+            m.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
+            m.SetFloat("_ZWrite", 0f);
+            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            m.renderQueue = (int)RenderQueue.Transparent;
+            EditorUtility.SetDirty(m);
         }
 
         /// <summary>A block that the rhythm moves: kinematic body so the physics engine treats it as moving, not static.</summary>

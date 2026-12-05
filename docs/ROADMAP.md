@@ -46,12 +46,12 @@ Grey boxes only. Each phase adds one system to a shared `Sandbox` scene.
 - **Delivers:** a crawl controller that sticks to any surface (walls, ceilings, curved tubes), a camera that rotates with the surface, springing off into the fluid, automatic swim/crawl switching, and placeholder tail-fiber legs so you can see the mode change.
 - **Done when:** a grey test course that mixes walls, ceilings and open water can be crossed without the camera or controls getting confused.
 
-### Phase 5: The living body (built, waiting on a playtest)
+### Phase 5: The living body (built, playtest pending)
 - **Goal:** the world moves with a rhythm (pillar 1).
 - **Delivers:** a global **body rhythm** system (heartbeat and breath cycles, with speed controlled by game state), level pieces that react to it (walls that swell, gaps that open, currents that pulse, valves that open on the beat), and a debug panel to change the heart rate and breathing rate.
 - **Done when:** a test room where the breathing changes the route is more interesting than the same room standing still.
 
-### Phase 6: Scanning and infection
+### Phase 6: Scanning and infection (built, waiting on a playtest)
 - **Goal:** getting into a cell is a satisfying skill moment.
 - **Delivers:** scanning (hold to scan, plus a placeholder encyclopedia entry), cells with receptor shapes, the docking skill moment, a suspicion timer, successful entry, infected cells as respawn points, and the interferon alarm that spreads to neighbouring cells.
 - **Done when:** infecting ten cells in a grey room still feels good on the tenth one.

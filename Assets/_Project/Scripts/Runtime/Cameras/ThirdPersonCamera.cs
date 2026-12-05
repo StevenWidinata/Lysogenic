@@ -32,6 +32,8 @@ namespace Lysogenic.Cameras
         private ICameraUpSource upSource;
         private Vector3 frameUp = Vector3.up;
         private Quaternion frame = Quaternion.identity;
+        private Vector3 lookRequest;
+        private int lookRequestFrame = -10;
         private readonly RaycastHit[] hits = new RaycastHit[16];
 
         public void Configure(Transform follow, Rigidbody body)
@@ -39,6 +41,17 @@ namespace Lysogenic.Cameras
             target = follow;
             targetBody = body;
             upSource = follow != null ? follow.GetComponent<ICameraUpSource>() : null;
+        }
+
+        /// <summary>
+        /// Ease the view toward looking along <paramref name="worldDirection"/>. Call it every frame you want it
+        /// (docking calls it to face the receptor); the mouse still works on top.
+        /// </summary>
+        public void RequestLook(Vector3 worldDirection)
+        {
+            if (worldDirection.sqrMagnitude < 1e-6f) return;
+            lookRequest = worldDirection.normalized;
+            lookRequestFrame = Time.frameCount;
         }
 
         private void Awake()
@@ -86,6 +99,15 @@ namespace Lysogenic.Cameras
             {
                 yaw += d.x * stickDegreesPerSecond * dt;
                 pitch += d.y * stickDegreesPerSecond * dt * ySign;
+            }
+            if (Time.frameCount - lookRequestFrame <= 1)
+            {
+                Vector3 local = Quaternion.Inverse(frame) * lookRequest;
+                float wantYaw = Mathf.Atan2(local.x, local.z) * Mathf.Rad2Deg;
+                float wantPitch = -Mathf.Asin(Mathf.Clamp(local.y, -1f, 1f)) * Mathf.Rad2Deg;
+                float t = 1f - Mathf.Exp(-5f * dt);
+                yaw = Mathf.LerpAngle(yaw, wantYaw, t);
+                pitch = Mathf.LerpAngle(pitch, wantPitch, t);
             }
             pitch = Mathf.Clamp(pitch, minPitch, maxPitch);
 
