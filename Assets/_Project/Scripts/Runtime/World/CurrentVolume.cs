@@ -3,12 +3,14 @@ using UnityEngine;
 namespace Lysogenic.World
 {
     /// <summary>A box of moving fluid: a jet, a vent, later a cough blast. Pushes along its forward axis.</summary>
-    public sealed class CurrentVolume : MonoBehaviour, IFlowSource
+    public sealed class CurrentVolume : MonoBehaviour, IFlowSource, IScalableFlow
     {
         [SerializeField] private Vector3 size = new(4, 4, 8);
         [SerializeField] private float speed = 4f;
         [Tooltip("Fraction of each half-size over which the push fades out at the edges.")]
         [SerializeField, Range(0.01f, 1f)] private float edgeSoftness = 0.35f;
+
+        public float FlowMultiplier { get; set; } = 1f;
 
         public void Configure(Vector3 newSize, float newSpeed)
         {
@@ -31,7 +33,7 @@ namespace Lysogenic.World
                 if (d >= 1f) return false;
                 w *= Mathf.SmoothStep(0f, 1f, (1f - d) / edgeSoftness);
             }
-            flow = transform.forward * (speed * w);
+            flow = transform.forward * (speed * FlowMultiplier * w);
             return true;
         }
 

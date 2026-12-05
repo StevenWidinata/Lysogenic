@@ -1,3 +1,4 @@
+using Lysogenic.Body;
 using Lysogenic.Movement;
 using Lysogenic.World;
 using UnityEngine;
@@ -6,7 +7,8 @@ using UnityEngine.InputSystem;
 namespace Lysogenic.Dev
 {
     /// <summary>
-    /// Prototype-only readout, control hints and teleports. F1 hides it, F2 jumps to the vessel, F3 to the crawl course.
+    /// Prototype-only readout, control hints and teleports. F1 hides it, F2 jumps to the vessel, F3 to the crawl course,
+    /// F4 to the breathing room. F5 opens the body rhythm panel.
     /// Replaced by the real HUD in Phase 17.
     /// </summary>
     public sealed class DevOverlay : MonoBehaviour
@@ -15,11 +17,13 @@ namespace Lysogenic.Dev
         [SerializeField] private CrawlController crawler;
         [SerializeField] private Transform vesselSpawn;
         [SerializeField] private Transform courseSpawn;
+        [SerializeField] private Transform breathingSpawn;
         private bool visible = true;
         private GUIStyle style;
 
-        public void Configure(SwimController swim, CrawlController crawl, Transform vessel, Transform course)
+        public void Configure(SwimController swim, CrawlController crawl, Transform vessel, Transform course, Transform breathing)
         {
+            breathingSpawn = breathing;
             swimmer = swim;
             crawler = crawl;
             vesselSpawn = vessel;
@@ -33,6 +37,7 @@ namespace Lysogenic.Dev
             if (k.f1Key.wasPressedThisFrame) visible = !visible;
             if (k.f2Key.wasPressedThisFrame && vesselSpawn != null) swimmer.Teleport(vesselSpawn.position);
             if (k.f3Key.wasPressedThisFrame && courseSpawn != null) swimmer.Teleport(courseSpawn.position);
+            if (k.f4Key.wasPressedThisFrame && breathingSpawn != null) swimmer.Teleport(breathingSpawn.position);
         }
 
         private void OnGUI()
@@ -50,13 +55,17 @@ namespace Lysogenic.Dev
                 : swimmer.NearbyRide != null ? "<b>E</b> or click to grab the red blood cell."
                 : "";
             string mouse = Cursor.lockState == CursorLockMode.Locked ? "<b>Esc</b> frees the mouse" : "Click to steer with the mouse";
+            BodyRhythm body = BodyRhythm.Current;
+            string rhythm = body == null ? ""
+                : body.Still ? "   Body still"
+                : $"   Heart {body.HeartRate:0}   {(body.IsInhaling ? "Breathing in" : "Breathing out")}";
             string markers = TouchMarker.Total > 0 ? $"   Markers {TouchMarker.Touched}/{TouchMarker.Total}" : "";
 
             string text =
-                $"<b>{mode}</b>   {swimmer.Velocity.magnitude:0.0} m/s   (yours {rel:0.0}, current {swimmer.Flow.magnitude:0.0}){markers}\n" +
+                $"<b>{mode}</b>   {swimmer.Velocity.magnitude:0.0} m/s   (yours {rel:0.0}, current {swimmer.Flow.magnitude:0.0}){markers}{rhythm}\n" +
                 $"{controls}\n" +
-                $"{mouse}   <b>F2</b> vessel   <b>F3</b> crawl course   <b>F1</b> hide\n{ride}";
-            var box = new Rect(16, 16, 640, 96);
+                $"{mouse}   <b>F2</b> vessel  <b>F3</b> crawl course  <b>F4</b> breathing room  <b>F5</b> rhythm  <b>F1</b> hide\n{ride}";
+            var box = new Rect(16, 16, 780, 96);
             GUI.color = new Color(0, 0, 0, 0.55f);
             GUI.DrawTexture(box, Texture2D.whiteTexture);
             GUI.color = Color.white;

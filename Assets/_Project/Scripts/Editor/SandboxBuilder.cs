@@ -1,3 +1,4 @@
+using Lysogenic.Body;
 using Lysogenic.Cameras;
 using Lysogenic.Dev;
 using Lysogenic.Movement;
@@ -13,7 +14,10 @@ namespace Lysogenic.EditorTools
     /// <summary>
     /// Builds the grey-box sandbox. Phase 3: a looping vessel with a current, rideable red blood cells and a side jet.
     /// Phase 4: a closed crawl course (walls, ceiling, pillar, tunnel, floating island, open water) with markers to touch.
-    /// The player starts in the course; F2/F3 jump between the two. Rebuild any time from Lysogenic > Rebuild Sandbox.
+    /// Phase 5: a breathing room where a gate opens on the inhale, air sacs swell, an updraft only blows while breathing
+    /// in, and a heart valve opens on each beat; plus the body rhythm itself, a placeholder heartbeat and the vessel
+    /// surging on every beat. The player starts in the breathing room; F2/F3/F4 jump between the three.
+    /// Rebuild any time from Lysogenic > Rebuild Sandbox.
     /// </summary>
     public static class SandboxBuilder
     {
@@ -31,6 +35,8 @@ namespace Lysogenic.EditorTools
 
         // The crawl course is a 40 x 24 x 40 m room well away from the vessel.
         private static readonly Vector3 Course = new(200f, 0f, 0f);
+        // The breathing room is 24 x 16 x 60 m, on the other side.
+        private static readonly Vector3 Breathing = new(-200f, 0f, 0f);
 
         /// <summary>Command line: rebuild the sandbox, then make the WebGL build.</summary>
         public static void BuildAndExport()
@@ -61,6 +67,8 @@ namespace Lysogenic.EditorTools
             }
             Material markerMat = GetMaterial("Greybox_Marker", new Color(0.3f, 0.2f, 0.28f), 0.5f);
             Material markerOnMat = GetMaterial("Greybox_MarkerOn", new Color(0.55f, 0.95f, 0.78f), 0.5f);
+            Material sacMat = GetMaterial("Greybox_Sac", new Color(0.78f, 0.64f, 0.64f), 0.55f);
+            Material valveMat = GetMaterial("Greybox_Valve", new Color(0.45f, 0.3f, 0.34f), 0.45f);
             SwimSettings swim = GetAsset<SwimSettings>("SwimSettings");
             CrawlSettings crawl = GetAsset<CrawlSettings>("CrawlSettings");
 
@@ -89,6 +97,10 @@ namespace Lysogenic.EditorTools
             tubeGo.AddComponent<CrawlSurface>();
             var tube = tubeGo.AddComponent<ProceduralTube>();
             tube.Configure(Points, Radii);
+            // The blood surges on each beat: a bit slower than before between beats, much faster on the lub.
+            var surge = tubeGo.AddComponent<RhythmCurrent>();
+            surge.SetRhythm(RhythmChannel.HeartPulse);
+            surge.Configure(0.8f, 0.75f);
             tubeGo.isStatic = true;
 
             // Camera first, so the player can be pointed at it.
@@ -106,10 +118,17 @@ namespace Lysogenic.EditorTools
             var vesselSpawn = new GameObject("Spawn: Vessel").transform;
             vesselSpawn.SetPositionAndRotation(vesselStart.Position, Quaternion.LookRotation(vesselStart.Tangent));
             Transform courseSpawn = BuildCrawlCourse(floorMat, wallMat, ceilingMat, markerMat, markerOnMat);
+            Transform breathingSpawn = BuildBreathingRoom(floorMat, wallMat, ceilingMat, darkMat, sacMat, valveMat, jetMat, markerMat, markerOnMat);
+
+            // The body's clock, a placeholder heartbeat you can hear, and the F5 panel to play with both.
+            var bodyGo = new GameObject("Body Rhythm");
+            bodyGo.AddComponent<BodyRhythm>();
+            bodyGo.AddComponent<AudioSource>();
+            bodyGo.AddComponent<HeartbeatSound>();
 
             // Player: sphere collider body, visual child with eyes for facing and four legs.
             var player = new GameObject("Player") { tag = "Player" };
-            player.transform.SetPositionAndRotation(courseSpawn.position, courseSpawn.rotation);
+            player.transform.SetPositionAndRotation(breathingSpawn.position, breathingSpawn.rotation);
             var body = player.AddComponent<Rigidbody>();
             body.mass = 1f;
             var sphere = player.AddComponent<SphereCollider>();
@@ -140,7 +159,7 @@ namespace Lysogenic.EditorTools
             visual.AddComponent<PlayerVisual>().Configure(controller, crawler, legs);
 
             camGo.AddComponent<ThirdPersonCamera>().Configure(player.transform, body);
-            camGo.transform.SetPositionAndRotation(courseSpawn.position - courseSpawn.forward * 4.5f + Vector3.up, courseSpawn.rotation);
+            camGo.transform.SetPositionAndRotation(breathingSpawn.position - breathingSpawn.forward * 4.5f + Vector3.up, breathingSpawn.rotation);
 
             // Red blood cells riding the current at different depths and angles.
             var cells = new GameObject("Red Blood Cells");
@@ -168,7 +187,9 @@ namespace Lysogenic.EditorTools
             Primitive(PrimitiveType.Cylinder, "Vent", jet.transform, new Vector3(0f, 0f, -4.2f), new Vector3(3f, 0.25f, 3f), jetMat)
                 .transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
 
-            new GameObject("Dev Overlay").AddComponent<DevOverlay>().Configure(controller, crawler, vesselSpawn, courseSpawn);
+            var dev = new GameObject("Dev Overlay");
+            dev.AddComponent<DevOverlay>().Configure(controller, crawler, vesselSpawn, courseSpawn, breathingSpawn);
+            dev.AddComponent<RhythmPanel>();
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             Debug.Log($"[Lysogenic] Sandbox rebuilt: vessel {tube.Path.Length:0} m long.");
@@ -224,23 +245,136 @@ namespace Lysogenic.EditorTools
                 ("Under the beam", new Vector3(-4f, 20.95f, 10f), Vector3.down),
                 ("Under the island", new Vector3(5f, 10.45f, 8f), Vector3.down),
             };
-            foreach (var (name, pos, normal) in spots)
-            {
-                var m = new GameObject($"Marker: {name}");
-                m.transform.SetParent(markers, false);
-                m.transform.SetLocalPositionAndRotation(pos, Quaternion.FromToRotation(Vector3.up, normal));
-                var trigger = m.AddComponent<SphereCollider>();
-                trigger.isTrigger = true;
-                trigger.radius = 0.9f;
-                var disc = Primitive(PrimitiveType.Cylinder, "Disc", m.transform, Vector3.zero, new Vector3(1.3f, 0.04f, 1.3f), marker);
-                Object.DestroyImmediate(disc.GetComponent<Collider>());
-                m.AddComponent<TouchMarker>().Configure(disc.GetComponent<Renderer>(), markerOn);
-            }
+            foreach (var (name, pos, normal) in spots) Marker(name, markers, pos, normal, marker, markerOn);
 
             var spawn = new GameObject("Spawn: Crawl Course").transform;
             spawn.SetPositionAndRotation(Course + new Vector3(0f, 0.6f, -16f), Quaternion.identity);
             root.isStatic = true;
             return spawn;
+        }
+
+        /// <summary>
+        /// A room where the body's rhythm decides the route. South to north:
+        /// a membrane with a gate that opens as the lungs fill; three air sacs that swell on the inhale and squeeze
+        /// the middle of the room; an updraft that lifts you to a ledge only while breathing in (and pushes you down
+        /// on the exhale); and a membrane with a heart valve whose flaps open for a moment after every beat.
+        /// </summary>
+        private static Transform BuildBreathingRoom(Material floor, Material wall, Material ceiling, Material dark,
+            Material sac, Material valve, Material jet, Material marker, Material markerOn)
+        {
+            var root = new GameObject("Breathing Room");
+            root.transform.position = Breathing;
+            root.AddComponent<CrawlSurface>();
+            Transform r = root.transform;
+
+            // Shell: inside faces at x +-12, y 0 and 16, z +-30.
+            Block("Floor", r, new Vector3(0f, -0.5f, 0f), new Vector3(26f, 1f, 62f), floor);
+            Block("Ceiling", r, new Vector3(0f, 16.5f, 0f), new Vector3(26f, 1f, 62f), ceiling);
+            Block("Wall East", r, new Vector3(12.5f, 8f, 0f), new Vector3(1f, 16f, 62f), wall);
+            Block("Wall West", r, new Vector3(-12.5f, 8f, 0f), new Vector3(1f, 16f, 62f), wall);
+            Block("Wall North", r, new Vector3(0f, 8f, 30.5f), new Vector3(26f, 16f, 1f), wall);
+            Block("Wall South", r, new Vector3(0f, 8f, -30.5f), new Vector3(26f, 16f, 1f), wall);
+
+            // Membrane 1 (z -12): a 4 x 4 m hole, 1 m off the floor, closed by two doors that slide apart as the lungs fill.
+            Block("Membrane 1 West", r, new Vector3(-7f, 8f, -12f), new Vector3(10f, 16f, 1f), wall);
+            Block("Membrane 1 East", r, new Vector3(7f, 8f, -12f), new Vector3(10f, 16f, 1f), wall);
+            Block("Membrane 1 Sill", r, new Vector3(0f, 0.5f, -12f), new Vector3(4f, 1f, 1f), wall);
+            Block("Membrane 1 Top", r, new Vector3(0f, 10.5f, -12f), new Vector3(4f, 11f, 1f), wall);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var door = Mover(side < 0 ? "Breath Gate West" : "Breath Gate East", r, new Vector3(side, 3f, -12f), new Vector3(2f, 4f, 0.6f), dark);
+                var slide = door.AddComponent<RhythmSlide>();
+                slide.SetRhythm(RhythmChannel.BreathFullness);
+                slide.Configure(new Vector3(side, 3f, -12f), new Vector3(side * 3f, 3f, -12f));
+            }
+
+            // Air sacs: swell from 9 m to 14 m across on the inhale, one after another like a wave.
+            (string name, Vector3 pos)[] sacs =
+            {
+                ("Air Sac West", new Vector3(-12f, 6f, -4f)),
+                ("Air Sac Floor", new Vector3(0f, -1f, 2f)),
+                ("Air Sac East", new Vector3(12f, 8f, 6f)),
+            };
+            for (int i = 0; i < sacs.Length; i++)
+            {
+                GameObject go = Mover(sacs[i].name, r, sacs[i].pos, Vector3.one * 9f, sac, PrimitiveType.Sphere);
+                var swell = go.AddComponent<RhythmSwell>();
+                swell.SetRhythm(RhythmChannel.BreathFullness, i * 0.06f);
+                swell.Configure(Vector3.one * 9f, Vector3.one * 14f);
+            }
+
+            // Updraft along the west wall: lifts you while breathing in, pushes you down while breathing out.
+            var draft = new GameObject("Breath Updraft");
+            draft.transform.SetParent(r, false);
+            draft.transform.SetLocalPositionAndRotation(new Vector3(-9f, 8f, 8f), Quaternion.LookRotation(Vector3.up, Vector3.forward));
+            draft.AddComponent<CurrentVolume>().Configure(new Vector3(5f, 5f, 16f), 7f);
+            var draftPulse = draft.AddComponent<RhythmCurrent>();
+            draftPulse.SetRhythm(RhythmChannel.BreathFlow);
+            draftPulse.Configure(0f, 1f);
+            var vent = Primitive(PrimitiveType.Cylinder, "Vent", draft.transform, new Vector3(0f, 0f, -7.9f), new Vector3(4f, 0.1f, 4f), jet);
+            vent.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            Object.DestroyImmediate(vent.GetComponent<Collider>());
+            Block("Updraft Ledge", r, new Vector3(-10f, 13f, 3.5f), new Vector3(4f, 1f, 3f), floor);
+
+            // Membrane 2 (z 12): a 4 x 4 m hole halfway up, with two flaps that swing open after every beat.
+            Block("Membrane 2 West", r, new Vector3(-7f, 8f, 12f), new Vector3(10f, 16f, 1f), wall);
+            Block("Membrane 2 East", r, new Vector3(7f, 8f, 12f), new Vector3(10f, 16f, 1f), wall);
+            Block("Membrane 2 Below", r, new Vector3(0f, 2.5f, 12f), new Vector3(4f, 5f, 1f), wall);
+            Block("Membrane 2 Above", r, new Vector3(0f, 12.5f, 12f), new Vector3(4f, 7f, 1f), wall);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                // The hinge sits on the hole's edge; the flap reaches to the middle and swings north (with the flow).
+                var hinge = new GameObject(side < 0 ? "Heart Valve West" : "Heart Valve East");
+                hinge.transform.SetParent(r, false);
+                hinge.transform.localPosition = new Vector3(side * 2f, 7f, 12f);
+                hinge.AddComponent<Rigidbody>().isKinematic = true;
+                Primitive(PrimitiveType.Cube, "Flap", hinge.transform, new Vector3(-side * 1f, 0f, 0f), new Vector3(2f, 4f, 0.4f), valve);
+                var swing = hinge.AddComponent<RhythmHinge>();
+                swing.SetRhythm(RhythmChannel.HeartValve);
+                swing.Configure(0f, side * 80f);
+            }
+            var valveJet = new GameObject("Valve Current");
+            valveJet.transform.SetParent(r, false);
+            valveJet.transform.localPosition = new Vector3(0f, 7f, 12f);
+            valveJet.AddComponent<CurrentVolume>().Configure(new Vector3(4f, 4f, 7f), 8f);
+            var valvePulse = valveJet.AddComponent<RhythmCurrent>();
+            valvePulse.SetRhythm(RhythmChannel.HeartValve);
+            valvePulse.Configure(0f, 1f);
+
+            var markers = new GameObject("Markers").transform;
+            markers.SetParent(r, false);
+            Marker("Through the breath gate", markers, new Vector3(0f, 0.05f, -9f), Vector3.up, marker, markerOn);
+            Marker("On the updraft ledge", markers, new Vector3(-10f, 13.55f, 3.5f), Vector3.up, marker, markerOn);
+            Marker("Through the heart valve", markers, new Vector3(0f, 0.05f, 18f), Vector3.up, marker, markerOn);
+            Marker("Far wall", markers, new Vector3(0f, 8f, 29.95f), Vector3.back, marker, markerOn);
+
+            var spawn = new GameObject("Spawn: Breathing Room").transform;
+            spawn.SetPositionAndRotation(Breathing + new Vector3(0f, 0.6f, -25f), Quaternion.identity);
+            return spawn;
+        }
+
+        /// <summary>A block that the rhythm moves: kinematic body so the physics engine treats it as moving, not static.</summary>
+        private static GameObject Mover(string name, Transform parent, Vector3 localPos, Vector3 size, Material mat,
+            PrimitiveType type = PrimitiveType.Cube)
+        {
+            GameObject go = Primitive(type, name, parent, localPos, size, mat);
+            var rb = go.AddComponent<Rigidbody>();
+            rb.isKinematic = true;
+            rb.interpolation = RigidbodyInterpolation.Interpolate;
+            return go;
+        }
+
+        private static void Marker(string name, Transform parent, Vector3 localPos, Vector3 normal, Material off, Material on)
+        {
+            var m = new GameObject($"Marker: {name}");
+            m.transform.SetParent(parent, false);
+            m.transform.SetLocalPositionAndRotation(localPos, Quaternion.FromToRotation(Vector3.up, normal));
+            var trigger = m.AddComponent<SphereCollider>();
+            trigger.isTrigger = true;
+            trigger.radius = 0.9f;
+            var disc = Primitive(PrimitiveType.Cylinder, "Disc", m.transform, Vector3.zero, new Vector3(1.3f, 0.04f, 1.3f), off);
+            Object.DestroyImmediate(disc.GetComponent<Collider>());
+            m.AddComponent<TouchMarker>().Configure(disc.GetComponent<Renderer>(), on);
         }
 
         private static GameObject Block(string name, Transform parent, Vector3 localPos, Vector3 size, Material mat)

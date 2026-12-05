@@ -10,7 +10,7 @@ namespace Lysogenic.World
     /// </summary>
     [ExecuteAlways]
     [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider))]
-    public sealed class ProceduralTube : MonoBehaviour, IFlowSource
+    public sealed class ProceduralTube : MonoBehaviour, IFlowSource, IScalableFlow
     {
         [SerializeField] private Vector3[] points =
         {
@@ -31,6 +31,7 @@ namespace Lysogenic.World
         private Mesh mesh;
 
         public TubePath Path { get; private set; }
+        public float FlowMultiplier { get; set; } = 1f;
 
         public void Configure(Vector3[] newPoints, float[] newRadii)
         {
@@ -54,7 +55,7 @@ namespace Lysogenic.World
             float off = Vector3.Distance(position, s.Position) / s.Radius;
             if (off > 1.25f) return false;
             float profile = 1f - wallSlowdown * Mathf.Clamp01(off * off);
-            flow = s.Tangent * (FlowSpeedAt(s.Radius) * profile);
+            flow = s.Tangent * (FlowSpeedAt(s.Radius) * profile * FlowMultiplier);
             return true;
         }
 

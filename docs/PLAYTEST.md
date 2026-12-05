@@ -19,9 +19,24 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 | Grab or let go of a red blood cell | E or left click | Right trigger |
 | Free the mouse | Esc | Start |
 | Hide the readout | F1 | |
-| Jump to the vessel / crawl course | F2 / F3 | |
+| Jump to the vessel / crawl course / breathing room | F2 / F3 / F4 | |
+| Body rhythm panel (frees the mouse) | F5 | |
 
-You start in the crawl course. Press **F2** for the Phase 3 vessel and **F3** to come back.
+You start in the breathing room. **F2** is the Phase 3 vessel, **F3** the Phase 4 crawl course, **F4** brings you back.
+
+## Phase 5: what to try (about five minutes)
+
+The breathing room has four markers. Turn the sound on: the heartbeat is a placeholder, but it's the clock.
+
+1. Watch the dark gate in the first membrane. It slides open as the lungs fill and shuts as they empty. Time your swim through it.
+2. Past the gate, the three pink air sacs swell on every inhale and squeeze the middle of the room. Find the gap and wait for it.
+3. The vent on the west side blows you up to a ledge, but only while breathing in. On the breath out it pushes you down.
+4. The flaps in the second membrane open for a moment after each beat, and a gust pushes you through. Get close and go on the beat.
+5. Press **F5**. Try the presets: **Asleep** is slow and easy, **Panicking** is fast and hard. Drag the sliders.
+6. Tick **Body still** and try the room again. This is the comparison for this phase.
+7. Press **F2**: the vessel's current now surges on every beat.
+
+The question: **is the room more interesting breathing than standing still?** Also say whether the timing windows felt fair, too tight or too loose.
 
 ## Phase 4: what to try (about five minutes)
 
@@ -64,5 +79,7 @@ Crawling has its own asset, `Assets/_Project/Data/CrawlSettings.asset`:
 - **Spring Speed / Let Go Speed**: the push off a surface with Space or Ctrl
 - **Probe Reach / Lose Surface Grace**: how hard it is to fall off an edge
 - **Camera Turn Sharpness / Camera Return Sharpness**: how fast the camera rolls onto a new surface, and back to level when you swim
+
+The body rhythm is on the **Body Rhythm** object: base heart and breathing rates, how much of each breath is breathing in, how long the valves stay open, and how fast the rates change. Each moving piece (Breath Gate, Air Sac, Heart Valve, Breath Updraft, Valve Current, the Vessel) has a rhythm component where you pick its channel, a phase offset and invert.
 
 The current itself is on the **Vessel** object (`Base Flow Speed`, `Max Flow Speed`, `Wall Slowdown`). The vessel's shape is in `SandboxBuilder.cs`. Run Lysogenic → Rebuild Sandbox after changing it.

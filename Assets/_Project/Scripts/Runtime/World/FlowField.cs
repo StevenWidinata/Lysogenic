@@ -10,6 +10,13 @@ namespace Lysogenic.World
         bool TrySample(Vector3 position, out Vector3 flow);
     }
 
+    /// <summary>A flow source whose strength can be turned up, down or reversed at runtime (by the heartbeat, a breath, a cough).</summary>
+    public interface IScalableFlow
+    {
+        /// <summary>1 = normal, 0 = still, negative = reversed.</summary>
+        float FlowMultiplier { get; set; }
+    }
+
     /// <summary>Sums every active flow source. Swimmers ask it what the fluid around them is doing.</summary>
     public static class FlowField
     {

@@ -1,3 +1,4 @@
+using Lysogenic.Core;
 using Lysogenic.Movement;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -59,7 +60,7 @@ namespace Lysogenic.Cameras
             float dt = Time.deltaTime;
 
             Mouse mouse = Mouse.current;
-            if (mouse != null && mouse.leftButton.wasPressedThisFrame && Cursor.lockState != CursorLockMode.Locked)
+            if (mouse != null && mouse.leftButton.wasPressedThisFrame && Cursor.lockState != CursorLockMode.Locked && !PointerGate.UiWantsPointer)
             {
                 Cursor.lockState = CursorLockMode.Locked;
                 Cursor.visible = false;
