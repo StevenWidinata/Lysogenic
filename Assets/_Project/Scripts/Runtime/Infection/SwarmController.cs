@@ -1,0 +1,375 @@
+using System.Collections.Generic;
+using Lysogenic.Audio;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace Lysogenic.Infection
+{
+    /// <summary>Pure maths for where copies sit around you. Unit-tested.</summary>
+    public static class SwarmMath
+    {
+        private static readonly float GoldenAngle = Mathf.PI * (3f - Mathf.Sqrt(5f));
+
+        /// <summary>Evenly spread direction <paramref name="index"/> of <paramref name="count"/> on a sphere, flattened a little so the cloud is wider than tall.</summary>
+        public static Vector3 SlotDirection(int index, int count)
+        {
+            count = Mathf.Max(1, count);
+            float y = 1f - (index + 0.5f) / count * 2f;
+            float r = Mathf.Sqrt(Mathf.Max(0f, 1f - y * y));
+            float a = GoldenAngle * index;
+            return new Vector3(Mathf.Cos(a) * r, y * 0.6f, Mathf.Sin(a) * r).normalized;
+        }
+    }
+
+    /// <summary>
+    /// The copies a burst releases. They follow you in a loose cloud; Send (tap) throws one at whatever is in the
+    /// middle of the screen, hold Send throws them all, Recall brings them back. Sent at a cell your spike fits,
+    /// copies dock and infect it quietly (several at once for cells that need more virions). Sent anywhere else,
+    /// they wait there: decoys for the immune system. Copies fade after a while.
+    /// </summary>
+    public sealed class SwarmController : MonoBehaviour
+    {
+        public enum CopyState { Following, Travelling, Docking, Waiting }
+
+        private sealed class Copy
+        {
+            public Transform Body;
+            public Vector3 Velocity;
+            public CopyState State;
+            public HostCell Cell;
+            public Vector3 Point;
+            public float Born, DockTimer;
+            public int Slot;
+        }
+
+        [SerializeField] private Transform cameraTransform;
+        [SerializeField] private Material copyMaterial;
+        [SerializeField] private Material spikeMaterial;
+        [SerializeField] private int maxCopies = 30;
+        [Tooltip("Seconds a copy lasts before it falls apart.")]
+        [SerializeField] private float lifetime = 120f;
+        [SerializeField] private float speed = 9f;
+        [SerializeField] private float steerSharpness = 5f;
+        [Tooltip("Seconds a copy spends docking before it gets in.")]
+        [SerializeField] private float copyDockTime = 1.5f;
+        [SerializeField] private float holdToSendAll = 0.35f;
+        [SerializeField] private float sendRange = 40f;
+
+        private readonly List<Copy> copies = new();
+        private readonly List<Copy> stepping = new();
+        private readonly RaycastHit[] hits = new RaycastHit[16];
+        private InputAction send, recall;
+        private DockingController docker;
+        private Rigidbody ownBody;
+        private float sendPressedAt;
+        private bool sentAllThisPress;
+
+        public int Count => copies.Count;
+        public int FollowingCount => CountState(CopyState.Following);
+        public int WaitingCount => CountState(CopyState.Waiting);
+        public int BusyCount => CountState(CopyState.Travelling) + CountState(CopyState.Docking);
+
+        public void Configure(Transform cam, Material body, Material spike)
+        {
+            cameraTransform = cam;
+            copyMaterial = body;
+            spikeMaterial = spike;
+        }
+
+        private void Awake()
+        {
+            send = InputSystem.actions.FindAction("Player/SwarmSend", true);
+            recall = InputSystem.actions.FindAction("Player/SwarmRecall", true);
+            docker = GetComponent<DockingController>();
+            ownBody = GetComponent<Rigidbody>();
+            if (cameraTransform == null && Camera.main != null) cameraTransform = Camera.main.transform;
+        }
+
+        private void OnEnable() => HostCell.BurstOpen += OnBurst;
+
+        private void OnDisable()
+        {
+            HostCell.BurstOpen -= OnBurst;
+            foreach (Copy c in copies) if (c.Body != null) Destroy(c.Body.gameObject);
+            copies.Clear();
+        }
+
+        private void OnBurst(HostCell cell, int count) => Spawn(cell.transform.position, count);
+
+        /// <summary>Release <paramref name="count"/> copies at <paramref name="position"/>, flying outward, then following you.</summary>
+        public void Spawn(Vector3 position, int count)
+        {
+            for (int i = 0; i < count && copies.Count < maxCopies; i++)
+            {
+                var copy = new Copy
+                {
+                    Body = MakeBody(),
+                    Velocity = Random.onUnitSphere * Random.Range(4f, 7f),
+                    State = CopyState.Following,
+                    Born = Time.time,
+                    Slot = FreeSlot(),
+                };
+                copy.Body.position = position;
+                copies.Add(copy);
+            }
+        }
+
+        /// <summary>Send up to <paramref name="count"/> following copies at a cell. Returns how many went.</summary>
+        public int SendTo(HostCell cell, int count)
+        {
+            int sent = 0;
+            foreach (Copy c in NearestFollowing(cell.Receptor.position, count))
+            {
+                c.State = CopyState.Travelling;
+                c.Cell = cell;
+                sent++;
+            }
+            return sent;
+        }
+
+        /// <summary>Send up to <paramref name="count"/> following copies to wait at a point (decoys).</summary>
+        public int SendTo(Vector3 point, int count)
+        {
+            int sent = 0;
+            foreach (Copy c in NearestFollowing(point, count))
+            {
+                c.State = CopyState.Travelling;
+                c.Cell = null;
+                c.Point = point + Random.insideUnitSphere * 0.8f;
+                sent++;
+            }
+            return sent;
+        }
+
+        public void RecallAll()
+        {
+            foreach (Copy c in copies)
+            {
+                c.State = CopyState.Following;
+                c.Cell = null;
+                c.DockTimer = 0f;
+            }
+        }
+
+        public int CountFollowingNear(Vector3 position, float radius)
+        {
+            int n = 0;
+            float r2 = radius * radius;
+            foreach (Copy c in copies)
+                if (c.State == CopyState.Following && (c.Body.position - position).sqrMagnitude <= r2) n++;
+            return n;
+        }
+
+        /// <summary>Use up following copies near a cell: they went in with you.</summary>
+        public void Consume(Vector3 near, int count)
+        {
+            foreach (Copy c in NearestFollowing(near, count)) Remove(c);
+        }
+
+        /// <summary>Where copies are waiting as decoys (for the immune system to go after).</summary>
+        public void DecoyPositions(List<Vector3> into)
+        {
+            into.Clear();
+            foreach (Copy c in copies) if (c.State == CopyState.Waiting) into.Add(c.Body.position);
+        }
+
+        private void Update()
+        {
+            HandleInput();
+            float dt = Time.deltaTime;
+            // Step a snapshot: copies going into a cell together remove each other.
+            stepping.Clear();
+            stepping.AddRange(copies);
+            foreach (Copy c in stepping)
+            {
+                if (!copies.Contains(c)) continue;
+                float age = Time.time - c.Born;
+                if (age > lifetime) { Remove(c); continue; }
+                if (!Step(c, dt)) continue;
+                // Shrink away over the last few seconds of life.
+                float fade = Mathf.Clamp01((lifetime - age) / 4f);
+                c.Body.localScale = Vector3.one * Mathf.Lerp(0.15f, 1f, fade);
+            }
+        }
+
+        private void HandleInput()
+        {
+            bool busy = docker != null && docker.State != DockingController.Phase.None;
+            if (recall.WasPressedThisFrame()) RecallAll();
+            if (busy || FollowingCount == 0) { sentAllThisPress = true; return; }
+
+            if (send.WasPressedThisFrame())
+            {
+                sendPressedAt = Time.time;
+                sentAllThisPress = false;
+            }
+            if (send.IsPressed() && !sentAllThisPress && Time.time - sendPressedAt >= holdToSendAll)
+            {
+                SendAtAim(FollowingCount);
+                sentAllThisPress = true;
+            }
+            if (send.WasReleasedThisFrame() && !sentAllThisPress) SendAtAim(1);
+        }
+
+        private void SendAtAim(int count)
+        {
+            if (cameraTransform == null) return;
+            Vector3 origin = cameraTransform.position, dir = cameraTransform.forward;
+            int n = Physics.RaycastNonAlloc(origin, dir, hits, sendRange, ~0, QueryTriggerInteraction.Ignore);
+            float best = float.MaxValue;
+            RaycastHit hit = default;
+            for (int i = 0; i < n; i++)
+            {
+                if (ownBody != null && hits[i].rigidbody == ownBody) continue;
+                if (hits[i].distance < best) { best = hits[i].distance; hit = hits[i]; }
+            }
+
+            int sent;
+            HostCell cell = best < float.MaxValue ? hit.collider.GetComponentInParent<HostCell>() : null;
+            if (cell != null && CanInfect(cell)) sent = SendTo(cell, count);
+            else if (best < float.MaxValue) sent = SendTo(hit.point + hit.normal * 0.8f, count);
+            else sent = SendTo(origin + dir * sendRange * 0.5f, count);
+            if (sent > 0) PlaceholderSfx.Play(Sfx.Send, 0.4f);
+        }
+
+        private bool CanInfect(HostCell cell)
+        {
+            ReceptorShape spike = docker != null ? docker.Spike : ReceptorShape.Wedge;
+            return cell.State == HostCell.CellState.Healthy && Encyclopedia.IsKnown(cell.Entry) && ReceptorMath.Fits(spike, cell.Type.receptor);
+        }
+
+        /// <summary>Moves one copy. Returns false if it was used up or removed.</summary>
+        private bool Step(Copy c, float dt)
+        {
+            Vector3 target;
+            switch (c.State)
+            {
+                case CopyState.Following:
+                    float spin = Time.time * 25f + c.Slot * 3f;
+                    Vector3 slot = Quaternion.Euler(0f, spin, 0f) * SwarmMath.SlotDirection(c.Slot, maxCopies);
+                    float radius = 1.5f + 0.3f * (c.Slot % 3);
+                    target = transform.position + slot * radius + Vector3.up * (0.2f * Mathf.Sin(Time.time * 2f + c.Slot));
+                    break;
+                case CopyState.Travelling:
+                    if (c.Cell != null && !CanInfect(c.Cell)) { c.State = CopyState.Following; c.Cell = null; return true; }
+                    target = c.Cell != null ? DockSpot(c) : c.Point;
+                    if ((target - c.Body.position).sqrMagnitude < 0.25f)
+                    {
+                        c.State = c.Cell != null ? CopyState.Docking : CopyState.Waiting;
+                        c.DockTimer = 0f;
+                    }
+                    break;
+                case CopyState.Docking:
+                    if (c.Cell == null || c.Cell.State != HostCell.CellState.Healthy)
+                    {
+                        c.State = CopyState.Following;
+                        c.Cell = null;
+                        return true;
+                    }
+                    target = DockSpot(c);
+                    c.DockTimer += dt;
+                    if (c.DockTimer >= copyDockTime && TryEnter(c)) return false;
+                    break;
+                default:
+                    target = c.Point;
+                    break;
+            }
+
+            Vector3 want = Vector3.ClampMagnitude((target - c.Body.position) * 3f, speed);
+            c.Velocity = Vector3.Lerp(c.Velocity, want, 1f - Mathf.Exp(-steerSharpness * dt));
+            Move(c, c.Velocity * dt);
+            if (c.Velocity.sqrMagnitude > 0.05f) c.Body.rotation = Quaternion.LookRotation(c.Velocity);
+            return true;
+        }
+
+        /// <summary>Copies docked on a cell that have waited long enough go in together, if there are enough of them.</summary>
+        private bool TryEnter(Copy entering)
+        {
+            HostCell cell = entering.Cell;
+            var ready = new List<Copy> { entering };
+            foreach (Copy o in copies)
+                if (o != entering && o.State == CopyState.Docking && o.Cell == cell && o.DockTimer >= copyDockTime) ready.Add(o);
+            if (ready.Count < cell.VirionsNeeded || !cell.InfectBySwarm()) return false;
+
+            for (int i = 0; i < cell.VirionsNeeded; i++) Remove(ready[i]);
+            PlaceholderSfx.PlayNear(Sfx.Enter, cell.transform.position, 0.5f);
+            return true;
+        }
+
+        /// <summary>Copies crowd round the receptor, each in its own spot.</summary>
+        private static Vector3 DockSpot(Copy c)
+        {
+            Transform r = c.Cell.Receptor;
+            float a = c.Slot * 2.4f;
+            return r.position + r.forward * 0.45f + (r.right * Mathf.Cos(a) + r.up * Mathf.Sin(a)) * 0.45f;
+        }
+
+        private void Move(Copy c, Vector3 delta)
+        {
+            float d = delta.magnitude;
+            if (d < 1e-5f) return;
+            Vector3 dir = delta / d;
+            int n = Physics.SphereCastNonAlloc(c.Body.position, 0.18f, dir, hits, d, ~0, QueryTriggerInteraction.Ignore);
+            float allowed = d;
+            Vector3 normal = Vector3.zero;
+            for (int i = 0; i < n; i++)
+            {
+                if (hits[i].distance <= 0f || (ownBody != null && hits[i].rigidbody == ownBody)) continue;
+                if (hits[i].distance < allowed) { allowed = hits[i].distance; normal = hits[i].normal; }
+            }
+            bool blocked = normal != Vector3.zero;
+            // Keep a 1 cm gap only when something is actually in the way (at high frame rates a step is under 1 cm).
+            c.Body.position += dir * (blocked ? Mathf.Max(0f, allowed - 0.01f) : d);
+            if (blocked) c.Velocity = Vector3.ProjectOnPlane(c.Velocity, normal);
+        }
+
+        private IEnumerable<Copy> NearestFollowing(Vector3 position, int count)
+        {
+            var pool = new List<Copy>();
+            foreach (Copy c in copies) if (c.State == CopyState.Following) pool.Add(c);
+            pool.Sort((a, b) => (a.Body.position - position).sqrMagnitude.CompareTo((b.Body.position - position).sqrMagnitude));
+            for (int i = 0; i < pool.Count && i < count; i++) yield return pool[i];
+        }
+
+        private int CountState(CopyState state)
+        {
+            int n = 0;
+            foreach (Copy c in copies) if (c.State == state) n++;
+            return n;
+        }
+
+        private int FreeSlot()
+        {
+            for (int s = 0; s < maxCopies; s++)
+            {
+                bool used = false;
+                foreach (Copy c in copies) if (c.Slot == s) { used = true; break; }
+                if (!used) return s;
+            }
+            return Random.Range(0, maxCopies);
+        }
+
+        private void Remove(Copy c)
+        {
+            if (c.Body != null) Destroy(c.Body.gameObject);
+            copies.Remove(c);
+        }
+
+        private Transform MakeBody()
+        {
+            var root = new GameObject("Swarm Copy");
+            var body = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            Destroy(body.GetComponent<Collider>());
+            body.transform.SetParent(root.transform, false);
+            body.transform.localScale = Vector3.one * 0.36f;
+            if (copyMaterial != null) body.GetComponent<Renderer>().sharedMaterial = copyMaterial;
+            var spike = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            Destroy(spike.GetComponent<Collider>());
+            spike.transform.SetParent(root.transform, false);
+            spike.transform.localPosition = new Vector3(0f, 0.22f, 0f);
+            spike.transform.localScale = new Vector3(0.04f, 0.08f, 0.04f);
+            if (spikeMaterial != null) spike.GetComponent<Renderer>().sharedMaterial = spikeMaterial;
+            return root.transform;
+        }
+    }
+}

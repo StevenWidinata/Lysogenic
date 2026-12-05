@@ -18,7 +18,8 @@ namespace Lysogenic.EditorTools
     /// Phase 5: a breathing room where a gate opens on the inhale, air sacs swell, an updraft only blows while breathing
     /// in, and a heart valve opens on each beat; plus the body rhythm itself, a placeholder heartbeat and the vessel
     /// surging on every beat.
-    /// Phase 6: an infection room with twelve host cells (three types) to scan, dock with and infect.
+    /// Phase 6: an infection room with host cells to scan, dock with and infect.
+    /// Phase 7: hide or burst, the swarm, and two basal cells that need three virions at once.
     /// The player starts in the infection room; F2/F3/F4/F6 jump between the four areas.
     /// Rebuild any time from Lysogenic > Rebuild Sandbox.
     /// </summary>
@@ -81,6 +82,7 @@ namespace Lysogenic.EditorTools
                 Socket = darkMat,
                 Key = markerOnMat,
                 Shield = GetMaterial("Greybox_Shield", new Color(0.62f, 0.8f, 1f, 0.22f), 0.8f),
+                Burst = GetMaterial("Greybox_CellBurst", new Color(0.36f, 0.27f, 0.3f), 0.2f),
             };
             MakeTransparent(cellMats.Shield);
             SwimSettings swim = GetAsset<SwimSettings>("SwimSettings");
@@ -155,6 +157,8 @@ namespace Lysogenic.EditorTools
             var docker = player.AddComponent<DockingController>();
             var scanner = player.AddComponent<Scanner>();
             scanner.Configure(camGo.transform);
+            var swarm = player.AddComponent<SwarmController>();
+            swarm.Configure(camGo.transform, cellMats.Infected, darkMat);
 
             var visual = new GameObject("Visual");
             visual.transform.SetParent(player.transform, false);
@@ -210,7 +214,7 @@ namespace Lysogenic.EditorTools
             var dev = new GameObject("Dev Overlay");
             dev.AddComponent<DevOverlay>().Configure(controller, crawler, vesselSpawn, courseSpawn, breathingSpawn, infectionSpawn, docker);
             dev.AddComponent<RhythmPanel>();
-            dev.AddComponent<InfectionHud>().Configure(scanner, docker);
+            dev.AddComponent<InfectionHud>().Configure(scanner, docker, swarm);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             Debug.Log($"[Lysogenic] Sandbox rebuilt: vessel {tube.Path.Length:0} m long.");
@@ -376,7 +380,7 @@ namespace Lysogenic.EditorTools
 
         private struct CellMaterials
         {
-            public Material Body, Infected, Socket, Key, Shield;
+            public Material Body, Infected, Socket, Key, Shield, Burst;
         }
 
         /// <summary>
@@ -403,11 +407,21 @@ namespace Lysogenic.EditorTools
                 "A lining cell shaped like a wine glass, filled with mucus.",
                 "It releases mucus onto the airway wall, where it catches dust and germs.",
                 "Its receptor is a Block. Your Wedge spike can't open it: you'd need to mutate a new spike first.");
+            CellType basal = CellTypeAsset("BasalCell", "Basal cell", ReceptorShape.Wedge, 14f, 1f, 8f, 11f, 1.2f, 7f,
+                "basal-cell", "Basal cell",
+                "A small, sturdy cell at the bottom of the airway lining.",
+                "It's the lining's spare: when lining cells are lost, basal cells divide to replace them.",
+                "Its receptor fits your Wedge, but it's tough: it takes three virions docking at once. Bring copies from a burst, or send three in together.");
+            basal.virionsNeeded = 3;
             Mesh wedge = GetPolygonMesh(3), block = GetPolygonMesh(4);
 
             var root = new GameObject("Infection Room");
             root.transform.position = Infection;
             root.AddComponent<CrawlSurface>();
+            var zone = root.AddComponent<Zone>();
+            // The box is centred on the floor, so it reaches 20 m down and up: the whole 18 m high room is inside.
+            zone.Configure("Infection room", new Vector3(36f, 40f, 36f));
+
             Transform r = root.transform;
 
             // Shell: inside faces at x and z +-18, y 0 and 18.
@@ -435,6 +449,8 @@ namespace Lysogenic.EditorTools
                 ("Lining Cell 6", lining, new Vector3(-4f, 8f, -2f), Vector3.forward, 14f, 0.6f),
                 ("Ciliated Cell 3", ciliated, new Vector3(5f, 5f, 4f), Vector3.left, -18f, 0.8f),
                 ("Ciliated Cell 4", ciliated, new Vector3(0f, 13f, 8f), Vector3.right, 22f, 1f),
+                ("Basal Cell 1", basal, new Vector3(0f, 3f, 17.4f), Vector3.back, 0f, 0f),
+                ("Basal Cell 2", basal, new Vector3(17.4f, 13f, 2f), Vector3.left, 0f, 0f),
             };
             foreach (var c in layout)
                 HostCellObject(c.name, cells, c.pos, c.normal, c.type, c.type.receptor == ReceptorShape.Block ? block : wedge, mats, c.spin, c.bob);
@@ -468,7 +484,7 @@ namespace Lysogenic.EditorTools
             Object.DestroyImmediate(shield.GetComponent<Collider>());
 
             cell.AddComponent<HostCell>().Configure(type, receptor, socket, key, dock, body.GetComponent<Renderer>(),
-                socket.GetComponent<Renderer>(), shield, mats.Infected, mats.Key, spin, bob);
+                socket.GetComponent<Renderer>(), shield, mats.Infected, mats.Key, mats.Burst, spin, bob);
         }
 
         /// <summary>A flat polygon facing the parent's forward: the receptor socket and the spike key.</summary>

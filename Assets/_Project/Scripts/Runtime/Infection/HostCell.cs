@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using Lysogenic.Audio;
@@ -8,16 +9,32 @@ namespace Lysogenic.Infection
 {
     /// <summary>
     /// A cell the virus can scan and infect. Its receptor socket sits on the surface and turns slowly; while you
-    /// dock it swings back and forth and jolts on every heartbeat. Once infected it becomes your respawn point,
-    /// and a few seconds later it raises the interferon alarm: healthy neighbours put up shields and pass the
-    /// warning one ring further out.
+    /// dock it swings back and forth and jolts on every heartbeat.
+    ///
+    /// Once you're in, the cell starts the interferon alarm. Hide (go quiet) before it fires and the alarm is
+    /// cancelled: the cell sleeps with you in it and can be woken later. Burst and it pops into copies of you,
+    /// with a louder, wider alarm. Either way the alarm shields healthy neighbours, who pass it one ring further.
     /// </summary>
     [RequireComponent(typeof(Rigidbody))]
     public sealed class HostCell : MonoBehaviour, IScannable
     {
-        public enum CellState { Healthy, Shielded, Infected }
+        public enum CellState
+        {
+            Healthy,
+            /// <summary>Warned by the alarm: can't be entered until the shield drops.</summary>
+            Shielded,
+            /// <summary>The player is inside, choosing hide or burst.</summary>
+            Occupied,
+            /// <summary>Infected and quiet. Can be woken (burst) at any time.</summary>
+            Sleeping,
+            /// <summary>Burst into copies. Nothing left.</summary>
+            Burst,
+        }
 
         private static readonly List<HostCell> All = new();
+
+        /// <summary>A cell burst open and released this many copies.</summary>
+        public static event Action<HostCell, int> BurstOpen;
 
         [SerializeField] private CellType type;
         [Tooltip("On the surface, forward pointing out of the cell.")]
@@ -31,6 +48,7 @@ namespace Lysogenic.Infection
         [SerializeField] private GameObject shield;
         [SerializeField] private Material infectedBody;
         [SerializeField] private Material infectedSocket;
+        [SerializeField] private Material burstBody;
 
         [Header("Drift")]
         [Tooltip("Turns around world up, degrees per second, so the receptor sweeps round. 0 for cells in a wall.")]
@@ -39,28 +57,53 @@ namespace Lysogenic.Infection
         [SerializeField] private float bobSpeed = 0.45f;
 
         [Header("Interferon alarm")]
+        [Tooltip("Seconds after you get in before the cell warns its neighbours. Hide before then and it never does.")]
         [SerializeField] private float alarmDelay = 3.5f;
         [SerializeField] private float warnRadius = 12f;
         [SerializeField] private float hopDelay = 1.5f;
         [SerializeField] private int maxHops = 1;
         [SerializeField] private float shieldTime = 18f;
 
+        [Header("Burst")]
+        [SerializeField] private int copiesOnBurst = 4;
+        [Tooltip("Seconds after a burst before the alarm goes out: the window for copies to race it.")]
+        [SerializeField] private float burstAlarmDelay = 2.5f;
+        [Tooltip("A burst is louder: its alarm reaches this much further and one ring deeper.")]
+        [SerializeField] private float burstRadiusScale = 1.3f;
+
         private Rigidbody rb;
         private Vector3 home;
         private Quaternion homeRotation;
-        private Vector3 bodyScale;
-        private float seed, idleAngle, dockBase, dockTime, kick, punch;
-        private float shieldUntil;
+        private Vector3 bodyScale, shieldScale;
+        private float seed, idleAngle, dockBase, dockTime, kick, punch, shock;
+        private float shieldUntil, warnAt;
+        private Coroutine pendingWarning;
         private BodyRhythm hooked;
 
         public static IReadOnlyList<HostCell> Cells => All;
-        public static int InfectedCount { get; private set; }
+
+        public static int InfectedCount
+        {
+            get
+            {
+                int n = 0;
+                foreach (HostCell c in All) if (c.IsTaken) n++;
+                return n;
+            }
+        }
 
         public CellType Type => type;
+        public Zone Zone { get; private set; }
         public CellState State { get; private set; }
+        /// <summary>Occupied, sleeping or burst: the virus got this one.</summary>
+        public bool IsTaken => State == CellState.Occupied || State == CellState.Sleeping || State == CellState.Burst;
         public bool IsBeingDocked { get; private set; }
         public float SocketAngle { get; private set; }
         public float ShieldTimeLeft => State == CellState.Shielded ? Mathf.Max(0f, shieldUntil - Time.time) : 0f;
+        /// <summary>Seconds until this cell's alarm goes out, or -1 if none is pending.</summary>
+        public float WarningTimeLeft => pendingWarning != null ? Mathf.Max(0f, warnAt - Time.time) : -1f;
+        public int CopiesOnBurst => copiesOnBurst;
+        public int VirionsNeeded => type != null ? Mathf.Max(1, type.virionsNeeded) : 1;
         public Transform Receptor => receptor;
         public Transform DockPoint => dockPoint;
         public Vector3 ExitPoint => receptor.position + receptor.forward * 1.4f;
@@ -72,12 +115,12 @@ namespace Lysogenic.Infection
         private static void ResetStatics()
         {
             All.Clear();
-            InfectedCount = 0;
+            BurstOpen = null;
         }
 
         public void Configure(CellType cellType, Transform receptorPoint, Transform socketPart, Transform keyPart, Transform dock,
             Renderer bodyRenderer, Renderer socketPartRenderer, GameObject shieldObject, Material infectedBodyMat, Material infectedSocketMat,
-            float spin, float bob)
+            Material burstBodyMat, float spin, float bob)
         {
             type = cellType;
             receptor = receptorPoint;
@@ -89,6 +132,7 @@ namespace Lysogenic.Infection
             shield = shieldObject;
             infectedBody = infectedBodyMat;
             infectedSocket = infectedSocketMat;
+            burstBody = burstBodyMat;
             spinSpeed = spin;
             bobHeight = bob;
         }
@@ -121,8 +165,10 @@ namespace Lysogenic.Infection
             home = transform.position;
             homeRotation = transform.rotation;
             bodyScale = body != null ? body.transform.localScale : Vector3.one;
+            shieldScale = shield != null ? shield.transform.localScale : Vector3.one;
             seed = UnityEngine.Random.value * 100f;
             idleAngle = UnityEngine.Random.Range(0f, 360f);
+            Zone = GetComponentInParent<Zone>();
             if (key != null) key.gameObject.SetActive(false);
             if (shield != null) shield.SetActive(false);
         }
@@ -158,17 +204,31 @@ namespace Lysogenic.Infection
                 float a = type.wobbleAmplitude, w = type.wobbleSpeed;
                 SocketAngle = dockBase + a * Mathf.Sin(w * dockTime) + 0.5f * a * Mathf.Sin(2.3f * w * dockTime + 1f) + kick;
             }
-            else if (State != CellState.Infected)
+            else if (!IsTaken)
             {
                 idleAngle += 12f * dt;
                 SocketAngle = idleAngle;
             }
             if (socket != null) socket.localRotation = Quaternion.Euler(0f, 0f, SocketAngle);
 
-            // Breathe a little with the lungs, and bulge when something gets in.
+            // Breathe a little with the lungs, bulge when something gets in, and shrivel to a husk after a burst.
             punch = Mathf.MoveTowards(punch, 0f, dt * 3f);
             float breath = BodyRhythm.SampleCurrent(RhythmChannel.BreathFullness, seed % 0.2f);
-            if (body != null) body.transform.localScale = bodyScale * (1f + 0.04f * breath + 0.16f * Mathf.Sin(punch * Mathf.PI));
+            float husk = State == CellState.Burst ? 0.55f : 1f;
+            if (body != null)
+                body.transform.localScale = bodyScale * (husk * (1f + 0.04f * breath) + 0.16f * Mathf.Sin(punch * Mathf.PI));
+
+            // The burst's shock ring: the shield bubble flashes outward once.
+            if (shock > 0f && shield != null)
+            {
+                shock = Mathf.MoveTowards(shock, 0f, dt * 2.5f);
+                shield.transform.localScale = shieldScale * Mathf.Lerp(2.4f, 0.8f, shock);
+                if (shock <= 0f)
+                {
+                    shield.SetActive(State == CellState.Shielded);
+                    shield.transform.localScale = shieldScale;
+                }
+            }
         }
 
         private void FixedUpdate()
@@ -205,45 +265,91 @@ namespace Lysogenic.Infection
             if (key != null) key.gameObject.SetActive(false);
         }
 
+        /// <summary>The player got in. The alarm clock starts: hide or burst before it runs out.</summary>
         public void Infect()
         {
-            if (State == CellState.Infected) return;
-            State = CellState.Infected;
-            InfectedCount++;
+            if (IsTaken) return;
+            TakeOver(CellState.Occupied);
+            warnAt = Time.time + alarmDelay;
+            pendingWarning = StartCoroutine(Alarm(alarmDelay, 0, warnRadius, maxHops, true));
+        }
+
+        /// <summary>The player slips out quietly. Before the alarm fires, that cancels it.</summary>
+        public void Hide()
+        {
+            if (State != CellState.Occupied) return;
+            CancelWarning();
+            State = CellState.Sleeping;
+        }
+
+        /// <summary>Copies of the virus got in. They hide straight away: quiet.</summary>
+        public bool InfectBySwarm()
+        {
+            if (State != CellState.Healthy) return false;
+            TakeOver(CellState.Sleeping);
+            return true;
+        }
+
+        /// <summary>Pop the cell (with the player inside, or a sleeping one woken from outside) into copies. Loud.</summary>
+        public bool Burst()
+        {
+            if (State != CellState.Occupied && State != CellState.Sleeping) return false;
+            CancelWarning();
+            State = CellState.Burst;
             punch = 1f;
-            if (shield != null) shield.SetActive(false);
-            if (body != null && infectedBody != null) body.sharedMaterial = infectedBody;
-            if (socketRenderer != null && infectedSocket != null) socketRenderer.sharedMaterial = infectedSocket;
-            StartCoroutine(Alarm(alarmDelay, 0));
+            shock = 1f;
+            if (shield != null) shield.SetActive(true);
+            if (body != null && burstBody != null) body.sharedMaterial = burstBody;
+            if (socketRenderer != null) socketRenderer.enabled = false;
+            PlaceholderSfx.PlayNear(Sfx.Burst, transform.position, 0.8f);
+            BurstOpen?.Invoke(this, copiesOnBurst);
+            StartCoroutine(Alarm(burstAlarmDelay, 0, warnRadius * burstRadiusScale, maxHops + 1, false));
+            return true;
         }
 
         /// <summary>The cell caught you: it shields itself and warns its neighbours straight away.</summary>
         public void Reject()
         {
             RaiseShield();
-            StartCoroutine(Alarm(0.2f, 0));
+            StartCoroutine(Alarm(0.2f, 0, warnRadius, maxHops, false));
+        }
+
+        private void TakeOver(CellState newState)
+        {
+            State = newState;
+            punch = 1f;
+            if (shield != null) shield.SetActive(false);
+            if (body != null && infectedBody != null) body.sharedMaterial = infectedBody;
+            if (socketRenderer != null && infectedSocket != null) socketRenderer.sharedMaterial = infectedSocket;
+        }
+
+        private void CancelWarning()
+        {
+            if (pendingWarning != null) StopCoroutine(pendingWarning);
+            pendingWarning = null;
         }
 
         private void RaiseShield()
         {
-            if (State == CellState.Infected) return;
+            if (IsTaken) return;
             State = CellState.Shielded;
             shieldUntil = Time.time + shieldTime;
             if (shield != null) shield.SetActive(true);
         }
 
-        private IEnumerator Alarm(float delay, int hop)
+        private IEnumerator Alarm(float delay, int hop, float radius, int hops, bool isPendingWarning)
         {
             yield return new WaitForSeconds(delay);
+            if (isPendingWarning) pendingWarning = null;
             PlaceholderSfx.PlayNear(Sfx.Alarm, transform.position, hop == 0 ? 0.55f : 0.35f);
-            float r2 = warnRadius * warnRadius;
+            float r2 = radius * radius;
             foreach (HostCell other in All)
             {
-                if (other == this || other.State == CellState.Infected) continue;
+                if (other == this || other.IsTaken) continue;
                 if ((other.transform.position - transform.position).sqrMagnitude > r2) continue;
                 bool wasHealthy = other.State == CellState.Healthy;
                 other.RaiseShield();
-                if (wasHealthy && hop < maxHops) other.StartCoroutine(other.Alarm(hopDelay, hop + 1));
+                if (wasHealthy && hop < hops) other.StartCoroutine(other.Alarm(hopDelay, hop + 1, warnRadius, hops, false));
             }
         }
     }

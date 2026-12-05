@@ -22,6 +22,8 @@ namespace Lysogenic.Infection
         public float lockTime = 1.1f;
         [Tooltip("Seconds before the cell throws you off, if you fit the whole time. Misfitting runs it down faster.")]
         public float suspicionTime = 7f;
+        [Tooltip("Virions that must dock at once to get in. Above 1, you need copies from the swarm.")]
+        [Min(1)] public int virionsNeeded = 1;
 
         [Header("Encyclopedia")]
         public EncyclopediaEntry entry = new();

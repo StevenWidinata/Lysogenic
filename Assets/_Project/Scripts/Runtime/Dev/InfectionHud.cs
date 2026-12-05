@@ -17,6 +17,7 @@ namespace Lysogenic.Dev
 
         [SerializeField] private Scanner scanner;
         [SerializeField] private DockingController docker;
+        [SerializeField] private SwarmController swarm;
         [SerializeField] private float cardSeconds = 9f;
 
         private EncyclopediaEntry card;
@@ -25,10 +26,11 @@ namespace Lysogenic.Dev
         private Vector2 notebookScroll;
         private GUIStyle text, title, small, centred, ink, inkSmall;
 
-        public void Configure(Scanner scan, DockingController dock)
+        public void Configure(Scanner scan, DockingController dock, SwarmController copies)
         {
             scanner = scan;
             docker = dock;
+            swarm = copies;
         }
 
         private void OnEnable() => Encyclopedia.Learned += ShowCard;
@@ -58,19 +60,62 @@ namespace Lysogenic.Dev
                     Reticle(cx, cy);
                     ScanReadout(cx, cy);
                     if (!string.IsNullOrEmpty(docker.Prompt)) Banner(docker.Prompt, Screen.height - 90f);
+                    WakeAndSwarmHints();
                     break;
                 case DockingController.Phase.Docking:
                     DockingReadout(cx);
                     break;
                 case DockingController.Phase.Entering:
                 case DockingController.Phase.Inside:
-                    string n = docker.Cell != null ? docker.Cell.ScanName.ToLowerInvariant() : "cell";
-                    Banner($"Inside the {n}. It's yours now, and your respawn point.   <b>E</b> leave", Screen.height - 90f);
+                    InsideChoice();
                     break;
             }
 
             if (notebook) Notebook();
             else if (card != null && Time.unscaledTime < cardUntil) Card(card, new Rect(Screen.width - 376f, 130f, 360f, 250f));
+        }
+
+        /// <summary>The hide-or-burst choice, with the alarm counting down.</summary>
+        private void InsideChoice()
+        {
+            HostCell c = docker.Cell;
+            if (c == null) return;
+            float y = Screen.height - 150f;
+            float w = Mathf.Min(620f, Screen.width - 40f);
+            var box = new Rect((Screen.width - w) * 0.5f, y, w, 104f);
+            Fill(box, new Color(0f, 0f, 0f, 0.6f));
+            float left = c.WarningTimeLeft;
+            string clock = left >= 0f
+                ? $"The cell will warn its neighbours in <b>{left:0.0} s</b>."
+                : "The cell has warned its neighbours.";
+            GUI.Label(new Rect(box.x + 14f, box.y + 8f, box.width - 28f, 22f), $"Inside the {c.ScanName.ToLowerInvariant()}. {clock}", text);
+            GUI.Label(new Rect(box.x + 14f, box.y + 36f, box.width - 28f, 22f),
+                left >= 0f ? "<b>E  Hide</b>   quiet: slip out, the cell sleeps and the warning never goes out. You can wake it later."
+                           : "<b>E  Hide</b>   slip out, the cell sleeps. You can wake it later.", small);
+            GUI.Label(new Rect(box.x + 14f, box.y + 60f, box.width - 28f, 22f),
+                $"<b>F  Burst</b>   loud: the cell pops into {c.CopiesOnBurst} copies of you, and a bigger alarm goes out.", small);
+            GUI.Label(new Rect(box.x + 14f, box.y + 82f, box.width - 28f, 20f), "Either way, this is your respawn point until it bursts (<b>F7</b>).", small);
+        }
+
+        private void WakeAndSwarmHints()
+        {
+            var lines = new System.Collections.Generic.List<string>();
+            if (docker.AimedSleeping != null) lines.Add("<b>F</b> wake this sleeping cell (it bursts)");
+            if (docker.SleepingInZone > 0) lines.Add($"Hold <b>F</b>: wake all {docker.SleepingInZone} sleeping cells here at once");
+            if (swarm != null && swarm.Count > 0)
+            {
+                string parts = $"Swarm {swarm.Count}";
+                if (swarm.WaitingCount > 0) parts += $" ({swarm.WaitingCount} waiting as decoys)";
+                if (swarm.BusyCount > 0) parts += $" ({swarm.BusyCount} on their way or docking)";
+                lines.Add($"{parts}:  <b>Q</b> send one where you aim, hold <b>Q</b> send all,  <b>R</b> recall");
+            }
+            if (lines.Count == 0 && docker.WakeAllProgress <= 0f) return;
+            float h = 10f + lines.Count * 20f + (docker.WakeAllProgress > 0f ? 14f : 0f);
+            var r = new Rect(16f, Screen.height - h - 16f, 560f, h);
+            Fill(r, new Color(0f, 0f, 0f, 0.5f));
+            for (int i = 0; i < lines.Count; i++)
+                GUI.Label(new Rect(r.x + 10f, r.y + 5f + i * 20f, r.width - 20f, 20f), lines[i], small);
+            if (docker.WakeAllProgress > 0f) Bar(new Rect(r.x + 10f, r.yMax - 12f, r.width - 20f, 6f), docker.WakeAllProgress, Plum);
         }
 
         private void Reticle(float cx, float cy)

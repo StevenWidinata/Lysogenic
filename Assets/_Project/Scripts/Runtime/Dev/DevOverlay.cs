@@ -69,13 +69,14 @@ namespace Lysogenic.Dev
                 : body.Still ? "   Body still"
                 : $"   Heart {body.HeartRate:0}   {(body.IsInhaling ? "Breathing in" : "Breathing out")}";
             string markers = TouchMarker.Total > 0 ? $"   Markers {TouchMarker.Touched}/{TouchMarker.Total}" : "";
-            if (docker != null && HostCell.Cells.Count > 0)
-                markers += $"   Infected {HostCell.InfectedCount}/{HostCell.CountWithReceptor(docker.Spike)}   Spike: {docker.Spike}";
+            Zone zone = Zone.At(swimmer.transform.position);
+            if (zone != null && zone.CellCount > 0)
+                markers += $"   {zone.DisplayName} {zone.InfectedShare * 100f:0}% infected   Spike: {(docker != null ? docker.Spike.ToString() : "?")}";
 
             string text =
                 $"<b>{mode}</b>   {swimmer.Velocity.magnitude:0.0} m/s   (yours {rel:0.0}, current {swimmer.Flow.magnitude:0.0}){markers}{rhythm}\n" +
                 $"{controls}\n" +
-                $"{mouse}   <b>F2</b> vessel  <b>F3</b> crawl course  <b>F4</b> breathing  <b>F6</b> infection room  <b>F5</b> rhythm  <b>R</b> last infected cell  <b>F1</b> hide\n{ride}";
+                $"{mouse}   <b>F2</b> vessel  <b>F3</b> crawl course  <b>F4</b> breathing  <b>F6</b> infection room  <b>F5</b> rhythm  <b>F7</b> last infected cell  <b>F1</b> hide\n{ride}";
             var box = new Rect(16, 16, Mathf.Min(980, Screen.width - 32), 96);
             GUI.color = new Color(0, 0, 0, 0.55f);
             GUI.DrawTexture(box, Texture2D.whiteTexture);

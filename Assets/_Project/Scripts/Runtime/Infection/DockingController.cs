@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Lysogenic.Audio;
 using Lysogenic.Cameras;
 using Lysogenic.Movement;
@@ -7,10 +8,13 @@ using UnityEngine.InputSystem;
 namespace Lysogenic.Infection
 {
     /// <summary>
-    /// The receptor lock. Near a scanned cell whose receptor matches your spike, press Dock: you're held beside
-    /// the socket and turn your spike (A/D) to fit it while it swings and jolts on the heartbeat. Fit long enough
-    /// and you slip inside; take too long and the cell throws you off and raises the alarm.
-    /// Inside, Dock again leaves. The last cell you infected is your respawn point (R).
+    /// The receptor lock, and the choice once you're in. Near a scanned cell whose receptor matches your spike,
+    /// press Dock: you're held beside the socket and turn your spike (A/D) to fit it while it swings and jolts on
+    /// the heartbeat. Fit long enough and you slip inside; take too long and the cell throws you off.
+    ///
+    /// Inside: Dock hides (slip out quietly, the cell sleeps, the alarm is cancelled if it hasn't fired yet),
+    /// Burst pops the cell into copies of you (loud). Outside: Burst on a sleeping cell wakes it; hold Burst to
+    /// wake every sleeping cell in the zone. Cells that need several virions need copies following you.
     /// </summary>
     [RequireComponent(typeof(SwimController))]
     public sealed class DockingController : MonoBehaviour
@@ -20,18 +24,28 @@ namespace Lysogenic.Infection
         [SerializeField] private ReceptorShape spike = ReceptorShape.Wedge;
         [Tooltip("How close to a receptor you must be to dock, m.")]
         [SerializeField] private float reach = 2.4f;
+        [Tooltip("Copies within this distance count toward cells that need several virions, m.")]
+        [SerializeField] private float swarmHelpRadius = 8f;
         [Tooltip("Fastest spike turn, degrees per second.")]
         [SerializeField] private float turnSpeed = 170f;
         [SerializeField] private float turnSharpness = 14f;
         [SerializeField] private float entryTime = 0.45f;
+        [Tooltip("Hold Burst this long to wake every sleeping cell in the zone.")]
+        [SerializeField] private float holdToWakeAll = 0.8f;
         [SerializeField] private ThirdPersonCamera followCamera;
 
         private SwimController swimmer;
-        private InputAction move;
+        private SwarmController swarm;
+        private Scanner scanner;
+        private InputAction move, burst;
         private Transform carrier;
         private HostCell cell;
         private DockingMeter meter;
         private float keyAngle, keyVelocity, entryT;
+        private float burstPressedAt = -1f;
+        private bool burstUsed;
+        private readonly List<HostCell> history = new();
+        private readonly List<HostCell> sleeping = new();
 
         public Phase State { get; private set; }
         public ReceptorShape Spike => spike;
@@ -43,17 +57,35 @@ namespace Lysogenic.Infection
         public float Lock => meter?.Lock ?? 0f;
         public float Suspicion => meter?.Suspicion ?? 0f;
         public bool Fits { get; private set; }
-        public HostCell LastInfected { get; private set; }
+        /// <summary>The cell F7 takes you back to: the most recent one you got into that hasn't burst.</summary>
+        public HostCell RespawnCell
+        {
+            get
+            {
+                for (int i = history.Count - 1; i >= 0; i--)
+                    if (history[i] != null && history[i].State != HostCell.CellState.Burst) return history[i];
+                return null;
+            }
+        }
         public bool IsInside => State == Phase.Inside;
         /// <summary>Which way the body should face while held.</summary>
         public Vector3 Facing { get; private set; } = Vector3.forward;
+        /// <summary>A sleeping cell under the reticle, which Burst would wake.</summary>
+        public HostCell AimedSleeping { get; private set; }
+        /// <summary>Sleeping cells in the zone you're in.</summary>
+        public int SleepingInZone => sleeping.Count;
+        /// <summary>0..1 while holding Burst to wake them all.</summary>
+        public float WakeAllProgress { get; private set; }
 
         public void Configure(ThirdPersonCamera cam) => followCamera = cam;
 
         private void Awake()
         {
             swimmer = GetComponent<SwimController>();
+            swarm = GetComponent<SwarmController>();
+            scanner = GetComponent<Scanner>();
             move = InputSystem.actions.FindAction("Player/Move", true);
+            burst = InputSystem.actions.FindAction("Player/Burst", true);
             carrier = new GameObject("Dock Carrier").transform;
             if (followCamera == null && Camera.main != null) followCamera = Camera.main.GetComponent<ThirdPersonCamera>();
         }
@@ -70,18 +102,41 @@ namespace Lysogenic.Infection
             {
                 case Phase.Docking: BackOff(); return true;
                 case Phase.Entering: return true;
-                case Phase.Inside: Leave(); return true;
+                case Phase.Inside: HideAndLeave(); return true;
             }
             if (Candidate == null || WhyNot(Candidate) != null) return false;
             Begin(Candidate);
             return true;
         }
 
-        /// <summary>Drop out of any docking state at once (teleports).</summary>
+        /// <summary>Pop the cell you're inside into copies and swim out with them.</summary>
+        public bool BurstAndLeave()
+        {
+            if (State != Phase.Inside || cell == null) return false;
+            HostCell c = cell;
+            Leave(c.Receptor.forward * 2.5f);
+            c.Burst();
+            return true;
+        }
+
+        /// <summary>Wake every sleeping cell in your zone at once. Returns how many burst.</summary>
+        public int WakeAll()
+        {
+            Zone z = Zone.At(transform.position);
+            if (z == null) return 0;
+            z.Sleeping(sleeping);
+            int n = 0;
+            foreach (HostCell c in sleeping) if (c.Burst()) n++;
+            sleeping.Clear();
+            return n;
+        }
+
+        /// <summary>Drop out of any docking state at once (teleports). If you were inside, you hide.</summary>
         public void ForceEnd()
         {
             if (State == Phase.None) return;
             if (State == Phase.Docking && cell != null) cell.EndDock();
+            if ((State == Phase.Entering || State == Phase.Inside) && cell != null) cell.Hide();
             State = Phase.None;
             cell = null;
             meter = null;
@@ -95,10 +150,14 @@ namespace Lysogenic.Infection
             {
                 Candidate = HostCell.Nearest(transform.position, reach);
                 Prompt = Candidate == null ? "" : WhyNot(Candidate) ?? $"<b>E</b> dock with the {Candidate.ScanName.ToLowerInvariant()}";
+                WakeInput();
                 Keyboard k = Keyboard.current;
-                if (k != null && k.rKey.wasPressedThisFrame && LastInfected != null) swimmer.Teleport(LastInfected.ExitPoint);
+                HostCell back = RespawnCell;
+                if (k != null && k.f7Key.wasPressedThisFrame && back != null) swimmer.Teleport(back.ExitPoint);
                 return;
             }
+            AimedSleeping = null;
+            WakeAllProgress = 0f;
             if (cell == null) { ForceEnd(); return; }
             Candidate = null;
             Prompt = "";
@@ -113,7 +172,37 @@ namespace Lysogenic.Infection
                     break;
                 case Phase.Inside:
                     carrier.position = cell.transform.position;
+                    if (burst.WasPressedThisFrame()) BurstAndLeave();
                     break;
+            }
+        }
+
+        /// <summary>Outside a cell: tap Burst on a sleeping cell to wake it, hold Burst to wake them all.</summary>
+        private void WakeInput()
+        {
+            Zone z = Zone.At(transform.position);
+            if (z != null) z.Sleeping(sleeping);
+            else sleeping.Clear();
+            AimedSleeping = scanner != null && scanner.Target is HostCell aimed && aimed.State == HostCell.CellState.Sleeping ? aimed : null;
+
+            if (burst.WasPressedThisFrame())
+            {
+                burstPressedAt = Time.time;
+                burstUsed = false;
+            }
+            bool holding = burst.IsPressed() && burstPressedAt >= 0f && !burstUsed && sleeping.Count > 0;
+            WakeAllProgress = holding ? Mathf.Clamp01((Time.time - burstPressedAt) / holdToWakeAll) : 0f;
+            if (holding && WakeAllProgress >= 1f)
+            {
+                WakeAll();
+                burstUsed = true;
+                WakeAllProgress = 0f;
+            }
+            if (burst.WasReleasedThisFrame())
+            {
+                if (!burstUsed && AimedSleeping != null) AimedSleeping.Burst();
+                burstPressedAt = -1f;
+                burstUsed = false;
             }
         }
 
@@ -147,8 +236,11 @@ namespace Lysogenic.Infection
             {
                 case DockOutcome.Entered:
                     cell.EndDock();
+                    // Copies that helped force the way in go in with you.
+                    if (swarm != null && cell.VirionsNeeded > 1) swarm.Consume(cell.transform.position, cell.VirionsNeeded - 1);
                     cell.Infect();
-                    LastInfected = cell;
+                    history.Remove(cell);
+                    history.Add(cell);
                     State = Phase.Entering;
                     entryT = 0f;
                     PlaceholderSfx.Play(Sfx.Enter, 0.7f);
@@ -167,10 +259,14 @@ namespace Lysogenic.Infection
         private string WhyNot(HostCell c)
         {
             string n = c.ScanName.ToLowerInvariant();
+            if (c.State == HostCell.CellState.Burst) return $"This {n} burst. Nothing left in it.";
+            if (c.State == HostCell.CellState.Sleeping) return $"This {n} is asleep with you inside. <b>F</b> (aimed at it) wakes it.";
             if (!Encyclopedia.IsKnown(c.Entry)) return $"Scan the {n} first: hold <b>right mouse</b> on it.";
-            if (c.State == HostCell.CellState.Infected) return $"This {n} is already yours.";
             if (!ReceptorMath.Fits(spike, c.Type.receptor)) return $"Its receptor is a {c.Type.receptor}. Your spike is a {spike}: it won't fit.";
             if (c.State == HostCell.CellState.Shielded) return $"Shielded by the alarm for {Mathf.CeilToInt(c.ShieldTimeLeft)} s.";
+            int have = 1 + (swarm != null ? swarm.CountFollowingNear(c.transform.position, swarmHelpRadius) : 0);
+            if (have < c.VirionsNeeded)
+                return $"Needs {c.VirionsNeeded} virions at once. You have {have}: burst a cell for copies, or send them in (<b>Q</b>).";
             return null;
         }
 
@@ -198,9 +294,16 @@ namespace Lysogenic.Infection
             End(push);
         }
 
-        private void Leave()
+        private void HideAndLeave()
         {
-            Vector3 exit = cell.ExitPoint, push = cell.Receptor.forward * 1.5f;
+            HostCell c = cell;
+            Leave(c.Receptor.forward * 1.5f);
+            c.Hide();
+        }
+
+        private void Leave(Vector3 push)
+        {
+            Vector3 exit = cell.ExitPoint;
             State = Phase.None;
             cell = null;
             meter = null;

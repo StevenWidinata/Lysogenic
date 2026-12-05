@@ -20,6 +20,7 @@ MonoBehaviour:
   fitTolerance: 11
   lockTime: 1.1
   suspicionTime: 7
+  virionsNeeded: 1
   entry:
     id: lining-cell
     title: Airway lining cell

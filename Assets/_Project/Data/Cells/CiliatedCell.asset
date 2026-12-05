@@ -20,6 +20,7 @@ MonoBehaviour:
   fitTolerance: 10
   lockTime: 1.2
   suspicionTime: 6
+  virionsNeeded: 1
   entry:
     id: ciliated-cell
     title: Ciliated cell

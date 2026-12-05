@@ -16,6 +16,10 @@ namespace Lysogenic.Audio
         Alarm,
         /// <summary>A scan finished.</summary>
         Scanned,
+        /// <summary>A cell burst open.</summary>
+        Burst,
+        /// <summary>A copy was sent off.</summary>
+        Send,
     }
 
     public static class PlaceholderSfx
@@ -63,6 +67,8 @@ namespace Lysogenic.Audio
                 Sfx.Reject => Make("Reject", 0.32f, (t, n) => Mathf.Clamp(Sine(t, 120f) * 3f, -1f, 1f) * (0.6f + 0.4f * Sine(t, 18f)) * Decay(t, 0.12f) * 0.45f),
                 Sfx.Alarm => Make("Alarm", 0.3f, (t, n) => Sine(t, t < 0.13f ? 880f : 660f) * Decay(t < 0.13f ? t : t - 0.13f, 0.05f) * 0.4f),
                 Sfx.Scanned => Make("Scanned", 0.3f, (t, n) => Sweep(t, 620f, 990f, 0.3f) * Decay(t, 0.1f) * Attack(t) * 0.5f),
+                Sfx.Burst => Make("Burst", 0.45f, (t, n) => (0.7f * Noise(n) * Decay(t, 0.06f) + Sweep(t, 160f, 50f, 0.45f) * Decay(t, 0.15f)) * Attack(t) * 0.7f),
+                Sfx.Send => Make("Send", 0.12f, (t, n) => Sweep(t, 500f, 900f, 0.12f) * Decay(t, 0.04f) * 0.35f),
                 _ => Make("Silence", 0.01f, (t, n) => 0f),
             };
             Clips[sfx] = clip;
@@ -77,6 +83,13 @@ namespace Lysogenic.Audio
             AudioClip clip = AudioClip.Create(name, n, 1, Rate, false);
             clip.SetData(data, 0);
             return clip;
+        }
+
+        /// <summary>Repeatable white noise from the sample index.</summary>
+        private static float Noise(int i)
+        {
+            float x = Mathf.Sin(i * 12.9898f) * 43758.5453f;
+            return (x - Mathf.Floor(x)) * 2f - 1f;
         }
 
         private static float Sine(float t, float hz) => Mathf.Sin(2f * Mathf.PI * hz * t);

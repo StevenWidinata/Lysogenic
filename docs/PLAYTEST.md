@@ -20,14 +20,32 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 | Free the mouse | Esc | Start |
 | Hide the readout | F1 | |
 | Scan (hold, with the cell in the middle of the screen) | Right mouse | Left trigger |
-| Dock with a cell / leave it | E or left click | Right trigger |
+| Dock with a cell / hide (leave quietly) | E or left click | Right trigger |
+| Burst the cell you're in / wake a sleeping cell you aim at | F | Y |
+| Wake every sleeping cell in the room | Hold F | Hold Y |
+| Send one copy where you aim / send all | Q / hold Q | Right bumper / hold |
+| Recall the swarm | R | Left bumper |
 | Turn your spike while docking | A / D | Left stick |
 | Notebook | Tab | |
-| Back to your last infected cell | R | |
+| Back to your last infected cell (dev) | F7 | |
 | Jump to the vessel / crawl course / breathing room / infection room | F2 / F3 / F4 / F6 | |
 | Body rhythm panel (frees the mouse) | F5 | |
 
 You start in the infection room. **F2** is the Phase 3 vessel, **F3** the Phase 4 crawl course, **F4** the Phase 5 breathing room, **F6** brings you back.
+
+## Phase 7: what to try (about fifteen minutes)
+
+Same infection room, now with two **basal cells** (tough: they need three virions docking at once). Once you're inside a cell, the banner shows the choice and a countdown to the cell's alarm.
+
+Play the room twice:
+
+**Quiet run.** Hide in every cell (**E** while inside) before the countdown ends. No alarm goes out and no shields go up. When the easy cells are all asleep, hold **F** to wake every one at once: they all burst, the alarm goes off everywhere, and you get a big swarm. Send three copies at each basal cell (**Q** three times while aiming at it, or hold **Q**).
+
+**Loud run.** Burst every cell (**F** while inside). Each gives you four copies but sets off a wider alarm a couple of seconds later. Race it: aim at the nearest healthy cell and send a copy before its shield goes up. Copies infect quietly. Dock with a basal cell yourself while at least two copies are following you.
+
+Also try: aim at a sleeping cell and tap **F** to wake just that one; send copies at a wall and watch them wait there (they'll be decoys for the immune system in Phase 8); press **R** to call them back. Copies fall apart after two minutes.
+
+The question: **did both runs work, and did they feel different?** Which did you prefer, and was there a moment where the choice felt real?
 
 ## Phase 6: what to try (about ten minutes)
 
@@ -37,7 +55,7 @@ The infection room has twelve cells: six lining cells, four ciliated cells and t
 2. Swim up to the receptor (the dark shape on the cell) until the prompt says **E dock**. Press E.
 3. Turn your spike (the mint shape) with **A / D** until it sits inside the socket. Hold it there while the lock bar fills. The socket swings, and jolts on every heartbeat.
 4. Too slow and the suspicion bar fills: the cell throws you off and raises its shield.
-5. Once inside, **E** leaves. The cell stays yours. **R** brings you back to it from anywhere.
+5. Once inside, **E** leaves (from Phase 7 on, that's "hide"). The cell stays yours. **F7** brings you back to it from anywhere.
 6. A few seconds after each infection the alarm goes off: nearby cells put up a shield (a pale bubble) for about 18 seconds, then pass the warning one ring further. Plan the order you take cells in.
 7. Try a goblet cell. Its receptor is a Block, which your Wedge can't open.
 8. Infect all ten.
@@ -102,6 +120,6 @@ Crawling has its own asset, `Assets/_Project/Data/CrawlSettings.asset`:
 
 The body rhythm is on the **Body Rhythm** object: base heart and breathing rates, how much of each breath is breathing in, how long the valves stay open, and how fast the rates change. Each moving piece (Breath Gate, Air Sac, Heart Valve, Breath Updraft, Valve Current, the Vessel) has a rhythm component where you pick its channel, a phase offset and invert.
 
-Each cell type is an asset in `Assets/_Project/Data/Cells/` (Lining, Ciliated, Goblet): receptor shape, how far and fast the receptor swings, how hard it jolts on the beat, how close the fit must be, how long the lock takes, how long until the cell gets suspicious, and its notebook entry. The alarm timings (delay, radius, shield time) are on each cell's **Host Cell** component; change them on one, or select all twelve and change them together. Rebuilding the sandbox resets the cell-type numbers to the ones in `SandboxBuilder.cs`.
+Each cell type is an asset in `Assets/_Project/Data/Cells/` (Lining, Ciliated, Goblet, Basal): receptor shape, how far and fast the receptor swings, how hard it jolts on the beat, how close the fit must be, how long the lock takes, how long until the cell gets suspicious, how many virions must dock at once, and its notebook entry. The **Host Cell** component also has the burst settings (copies per burst, how long before the burst alarm, how much further it reaches). The swarm (speed, lifetime, how long copies take to dock) is on the player's **Swarm Controller**. The alarm timings (delay, radius, shield time) are on each cell's **Host Cell** component; change them on one, or select all twelve and change them together. Rebuilding the sandbox resets the cell-type numbers to the ones in `SandboxBuilder.cs`.
 
 The current itself is on the **Vessel** object (`Base Flow Speed`, `Max Flow Speed`, `Wall Slowdown`). The vessel's shape is in `SandboxBuilder.cs`. Run Lysogenic → Rebuild Sandbox after changing it.
