@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#2a1212">
+    <title>{{{ PRODUCT_NAME }}}</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: #2a1212; overflow: hidden; }
+      #unity-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; background: #2a1212; outline: none; }
+      #loader {
+        position: fixed; inset: 0; display: grid; place-content: center; gap: 18px;
+        color: #f1dccf; font-family: Georgia, "Iowan Old Style", "Times New Roman", serif; text-align: left;
+        transition: opacity 400ms ease-out;
+      }
+      #loader.done { opacity: 0; pointer-events: none; }
+      #loader h1 { margin: 0; font-weight: 400; font-size: clamp(28px, 5vw, 44px); letter-spacing: 0.01em; }
+      #loader p { margin: 0; font-size: 15px; color: #c9a99b; font-style: italic; }
+      #bar { width: min(320px, 70vw); height: 2px; background: #4a2620; }
+      #bar > div { height: 100%; width: 0; background: #e8b89a; transition: width 150ms linear; }
+      #error { color: #f4b4a4; font-style: normal; max-width: 60ch; }
+      @media (prefers-reduced-motion: reduce) { #loader, #bar > div { transition: none; } }
+    </style>
+  </head>
+  <body>
+    <canvas id="unity-canvas" tabindex="-1" aria-label="{{{ PRODUCT_NAME }}} game"></canvas>
+    <div id="loader" role="status" aria-live="polite">
+      <h1>{{{ PRODUCT_NAME }}}</h1>
+      <div id="bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div></div></div>
+      <p id="status">Entering the host…</p>
+    </div>
+    <script src="Build/{{{ LOADER_FILENAME }}}"></script>
+    <script>
+      var loader = document.getElementById("loader");
+      var bar = document.getElementById("bar");
+      var status = document.getElementById("status");
+      createUnityInstance(document.getElementById("unity-canvas"), {
+        arguments: [],
+#if PROGRESSIVE_ASSET_LOADING
+        primaryDataUrls: {{{ JSON.stringify(PRIMARY_DATA_FILES) }}},
+        secondaryDataUrls: {{{ JSON.stringify(SECONDARY_DATA_FILES) }}},
+#else
+        dataUrl: "Build/{{{ DATA_FILENAME }}}",
+#endif
+        frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
+#if USE_WASM
+        codeUrl: "Build/{{{ CODE_FILENAME }}}",
+#endif
+#if SYMBOLS_FILENAME
+        symbolsUrl: "Build/{{{ SYMBOLS_FILENAME }}}",
+#endif
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+        productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+        productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+      }, function (progress) {
+        var pct = Math.round(progress * 100);
+        bar.firstElementChild.style.width = pct + "%";
+        bar.setAttribute("aria-valuenow", pct);
+      }).then(function () {
+        loader.classList.add("done");
+        document.getElementById("unity-canvas").focus();
+      }).catch(function (message) {
+        status.id = "error";
+        status.textContent = "The game couldn't start: " + message;
+      });
+    </script>
+  </body>
+</html>

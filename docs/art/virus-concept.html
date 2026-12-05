@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meet the virus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  /*
+    VOICE   cheeky, warm, clear enough for a 10-year-old, useful to the dev
+    IDEA    a character-select screen and sticker sheet for a game mascot
+    PICTURE the virus itself, big, with a toy to swap its spikes and moods
+    COLOUR  body red bands, mint hero, plum ink outlines, sunny/coral/violet/sky spike tips
+    TYPE    Baloo 2 chunky rounded headings, Atkinson Hyperlegible body
+  */
+  :root {
+    color-scheme: light;
+    --red: #8c1d2c; --red-2: #6e1522;
+    --ink: #24122e; --ink-2: #5a4a63;
+    --mint: #3fe0b5; --mint-hi: #9ff3d9; --mint-lo: #1fae8a;
+    --sun: #ffd23f; --coral: #ff6b5b; --violet: #8b6cff; --sky: #4cc3ff;
+    --white: #fffaf7; --pink: #ffe4e1; --mint-bg: #dcf7ee; --plum: #24122e;
+  }
+  * { box-sizing: border-box; min-width: 0; }
+  body { margin: 0; background: var(--white); color: var(--ink); font: 17px/1.6 "Atkinson Hyperlegible", system-ui, sans-serif; overflow-x: clip; }
+  h1, h2, h3 { font-family: "Baloo 2", system-ui, sans-serif; font-weight: 800; line-height: 1.05; margin: 0; text-wrap: balance; }
+  h1 { font-size: clamp(44px, 7vw, 76px); letter-spacing: -0.01em; }
+  h2 { font-size: clamp(30px, 4vw, 42px); }
+  h3 { font-size: 21px; font-weight: 600; line-height: 1.2; }
+  p { margin: 0; }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  .band { padding: clamp(40px, 6vw, 80px) max(5vw, 18px); }
+  .lead { font-size: 19px; max-width: 46ch; }
+  .sub { max-width: 62ch; color: var(--ink-2); margin-top: 10px; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+  /* hero */
+  .hero { background: var(--red); color: #fff; }
+  .hero .wrap { display: grid; grid-template-columns: 1fr 1.1fr; gap: 40px; align-items: center; }
+  .hero .lead { color: #ffe2dc; margin-top: 18px; }
+  .hero .name { margin-top: 22px; display: inline-flex; gap: 10px; align-items: center; background: var(--red-2); border-radius: 999px; padding: 8px 16px 8px 10px; font-size: 15px; color: #ffd9d2; }
+  .hero .name i { width: 22px; height: 22px; border-radius: 50%; background: var(--sun); border: 2.5px solid var(--ink); display: inline-block; }
+  .stage { background: var(--mint-bg); border: 4px solid var(--ink); border-radius: 28px; padding: 18px 18px 16px; color: var(--ink); box-shadow: 8px 8px 0 var(--ink); }
+  .stage svg { max-height: 360px; }
+  .stage svg.pop { animation: pop 220ms ease-out; }
+  @keyframes pop { 0% { transform: scale(0.96); } 60% { transform: scale(1.025); } 100% { transform: scale(1); } }
+  .controls { display: grid; gap: 12px; margin-top: 10px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .row > span { font-weight: 700; font-size: 14px; width: 64px; color: var(--ink-2); }
+  .chip { font: 700 15px/1 "Atkinson Hyperlegible", sans-serif; min-height: 44px; padding: 0 14px; border-radius: 14px; border: 2.5px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; display: inline-flex; gap: 8px; align-items: center; transition: transform 120ms ease-out, background-color 120ms ease-out, box-shadow 120ms ease-out; box-shadow: 0 3px 0 var(--ink); }
+  .chip:hover { background: var(--pink); }
+  .chip:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+  .chip[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .chip:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+  .chip svg { width: 20px; height: 20px; }
+  .hint { font-size: 14px; color: var(--ink-2); }
+
+  /* panels */
+  .grid { display: grid; gap: 18px; margin-top: 28px; }
+  .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .g6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .panel { background: #fff; border: 3px solid var(--ink); border-radius: 22px; padding: 14px 16px 18px; }
+  .panel p { font-size: 15.5px; color: var(--ink-2); margin-top: 6px; }
+  .panel h3 { margin-top: 8px; }
+  .face { border-radius: 20px; padding: 10px 8px 12px; text-align: center; background: #fff; border: 3px solid var(--ink); }
+  .face b { font-family: "Baloo 2", sans-serif; font-size: 19px; display: block; margin-top: 2px; }
+  .face small { display: block; font-size: 13.5px; color: var(--ink-2); line-height: 1.35; }
+  .pink { background: var(--pink); }
+  .mintb { background: var(--mint-bg); }
+  .sticker { background: #fff; border: 3px dashed var(--ink); border-radius: 26px; padding: 14px 16px 18px; }
+  .sticker .tagline { display: inline-block; font-weight: 700; font-size: 14px; padding: 2px 10px; border-radius: 999px; border: 2px solid var(--ink); }
+  .plum { background: var(--plum); color: #fff; }
+  .plum .sub { color: #d9cde0; }
+  .organ { border-radius: 22px; padding: 12px 14px 16px; border: 3px solid #000; }
+  .organ b { font-family: "Baloo 2", sans-serif; font-size: 20px; }
+  .organ small { display: block; font-size: 14px; opacity: 0.9; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 28px; }
+  .swatches { display: grid; gap: 10px; }
+  .sw { display: grid; grid-template-columns: 44px 1fr; gap: 14px; align-items: center; }
+  .sw i { width: 44px; height: 44px; border-radius: 14px; border: 3px solid var(--ink); }
+  .sw b { display: block; }
+  .sw span { font-size: 15px; color: var(--ink-2); }
+  ul { padding-left: 1.1em; margin: 0; }
+  li { margin: 8px 0; }
+  details { border: 3px solid var(--ink); border-radius: 20px; padding: 4px 18px; background: #fff; margin-top: 14px; }
+  details[open] { padding-bottom: 14px; }
+  summary { cursor: pointer; font-family: "Baloo 2", sans-serif; font-weight: 600; font-size: 20px; min-height: 44px; display: flex; align-items: center; }
+  summary:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; border-radius: 8px; }
+  code { font-family: "Cascadia Mono", Consolas, ui-monospace, monospace; font-size: 0.86em; background: var(--mint-bg); padding: 1px 6px; border-radius: 6px; }
+  .open-q { background: var(--sun); border: 3px solid var(--ink); border-radius: 22px; padding: 18px 22px; margin-top: 28px; }
+  .open-q h3 { margin-bottom: 8px; }
+  footer { padding: 28px max(5vw, 18px) 48px; font-size: 14px; color: var(--ink-2); }
+
+  @media (max-width: 960px) {
+    .hero .wrap, .cols { grid-template-columns: 1fr; }
+    .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .g6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 600px) {
+    .g3 { grid-template-columns: 1fr; }
+    .g6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .row > span { width: 100%; }
+    .stage { box-shadow: 5px 5px 0 var(--ink); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .stage svg.pop { animation: none; }
+    .chip { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<section class="band hero">
+  <div class="wrap">
+    <div>
+      <h1>Meet the virus</h1>
+      <p class="lead">It's tiny, it's nosy, and it's inside someone. You play this chunky little capsid as it swims through blood, climbs up lung walls and swaps the spikes on its head to sneak into cells.</p>
+      <div class="name"><i aria-hidden="true"></i>Name still to be picked</div>
+    </div>
+    <div class="stage">
+      <svg id="hero" viewBox="-130 -125 260 245" role="img" aria-label="The virus, with the spikes and mood you choose below"></svg>
+      <div class="controls">
+        <div class="row" role="group" aria-label="Add a spike">
+          <span>Spikes</span>
+          <button class="chip" data-spike="knob" type="button"><svg viewBox="-12 -12 24 24" aria-hidden="true"></svg>Round</button>
+          <button class="chip" data-spike="barb" type="button"><svg viewBox="-12 -12 24 24" aria-hidden="true"></svg>Triangle</button>
+          <button class="chip" data-spike="key" type="button"><svg viewBox="-12 -12 24 24" aria-hidden="true"></svg>Square</button>
+          <button class="chip" data-spike="hook" type="button"><svg viewBox="-12 -12 24 24" aria-hidden="true"></svg>Crescent</button>
+        </div>
+        <div class="row" role="group" aria-label="Pose">
+          <span>Pose</span>
+          <button class="chip" data-mode="crawl" type="button" aria-pressed="true">Standing</button>
+          <button class="chip" data-mode="swim" type="button" aria-pressed="false">Swimming</button>
+          <button class="chip" data-mode="tuck" type="button" aria-pressed="false">Hiding</button>
+        </div>
+        <div class="row" role="group" aria-label="Mood">
+          <span>Mood</span>
+          <button class="chip" data-mood="happy" type="button" aria-pressed="true">Happy</button>
+          <button class="chip" data-mood="sneaky" type="button" aria-pressed="false">Sneaky</button>
+          <button class="chip" data-mood="scared" type="button" aria-pressed="false">Scared</button>
+          <button class="chip" data-mood="determined" type="button" aria-pressed="false">Determined</button>
+        </div>
+        <p class="hint" id="build-note" aria-live="polite">Three sockets. Each spike you add goes into the next one, and the oldest drops off.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>The faces it pulls</h2>
+    <p class="sub">The virus never talks, so its eyes do the work. Each face matches a moment you'll hit every few seconds in the game.</p>
+    <div class="grid g6" id="faces"></div>
+  </div>
+</section>
+
+<section class="band pink">
+  <div class="wrap">
+    <h2>How it gets around</h2>
+    <p class="sub">The same four legs do everything. They switch on their own when the virus touches a surface or lets go, with a quick fold you can see happen.</p>
+    <div class="grid g3">
+      <div class="panel"><svg id="swim" viewBox="-120 -95 240 190" role="img" aria-label="Swimming with legs trailing like streamers"></svg><h3>Swim</h3><p>The legs trail behind like streamers and flick together to push forward. Hitch a ride on a red blood cell to go faster.</p></div>
+      <div class="panel"><svg id="climb" viewBox="-120 -95 240 190" role="img" aria-label="Climbing up a wall"></svg><h3>Climb</h3><p>The legs grab tissue, so it walks up walls and across ceilings with its head always pointing away from the surface.</p></div>
+      <div class="panel"><svg id="jump" viewBox="-120 -95 240 190" role="img" aria-label="Crouched and ready to jump"></svg><h3>Jump</h3><p>It squats, then springs off into the fluid. The legs fold up in mid-air, and it's swimming again.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Spikes are keys</h2>
+    <p class="sub">Every cell has a lock with a shape cut into it. If your spike's tip matches, you're in. The shape is what matters, and each one gets its own colour as a bonus, so colourblind players lose nothing.</p>
+    <div class="grid g4" id="keys"></div>
+    <p class="sub" style="margin-top:16px">Which cell each shape opens is a first idea. The order of organs after the lungs isn't decided yet.</p>
+  </div>
+</section>
+
+<section class="band mintb">
+  <div class="wrap">
+    <h2>Upgrades you can see</h2>
+    <p class="sub">Every upgrade changes how the virus looks, so you can tell someone's build from across the screen. If an upgrade can't be drawn, it's just a number, and numbers aren't fun.</p>
+    <div class="grid g4">
+      <div class="panel"><svg id="u-base" viewBox="-100 -100 200 205" role="img" aria-label="Starting virus"></svg><h3>Starter</h3><p>Three empty sockets, one round spike.</p></div>
+      <div class="panel"><svg id="u-coat" viewBox="-100 -100 200 205" role="img" aria-label="Virus in a bubble coat"></svg><h3>Bubble coat</h3><p>A slippery layer that antibodies slide off. It looks quieter too.</p></div>
+      <div class="panel"><svg id="u-legs" viewBox="-100 -100 200 205" role="img" aria-label="Virus with long webbed legs"></svg><h3>Flipper legs</h3><p>Longer legs with webbing between them. Faster swimming, bigger jumps.</p></div>
+      <div class="panel"><svg id="u-sockets" viewBox="-100 -100 200 205" role="img" aria-label="Virus with five spikes"></svg><h3>Spike crown</h3><p>Five sockets, so it carries two keys at once and gets into cells faster.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band pink">
+  <div class="wrap">
+    <h2>Little moments</h2>
+    <p class="sub">Poses for the things that happen in a normal minute of play. Each should read as a silhouette before any colour goes on.</p>
+    <div class="grid g4">
+      <div class="panel"><svg id="m-squeeze" viewBox="-100 -100 200 200" role="img" aria-label="Squeezing through a gap"></svg><h3>Squeeze</h3><p>It squishes thin through a gap, then pops back with a wobble.</p></div>
+      <div class="panel"><svg id="m-stuck" viewBox="-100 -100 200 200" role="img" aria-label="Stuck in mucus"></svg><h3>Stuck in snot</h3><p>Two feet glued, the others kicking. Mash a button to pull free.</p></div>
+      <div class="panel"><svg id="m-freeze" viewBox="-100 -100 200 200" role="img" aria-label="Freezing as a big immune cell passes"></svg><h3>Hold still</h3><p>A macrophage drifts past. Spikes in, legs tucked, eyes peeking.</p></div>
+      <div class="panel"><svg id="m-swarm" viewBox="-100 -100 200 200" role="img" aria-label="Leading a swarm of mini copies"></svg><h3>The swarm</h3><p>Burst a cell and mini copies tag along behind you, ready to send.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band plum">
+  <div class="wrap">
+    <h2>Easy to spot in every organ</h2>
+    <p class="sub">Mint is the one colour no part of the body uses, and the thick dark outline keeps the virus readable even on the pale lungs.</p>
+    <div class="grid g4" id="organs"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Colours and build notes</h2>
+    <div class="cols">
+      <div class="swatches" id="swatches"></div>
+      <div>
+        <ul>
+          <li><b>Mint is the player.</b> Nothing else in the game uses it: no cell, no enemy, no UI warning.</li>
+          <li><b>Spike colours follow their shape</b> everywhere they appear: on the virus, on the cell's lock, and in menus.</li>
+          <li><b>The outline is part of the look.</b> In 3D it's an inverted-hull outline about 2% of the body's width, thicker on phones.</li>
+          <li><b>Antibodies stuck to you</b> show as little grey Y-shapes on the body. They're annoying, not scary.</li>
+        </ul>
+        <details>
+          <summary>For the Unity build</summary>
+          <ul>
+            <li><b>Body:</b> one rounded icosphere, about 600 triangles, with soft flat-shaded facets. Eyes are separate meshes so they can blink and look around.</li>
+            <li><b>Eyes:</b> a blend shape for each lid (open, half, closed, angry), with pupils moved by script toward whatever the virus is scanning.</li>
+            <li><b>Spikes:</b> prefabs on socket transforms <code>Socket_0</code> to <code>Socket_4</code>. Swapping one swaps a prefab, never a mesh.</li>
+            <li><b>Legs:</b> four chains of three bones. Feet stick to surfaces with IK when climbing, and the same bones play a flick cycle when swimming.</li>
+            <li><b>Shader:</b> a URP toon ramp (two bands plus a rim light), so it stays cheap in the browser. The swarm copies reuse it at half size with no bones.</li>
+            <li><b>Collider:</b> one sphere around the body. The legs are for show, so the virus never snags on scenery unfairly.</li>
+          </ul>
+        </details>
+        <details>
+          <summary>What's real (for the in-game encyclopedia)</summary>
+          <ul>
+            <li>Many viruses build their shell as a 20-sided shape, because it's the strongest closed shell you can make from identical parts.</li>
+            <li>The neck and legs come from bacteriophages like T4, which land on a cell on their leg fibers and inject their DNA through the tail.</li>
+            <li>Spikes as keys come from viruses like flu, whose spike proteins must fit a cell's receptor. Small changes to the spikes help them dodge antibodies.</li>
+            <li>The eyes are made up. Real viruses can't see, and the encyclopedia says so.</li>
+          </ul>
+        </details>
+      </div>
+    </div>
+    <div class="open-q">
+      <h3>Still to decide</h3>
+      <ul>
+        <li><b>Its name.</b> Short and easy to shout. The host could say it in a muffled line, like "I think I caught something."</li>
+        <li><b>Mouth or no mouth.</b> This version only gets a mouth for big feelings. Always-on would be cuter but busier.</li>
+        <li><b>Which cell each spike opens</b>, once the organ order is set.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>Concept art for Lysogenic, version 2. Every drawing on this page comes from one function, so change a number in <code>virus()</code> and the whole sheet updates.</footer>
+
+<script>
+{
+  const C = { ink: '#24122e', mint: '#3fe0b5', hi: '#9ff3d9', lo: '#1fae8a', deep: '#178c6f', white: '#ffffff', blush: '#ff8a7a', sun: '#ffd23f' };
+  const TIP = { knob: '#ffd23f', barb: '#ff6b5b', key: '#8b6cff', hook: '#4cc3ff' };
+  const r2 = (n) => Math.round(n * 100) / 100;
+  const pol = (a, r) => [r2(Math.cos(a * Math.PI / 180) * r), r2(Math.sin(a * Math.PI / 180) * r)];
+
+  function roundedPoly(points, rad) {
+    let d = '';
+    const n = points.length;
+    for (let i = 0; i < n; i++) {
+      const p = points[i], a = points[(i - 1 + n) % n], b = points[(i + 1) % n];
+      const ta = Math.hypot(a[0] - p[0], a[1] - p[1]), tb = Math.hypot(b[0] - p[0], b[1] - p[1]);
+      const p1 = [p[0] + (a[0] - p[0]) * rad / ta, p[1] + (a[1] - p[1]) * rad / ta];
+      const p2 = [p[0] + (b[0] - p[0]) * rad / tb, p[1] + (b[1] - p[1]) * rad / tb];
+      d += (i ? ' L ' : 'M ') + r2(p1[0]) + ' ' + r2(p1[1]) + ' Q ' + r2(p[0]) + ' ' + r2(p[1]) + ' ' + r2(p2[0]) + ' ' + r2(p2[1]);
+    }
+    return d + ' Z';
+  }
+
+  function tip(kind, s, sw) {
+    const st = `fill="${TIP[kind]}" stroke="${C.ink}" stroke-width="${sw}" stroke-linejoin="round"`;
+    switch (kind) {
+      case 'knob': return `<circle r="${r2(s)}" ${st}/><circle cx="${r2(-s * 0.35)}" cy="${r2(-s * 0.35)}" r="${r2(s * 0.28)}" fill="#fff" opacity="0.8"/>`;
+      case 'barb': return `<path d="${roundedPoly([[0, -s * 1.25], [s * 1.1, s * 0.75], [-s * 1.1, s * 0.75]], s * 0.25)}" ${st}/>`;
+      case 'key': return `<rect x="${r2(-s * 0.95)}" y="${r2(-s * 0.95)}" width="${r2(s * 1.9)}" height="${r2(s * 1.9)}" rx="${r2(s * 0.35)}" ${st}/>`;
+      case 'hook': return `<path d="M ${r2(-s * 1.05)} ${r2(s * 0.2)} A ${r2(s * 1.05)} ${r2(s * 1.05)} 0 1 1 ${r2(s * 1.05)} ${r2(s * 0.2)} L ${r2(s * 0.45)} ${r2(s * 0.2)} A ${r2(s * 0.45)} ${r2(s * 0.45)} 0 1 0 ${r2(-s * 0.45)} ${r2(s * 0.2)} Z" ${st}/>`;
+    }
+    return '';
+  }
+
+  function eyes(R, mood, look) {
+    const sw = Math.max(1.6, R * 0.055);
+    const ex = R * 0.3, ey = R * 0.08, rx = R * 0.2, ry = R * 0.26;
+    const [lx, ly] = look || [0, 0];
+    let s = '';
+    for (const side of [-1, 1]) {
+      const cx = side * ex;
+      if (mood === 'sleepy') {
+        s += `<path d="M ${r2(cx - rx)} ${r2(ey)} Q ${r2(cx)} ${r2(ey + ry * 0.7)} ${r2(cx + rx)} ${r2(ey)}" fill="none" stroke="${C.ink}" stroke-width="${r2(sw)}" stroke-linecap="round"/>`;
+        continue;
+      }
+      if (mood === 'dizzy') {
+        let sp = `M ${r2(cx)} ${r2(ey)}`;
+        for (let t = 0; t < 4 * Math.PI; t += 0.4) sp += ` L ${r2(cx + Math.cos(t) * rx * t / (4 * Math.PI))} ${r2(ey + Math.sin(t) * ry * t / (4 * Math.PI))}`;
+        s += `<ellipse cx="${r2(cx)}" cy="${r2(ey)}" rx="${r2(rx)}" ry="${r2(ry)}" fill="${C.white}" stroke="${C.ink}" stroke-width="${r2(sw)}"/><path d="${sp}" fill="none" stroke="${C.ink}" stroke-width="${r2(sw * 0.7)}" stroke-linecap="round"/>`;
+        continue;
+      }
+      const big = mood === 'scared' ? 1.12 : 1;
+      const pr = R * (mood === 'scared' ? 0.07 : 0.11);
+      s += `<ellipse cx="${r2(cx)}" cy="${r2(ey)}" rx="${r2(rx * big)}" ry="${r2(ry * big)}" fill="${C.white}" stroke="${C.ink}" stroke-width="${r2(sw)}"/>`;
+      const px = cx + lx * rx * 0.45, py = ey + ly * ry * 0.4 + (mood === 'sneaky' ? ry * 0.2 : 0);
+      s += `<circle cx="${r2(px)}" cy="${r2(py)}" r="${r2(pr)}" fill="${C.ink}"/><circle cx="${r2(px - pr * 0.35)}" cy="${r2(py - pr * 0.4)}" r="${r2(pr * 0.35)}" fill="#fff"/>`;
+      // lids, drawn in body colour so the eye reads as part of the body
+      if (mood === 'sneaky') s += `<path d="M ${r2(cx - rx - sw)} ${r2(ey - ry - sw)} L ${r2(cx + rx + sw)} ${r2(ey - ry - sw)} L ${r2(cx + rx + sw)} ${r2(ey - ry * 0.05)} L ${r2(cx - rx - sw)} ${r2(ey - ry * 0.05)} Z" fill="${C.mint}"/><line x1="${r2(cx - rx * 0.95)}" y1="${r2(ey - ry * 0.05)}" x2="${r2(cx + rx * 0.95)}" y2="${r2(ey - ry * 0.05)}" stroke="${C.ink}" stroke-width="${r2(sw)}" stroke-linecap="round"/>`;
+      if (mood === 'determined') {
+        const inner = -side;
+        s += `<path d="M ${r2(cx - rx - sw)} ${r2(ey - ry - sw * 2)} L ${r2(cx + rx + sw)} ${r2(ey - ry - sw * 2)} L ${r2(cx + rx + sw)} ${r2(ey - ry * (inner > 0 ? 0.1 : 0.55))} L ${r2(cx - rx - sw)} ${r2(ey - ry * (inner > 0 ? 0.55 : 0.1))} Z" fill="${C.mint}"/>` +
+          `<line x1="${r2(cx - rx * 1.05)}" y1="${r2(ey - ry * (inner > 0 ? 0.55 : 0.1))}" x2="${r2(cx + rx * 1.05)}" y2="${r2(ey - ry * (inner > 0 ? 0.1 : 0.55))}" stroke="${C.ink}" stroke-width="${r2(sw * 1.1)}" stroke-linecap="round"/>`;
+      }
+    }
+    // blush
+    if (mood !== 'scared') for (const side of [-1, 1]) s += `<ellipse cx="${r2(side * R * 0.55)}" cy="${r2(R * 0.36)}" rx="${r2(R * 0.11)}" ry="${r2(R * 0.06)}" fill="${C.blush}" opacity="0.55"/>`;
+    // mouth only for big feelings
+    const my = R * 0.43;
+    if (mood === 'happy') s += `<path d="M ${r2(-R * 0.1)} ${r2(my)} Q 0 ${r2(my + R * 0.11)} ${r2(R * 0.1)} ${r2(my)}" fill="none" stroke="${C.ink}" stroke-width="${r2(sw)}" stroke-linecap="round"/>`;
+    if (mood === 'scared') s += `<ellipse cx="0" cy="${r2(my + R * 0.02)}" rx="${r2(R * 0.06)}" ry="${r2(R * 0.08)}" fill="${C.ink}"/>`;
+    if (mood === 'determined') s += `<line x1="${r2(-R * 0.08)}" y1="${r2(my + R * 0.03)}" x2="${r2(R * 0.08)}" y2="${r2(my + R * 0.03)}" stroke="${C.ink}" stroke-width="${r2(sw)}" stroke-linecap="round"/>`;
+    if (mood === 'dizzy') s += `<path d="M ${r2(-R * 0.12)} ${r2(my + R * 0.04)} q ${r2(R * 0.06)} ${r2(-R * 0.06)} ${r2(R * 0.12)} 0 t ${r2(R * 0.12)} 0" fill="none" stroke="${C.ink}" stroke-width="${r2(sw * 0.8)}" stroke-linecap="round"/>`;
+    return s;
+  }
+
+  /** The virus. Origin = body centre, y down. */
+  function virus(o) {
+    const R = o.R || 50;
+    const sw = r2(Math.max(2, R * 0.07));
+    const mode = o.mode || 'crawl';
+    const legLen = o.longLegs ? 1.35 : 1;
+    const out = [];
+
+    // legs
+    const hipY = R * 1.28;
+    const legs = [];
+    for (const side of [-1, 1]) for (const layer of ['back', 'front']) {
+      const hx = side * (layer === 'front' ? 0.24 : 0.12) * R;
+      let knee, foot;
+      if (mode === 'crawl') {
+        knee = layer === 'front' ? [side * 0.78 * R * legLen, hipY - 0.12 * R] : [side * 0.5 * R * legLen, hipY - 0.04 * R];
+        foot = layer === 'front' ? [side * 0.98 * R * legLen, hipY + 0.62 * R * legLen] : [side * 0.66 * R * legLen, hipY + 0.55 * R * legLen];
+      } else if (mode === 'crouch') {
+        knee = layer === 'front' ? [side * 0.95 * R, hipY - 0.42 * R] : [side * 0.62 * R, hipY - 0.32 * R];
+        foot = layer === 'front' ? [side * 1.05 * R, hipY + 0.3 * R] : [side * 0.72 * R, hipY + 0.24 * R];
+      } else if (mode === 'tuck') {
+        knee = [side * (layer === 'front' ? 0.46 : 0.3) * R, hipY + 0.14 * R];
+        foot = [side * (layer === 'front' ? 0.28 : 0.14) * R, hipY + 0.3 * R];
+      } else { // swim streamers
+        const sp = layer === 'front' ? 0.3 : 0.12;
+        knee = [side * sp * R, hipY + 0.6 * R * legLen];
+        foot = [side * sp * 0.6 * R + side * 0.12 * R, hipY + 1.15 * R * legLen];
+      }
+      legs.push({ side, layer, hip: [hx, hipY], knee, foot });
+    }
+    if (o.stuck) legs.forEach(l => { if (l.side === -1 && l.layer === 'front') { l.knee = [l.knee[0] + 4, l.knee[1] - 16]; l.foot = [l.foot[0] + 18, l.foot[1] - 30]; } });
+
+    const lw = R * 0.15;
+    const drawLeg = (l) => {
+      const back = l.layer === 'back';
+      const col = back ? C.deep : C.lo;
+      let d = mode === 'swim'
+        ? `M ${r2(l.hip[0])} ${r2(l.hip[1])} C ${r2(l.hip[0] + l.side * R * 0.35)} ${r2(l.hip[1] + R * 0.3)}, ${r2(l.knee[0] - l.side * R * 0.25)} ${r2(l.knee[1] + R * 0.2)}, ${r2(l.foot[0])} ${r2(l.foot[1])}`
+        : `M ${r2(l.hip[0])} ${r2(l.hip[1])} Q ${r2(l.knee[0])} ${r2(l.knee[1] - R * 0.08)} ${r2(l.foot[0])} ${r2(l.foot[1])}`;
+      let s = '';
+      if (o.web && !back) {
+        const b = legs.find(x => x.side === l.side && x.layer === 'back');
+        s += `<path d="M ${r2(l.hip[0])} ${r2(l.hip[1])} Q ${r2(l.knee[0])} ${r2(l.knee[1])} ${r2(l.foot[0])} ${r2(l.foot[1])} L ${r2(b.foot[0])} ${r2(b.foot[1])} Q ${r2(b.knee[0])} ${r2(b.knee[1])} ${r2(b.hip[0])} ${r2(b.hip[1])} Z" fill="${C.hi}" stroke="${C.ink}" stroke-width="${r2(sw * 0.7)}" stroke-linejoin="round" opacity="0.9"/>`;
+      }
+      s += `<path d="${d}" fill="none" stroke="${C.ink}" stroke-width="${r2(lw * (back ? 0.85 : 1) + sw * 2)}" stroke-linecap="round"/>`;
+      s += `<path d="${d}" fill="none" stroke="${col}" stroke-width="${r2(lw * (back ? 0.85 : 1))}" stroke-linecap="round"/>`;
+      if (mode === 'swim') {
+        s += `<circle cx="${r2(l.foot[0])}" cy="${r2(l.foot[1])}" r="${r2(R * 0.09)}" fill="${C.sun}" stroke="${C.ink}" stroke-width="${r2(sw * 0.8)}"/>`;
+      } else {
+        const fr = back ? 0.85 : 1;
+        s += `<ellipse cx="${r2(l.foot[0] + l.side * R * 0.04)}" cy="${r2(l.foot[1])}" rx="${r2(R * 0.16 * fr)}" ry="${r2(R * 0.1 * fr)}" fill="${C.sun}" stroke="${C.ink}" stroke-width="${r2(sw * 0.85)}"/>`;
+      }
+      return s;
+    };
+    legs.filter(l => l.layer === 'back').forEach(l => out.push(drawLeg(l)));
+
+    // neck: striped spring + plate
+    const nw = R * 0.36;
+    out.push(`<rect x="${r2(-nw / 2)}" y="${r2(R * 0.78)}" width="${r2(nw)}" height="${r2(R * 0.44)}" rx="${r2(R * 0.08)}" fill="${C.lo}" stroke="${C.ink}" stroke-width="${sw}"/>`);
+    for (let i = 1; i <= 2; i++) out.push(`<line x1="${r2(-nw / 2 + sw / 2)}" y1="${r2(R * 0.78 + i * R * 0.15)}" x2="${r2(nw / 2 - sw / 2)}" y2="${r2(R * 0.78 + i * R * 0.15)}" stroke="${C.ink}" stroke-width="${r2(sw * 0.7)}"/>`);
+    out.push(`<rect x="${r2(-R * 0.36)}" y="${r2(R * 1.18)}" width="${r2(R * 0.72)}" height="${r2(R * 0.18)}" rx="${r2(R * 0.09)}" fill="${C.sun}" stroke="${C.ink}" stroke-width="${sw}"/>`);
+
+    // spikes (behind body)
+    const sockets = o.sockets === 5 ? [-90, -138, -42, -178, -2] : [-90, -138, -42];
+    const spikes = o.spikes || ['knob'];
+    const sp = [];
+    sockets.forEach((ang, i) => {
+      const k = spikes[i];
+      const base = pol(ang, R * 0.82);
+      if (!k) {
+        sp.push(`<circle cx="${base[0]}" cy="${base[1]}" r="${r2(R * 0.09)}" fill="${C.lo}" stroke="${C.ink}" stroke-width="${r2(sw * 0.8)}"/>`);
+        return;
+      }
+      const len = o.retract ? 1.02 : 1.42;
+      const t = pol(ang, R * len);
+      sp.push(`<line x1="${base[0]}" y1="${base[1]}" x2="${t[0]}" y2="${t[1]}" stroke="${C.ink}" stroke-width="${r2(R * 0.1 + sw * 2)}" stroke-linecap="round"/>`);
+      sp.push(`<line x1="${base[0]}" y1="${base[1]}" x2="${t[0]}" y2="${t[1]}" stroke="${C.lo}" stroke-width="${r2(R * 0.1)}" stroke-linecap="round"/>`);
+      sp.push(`<g transform="translate(${t[0]} ${t[1]}) rotate(${ang + 90})">${tip(k, R * 0.17, sw)}</g>`);
+    });
+    out.push(sp.join(''));
+
+    // body: soft gem
+    const sy = 0.9;
+    const hex = [-90, -30, 30, 90, 150, 210].map(a => { const p = pol(a, R); return [p[0], r2(p[1] * sy)]; });
+    const bodyD = roundedPoly(hex, R * 0.3);
+    out.push(`<path d="${bodyD}" fill="${C.mint}" stroke="${C.ink}" stroke-width="${r2(sw * 1.15)}" stroke-linejoin="round"/>`);
+    // facets: light top, shaded bottom-right
+    const c = [0, -R * 0.06];
+    out.push(`<clipPath id="cb${o.uid}"><path d="${bodyD}"/></clipPath>`);
+    out.push(`<g clip-path="url(#cb${o.uid})">` +
+      `<path d="M ${r2(hex[5][0])} ${r2(hex[5][1])} L ${r2(hex[0][0])} ${r2(hex[0][1] - R)} L ${r2(hex[1][0])} ${r2(hex[1][1])} L ${r2(c[0] + R * 0.25)} ${r2(c[1] - R * 0.2)} L ${r2(c[0] - R * 0.25)} ${r2(c[1] - R * 0.2)} Z" fill="${C.hi}" opacity="0.75"/>` +
+      `<path d="M ${r2(hex[1][0] + R)} ${r2(hex[1][1])} L ${r2(hex[2][0])} ${r2(hex[2][1])} L ${r2(hex[3][0])} ${r2(hex[3][1] + R)} L ${r2(R * 0.1)} ${r2(R * 0.55)} Z" fill="${C.lo}" opacity="0.55"/>` +
+      `</g>`);
+    out.push(`<path d="${bodyD}" fill="none" stroke="${C.ink}" stroke-width="${r2(sw * 1.15)}" stroke-linejoin="round"/>`);
+    out.push(`<ellipse cx="${r2(-R * 0.45)}" cy="${r2(-R * 0.5)}" rx="${r2(R * 0.13)}" ry="${r2(R * 0.07)}" transform="rotate(-35 ${r2(-R * 0.45)} ${r2(-R * 0.5)})" fill="#fff" opacity="0.9"/>`);
+    out.push(eyes(R, o.mood || 'happy', o.look));
+
+    if (o.coat) out.push(`<circle r="${r2(R * 1.18)}" cy="${r2(R * 0.05)}" fill="#bff6ff" fill-opacity="0.28" stroke="${C.ink}" stroke-width="${sw}"/><path d="M ${r2(-R * 0.85)} ${r2(-R * 0.45)} A ${r2(R * 1.05)} ${r2(R * 1.05)} 0 0 1 ${r2(-R * 0.25)} ${r2(-R * 0.98)}" fill="none" stroke="#fff" stroke-width="${r2(sw * 1.3)}" stroke-linecap="round"/>`);
+    if (o.antibodies) [[-0.6, -0.35, 25], [0.62, 0.1, -40]].forEach(([x, y, r]) => out.push(`<g transform="translate(${r2(x * R)} ${r2(y * R)}) rotate(${r})" stroke="${C.ink}" stroke-width="${r2(sw * 1.4)}" stroke-linecap="round" fill="none"><path d="M0 7 L0 0 L-5 -6 M0 0 L5 -6"/></g><g transform="translate(${r2(x * R)} ${r2(y * R)}) rotate(${r})" stroke="#c9c3cf" stroke-width="${r2(sw * 0.6)}" stroke-linecap="round" fill="none"><path d="M0 7 L0 0 L-5 -6 M0 0 L5 -6"/></g>`));
+
+    legs.filter(l => l.layer === 'front').forEach(l => out.push(drawLeg(l)));
+
+    return `<g transform="translate(${o.x || 0} ${o.y || 0}) rotate(${o.rot || 0}) scale(${o.sx || 1} ${o.sy || 1})" opacity="${o.opacity ?? 1}">${out.join('')}</g>`;
+  }
+
+  let uid = 0;
+  const V = (o) => virus({ ...o, uid: ++uid });
+  const set = (id, html) => { document.getElementById(id).innerHTML = html; };
+  const floor = (y, x1 = -200, x2 = 200, col = '#24122e') => `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${col}" stroke-width="3" stroke-linecap="round"/>`;
+  const shadow = (x, y, rx) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${r2(rx * 0.12)}" fill="#24122e" opacity="0.14"/>`;
+  const footY = (R, mode = 'crawl', legLen = 1) => mode === 'crawl' ? R * 1.28 + 0.62 * R * legLen + R * 0.1 : mode === 'crouch' ? R * 1.28 + 0.3 * R + R * 0.1 : R * 1.28 + 0.3 * R + R * 0.05;
+
+  // ---------- hero toy ----------
+  const state = { spikes: ['knob', 'barb', null], mode: 'crawl', mood: 'happy' };
+  const heroSvg = document.getElementById('hero');
+  function drawHero(pop) {
+    const R = 52;
+    const y = state.mode === 'swim' ? -30 : state.mode === 'tuck' ? 0 : -12;
+    const fy = y + footY(R, state.mode === 'swim' ? 'crawl' : state.mode);
+    const ground = state.mode === 'swim'
+      ? [-60, -20, 25].map((yy, i) => `<path d="M ${-118 + i * 8} ${yy + 40} q 10 -6 20 0 t 20 0" fill="none" stroke="#1fae8a" stroke-width="3" stroke-linecap="round" opacity="0.6"/>`).join('')
+      : shadow(0, r2(fy), 92);
+    heroSvg.innerHTML = ground + V({ R, y, mode: state.mode, spikes: state.spikes, mood: state.mood, retract: state.mode === 'tuck', rot: state.mode === 'swim' ? -10 : 0 });
+    if (pop && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      heroSvg.classList.remove('pop'); void heroSvg.getBoundingClientRect(); heroSvg.classList.add('pop');
+    }
+  }
+  document.querySelectorAll('[data-spike] svg').forEach(s => { s.innerHTML = tip(s.parentElement.dataset.spike, 8, 2); });
+  const note = document.getElementById('build-note');
+  const names = { knob: 'Round', barb: 'Triangle', key: 'Square', hook: 'Crescent' };
+  document.querySelectorAll('[data-spike]').forEach(b => b.addEventListener('click', () => {
+    state.spikes = [b.dataset.spike, ...state.spikes].slice(0, 3);
+    note.textContent = 'Build: ' + state.spikes.filter(Boolean).map(k => names[k]).join(', ') + '.';
+    drawHero(true);
+  }));
+  for (const key of ['mode', 'mood']) {
+    const btns = document.querySelectorAll(`[data-${key}]`);
+    btns.forEach(b => b.addEventListener('click', () => {
+      state[key] = b.dataset[key];
+      btns.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      drawHero(true);
+    }));
+  }
+  drawHero(false);
+
+  // ---------- faces ----------
+  const faces = [
+    ['happy', 'Happy', 'Safe inside a cell'],
+    ['sneaky', 'Sneaky', 'Creeping past a patrol'],
+    ['scared', 'Scared', 'Spotted'],
+    ['determined', 'Determined', 'Lining up a spike'],
+    ['sleepy', 'Asleep', 'Hiding in a cell for good'],
+    ['dizzy', 'Dizzy', 'Hit by a cough'],
+  ];
+  document.getElementById('faces').innerHTML = faces.map(([m, t, d], i) => `<div class="face"><svg id="face-${i}" viewBox="-72 -96 144 182" role="img" aria-label="${t} face"></svg><b>${t}</b><small>${d}</small></div>`).join('');
+  faces.forEach(([m], i) => set(`face-${i}`, V({ R: 50, mode: 'tuck', mood: m, spikes: ['knob'], look: m === 'sneaky' ? [-1, 0] : m === 'determined' ? [0.6, 0] : [0, 0] })));
+
+  // ---------- movement ----------
+  set('swim', [[-110, -50], [-100, 10], [-112, 60]].map(([x, y]) => `<path d="M ${x} ${y} q 12 -7 24 0 t 24 0" fill="none" stroke="#ff6b5b" stroke-width="3" stroke-linecap="round" opacity="0.7"/>`).join('') +
+    V({ R: 34, x: 20, y: -10, rot: 60, mode: 'swim', spikes: ['knob'], mood: 'determined', look: [0.8, -0.3] }));
+  set('climb', `<rect x="-120" y="-95" width="30" height="190" fill="#f4b9c0" stroke="#24122e" stroke-width="3"/>` +
+    V({ R: 34, x: -90 + footY(34) + 2, y: 0, rot: 90, spikes: ['knob'], mood: 'happy', look: [0.6, 0] }));
+  set('jump', floor(84, -110, 110) + shadow(0, 84, 70) +
+    V({ R: 34, x: 0, y: 84 - footY(34, 'crouch') - 2, mode: 'crouch', sx: 1.06, sy: 0.92, spikes: ['knob'], mood: 'determined', look: [0, -1] }));
+
+  // ---------- keys ----------
+  const keys = [
+    ['knob', 'Round', 'Airway cells', 'The starting shape. The first level is full of these.'],
+    ['barb', 'Triangle', 'Deep lung cells', 'Earned in the lungs. Opens the air sacs.'],
+    ['key', 'Square', 'Heart cells', 'Tough locks. Two viruses have to dock at once.'],
+    ['hook', 'Crescent', 'Gut cells', 'Hooks onto the slippery gut lining.'],
+  ];
+  document.getElementById('keys').innerHTML = keys.map(([k, n, cell, d]) => `
+    <div class="sticker"><svg id="key-${k}" viewBox="-80 -70 160 140" role="img" aria-label="${n} spike above a cell with a ${n.toLowerCase()} lock"></svg>
+      <span class="tagline" style="background:${TIP[k]}">${n}</span><h3>${cell}</h3><p style="color:var(--ink-2);font-size:15.5px;margin-top:6px">${d}</p></div>`).join('');
+  keys.forEach(([k]) => {
+    const s = 17;
+    // cell surface with a lock cut in the shape of the spike
+    let lock;
+    if (k === 'knob') lock = `<circle cx="0" cy="22" r="${s + 3}" fill="#fff" stroke="#24122e" stroke-width="3"/>`;
+    if (k === 'barb') lock = `<path d="${roundedPoly([[-s * 1.25, 18], [s * 1.25, 18], [0, 18 + s * 1.9]], 5)}" fill="#fff" stroke="#24122e" stroke-width="3"/>`;
+    if (k === 'key') lock = `<rect x="${-s - 3}" y="16" width="${2 * s + 6}" height="${2 * s + 6}" rx="6" fill="#fff" stroke="#24122e" stroke-width="3"/>`;
+    if (k === 'hook') lock = `<path d="M ${-s - 3} 20 A ${s + 3} ${s + 3} 0 0 0 ${s + 3} 20 Z" fill="#fff" stroke="#24122e" stroke-width="3"/>`;
+    set(`key-${k}`,
+      `<path d="M -80 22 Q -40 12 0 22 T 80 22 L 80 70 L -80 70 Z" fill="#f4b9c0" stroke="#24122e" stroke-width="3"/>` + lock +
+      `<g transform="translate(0 -46)"><line x1="0" y1="-24" x2="0" y2="16" stroke="#24122e" stroke-width="10" stroke-linecap="round"/><line x1="0" y1="-24" x2="0" y2="16" stroke="#1fae8a" stroke-width="5" stroke-linecap="round"/>` +
+      `<g transform="translate(0 26) rotate(180)">${tip(k, s, 3)}</g></g>` +
+      `<path d="M 0 -6 L 0 6" stroke="${TIP[k]}" stroke-width="3" stroke-dasharray="2 4" stroke-linecap="round"/>`);
+  });
+
+  // ---------- upgrades ----------
+  const up = (id, o) => set(id, shadow(0, r2(-22 + footY(36, 'crawl', o.longLegs ? 1.35 : 1)), 70) + V({ R: 36, y: -22, spikes: ['knob'], ...o }));
+  up('u-base', { mood: 'happy' });
+  up('u-coat', { coat: true, mood: 'sneaky', look: [0.8, 0] });
+  up('u-legs', { longLegs: true, web: true, mood: 'determined' });
+  up('u-sockets', { sockets: 5, spikes: ['knob', 'barb', 'key', 'hook', 'knob'], mood: 'happy' });
+
+  // ---------- little moments ----------
+  set('m-squeeze', `<rect x="-100" y="-100" width="70" height="200" rx="10" fill="#f4b9c0" stroke="#24122e" stroke-width="3"/><rect x="30" y="-100" width="70" height="200" rx="10" fill="#f4b9c0" stroke="#24122e" stroke-width="3"/>` +
+    V({ R: 32, y: -20, sx: 0.66, sy: 1.18, mode: 'tuck', spikes: ['knob'], mood: 'determined' }));
+  set('m-stuck', floor(78, -100, 100) +
+    `<path d="M -90 78 C -86 52, -46 44, -30 62 C -22 70, -12 66, -4 78 Z" fill="#c8e66b" stroke="#24122e" stroke-width="3"/><circle cx="-60" cy="60" r="4" fill="#fff" opacity="0.8"/>` +
+    V({ R: 30, x: 4, y: 78 - footY(30) + 2, rot: -10, spikes: ['knob'], mood: 'dizzy', stuck: true }));
+  set('m-freeze', floor(80, -100, 100) +
+    `<path d="M 100 -100 C 30 -96, 6 -40, 30 -2 C 46 22, 80 26, 100 20 Z" fill="#f2d4a8" stroke="#24122e" stroke-width="3"/><circle cx="66" cy="-46" r="12" fill="#e7b97c" stroke="#24122e" stroke-width="3"/>` +
+    V({ R: 30, x: -36, y: 80 - footY(30, 'tuck') - 1, mode: 'tuck', retract: true, spikes: ['knob'], mood: 'sneaky', look: [1, -0.4] }));
+  set('m-swarm', floor(80, -100, 100) +
+    [[-70, -60, 0.8], [-38, -36, 0.9], [-74, -8, 0.85]].map(([x, y, op]) => V({ R: 13, x, y, rot: 65, mode: 'swim', spikes: ['knob'], mood: 'happy', opacity: op })).join('') +
+    V({ R: 30, x: 34, y: 80 - footY(30) - 1, spikes: ['knob', 'barb'], mood: 'happy', look: [-0.8, 0] }));
+
+  // ---------- organs ----------
+  const organs = [
+    ['Bloodstream', '#8c1d2c', '#fff', 'Deep red and fast', `<circle cx="-72" cy="34" r="20" fill="#c43b45" stroke="#000" stroke-width="2.5"/><circle cx="70" cy="-50" r="16" fill="#c43b45" stroke="#000" stroke-width="2.5"/>`, true],
+    ['Lungs', '#f4b9c0', '#24122e', 'Pale pink with cold air', `<circle cx="55" cy="-38" r="28" fill="#bfe3ff" opacity="0.8"/>`, false],
+    ['Stomach', '#4a2b45', '#fff', 'Mauve with acid green', `<path d="M -100 52 C -50 40, 0 62, 40 48 S 90 42, 100 50 L 100 80 L -100 80 Z" fill="#9bd43a"/>`, false],
+    ['Brain', '#5b5470', '#fff', 'Violet-grey with signals', `<path d="M -100 -40 C -40 -10, 20 -70, 100 -30" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>`, false],
+  ];
+  document.getElementById('organs').innerHTML = organs.map(([n, bg, fg, d], i) => `<div class="organ" style="background:${bg};color:${fg}"><svg id="org-${i}" viewBox="-100 -80 200 160" role="img" aria-label="The virus on the ${n.toLowerCase()} colours"></svg><b>${n}</b><small>${d}</small></div>`).join('');
+  organs.forEach(([, , , , deco, ab], i) => set(`org-${i}`, deco + V({ R: 30, y: -20, spikes: ['knob', 'barb'], mood: ab ? 'scared' : 'happy', antibodies: ab })));
+
+  // ---------- swatches ----------
+  const sw = [
+    ['#3fe0b5', 'Mint body', 'The player colour. Nothing else uses it.'],
+    ['#24122e', 'Plum outline', 'Thick outline that keeps it readable on any organ.'],
+    ['#ffd23f', 'Sunny', 'Feet, neck plate and the round spike.'],
+    ['#ff6b5b', 'Coral', 'Triangle spike.'],
+    ['#8b6cff', 'Violet', 'Square spike.'],
+    ['#4cc3ff', 'Sky', 'Crescent spike.'],
+  ];
+  document.getElementById('swatches').innerHTML = sw.map(([c, n, d]) => `<div class="sw"><i style="background:${c}"></i><div><b>${n}</b><span>${d}</span></div></div>`).join('');
+}
+</script>
+</body>
+</html>

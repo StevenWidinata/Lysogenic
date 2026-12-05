@@ -19,10 +19,10 @@ Design reference: [GDD.md](GDD.md)
 - **Delivers:** `docs/GDD.md`, this roadmap and the README.
 - **Done when:** the game can be explained in one sentence and every feature maps to a pillar.
 
-### Phase 2: Unity setup
+### Phase 2: Unity setup (done)
 - **Goal:** a clean project that builds for the browser.
 - **Delivers:**
-  - Unity 6 LTS project with the URP template, Force Text serialization and Git LFS active
+  - Unity 6.6 (6000.6.12f1) project with the URP template, Force Text serialization and Git LFS active
   - Folder layout under `Assets/_Project/` (Scripts, Prefabs, Scenes, Art, Audio, Data, Settings)
   - Input System package, with an action map for movement, camera, scan, dock, burst and swarm
   - Assembly definitions so code compiles fast as the project grows

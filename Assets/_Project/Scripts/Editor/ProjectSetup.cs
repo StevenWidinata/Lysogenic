@@ -1,0 +1,163 @@
+using System.IO;
+using Lysogenic.Core;
+using UnityEditor;
+using UnityEditor.Build.Reporting;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+
+namespace Lysogenic.EditorTools
+{
+    /// <summary>
+    /// One-time project setup (Phase 2) and the WebGL build used to check every phase.
+    /// Menu: Lysogenic > ...  Command line: -executeMethod Lysogenic.EditorTools.ProjectSetup.RunFromCommandLine
+    /// </summary>
+    public static class ProjectSetup
+    {
+        private const string Root = "Assets/_Project";
+        private const string ScenesDir = Root + "/Scenes";
+        private const string BootScene = ScenesDir + "/Boot.unity";
+        private const string SandboxScene = ScenesDir + "/Sandbox.unity";
+        private const string InputAsset = Root + "/Settings/Input/LysogenicInput.inputactions";
+        private const string WebGLBuildDir = "Builds/WebGL";
+
+        private static readonly string[] Folders =
+        {
+            "Scripts", "Prefabs", "Scenes", "Art", "Audio", "Data", "Settings"
+        };
+
+        [MenuItem("Lysogenic/Run Project Setup")]
+        public static void Run()
+        {
+            CreateFolders();
+            MoveTemplateAssets();
+            ApplyEditorSettings();
+            ApplyInputSettings();
+            CreateScenes();
+            ApplyPlayerSettings();
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Lysogenic] Project setup finished.");
+        }
+
+        [MenuItem("Lysogenic/Build WebGL")]
+        public static void BuildWebGL()
+        {
+            var options = new BuildPlayerOptions
+            {
+                scenes = new[] { BootScene, SandboxScene },
+                locationPathName = WebGLBuildDir,
+                target = BuildTarget.WebGL,
+                options = BuildOptions.None
+            };
+            BuildReport report = BuildPipeline.BuildPlayer(options);
+            BuildSummary s = report.summary;
+            Debug.Log($"[Lysogenic] WebGL build {s.result}: {s.totalSize / (1024f * 1024f):0.0} MB, {s.totalErrors} errors, {s.totalTime.TotalSeconds:0}s");
+            if (Application.isBatchMode && s.result != BuildResult.Succeeded)
+                EditorApplication.Exit(1);
+        }
+
+        public static void RunFromCommandLine()
+        {
+            Run();
+            BuildWebGL();
+        }
+
+        private static void CreateFolders()
+        {
+            if (!AssetDatabase.IsValidFolder(Root))
+                AssetDatabase.CreateFolder("Assets", "_Project");
+            foreach (string f in Folders)
+                if (!AssetDatabase.IsValidFolder($"{Root}/{f}"))
+                    AssetDatabase.CreateFolder(Root, f);
+        }
+
+        // The URP template ships its render settings in Assets/Settings and a sample scene.
+        // Moving with AssetDatabase keeps GUIDs, so the graphics settings keep pointing at them.
+        private static void MoveTemplateAssets()
+        {
+            if (AssetDatabase.IsValidFolder("Assets/Settings") && !AssetDatabase.IsValidFolder(Root + "/Settings/Rendering"))
+            {
+                string err = AssetDatabase.MoveAsset("Assets/Settings", Root + "/Settings/Rendering");
+                if (!string.IsNullOrEmpty(err)) Debug.LogError("[Lysogenic] Move render settings: " + err);
+            }
+            if (AssetDatabase.IsValidFolder("Assets/Scenes"))
+                AssetDatabase.DeleteAsset("Assets/Scenes");
+            if (File.Exists("Assets/InputSystem_Actions.inputactions"))
+                AssetDatabase.DeleteAsset("Assets/InputSystem_Actions.inputactions");
+        }
+
+        private static void ApplyEditorSettings()
+        {
+            EditorSettings.serializationMode = SerializationMode.ForceText;
+            VersionControlSettings.mode = "Visible Meta Files";
+            EditorSettings.enterPlayModeOptionsEnabled = true;
+            EditorSettings.enterPlayModeOptions = EnterPlayModeOptions.DisableDomainReload;
+        }
+
+        private static void ApplyInputSettings()
+        {
+            AssetDatabase.ImportAsset(InputAsset, ImportAssetOptions.ForceUpdate);
+            var actions = AssetDatabase.LoadAssetAtPath<InputActionAsset>(InputAsset);
+            if (actions == null)
+            {
+                Debug.LogError("[Lysogenic] Input actions not found at " + InputAsset);
+                return;
+            }
+            InputSystem.actions = actions;
+        }
+
+        private static void CreateScenes()
+        {
+            // Boot: empty except the loader.
+            Scene boot = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            new GameObject("Boot").AddComponent<Boot>();
+            EditorSceneManager.SaveScene(boot, BootScene);
+
+            // Sandbox: grey-box test space for the prototype phases.
+            Scene sandbox = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
+            Camera cam = Camera.main;
+            if (cam != null)
+            {
+                cam.transform.SetPositionAndRotation(new Vector3(0f, 3f, -8f), Quaternion.Euler(15f, 0f, 0f));
+                cam.clearFlags = CameraClearFlags.SolidColor;
+                cam.backgroundColor = new Color(0.16f, 0.07f, 0.07f); // deep body red, a nod to the backlit art rule
+            }
+            var floor = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            floor.name = "Floor";
+            floor.transform.localScale = new Vector3(4f, 1f, 4f);
+            var virus = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            virus.name = "Virus (placeholder)";
+            virus.transform.position = new Vector3(0f, 0.5f, 0f);
+            var cell = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            cell.name = "Cell (placeholder)";
+            cell.transform.position = new Vector3(3f, 1.5f, 4f);
+            cell.transform.localScale = Vector3.one * 3f;
+            EditorSceneManager.SaveScene(sandbox, SandboxScene);
+
+            EditorBuildSettings.scenes = new[]
+            {
+                new EditorBuildSettingsScene(BootScene, true),
+                new EditorBuildSettingsScene(SandboxScene, true)
+            };
+            EditorSceneManager.OpenScene(SandboxScene);
+        }
+
+        private static void ApplyPlayerSettings()
+        {
+            PlayerSettings.companyName = "Lysogenic";
+            PlayerSettings.productName = "Lysogenic";
+
+            // Gzip with a JS fallback runs on any static host (local server, itch.io) without special headers.
+            PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
+            PlayerSettings.WebGL.decompressionFallback = true;
+            PlayerSettings.WebGL.dataCaching = true;
+            PlayerSettings.WebGL.exceptionSupport = WebGLExceptionSupport.ExplicitlyThrownExceptionsOnly;
+            PlayerSettings.WebGL.memoryGrowthMode = WebGLMemoryGrowthMode.Geometric;
+            PlayerSettings.WebGL.initialMemorySize = 128;
+            PlayerSettings.WebGL.maximumMemorySize = 2048;
+            PlayerSettings.WebGL.template = "PROJECT:Lysogenic";
+            PlayerSettings.runInBackground = false;
+        }
+    }
+}

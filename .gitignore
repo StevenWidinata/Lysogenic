@@ -58,3 +58,6 @@ Thumbs.db
 
 # Local tool settings
 .claude/settings.local.json
+
+# Burst/WebGL build leftovers written next to the project
+/Data/Plugins/lib_burst_generated*

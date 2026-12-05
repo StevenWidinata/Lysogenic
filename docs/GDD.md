@@ -7,7 +7,7 @@ Build plan: [ROADMAP.md](ROADMAP.md)
 
 **A stealth exploration game where you play a virus. You slip into cells, choose whether to hide inside them or burst them open, and spread through a living body before its immune system learns your shape.**
 
-- **Engine:** Unity 6 LTS, Universal Render Pipeline
+- **Engine:** Unity 6.6 (6000.6.12f1), Universal Render Pipeline
 - **Platforms:** browser first, then Windows/Mac, then Android/iOS
 - **Players:** single-player. Input and camera code don't assume one player, so co-op can be added later.
 - **Audience:** general gamers. The biology is real, but it's there to make the game interesting, not to quiz anyone.
