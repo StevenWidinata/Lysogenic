@@ -1,6 +1,7 @@
 using Lysogenic.Body;
 using Lysogenic.Cameras;
 using Lysogenic.Dev;
+using Lysogenic.Immune;
 using Lysogenic.Infection;
 using Lysogenic.Movement;
 using Lysogenic.World;
@@ -20,6 +21,7 @@ namespace Lysogenic.EditorTools
     /// surging on every beat.
     /// Phase 6: an infection room with host cells to scan, dock with and infect.
     /// Phase 7: hide or burst, the swarm, and two basal cells that need three virions at once.
+    /// Phase 8: a macrophage and two patrolling neutrophils in the infection room, the zone alert, and a reinforcement.
     /// The player starts in the infection room; F2/F3/F4/F6 jump between the four areas.
     /// Rebuild any time from Lysogenic > Rebuild Sandbox.
     /// </summary>
@@ -85,6 +87,13 @@ namespace Lysogenic.EditorTools
                 Burst = GetMaterial("Greybox_CellBurst", new Color(0.36f, 0.27f, 0.3f), 0.2f),
             };
             MakeTransparent(cellMats.Shield);
+            var immuneMats = new ImmuneMaterials
+            {
+                Body = GetMaterial("Greybox_ImmuneBody", Color.white, 0.55f),
+                Nucleus = GetMaterial("Greybox_ImmuneNucleus", new Color(0.42f, 0.36f, 0.55f), 0.3f),
+                Cone = GetMaterial("Greybox_SightCone", new Color(1f, 1f, 0.9f, 0.06f), 0f, "Universal Render Pipeline/Unlit"),
+            };
+            MakeTransparent(immuneMats.Cone);
             SwimSettings swim = GetAsset<SwimSettings>("SwimSettings");
             CrawlSettings crawl = GetAsset<CrawlSettings>("CrawlSettings");
 
@@ -134,7 +143,7 @@ namespace Lysogenic.EditorTools
             var vesselSpawn = new GameObject("Spawn: Vessel").transform;
             vesselSpawn.SetPositionAndRotation(vesselStart.Position, Quaternion.LookRotation(vesselStart.Tangent));
             Transform courseSpawn = BuildCrawlCourse(floorMat, wallMat, ceilingMat, markerMat, markerOnMat);
-            Transform infectionSpawn = BuildInfectionRoom(floorMat, wallMat, ceilingMat, cellMats);
+            Transform infectionSpawn = BuildInfectionRoom(floorMat, wallMat, ceilingMat, cellMats, immuneMats);
             Transform breathingSpawn = BuildBreathingRoom(floorMat, wallMat, ceilingMat, darkMat, sacMat, valveMat, jetMat, markerMat, markerOnMat);
 
             // The body's clock, a placeholder heartbeat you can hear, and the F5 panel to play with both.
@@ -159,6 +168,7 @@ namespace Lysogenic.EditorTools
             scanner.Configure(camGo.transform);
             var swarm = player.AddComponent<SwarmController>();
             swarm.Configure(camGo.transform, cellMats.Infected, darkMat);
+            var target = player.AddComponent<ImmuneTarget>();
 
             var visual = new GameObject("Visual");
             visual.transform.SetParent(player.transform, false);
@@ -215,6 +225,7 @@ namespace Lysogenic.EditorTools
             dev.AddComponent<DevOverlay>().Configure(controller, crawler, vesselSpawn, courseSpawn, breathingSpawn, infectionSpawn, docker);
             dev.AddComponent<RhythmPanel>();
             dev.AddComponent<InfectionHud>().Configure(scanner, docker, swarm);
+            dev.AddComponent<ImmuneHud>().Configure(cam, target);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             Debug.Log($"[Lysogenic] Sandbox rebuilt: vessel {tube.Path.Length:0} m long.");
@@ -389,7 +400,7 @@ namespace Lysogenic.EditorTools
         /// walls; some float and turn, so you swim round to their receptor. Neighbours are close enough that the
         /// interferon alarm shapes the order you take them in.
         /// </summary>
-        private static Transform BuildInfectionRoom(Material floor, Material wall, Material ceiling, CellMaterials mats)
+        private static Transform BuildInfectionRoom(Material floor, Material wall, Material ceiling, CellMaterials mats, ImmuneMaterials immune)
         {
             EnsureFolder(DataDir, "Cells");
             CellType lining = CellTypeAsset("LiningCell", "Lining cell", ReceptorShape.Wedge, 18f, 1.2f, 10f, 11f, 1.1f, 7f,
@@ -418,11 +429,12 @@ namespace Lysogenic.EditorTools
             var root = new GameObject("Infection Room");
             root.transform.position = Infection;
             root.AddComponent<CrawlSurface>();
+            Transform r = root.transform;
+            var spawn = new GameObject("Spawn: Infection Room").transform;
+            spawn.SetPositionAndRotation(Infection + new Vector3(0f, 0.6f, -14f), Quaternion.identity);
             var zone = root.AddComponent<Zone>();
             // The box is centred on the floor, so it reaches 20 m down and up: the whole 18 m high room is inside.
-            zone.Configure("Infection room", new Vector3(36f, 40f, 36f));
-
-            Transform r = root.transform;
+            zone.Configure("Infection room", new Vector3(36f, 40f, 36f), spawn);
 
             // Shell: inside faces at x and z +-18, y 0 and 18.
             Block("Floor", r, new Vector3(0f, -0.5f, 0f), new Vector3(38f, 1f, 38f), floor);
@@ -455,9 +467,101 @@ namespace Lysogenic.EditorTools
             foreach (var c in layout)
                 HostCellObject(c.name, cells, c.pos, c.normal, c.type, c.type.receptor == ReceptorShape.Block ? block : wedge, mats, c.spin, c.bob);
 
-            var spawn = new GameObject("Spawn: Infection Room").transform;
-            spawn.SetPositionAndRotation(Infection + new Vector3(0f, 0.6f, -14f), Quaternion.identity);
+            BuildImmuneCells(r, immune);
             return spawn;
+        }
+
+        private struct ImmuneMaterials
+        {
+            public Material Body, Nucleus, Cone;
+        }
+
+        /// <summary>One macrophage in the middle, two neutrophils on patrol loops, and one more that comes when the room is Alarmed.</summary>
+        private static void BuildImmuneCells(Transform room, ImmuneMaterials mats)
+        {
+            var group = new GameObject("Immune Cells").transform;
+            group.SetParent(room, false);
+
+            var macroEntry = new EncyclopediaEntry
+            {
+                id = "macrophage", title = "Macrophage",
+                whatItIs = "A big white blood cell. Its name means \"big eater\".",
+                whatItDoes = "It wanders through tissue and swallows germs, dead cells and anything else that shouldn't be there.",
+                whatItMeansForYou = "It's slower than you, but it swallows whatever it touches. It loves copies: send a few its way and it stops to eat them.",
+            };
+            var neutroEntry = new EncyclopediaEntry
+            {
+                id = "neutrophil", title = "Neutrophil",
+                whatItIs = "The most common white blood cell, and usually the first to arrive.",
+                whatItDoes = "It patrols, rushes toward trouble and swallows germs. More arrive when the alarm goes up.",
+                whatItMeansForYou = "It follows a fixed route, so learn it. It dashes faster than you swim, but only for a moment: break its line of sight while it gets its breath back. Crawling on tissue makes you harder to spot.",
+            };
+
+            Macrophage macro = ImmuneCellObject<Macrophage>("Macrophage", group, new Vector3(0f, 4f, 5f), Vector3.back, 1.3f,
+                new Color(0.86f, 0.84f, 0.7f), mats, lobes: 1);
+            macro.Configure("Macrophage", macroEntry, 1.3f, 8f);
+
+            Neutrophil high = ImmuneCellObject<Neutrophil>("Neutrophil 1", group, new Vector3(-13f, 12f, -12f), Vector3.right, 0.7f,
+                new Color(0.86f, 0.82f, 0.9f), mats, lobes: 3);
+            high.Configure("Neutrophil", neutroEntry, 0.7f, Route(room, new(-13f, 12f, -12f), new(13f, 12f, -12f), new(13f, 12f, 12f), new(-13f, 12f, 12f)));
+
+            Neutrophil low = ImmuneCellObject<Neutrophil>("Neutrophil 2", group, new Vector3(12f, 3f, 12f), Vector3.back, 0.7f,
+                new Color(0.86f, 0.82f, 0.9f), mats, lobes: 3);
+            low.Configure("Neutrophil", neutroEntry, 0.7f, Route(room, new(12f, 3f, 12f), new(12f, 3f, 0f), new(-12f, 3f, 0f), new(-12f, 3f, 12f)));
+
+            Neutrophil extra = ImmuneCellObject<Neutrophil>("Neutrophil (template)", group, new Vector3(0f, 9f, -15f), Vector3.forward, 0.7f,
+                new Color(0.9f, 0.74f, 0.82f), mats, lobes: 3);
+            extra.Configure("Neutrophil", neutroEntry, 0.7f, Route(room, new(0f, 9f, -12f), new(10f, 7f, 0f), new(0f, 9f, 12f), new(-10f, 7f, 0f)));
+            extra.gameObject.SetActive(false);
+
+            var entrance = new GameObject("Immune Entrance").transform;
+            entrance.SetParent(room, false);
+            entrance.localPosition = new Vector3(0f, 9f, -15f);
+            room.gameObject.AddComponent<Reinforcements>().Configure(extra, entrance, 1);
+        }
+
+        private static Vector3[] Route(Transform room, params Vector3[] local)
+        {
+            var world = new Vector3[local.Length];
+            for (int i = 0; i < local.Length; i++) world[i] = room.TransformPoint(local[i]);
+            return world;
+        }
+
+        private static T ImmuneCellObject<T>(string name, Transform parent, Vector3 localPos, Vector3 facing, float radius, Color calm,
+            ImmuneMaterials mats, int lobes) where T : ImmuneAgent
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.SetLocalPositionAndRotation(localPos, Quaternion.LookRotation(facing, Vector3.up));
+            var rb = go.AddComponent<Rigidbody>();
+            rb.isKinematic = true;
+            go.AddComponent<SphereCollider>().radius = radius;
+
+            GameObject bodyGo = Primitive(PrimitiveType.Sphere, "Body", go.transform, Vector3.zero, Vector3.one * radius * 2f, mats.Body);
+            Object.DestroyImmediate(bodyGo.GetComponent<Collider>());
+            // A nucleus showing through: one big blob for the macrophage, three linked lobes for the neutrophil.
+            for (int i = 0; i < lobes; i++)
+            {
+                float x = lobes == 1 ? 0f : (i - 1) * 0.28f;
+                var lobe = Primitive(PrimitiveType.Sphere, $"Nucleus {i + 1}", bodyGo.transform, new Vector3(x, 0.12f, 0.18f),
+                    Vector3.one * (lobes == 1 ? 0.45f : 0.3f), mats.Nucleus);
+                Object.DestroyImmediate(lobe.GetComponent<Collider>());
+            }
+            // Front marker so you can tell which way it faces.
+            var front = Primitive(PrimitiveType.Sphere, "Front", bodyGo.transform, new Vector3(0f, 0.05f, 0.47f), new Vector3(0.22f, 0.12f, 0.08f), mats.Nucleus);
+            Object.DestroyImmediate(front.GetComponent<Collider>());
+
+            var sight = new GameObject("Sight");
+            sight.transform.SetParent(go.transform, false);
+            var filter = sight.AddComponent<MeshFilter>();
+            var mr = sight.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = mats.Cone;
+            mr.shadowCastingMode = ShadowCastingMode.Off;
+            mr.receiveShadows = false;
+
+            T agent = go.AddComponent<T>();
+            go.AddComponent<AgentLook>().Configure(agent, bodyGo.GetComponent<Renderer>(), filter, calm);
+            return agent;
         }
 
         private static void HostCellObject(string name, Transform parent, Vector3 localPos, Vector3 normal, CellType type, Mesh shape,
@@ -602,13 +706,14 @@ namespace Lysogenic.EditorTools
             return go;
         }
 
-        private static Material GetMaterial(string name, Color color, float smoothness)
+        private static Material GetMaterial(string name, Color color, float smoothness, string shader = "Universal Render Pipeline/Lit")
         {
             string path = $"{GreyboxDir}/{name}.mat";
             var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat != null && mat.shader.name != shader) mat.shader = Shader.Find(shader);
             if (mat == null)
             {
-                mat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                mat = new Material(Shader.Find(shader));
                 AssetDatabase.CreateAsset(mat, path);
             }
             mat.SetColor("_BaseColor", color);

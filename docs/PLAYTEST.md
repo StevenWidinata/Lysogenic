@@ -28,10 +28,27 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 | Turn your spike while docking | A / D | Left stick |
 | Notebook | Tab | |
 | Back to your last infected cell (dev) | F7 | |
+| Immune cells on/off (dev) | F8 | |
 | Jump to the vessel / crawl course / breathing room / infection room | F2 / F3 / F4 / F6 | |
 | Body rhythm panel (frees the mouse) | F5 | |
 
 You start in the infection room. **F2** is the Phase 3 vessel, **F3** the Phase 4 crawl course, **F4** the Phase 5 breathing room, **F6** brings you back.
+
+## Phase 8: what to try (about fifteen minutes)
+
+The infection room now has a **macrophage** (big, slow, amber when it notices you) and two **neutrophils** flying patrol loops, one high and one low. The faint cones show where each is looking. The alert meter is at the bottom right.
+
+1. Watch a neutrophil's loop for a while, then cross the room behind it. When one looks at you, a **?** fills over it. Get out of its cone (or behind a cell) before it fills and it loses interest.
+2. Let one fill. At **!** it dashes faster than you can swim, but only for about two seconds, then it stops to get its breath back. Use that pause to break line of sight.
+3. Crawl along the floor or a wall: you're half as easy to spot.
+4. Get swallowed on purpose. You come back at your last infected cell (or the room's entrance if you haven't infected one) with a couple of seconds of safety, and the alert drops by half.
+5. Burst a cell and watch the alert jump and the immune cells come over to look. Keep making noise until the meter passes the second tick (**Alarmed**): a third neutrophil comes in through the south wall. Hide in a cell and let it calm down: the meter settles faster while you're hidden, and the extra neutrophil leaves once it's back to calm.
+6. Send a few copies at the macrophage (aim at it, **Q**): it stops to eat them and sits still while it digests. Send copies to wait somewhere a neutrophil can see them: it goes after the decoy.
+7. You can scan both kinds (hold right mouse) for their notebook entries.
+
+If you want to practise infecting without them, **F8** turns the immune cells off.
+
+The question: **was getting caught fair?** Could you always see it coming (the ?, the cone, the colour), and did you feel you could get away? Too easy, too hard, or about right?
 
 ## Phase 7: what to try (about fifteen minutes)
 
@@ -120,6 +137,8 @@ Crawling has its own asset, `Assets/_Project/Data/CrawlSettings.asset`:
 
 The body rhythm is on the **Body Rhythm** object: base heart and breathing rates, how much of each breath is breathing in, how long the valves stay open, and how fast the rates change. Each moving piece (Breath Gate, Air Sac, Heart Valve, Breath Updraft, Valve Current, the Vessel) has a rhythm component where you pick its channel, a phase offset and invert.
 
-Each cell type is an asset in `Assets/_Project/Data/Cells/` (Lining, Ciliated, Goblet, Basal): receptor shape, how far and fast the receptor swings, how hard it jolts on the beat, how close the fit must be, how long the lock takes, how long until the cell gets suspicious, how many virions must dock at once, and its notebook entry. The **Host Cell** component also has the burst settings (copies per burst, how long before the burst alarm, how much further it reaches). The swarm (speed, lifetime, how long copies take to dock) is on the player's **Swarm Controller**. The alarm timings (delay, radius, shield time) are on each cell's **Host Cell** component; change them on one, or select all twelve and change them together. Rebuilding the sandbox resets the cell-type numbers to the ones in `SandboxBuilder.cs`.
+Each cell type is an asset in `Assets/_Project/Data/Cells/` (Lining, Ciliated, Goblet, Basal): receptor shape, how far and fast the receptor swings, how hard it jolts on the beat, how close the fit must be, how long the lock takes, how long until the cell gets suspicious, how many virions must dock at once, and its notebook entry. The **Host Cell** component also has the burst settings (copies per burst, how long before the burst alarm, how much further it reaches). The swarm (speed, lifetime, how long copies take to dock) is on the player's **Swarm Controller**.
+
+The immune cells are under **Infection Room > Immune Cells**. Each **Macrophage** or **Neutrophil** component has its sight range and angle, how long it takes to notice you, speeds, dash and rest times, and (for neutrophils) its patrol route. How visible you are while crawling and the grace after being caught are on the player's **Immune Target**. How loud each kind of noise is lives in `NoiseEvents.cs`. The alarm timings (delay, radius, shield time) are on each cell's **Host Cell** component; change them on one, or select all twelve and change them together. Rebuilding the sandbox resets the cell-type numbers to the ones in `SandboxBuilder.cs`.
 
 The current itself is on the **Vessel** object (`Base Flow Speed`, `Max Flow Speed`, `Wall Slowdown`). The vessel's shape is in `SandboxBuilder.cs`. Run Lysogenic → Rebuild Sandbox after changing it.

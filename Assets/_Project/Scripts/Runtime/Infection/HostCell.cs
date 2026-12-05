@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using Lysogenic.Audio;
 using Lysogenic.Body;
+using Lysogenic.Immune;
 using UnityEngine;
 
 namespace Lysogenic.Infection
@@ -302,6 +303,7 @@ namespace Lysogenic.Infection
             if (body != null && burstBody != null) body.sharedMaterial = burstBody;
             if (socketRenderer != null) socketRenderer.enabled = false;
             PlaceholderSfx.PlayNear(Sfx.Burst, transform.position, 0.8f);
+            NoiseEvents.Emit(transform.position, NoiseEvents.Burst);
             BurstOpen?.Invoke(this, copiesOnBurst);
             StartCoroutine(Alarm(burstAlarmDelay, 0, warnRadius * burstRadiusScale, maxHops + 1, false));
             return true;
@@ -311,6 +313,7 @@ namespace Lysogenic.Infection
         public void Reject()
         {
             RaiseShield();
+            NoiseEvents.Emit(transform.position, NoiseEvents.Rejected);
             StartCoroutine(Alarm(0.2f, 0, warnRadius, maxHops, false));
         }
 
@@ -342,6 +345,7 @@ namespace Lysogenic.Infection
             yield return new WaitForSeconds(delay);
             if (isPendingWarning) pendingWarning = null;
             PlaceholderSfx.PlayNear(Sfx.Alarm, transform.position, hop == 0 ? 0.55f : 0.35f);
+            if (hop == 0) NoiseEvents.Emit(transform.position, NoiseEvents.CellAlarm);
             float r2 = radius * radius;
             foreach (HostCell other in All)
             {

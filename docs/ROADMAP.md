@@ -56,12 +56,12 @@ Grey boxes only. Each phase adds one system to a shared `Sandbox` scene.
 - **Delivers:** scanning (hold to scan, plus a placeholder encyclopedia entry), cells with receptor shapes, the docking skill moment, a suspicion timer, successful entry, infected cells as respawn points, and the interferon alarm that spreads to neighbouring cells.
 - **Done when:** infecting ten cells in a grey room still feels good on the tenth one.
 
-### Phase 7: Hide, burst and the swarm (built, waiting on a playtest)
+### Phase 7: Hide, burst and the swarm (built, playtest pending)
 - **Goal:** the quiet-or-loud choice matters (pillar 2).
 - **Delivers:** the hide/burst choice, sleeping cells that can be woken (one at a time or all at once), the burst effect, a following swarm (follow, send to a target, decoy, overwhelm docking), and per-zone infection %.
 - **Done when:** playtesters take different approaches (quiet vs loud) to the same room, and both work.
 
-### Phase 8: Immune system v1
+### Phase 8: Immune system v1 (built, waiting on a playtest)
 - **Goal:** pressure and tension.
 - **Delivers:** perception (sight cones, sound from noise events), macrophage and neutrophil AI (patrol, investigate, chase, swallow), the zone alert meter and how it scales the immune response, and respawn at the last infected cell.
 - **Done when:** slipping past a neutrophil's route makes you hold your breath at least once.

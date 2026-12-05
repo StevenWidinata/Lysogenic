@@ -1,0 +1,246 @@
+using System.Collections.Generic;
+using Lysogenic.Audio;
+using Lysogenic.Infection;
+using UnityEngine;
+
+namespace Lysogenic.Immune
+{
+    /// <summary>
+    /// What every immune cell shares: eyes (a sight cone that needs a clear line), ears (noise within earshot),
+    /// an awareness meter that fills before it gives chase (the "?" moment), swallowing on contact, and
+    /// sliding movement that doesn't pass through walls. The zone's alert makes it quicker and sharper-eyed.
+    /// Each kind decides what to do with all that in <see cref="Think"/>.
+    /// </summary>
+    [RequireComponent(typeof(Rigidbody))]
+    public abstract class ImmuneAgent : MonoBehaviour, IScannable
+    {
+        public enum Mode { Patrol, Suspicious, Investigate, Chase, Search, Digest, Rest }
+
+        public static readonly List<ImmuneAgent> All = new();
+
+        [SerializeField] private string displayName = "Immune cell";
+        [SerializeField] private EncyclopediaEntry entry;
+        [Header("Senses")]
+        [SerializeField] protected float sightRange = 14f;
+        [SerializeField] protected float sightHalfAngle = 50f;
+        [Tooltip("Seconds of looking straight at you, mid-range and in the open, before it gives chase.")]
+        [SerializeField] protected float noticeTime = 1.2f;
+        [Tooltip("Multiplies how far noise carries to this cell.")]
+        [SerializeField] protected float hearing = 1f;
+        [Header("Body")]
+        [SerializeField] protected float bodyRadius = 0.8f;
+        [SerializeField] protected float turnSharpness = 4f;
+        [Tooltip("At full zone alert, speeds and sight range are this much bigger.")]
+        [SerializeField] protected float alertBoost = 0.35f;
+
+        private readonly RaycastHit[] hits = new RaycastHit[16];
+        private Rigidbody body;
+        private Collider[] ownColliders;
+        private Vector3 velocity;
+
+        public string ScanName => displayName;
+        public EncyclopediaEntry Entry => entry;
+        public Mode State { get; private set; }
+        /// <summary>0..1: how sure it is that it saw you. At 1 it chases.</summary>
+        public float Awareness { get; protected set; }
+        public bool SeesPlayer { get; private set; }
+        public Zone Zone { get; private set; }
+        public Vector3 Interest { get; protected set; }
+        public float ModeTime { get; private set; }
+        public float SightRange => sightRange * Boost;
+        public float SightHalfAngle => sightHalfAngle;
+        protected float Boost => 1f + alertBoost * (Zone != null ? Zone.Alert : 0f);
+        protected Vector3 Forward => transform.forward;
+        protected Vector3 Velocity => velocity;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() => All.Clear();
+
+        public void ConfigureBase(string scanName, EncyclopediaEntry notebook, float radius)
+        {
+            displayName = scanName;
+            entry = notebook;
+            bodyRadius = radius;
+        }
+
+        protected virtual void Awake()
+        {
+            body = GetComponent<Rigidbody>();
+            body.isKinematic = true;
+            ownColliders = GetComponentsInChildren<Collider>();
+        }
+
+        protected virtual void Start() => Zone = Zone.At(transform.position);
+
+        protected virtual void OnEnable()
+        {
+            All.Add(this);
+            NoiseEvents.Heard += OnNoise;
+        }
+
+        protected virtual void OnDisable()
+        {
+            All.Remove(this);
+            NoiseEvents.Heard -= OnNoise;
+        }
+
+        private void Update()
+        {
+            float dt = Time.deltaTime;
+            if (Zone == null) Zone = Zone.At(transform.position);
+            ModeTime += dt;
+            Perceive(dt);
+            Think(dt);
+        }
+
+        /// <summary>Decide and move. Called every frame after the senses update.</summary>
+        protected abstract void Think(float dt);
+
+        protected void SetMode(Mode mode)
+        {
+            if (mode == State) return;
+            Mode was = State;
+            State = mode;
+            ModeTime = 0f;
+            if (mode == Mode.Chase) PlaceholderSfx.PlayNear(Sfx.Spotted, transform.position, 0.6f, 30f);
+            else if (mode == Mode.Suspicious && was == Mode.Patrol) PlaceholderSfx.PlayNear(Sfx.Notice, transform.position, 0.45f, 25f);
+        }
+
+        protected void RestartMode() => ModeTime = 0f;
+
+        private void Perceive(float dt)
+        {
+            ImmuneTarget player = ImmuneTarget.Current;
+            SeesPlayer = player != null && CanSee(player);
+            if (SeesPlayer)
+            {
+                float d = Vector3.Distance(transform.position, player.transform.position);
+                Awareness = Mathf.Min(1f, Awareness + Perception.NoticeRate(d, SightRange, noticeTime / Boost, player.Visibility) * dt);
+                Interest = player.transform.position;
+                if (State == Mode.Chase && Zone != null) Zone.ReportSeen();
+            }
+            else if (State != Mode.Chase)
+            {
+                Awareness = Mathf.Max(0f, Awareness - dt / (noticeTime * 4f));
+            }
+        }
+
+        /// <summary>In the cone, in range, a clear line, and the player isn't hidden.</summary>
+        public bool CanSee(ImmuneTarget player)
+        {
+            if (player.Visibility <= 0f) return false;
+            Vector3 eye = transform.position, at = player.transform.position;
+            if (!Perception.InCone(eye, Forward, at, SightRange, sightHalfAngle)) return false;
+            return ClearLine(eye, at, player.GetComponent<Rigidbody>());
+        }
+
+        /// <summary>Nothing solid between, skipping this cell's own body and the target's.</summary>
+        protected bool ClearLine(Vector3 from, Vector3 to, Rigidbody targetBody)
+        {
+            Vector3 d = to - from;
+            float len = d.magnitude;
+            if (len < 1e-3f) return true;
+            int n = Physics.RaycastNonAlloc(from, d / len, hits, len, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+            {
+                if (IsOwn(hits[i].collider)) continue;
+                if (targetBody != null && hits[i].rigidbody == targetBody) continue;
+                return false;
+            }
+            return true;
+        }
+
+        private void OnNoise(Noise noise)
+        {
+            if (State == Mode.Chase || State == Mode.Digest) return;
+            if ((noise.Position - transform.position).sqrMagnitude > Sq(noise.Radius * hearing * Boost)) return;
+            Interest = noise.Position;
+            Awareness = Mathf.Max(Awareness, 0.35f);
+            SetMode(Mode.Investigate);
+        }
+
+        /// <summary>Swallow the player if they're touching, and any copies in reach. Returns true if the player was caught.</summary>
+        protected bool TrySwallow(float extraReach = 0.2f)
+        {
+            SwarmController swarm = SwarmController.Current;
+            if (swarm != null && swarm.EatWithin(transform.position, bodyRadius + 0.2f + extraReach) > 0)
+            {
+                PlaceholderSfx.PlayNear(Sfx.Swallowed, transform.position, 0.35f);
+                OnAteCopies();
+            }
+            ImmuneTarget player = ImmuneTarget.Current;
+            if (player == null || !player.CanBeCaught) return false;
+            if ((player.transform.position - transform.position).sqrMagnitude > Sq(bodyRadius + player.Radius + extraReach)) return false;
+            player.Catch(displayName);
+            PlaceholderSfx.Play(Sfx.Swallowed, 0.8f);
+            Awareness = 0f;
+            OnCaughtPlayer();
+            return true;
+        }
+
+        protected virtual void OnAteCopies() { }
+        protected virtual void OnCaughtPlayer() => SetMode(Mode.Rest);
+
+        /// <summary>Steer toward a point at up to <paramref name="speed"/> (boosted by the alert), sliding along walls.</summary>
+        protected void MoveToward(Vector3 target, float speed, float dt, float arriveDistance = 1f)
+        {
+            Vector3 to = target - transform.position;
+            float d = to.magnitude;
+            float s = speed * Boost * Mathf.Clamp01(d / Mathf.Max(0.01f, arriveDistance));
+            Vector3 want = d > 1e-3f ? to / d * s : Vector3.zero;
+            velocity = Vector3.Lerp(velocity, want, 1f - Mathf.Exp(-3f * dt));
+            Slide(velocity * dt);
+            if (want.sqrMagnitude > 0.01f) Face(want, dt);
+        }
+
+        protected void Stop(float dt) => velocity = Vector3.Lerp(velocity, Vector3.zero, 1f - Mathf.Exp(-4f * dt));
+
+        protected void Face(Vector3 direction, float dt, float sharpness = -1f)
+        {
+            if (direction.sqrMagnitude < 1e-6f) return;
+            Quaternion want = Quaternion.LookRotation(direction.normalized, Vector3.up);
+            float k = sharpness > 0f ? sharpness : turnSharpness;
+            transform.rotation = Quaternion.Slerp(transform.rotation, want, 1f - Mathf.Exp(-k * dt));
+        }
+
+        private void Slide(Vector3 delta)
+        {
+            Vector3 pos = transform.position;
+            for (int pass = 0; pass < 2; pass++)
+            {
+                float d = delta.magnitude;
+                if (d < 1e-5f) break;
+                Vector3 dir = delta / d;
+                int n = Physics.SphereCastNonAlloc(pos, bodyRadius * 0.9f, dir, hits, d, ~0, QueryTriggerInteraction.Ignore);
+                float allowed = d;
+                Vector3 normal = Vector3.zero;
+                for (int i = 0; i < n; i++)
+                {
+                    if (hits[i].distance <= 0f || IsOwn(hits[i].collider)) continue;
+                    if (hits[i].rigidbody != null && hits[i].rigidbody.GetComponent<ImmuneTarget>() != null) continue;
+                    if (hits[i].distance < allowed) { allowed = hits[i].distance; normal = hits[i].normal; }
+                }
+                if (normal == Vector3.zero) { pos += delta; break; }
+                pos += dir * Mathf.Max(0f, allowed - 0.02f);
+                delta = Vector3.ProjectOnPlane(dir * (d - allowed), normal);
+                velocity = Vector3.ProjectOnPlane(velocity, normal);
+            }
+            transform.position = pos;
+        }
+
+        /// <summary>Put the cell somewhere at once (tests, setup).</summary>
+        public void Place(Vector3 position, Vector3 facing)
+        {
+            transform.SetPositionAndRotation(position, Quaternion.LookRotation(facing, Vector3.up));
+            velocity = Vector3.zero;
+        }
+
+        private bool IsOwn(Collider c)
+        {
+            foreach (Collider own in ownColliders) if (own == c) return true;
+            return false;
+        }
+
+        protected static float Sq(float x) => x * x;
+    }
+}

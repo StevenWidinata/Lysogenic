@@ -1,0 +1,121 @@
+using Lysogenic.Infection;
+using UnityEngine;
+
+namespace Lysogenic.Immune
+{
+    /// <summary>
+    /// The big eater. Slow and steady: it drifts about its patch, goes to look at noise, and swallows whatever
+    /// it touches. It's greedy for copies: one nearby pulls it off your trail, and eating takes it a few seconds.
+    /// It's slower than you, so it's beaten by keeping your distance, not by speed alone.
+    /// </summary>
+    public sealed class Macrophage : ImmuneAgent
+    {
+        [Header("Macrophage")]
+        [SerializeField] private float wanderSpeed = 1.3f;
+        [SerializeField] private float chaseSpeed = 3.4f;
+        [SerializeField] private float wanderRadius = 9f;
+        [Tooltip("How close a copy must be to pull it off your trail mid-chase, m.")]
+        [SerializeField] private float copyLure = 7f;
+        [SerializeField] private float digestTime = 3.5f;
+        [Tooltip("Seconds it keeps after you once it loses sight.")]
+        [SerializeField] private float loseTime = 3f;
+        [SerializeField] private float searchTime = 4f;
+
+        private Vector3 home, wanderTo;
+        private float unseenFor;
+        private bool huntingCopy;
+
+        public void Configure(string scanName, EncyclopediaEntry notebook, float radius, float wander)
+        {
+            ConfigureBase(scanName, notebook, radius);
+            wanderRadius = wander;
+        }
+
+        protected override void Start()
+        {
+            base.Start();
+            home = transform.position;
+            PickWander();
+        }
+
+        protected override void OnAteCopies() => SetMode(Mode.Digest);
+
+        protected override void Think(float dt)
+        {
+            if (State == Mode.Digest || State == Mode.Rest)
+            {
+                Stop(dt);
+                float wait = State == Mode.Digest ? digestTime : 2f;
+                if (ModeTime >= wait) SetMode(Mode.Patrol);
+                return;
+            }
+
+            // Copies first: anything in reach of its appetite, unless you're right under its nose.
+            SwarmController swarm = SwarmController.Current;
+            float lure = State == Mode.Chase ? copyLure : SightRange;
+            if (swarm != null && swarm.NearestCopy(transform.position, lure, out Vector3 copy))
+            {
+                huntingCopy = true;
+                Interest = copy;
+                MoveToward(copy, State == Mode.Chase ? chaseSpeed : chaseSpeed * 0.8f, dt, 0.3f);
+                TrySwallow();
+                return;
+            }
+            if (huntingCopy)
+            {
+                huntingCopy = false;
+                if (State == Mode.Chase) SetMode(Mode.Search);
+            }
+
+            if (Awareness >= 1f && SeesPlayer) SetMode(Mode.Chase);
+
+            switch (State)
+            {
+                case Mode.Chase:
+                    unseenFor = SeesPlayer ? 0f : unseenFor + Time.deltaTime;
+                    MoveToward(Interest, chaseSpeed, dt, 0.3f);
+                    if (TrySwallow()) return;
+                    if (unseenFor > loseTime || (!SeesPlayer && (Interest - transform.position).sqrMagnitude < 1f))
+                    {
+                        Awareness = 0.5f;
+                        SetMode(Mode.Search);
+                    }
+                    break;
+
+                case Mode.Investigate:
+                    MoveToward(Interest, wanderSpeed * 1.6f, dt);
+                    TrySwallow();
+                    if ((Interest - transform.position).sqrMagnitude < Sq(2f + bodyRadius) || ModeTime > 12f) SetMode(Mode.Search);
+                    break;
+
+                case Mode.Search:
+                    Stop(dt);
+                    Face(Quaternion.Euler(0f, 70f * dt, 0f) * Forward, dt, 20f);
+                    TrySwallow();
+                    if (SeesPlayer && Awareness > 0.15f) SetMode(Mode.Suspicious);
+                    else if (ModeTime > searchTime) SetMode(Mode.Patrol);
+                    break;
+
+                case Mode.Suspicious:
+                    Stop(dt);
+                    Face(Interest - transform.position, dt);
+                    TrySwallow();
+                    if (Awareness <= 0f) SetMode(Mode.Patrol);
+                    break;
+
+                default:
+                    if (SeesPlayer && Awareness > 0.15f) { SetMode(Mode.Suspicious); break; }
+                    MoveToward(wanderTo, wanderSpeed, dt, 2f);
+                    TrySwallow();
+                    if ((wanderTo - transform.position).sqrMagnitude < 2f || ModeTime > 15f) { PickWander(); RestartMode(); }
+                    break;
+            }
+        }
+
+        private void PickWander()
+        {
+            Vector2 r = Random.insideUnitCircle * wanderRadius;
+            wanderTo = home + new Vector3(r.x, Random.Range(-1.5f, 1.5f), r.y);
+        }
+    }
+}

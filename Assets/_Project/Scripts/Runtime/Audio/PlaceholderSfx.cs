@@ -20,6 +20,12 @@ namespace Lysogenic.Audio
         Burst,
         /// <summary>A copy was sent off.</summary>
         Send,
+        /// <summary>An immune cell noticed something ("?").</summary>
+        Notice,
+        /// <summary>An immune cell is coming for you ("!").</summary>
+        Spotted,
+        /// <summary>You (or a copy) got swallowed.</summary>
+        Swallowed,
     }
 
     public static class PlaceholderSfx
@@ -69,6 +75,9 @@ namespace Lysogenic.Audio
                 Sfx.Scanned => Make("Scanned", 0.3f, (t, n) => Sweep(t, 620f, 990f, 0.3f) * Decay(t, 0.1f) * Attack(t) * 0.5f),
                 Sfx.Burst => Make("Burst", 0.45f, (t, n) => (0.7f * Noise(n) * Decay(t, 0.06f) + Sweep(t, 160f, 50f, 0.45f) * Decay(t, 0.15f)) * Attack(t) * 0.7f),
                 Sfx.Send => Make("Send", 0.12f, (t, n) => Sweep(t, 500f, 900f, 0.12f) * Decay(t, 0.04f) * 0.35f),
+                Sfx.Notice => Make("Notice", 0.22f, (t, n) => Sweep(t, 330f, 440f, 0.22f) * Decay(t, 0.08f) * Attack(t) * 0.4f),
+                Sfx.Spotted => Make("Spotted", 0.35f, (t, n) => (Sine(t, 220f) + 0.6f * Sine(t, 233f)) * Decay(t, 0.12f) * Attack(t) * 0.45f),
+                Sfx.Swallowed => Make("Swallowed", 0.5f, (t, n) => (Sweep(t, 260f, 70f, 0.5f) + 0.25f * Noise(n) * Decay(t, 0.05f)) * Decay(t, 0.18f) * Attack(t) * 0.6f),
                 _ => Make("Silence", 0.01f, (t, n) => 0f),
             };
             Clips[sfx] = clip;

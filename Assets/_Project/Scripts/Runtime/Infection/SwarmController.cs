@@ -64,6 +64,8 @@ namespace Lysogenic.Infection
         private float sendPressedAt;
         private bool sentAllThisPress;
 
+        public static SwarmController Current { get; private set; }
+
         public int Count => copies.Count;
         public int FollowingCount => CountState(CopyState.Following);
         public int WaitingCount => CountState(CopyState.Waiting);
@@ -85,10 +87,18 @@ namespace Lysogenic.Infection
             if (cameraTransform == null && Camera.main != null) cameraTransform = Camera.main.transform;
         }
 
-        private void OnEnable() => HostCell.BurstOpen += OnBurst;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() => Current = null;
+
+        private void OnEnable()
+        {
+            Current = this;
+            HostCell.BurstOpen += OnBurst;
+        }
 
         private void OnDisable()
         {
+            if (Current == this) Current = null;
             HostCell.BurstOpen -= OnBurst;
             foreach (Copy c in copies) if (c.Body != null) Destroy(c.Body.gameObject);
             copies.Clear();
@@ -164,6 +174,36 @@ namespace Lysogenic.Infection
         public void Consume(Vector3 near, int count)
         {
             foreach (Copy c in NearestFollowing(near, count)) Remove(c);
+        }
+
+        /// <summary>The nearest copy to <paramref name="from"/> within <paramref name="range"/>. Waiting decoys count double as close: they sit still and stand out.</summary>
+        public bool NearestCopy(Vector3 from, float range, out Vector3 position, bool waitingOnly = false)
+        {
+            position = default;
+            float best = float.MaxValue, r2 = range * range;
+            foreach (Copy c in copies)
+            {
+                if (waitingOnly && c.State != CopyState.Waiting) continue;
+                float d2 = (c.Body.position - from).sqrMagnitude;
+                if (d2 > r2) continue;
+                float score = c.State == CopyState.Waiting ? d2 * 0.25f : d2;
+                if (score < best) { best = score; position = c.Body.position; }
+            }
+            return best < float.MaxValue;
+        }
+
+        /// <summary>An immune cell swallows every copy within <paramref name="radius"/>. Returns how many.</summary>
+        public int EatWithin(Vector3 at, float radius)
+        {
+            int n = 0;
+            float r2 = radius * radius;
+            for (int i = copies.Count - 1; i >= 0; i--)
+            {
+                if ((copies[i].Body.position - at).sqrMagnitude > r2) continue;
+                Remove(copies[i]);
+                n++;
+            }
+            return n;
         }
 
         /// <summary>Where copies are waiting as decoys (for the immune system to go after).</summary>

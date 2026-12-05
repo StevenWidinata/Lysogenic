@@ -22,6 +22,7 @@ namespace Lysogenic.Dev
         [SerializeField] private Transform infectionSpawn;
         [SerializeField] private DockingController docker;
         private bool visible = true;
+        private bool immuneOff;
         private GUIStyle style;
 
         public void Configure(SwimController swim, CrawlController crawl, Transform vessel, Transform course, Transform breathing,
@@ -41,6 +42,12 @@ namespace Lysogenic.Dev
             Keyboard k = Keyboard.current;
             if (k == null) return;
             if (k.f1Key.wasPressedThisFrame) visible = !visible;
+            if (k.f8Key.wasPressedThisFrame)
+            {
+                immuneOff = !immuneOff;
+                foreach (Lysogenic.Immune.ImmuneAgent a in Object.FindObjectsByType<Lysogenic.Immune.ImmuneAgent>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+                    a.enabled = !immuneOff;
+            }
             if (k.f2Key.wasPressedThisFrame && vesselSpawn != null) swimmer.Teleport(vesselSpawn.position);
             if (k.f3Key.wasPressedThisFrame && courseSpawn != null) swimmer.Teleport(courseSpawn.position);
             if (k.f4Key.wasPressedThisFrame && breathingSpawn != null) swimmer.Teleport(breathingSpawn.position);
@@ -76,7 +83,7 @@ namespace Lysogenic.Dev
             string text =
                 $"<b>{mode}</b>   {swimmer.Velocity.magnitude:0.0} m/s   (yours {rel:0.0}, current {swimmer.Flow.magnitude:0.0}){markers}{rhythm}\n" +
                 $"{controls}\n" +
-                $"{mouse}   <b>F2</b> vessel  <b>F3</b> crawl course  <b>F4</b> breathing  <b>F6</b> infection room  <b>F5</b> rhythm  <b>F7</b> last infected cell  <b>F1</b> hide\n{ride}";
+                $"{mouse}   <b>F2</b> vessel  <b>F3</b> crawl course  <b>F4</b> breathing  <b>F6</b> infection room  <b>F5</b> rhythm  <b>F7</b> last infected cell  <b>F8</b> immune cells {(immuneOff ? "off" : "on")}  <b>F1</b> hide\n{ride}";
             var box = new Rect(16, 16, Mathf.Min(980, Screen.width - 32), 96);
             GUI.color = new Color(0, 0, 0, 0.55f);
             GUI.DrawTexture(box, Texture2D.whiteTexture);
