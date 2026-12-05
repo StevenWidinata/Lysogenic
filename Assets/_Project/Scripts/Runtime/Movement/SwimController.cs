@@ -37,6 +37,8 @@ namespace Lysogenic.Movement
         /// <summary>The point the body is pinned to while docking, or null.</summary>
         public Transform HeldBy { get; private set; }
         public bool IsHeld => HeldBy != null;
+        /// <summary>Scales top swimming and crawling speed (antibodies stuck to you slow you down).</summary>
+        public float SpeedMultiplier { get; set; } = 1f;
 
         public void Configure(SwimSettings swimSettings, Transform cam)
         {
@@ -104,7 +106,7 @@ namespace Lysogenic.Movement
             float effort = Intent.magnitude;
             // Each stroke surges forward a little, which is what makes swimming feel alive rather than gliding.
             float surge = 1f + settings.strokeAmount * Mathf.Sin(StrokePhase * Mathf.PI * 2f) * effort;
-            Vector3 target = Flow + Intent * (settings.maxSpeed * surge);
+            Vector3 target = Flow + Intent * (settings.maxSpeed * surge * SpeedMultiplier);
             float rate = effort > 0.05f ? settings.acceleration : settings.coastDrag;
             Vector3 change = (target - rb.linearVelocity) * (1f - Mathf.Exp(-rate * dt));
             rb.AddForce(change, ForceMode.VelocityChange);

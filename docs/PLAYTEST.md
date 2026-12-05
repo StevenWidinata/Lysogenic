@@ -25,14 +25,32 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 | Wake every sleeping cell in the room | Hold F | Hold Y |
 | Send one copy where you aim / send all | Q / hold Q | Right bumper / hold |
 | Recall the swarm | R | Left bumper |
+| Swap spike (inside an infected cell) | T | D-pad up |
 | Turn your spike while docking | A / D | Left stick |
 | Notebook | Tab | |
 | Back to your last infected cell (dev) | F7 | |
 | Immune cells on/off (dev) | F8 | |
+| Skip to the next body stage (dev) | F9 | |
 | Jump to the vessel / crawl course / breathing room / infection room | F2 / F3 / F4 / F6 | |
 | Body rhythm panel (frees the mouse) | F5 | |
 
 You start in the infection room. **F2** is the Phase 3 vessel, **F3** the Phase 4 crawl course, **F4** the Phase 5 breathing room, **F6** brings you back.
+
+## Phase 9: what to try (about fifteen minutes)
+
+The body now keeps time: one day a minute. **Fever** comes on day 3, **antibodies** on day 5 and **T cells** on day 7. The panel at the bottom right shows the day and how well the body knows each of your three spikes (Wedge, Block, Star). A bar turns red past the tick: that spike is learned. The shape on your spike's tip shows which one you're wearing. Two new **club cells** have a Star receptor.
+
+Try it without reading on first: play the room for ten minutes and see whether you notice the body catching on, and what you do about it. Then:
+
+1. Watch the Wedge bar fill while you swim in the open (it doesn't while you're inside a cell, and it fills faster after day 5). Every cell you infect teaches it a bit more.
+2. After day 5, once the Wedge is learned, antibodies (yellow Y shapes) drift over and stick to you. Each one slows you down and makes you easier to spot.
+3. Get into a cell you've infected and press **T** to grow a Block or a Star. The antibodies fall off at once. The old spike's bar slowly drains while you don't use it.
+4. With the Star, open a club cell. With the Block, open a goblet cell.
+5. On day 7 a **T cell** (pale blue) comes in and works through your infected cells one by one: a bar fills over it while it checks a cell, then the cell is destroyed. It only goes after cells opened by a learned spike, so cells you took with a fresh spike are safe. If you're inside a cell when it's destroyed, you're pushed out.
+
+**F9** skips to the next stage if you don't want to wait.
+
+The question: **did you notice that the body had learned you, and did you swap spikes without being told to?**
 
 ## Phase 8: what to try (about fifteen minutes)
 
@@ -139,6 +157,8 @@ The body rhythm is on the **Body Rhythm** object: base heart and breathing rates
 
 Each cell type is an asset in `Assets/_Project/Data/Cells/` (Lining, Ciliated, Goblet, Basal): receptor shape, how far and fast the receptor swings, how hard it jolts on the beat, how close the fit must be, how long the lock takes, how long until the cell gets suspicious, how many virions must dock at once, and its notebook entry. The **Host Cell** component also has the burst settings (copies per burst, how long before the burst alarm, how much further it reaches). The swarm (speed, lifetime, how long copies take to dock) is on the player's **Swarm Controller**.
 
-The immune cells are under **Infection Room > Immune Cells**. Each **Macrophage** or **Neutrophil** component has its sight range and angle, how long it takes to notice you, speeds, dash and rest times, and (for neutrophils) its patrol route. How visible you are while crawling and the grace after being caught are on the player's **Immune Target**. How loud each kind of noise is lives in `NoiseEvents.cs`. The alarm timings (delay, radius, shield time) are on each cell's **Host Cell** component; change them on one, or select all twelve and change them together. Rebuilding the sandbox resets the cell-type numbers to the ones in `SandboxBuilder.cs`.
+The immune cells are under **Infection Room > Immune Cells**. Each **Macrophage** or **Neutrophil** component has its sight range and angle, how long it takes to notice you, speeds, dash and rest times, and (for neutrophils) its patrol route. How visible you are while crawling and the grace after being caught are on the player's **Immune Target**. How loud each kind of noise is lives in `NoiseEvents.cs`.
+
+The body clock (seconds per day, which days bring fever, antibodies and T cells, how much faster the fever makes immune cells, how quickly spikes are learned) is on the **Body Clock** component of the **Body Rhythm** object. How hard antibodies slow you and how much they make you stand out are on the player's **Immune Target**; how many antibodies there are and how fast they home in are on the room's **Antibody Cloud**. The T cell's speeds and how long it spends checking a cell are on **T Cell (template)** under the room's immune cells. The alarm timings (delay, radius, shield time) are on each cell's **Host Cell** component; change them on one, or select all twelve and change them together. Rebuilding the sandbox resets the cell-type numbers to the ones in `SandboxBuilder.cs`.
 
 The current itself is on the **Vessel** object (`Base Flow Speed`, `Max Flow Speed`, `Wall Slowdown`). The vessel's shape is in `SandboxBuilder.cs`. Run Lysogenic → Rebuild Sandbox after changing it.

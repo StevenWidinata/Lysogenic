@@ -24,6 +24,12 @@ namespace Lysogenic.Immune
         [Tooltip("At full alert the heart beats this much faster.")]
         [SerializeField] private float heartAtFullAlert = 1.7f;
         [SerializeField] private float breathAtFullAlert = 1.5f;
+        [Header("Antibodies")]
+        [Tooltip("Each antibody stuck to you takes this much off your top speed.")]
+        [SerializeField] private float slowPerAntibody = 0.12f;
+        [SerializeField] private float slowestSpeed = 0.45f;
+        [Tooltip("Each antibody stuck to you makes you this much easier to spot.")]
+        [SerializeField] private float visibilityPerAntibody = 0.3f;
 
         private SwimController swimmer;
         private DockingController docker;
@@ -31,9 +37,14 @@ namespace Lysogenic.Immune
         private float safeUntil;
 
         public float Radius => radius;
+        public DockingController Docker => docker;
+        /// <summary>How many antibodies are stuck to you right now.</summary>
+        public int Stuck { get; private set; }
+        /// <summary>Everything stuck to you falls off (you swapped spikes, or were caught).</summary>
+        public event Action ShedAntibodies;
         public bool IsHidden => docker != null && (docker.State == DockingController.Phase.Inside || docker.State == DockingController.Phase.Entering);
         /// <summary>0 hidden, about 0.5 crawling, 1 swimming in the open.</summary>
-        public float Visibility => IsHidden ? 0f : swimmer.IsCrawling ? crawlVisibility : 1f;
+        public float Visibility => IsHidden ? 0f : (swimmer.IsCrawling ? crawlVisibility : 1f) * (1f + visibilityPerAntibody * Stuck);
         public bool CanBeCaught => !IsHidden && Time.time >= safeUntil;
         public string LastCaughtBy { get; private set; }
         public float LastCaughtAt { get; private set; } = -100f;
@@ -49,6 +60,18 @@ namespace Lysogenic.Immune
             swimmer = GetComponent<SwimController>();
             docker = GetComponent<DockingController>();
             startPosition = transform.position;
+            if (docker != null) docker.SpikeChanged += _ => Shed();
+        }
+
+        public void Stick() => Stuck++;
+
+        public void Unstick() => Stuck = Mathf.Max(0, Stuck - 1);
+
+        public void Shed()
+        {
+            if (Stuck == 0) return;
+            Stuck = 0;
+            ShedAntibodies?.Invoke();
         }
 
         private void OnEnable()
@@ -69,6 +92,7 @@ namespace Lysogenic.Immune
             float a = z != null ? z.Alert : 0f;
             if (BodyRhythm.Current != null)
                 BodyRhythm.Current.SetModifier(this, Mathf.Lerp(1f, heartAtFullAlert, a), Mathf.Lerp(1f, breathAtFullAlert, a));
+            swimmer.SpeedMultiplier = Mathf.Max(slowestSpeed, 1f - slowPerAntibody * Stuck);
         }
 
         /// <summary>Swallowed: back to the last infected cell (or the zone's start), with a moment of grace.</summary>
@@ -81,6 +105,7 @@ namespace Lysogenic.Immune
                 : z != null && z.SpawnPoint != null ? z.SpawnPoint.position
                 : startPosition;
             swimmer.Teleport(to);
+            Shed();
             safeUntil = Time.time + grace;
             if (z != null) z.CalmBy(0.5f);
             LastCaughtBy = caughtBy;

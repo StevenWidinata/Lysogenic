@@ -61,12 +61,12 @@ Grey boxes only. Each phase adds one system to a shared `Sandbox` scene.
 - **Delivers:** the hide/burst choice, sleeping cells that can be woken (one at a time or all at once), the burst effect, a following swarm (follow, send to a target, decoy, overwhelm docking), and per-zone infection %.
 - **Done when:** playtesters take different approaches (quiet vs loud) to the same room, and both work.
 
-### Phase 8: Immune system v1 (built, waiting on a playtest)
+### Phase 8: Immune system v1 (built, playtest pending)
 - **Goal:** pressure and tension.
 - **Delivers:** perception (sight cones, sound from noise events), macrophage and neutrophil AI (patrol, investigate, chase, swallow), the zone alert meter and how it scales the immune response, and respawn at the last infected cell.
 - **Done when:** slipping past a neutrophil's route makes you hold your breath at least once.
 
-### Phase 9: The body learns you
+### Phase 9: The body learns you (built, waiting on a playtest)
 - **Goal:** adaptation forces you to change your approach (pillar 3).
 - **Delivers:** the body clock, scheduled escalation (fever, then antibodies, then T cells), antibodies that track your current spike shape, swapping spikes at infected cells, and three test spikes.
 - **Done when:** a tester notices that the body has learned them and changes spikes without being told.

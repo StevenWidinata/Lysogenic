@@ -14,7 +14,7 @@ namespace Lysogenic.Immune
     [RequireComponent(typeof(Rigidbody))]
     public abstract class ImmuneAgent : MonoBehaviour, IScannable
     {
-        public enum Mode { Patrol, Suspicious, Investigate, Chase, Search, Digest, Rest }
+        public enum Mode { Patrol, Suspicious, Investigate, Chase, Search, Digest, Rest, Inspect }
 
         public static readonly List<ImmuneAgent> All = new();
 
@@ -49,7 +49,7 @@ namespace Lysogenic.Immune
         public float ModeTime { get; private set; }
         public float SightRange => sightRange * Boost;
         public float SightHalfAngle => sightHalfAngle;
-        protected float Boost => 1f + alertBoost * (Zone != null ? Zone.Alert : 0f);
+        protected float Boost => (1f + alertBoost * (Zone != null ? Zone.Alert : 0f)) * (BodyClock.Current != null ? BodyClock.Current.AgentBoost : 1f);
         protected Vector3 Forward => transform.forward;
         protected Vector3 Velocity => velocity;
 

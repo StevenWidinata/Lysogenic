@@ -1,0 +1,125 @@
+using System;
+using Lysogenic.Body;
+using Lysogenic.Infection;
+using UnityEngine;
+
+namespace Lysogenic.Immune
+{
+    /// <summary>
+    /// Days pass while you play, and the body escalates on set days: fever, then antibodies, then T cells.
+    /// It also keeps the body's memory of your spike shapes: the one you show is learned over time and with every
+    /// infection, and the ones you don't use are slowly forgotten. Swapping spikes is how you shake it off.
+    /// </summary>
+    public sealed class BodyClock : MonoBehaviour
+    {
+        public static BodyClock Current { get; private set; }
+
+        [Tooltip("Real seconds in one body day (short in the sandbox so stages arrive quickly).")]
+        [SerializeField] private float secondsPerDay = 60f;
+        [SerializeField] private float feverDay = 3f;
+        [SerializeField] private float antibodyDay = 5f;
+        [SerializeField] private float tCellDay = 7f;
+        [Header("Fever")]
+        [Tooltip("Immune cells move and notice this much faster during a fever.")]
+        [SerializeField] private float feverBoost = 0.2f;
+        [SerializeField] private float feverHeart = 1.3f;
+        [Header("Learning")]
+        [Tooltip("How fast spikes are learned before the body makes antibodies, compared with after.")]
+        [SerializeField, Range(0f, 1f)] private float earlyLearning = 0.4f;
+        [Tooltip("Learned at once with every cell infected by a spike.")]
+        [SerializeField] private float perInfection = 0.08f;
+        [Tooltip("Learned per second while an immune cell is chasing you.")]
+        [SerializeField] private float whileChased = 0.03f;
+
+        public float Day { get; private set; } = 1f;
+        public BodyStage Stage { get; private set; }
+        public SpikeMemory Memory { get; } = new();
+        public float SecondsPerDay => secondsPerDay;
+        public float NextStageDay => Stage switch
+        {
+            BodyStage.Innate => feverDay,
+            BodyStage.Fever => antibodyDay,
+            BodyStage.Antibodies => tCellDay,
+            _ => -1f,
+        };
+        /// <summary>Multiplies immune cells' speed and alertness: higher during a fever.</summary>
+        public float AgentBoost => Stage >= BodyStage.Fever ? 1f + feverBoost : 1f;
+
+        public event Action<BodyStage> StageChanged;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() => Current = null;
+
+        public void Configure(float dayLength, float fever, float antibodies, float tCells)
+        {
+            secondsPerDay = dayLength;
+            feverDay = fever;
+            antibodyDay = antibodies;
+            tCellDay = tCells;
+        }
+
+        private void OnEnable()
+        {
+            Current = this;
+            HostCell.Taken += OnTaken;
+        }
+
+        private void OnDisable()
+        {
+            if (Current == this) Current = null;
+            HostCell.Taken -= OnTaken;
+            if (BodyRhythm.Current != null) BodyRhythm.Current.ClearModifier(this);
+        }
+
+        private void OnTaken(HostCell cell, ReceptorShape spike) => Memory.Expose(spike, perInfection);
+
+        /// <summary>Jump to the next stage's day (dev key, tests).</summary>
+        public void SkipToNextStage()
+        {
+            float next = NextStageDay;
+            if (next > 0f) SetDay(next);
+        }
+
+        public void SetDay(float day)
+        {
+            Day = day;
+            UpdateStage();
+        }
+
+        private void Update()
+        {
+            float dt = Time.deltaTime;
+            Day += dt / Mathf.Max(1f, secondsPerDay);
+            UpdateStage();
+
+            ImmuneTarget player = ImmuneTarget.Current;
+            if (player != null && player.Docker != null)
+            {
+                ReceptorShape spike = player.Docker.Spike;
+                Memory.Step(dt, spike, !player.IsHidden, Stage >= BodyStage.Antibodies ? 1f : earlyLearning);
+                if (BeingChased()) Memory.Expose(spike, whileChased * dt);
+            }
+
+            if (BodyRhythm.Current != null)
+            {
+                float h = Stage >= BodyStage.Fever ? feverHeart : 1f;
+                BodyRhythm.Current.SetModifier(this, h, Mathf.Lerp(1f, h, 0.5f));
+            }
+        }
+
+        private void UpdateStage()
+        {
+            BodyStage now = BodyCalendar.StageOn(Day, feverDay, antibodyDay, tCellDay);
+            if (now == Stage) return;
+            Stage = now;
+            StageChanged?.Invoke(now);
+        }
+
+        private static bool BeingChased()
+        {
+            foreach (ImmuneAgent a in ImmuneAgent.All)
+                if (a.State == ImmuneAgent.Mode.Chase && a.SeesPlayer) return true;
+            return false;
+        }
+    }
+}

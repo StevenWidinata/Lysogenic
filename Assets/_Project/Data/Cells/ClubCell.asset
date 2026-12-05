@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1569cdb723e51da4e93bde07288d91c1, type: 3}
+  m_Name: ClubCell
+  m_EditorClassIdentifier: Lysogenic.Runtime::Lysogenic.Infection.CellType
+  displayName: Club cell
+  receptor: 5
+  wobbleAmplitude: 16
+  wobbleSpeed: 1.1
+  beatKick: 12
+  fitTolerance: 10
+  lockTime: 1.2
+  suspicionTime: 7
+  virionsNeeded: 1
+  entry:
+    id: club-cell
+    title: Club cell
+    whatItIs: A dome-shaped cell in the smallest airways, with no cilia.
+    whatItDoes: It makes a protective liquid that coats the airway, and helps break down harmful things you breathe in.
+    whatItMeansForYou: Its receptor is a Star. Grow a Star spike (T, inside a cell you've infected) to open it.

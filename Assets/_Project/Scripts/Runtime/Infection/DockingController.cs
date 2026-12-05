@@ -22,6 +22,8 @@ namespace Lysogenic.Infection
         public enum Phase { None, Docking, Entering, Inside }
 
         [SerializeField] private ReceptorShape spike = ReceptorShape.Wedge;
+        [Tooltip("Spikes you can swap between inside an infected cell, in order.")]
+        [SerializeField] private ReceptorShape[] spikes = { ReceptorShape.Wedge, ReceptorShape.Block, ReceptorShape.Star };
         [Tooltip("How close to a receptor you must be to dock, m.")]
         [SerializeField] private float reach = 2.4f;
         [Tooltip("Copies within this distance count toward cells that need several virions, m.")]
@@ -37,7 +39,7 @@ namespace Lysogenic.Infection
         private SwimController swimmer;
         private SwarmController swarm;
         private Scanner scanner;
-        private InputAction move, burst;
+        private InputAction move, burst, swap;
         private Transform carrier;
         private HostCell cell;
         private DockingMeter meter;
@@ -49,6 +51,9 @@ namespace Lysogenic.Infection
 
         public Phase State { get; private set; }
         public ReceptorShape Spike => spike;
+        public IReadOnlyList<ReceptorShape> Spikes => spikes;
+        /// <summary>You grew a different spike (inside an infected cell).</summary>
+        public event System.Action<ReceptorShape> SpikeChanged;
         /// <summary>The cell you're docking with or inside.</summary>
         public HostCell Cell => cell;
         /// <summary>The nearest cell in reach while you're free, for prompts.</summary>
@@ -63,7 +68,7 @@ namespace Lysogenic.Infection
             get
             {
                 for (int i = history.Count - 1; i >= 0; i--)
-                    if (history[i] != null && history[i].State != HostCell.CellState.Burst) return history[i];
+                    if (history[i] != null && !history[i].IsGone) return history[i];
                 return null;
             }
         }
@@ -86,6 +91,7 @@ namespace Lysogenic.Infection
             scanner = GetComponent<Scanner>();
             move = InputSystem.actions.FindAction("Player/Move", true);
             burst = InputSystem.actions.FindAction("Player/Burst", true);
+            swap = InputSystem.actions.FindAction("Player/SwapSpike", true);
             carrier = new GameObject("Dock Carrier").transform;
             if (followCamera == null && Camera.main != null) followCamera = Camera.main.GetComponent<ThirdPersonCamera>();
         }
@@ -116,6 +122,17 @@ namespace Lysogenic.Infection
             HostCell c = cell;
             Leave(c.Receptor.forward * 2.5f);
             c.Burst();
+            return true;
+        }
+
+        /// <summary>Grow the next spike in the list. Only inside an infected cell, which works as a safe room.</summary>
+        public bool SwapSpike()
+        {
+            if (State != Phase.Inside || spikes == null || spikes.Length < 2) return false;
+            int i = System.Array.IndexOf(spikes, spike);
+            spike = spikes[(i + 1) % spikes.Length];
+            PlaceholderSfx.Play(Sfx.Fit, 0.5f);
+            SpikeChanged?.Invoke(spike);
             return true;
         }
 
@@ -172,6 +189,9 @@ namespace Lysogenic.Infection
                     break;
                 case Phase.Inside:
                     carrier.position = cell.transform.position;
+                    // A T cell destroyed the cell around you: you're pushed back out.
+                    if (cell.State == HostCell.CellState.Cleared) { Leave(cell.Receptor.forward * 3f); break; }
+                    if (swap.WasPressedThisFrame()) SwapSpike();
                     if (burst.WasPressedThisFrame()) BurstAndLeave();
                     break;
             }
@@ -238,7 +258,7 @@ namespace Lysogenic.Infection
                     cell.EndDock();
                     // Copies that helped force the way in go in with you.
                     if (swarm != null && cell.VirionsNeeded > 1) swarm.Consume(cell.transform.position, cell.VirionsNeeded - 1);
-                    cell.Infect();
+                    cell.Infect(spike);
                     history.Remove(cell);
                     history.Add(cell);
                     State = Phase.Entering;
@@ -260,6 +280,7 @@ namespace Lysogenic.Infection
         {
             string n = c.ScanName.ToLowerInvariant();
             if (c.State == HostCell.CellState.Burst) return $"This {n} burst. Nothing left in it.";
+            if (c.State == HostCell.CellState.Cleared) return $"A T cell cleared this {n} out. Nothing left in it.";
             if (c.State == HostCell.CellState.Sleeping) return $"This {n} is asleep with you inside. <b>F</b> (aimed at it) wakes it.";
             if (!Encyclopedia.IsKnown(c.Entry)) return $"Scan the {n} first: hold <b>right mouse</b> on it.";
             if (!ReceptorMath.Fits(spike, c.Type.receptor)) return $"Its receptor is a {c.Type.receptor}. Your spike is a {spike}: it won't fit.";

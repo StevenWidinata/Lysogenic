@@ -22,6 +22,7 @@ namespace Lysogenic.EditorTools
     /// Phase 6: an infection room with host cells to scan, dock with and infect.
     /// Phase 7: hide or burst, the swarm, and two basal cells that need three virions at once.
     /// Phase 8: a macrophage and two patrolling neutrophils in the infection room, the zone alert, and a reinforcement.
+    /// Phase 9: the body clock (fever, antibodies, T cells), spike swapping, and two club cells with a Star receptor.
     /// The player starts in the infection room; F2/F3/F4/F6 jump between the four areas.
     /// Rebuild any time from Lysogenic > Rebuild Sandbox.
     /// </summary>
@@ -92,6 +93,7 @@ namespace Lysogenic.EditorTools
                 Body = GetMaterial("Greybox_ImmuneBody", Color.white, 0.55f),
                 Nucleus = GetMaterial("Greybox_ImmuneNucleus", new Color(0.42f, 0.36f, 0.55f), 0.3f),
                 Cone = GetMaterial("Greybox_SightCone", new Color(1f, 1f, 0.9f, 0.06f), 0f, "Universal Render Pipeline/Unlit"),
+                Antibody = GetMaterial("Greybox_Antibody", new Color(0.98f, 0.9f, 0.55f), 0.6f),
             };
             MakeTransparent(immuneMats.Cone);
             SwimSettings swim = GetAsset<SwimSettings>("SwimSettings");
@@ -151,6 +153,8 @@ namespace Lysogenic.EditorTools
             bodyGo.AddComponent<BodyRhythm>();
             bodyGo.AddComponent<AudioSource>();
             bodyGo.AddComponent<HeartbeatSound>();
+            // One body day a minute: fever on day 3, antibodies on day 5, T cells on day 7.
+            bodyGo.AddComponent<BodyClock>().Configure(60f, 3f, 5f, 7f);
 
             // Player: sphere collider body, visual child with eyes for facing and four legs.
             var player = new GameObject("Player") { tag = "Player" };
@@ -189,6 +193,14 @@ namespace Lysogenic.EditorTools
                 legs[i] = hip.transform;
             }
             visual.AddComponent<PlayerVisual>().Configure(controller, crawler, legs);
+            // The spike's shape sits flat on its tip, facing the camera behind you.
+            var tip = new GameObject("Spike Tip");
+            tip.transform.SetParent(visual.transform, false);
+            tip.transform.SetLocalPositionAndRotation(new Vector3(0f, 0.78f, 0f), Quaternion.Euler(0f, 180f, 0f));
+            tip.transform.localScale = Vector3.one * 0.13f;
+            var tipFilter = tip.AddComponent<MeshFilter>();
+            tip.AddComponent<MeshRenderer>().sharedMaterial = markerOnMat;
+            visual.AddComponent<SpikeLook>().Configure(docker, tipFilter, GetPolygonMesh(3), GetPolygonMesh(4), GetPolygonMesh(5));
 
             var follow = camGo.AddComponent<ThirdPersonCamera>();
             follow.Configure(player.transform, body);
@@ -226,6 +238,7 @@ namespace Lysogenic.EditorTools
             dev.AddComponent<RhythmPanel>();
             dev.AddComponent<InfectionHud>().Configure(scanner, docker, swarm);
             dev.AddComponent<ImmuneHud>().Configure(cam, target);
+            dev.AddComponent<BodyHud>();
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             Debug.Log($"[Lysogenic] Sandbox rebuilt: vessel {tube.Path.Length:0} m long.");
@@ -424,7 +437,12 @@ namespace Lysogenic.EditorTools
                 "It's the lining's spare: when lining cells are lost, basal cells divide to replace them.",
                 "Its receptor fits your Wedge, but it's tough: it takes three virions docking at once. Bring copies from a burst, or send three in together.");
             basal.virionsNeeded = 3;
-            Mesh wedge = GetPolygonMesh(3), block = GetPolygonMesh(4);
+            CellType club = CellTypeAsset("ClubCell", "Club cell", ReceptorShape.Star, 16f, 1.1f, 12f, 10f, 1.2f, 7f,
+                "club-cell", "Club cell",
+                "A dome-shaped cell in the smallest airways, with no cilia.",
+                "It makes a protective liquid that coats the airway, and helps break down harmful things you breathe in.",
+                "Its receptor is a Star. Grow a Star spike (T, inside a cell you've infected) to open it.");
+            Mesh wedge = GetPolygonMesh(3), block = GetPolygonMesh(4), star = GetPolygonMesh(5);
 
             var root = new GameObject("Infection Room");
             root.transform.position = Infection;
@@ -463,9 +481,11 @@ namespace Lysogenic.EditorTools
                 ("Ciliated Cell 4", ciliated, new Vector3(0f, 13f, 8f), Vector3.right, 22f, 1f),
                 ("Basal Cell 1", basal, new Vector3(0f, 3f, 17.4f), Vector3.back, 0f, 0f),
                 ("Basal Cell 2", basal, new Vector3(17.4f, 13f, 2f), Vector3.left, 0f, 0f),
+                ("Club Cell 1", club, new Vector3(-17.4f, 13f, -6f), Vector3.right, 0f, 0f),
+                ("Club Cell 2", club, new Vector3(-10f, 4f, -17.4f), Vector3.forward, 0f, 0f),
             };
             foreach (var c in layout)
-                HostCellObject(c.name, cells, c.pos, c.normal, c.type, c.type.receptor == ReceptorShape.Block ? block : wedge, mats, c.spin, c.bob);
+                HostCellObject(c.name, cells, c.pos, c.normal, c.type, c.type.receptor == ReceptorShape.Block ? block : c.type.receptor == ReceptorShape.Star ? star : wedge, mats, c.spin, c.bob);
 
             BuildImmuneCells(r, immune);
             return spawn;
@@ -473,7 +493,7 @@ namespace Lysogenic.EditorTools
 
         private struct ImmuneMaterials
         {
-            public Material Body, Nucleus, Cone;
+            public Material Body, Nucleus, Cone, Antibody;
         }
 
         /// <summary>One macrophage in the middle, two neutrophils on patrol loops, and one more that comes when the room is Alarmed.</summary>
@@ -518,6 +538,21 @@ namespace Lysogenic.EditorTools
             entrance.SetParent(room, false);
             entrance.localPosition = new Vector3(0f, 9f, -15f);
             room.gameObject.AddComponent<Reinforcements>().Configure(extra, entrance, 1);
+
+            // From day 5 the room fills with antibodies; on day 7 a T cell arrives and stays.
+            room.gameObject.AddComponent<AntibodyCloud>().Configure(16, new Vector3(0f, 9f, 0f), new Vector3(32f, 16f, 32f), mats.Antibody);
+            var tEntry = new EncyclopediaEntry
+            {
+                id = "killer-t-cell", title = "Killer T cell",
+                whatItIs = "A white blood cell trained to recognise one particular invader.",
+                whatItDoes = "It checks the body's cells and destroys any that are infected with something it has learned to recognise.",
+                whatItMeansForYou = "It destroys cells you've infected, sleeping ones too, but only ones opened by a spike the body has learned. Cells taken with a fresh spike are safe from it.",
+            };
+            TCell tCell = ImmuneCellObject<TCell>("T Cell (template)", group, new Vector3(0f, 9f, -15f), Vector3.forward, 0.75f,
+                new Color(0.7f, 0.82f, 0.95f), mats, lobes: 1);
+            tCell.ConfigureBase("Killer T cell", tEntry, 0.75f);
+            tCell.gameObject.SetActive(false);
+            room.gameObject.AddComponent<StageArrivals>().Configure(tCell, entrance, BodyStage.TCells, 1);
         }
 
         private static Vector3[] Route(Transform room, params Vector3[] local)

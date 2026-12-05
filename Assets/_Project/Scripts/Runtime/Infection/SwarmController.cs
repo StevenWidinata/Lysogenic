@@ -329,7 +329,7 @@ namespace Lysogenic.Infection
             var ready = new List<Copy> { entering };
             foreach (Copy o in copies)
                 if (o != entering && o.State == CopyState.Docking && o.Cell == cell && o.DockTimer >= copyDockTime) ready.Add(o);
-            if (ready.Count < cell.VirionsNeeded || !cell.InfectBySwarm()) return false;
+            if (ready.Count < cell.VirionsNeeded || !cell.InfectBySwarm(docker != null ? docker.Spike : ReceptorShape.Wedge)) return false;
 
             for (int i = 0; i < cell.VirionsNeeded; i++) Remove(ready[i]);
             PlaceholderSfx.PlayNear(Sfx.Enter, cell.transform.position, 0.5f);

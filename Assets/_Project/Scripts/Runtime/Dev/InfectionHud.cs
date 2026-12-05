@@ -80,9 +80,9 @@ namespace Lysogenic.Dev
         {
             HostCell c = docker.Cell;
             if (c == null) return;
-            float y = Screen.height - 150f;
+            float y = Screen.height - 172f;
             float w = Mathf.Min(620f, Screen.width - 40f);
-            var box = new Rect((Screen.width - w) * 0.5f, y, w, 104f);
+            var box = new Rect((Screen.width - w) * 0.5f, y, w, 126f);
             Fill(box, new Color(0f, 0f, 0f, 0.6f));
             float left = c.WarningTimeLeft;
             string clock = left >= 0f
@@ -94,7 +94,9 @@ namespace Lysogenic.Dev
                            : "<b>E  Hide</b>   slip out, the cell sleeps. You can wake it later.", small);
             GUI.Label(new Rect(box.x + 14f, box.y + 60f, box.width - 28f, 22f),
                 $"<b>F  Burst</b>   loud: the cell pops into {c.CopiesOnBurst} copies of you, and a bigger alarm goes out.", small);
-            GUI.Label(new Rect(box.x + 14f, box.y + 82f, box.width - 28f, 20f), "Either way, this is your respawn point until it bursts (<b>F7</b>).", small);
+            GUI.Label(new Rect(box.x + 14f, box.y + 82f, box.width - 28f, 20f),
+                $"<b>T  Swap spike</b>   you're a <b>{docker.Spike}</b>. A fresh spike throws off antibodies that learned the old one.", small);
+            GUI.Label(new Rect(box.x + 14f, box.y + 104f, box.width - 28f, 20f), "This is your respawn point until it bursts or is cleared (<b>F7</b>).", small);
         }
 
         private void WakeAndSwarmHints()

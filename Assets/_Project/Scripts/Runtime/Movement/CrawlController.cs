@@ -179,7 +179,7 @@ namespace Lysogenic.Movement
 
             Vector3 velocity = rb.linearVelocity;
             Vector3 tangent = Vector3.ProjectOnPlane(velocity, n);
-            Vector3 want = Vector3.ProjectOnPlane(moveDir, n) * settings.crawlSpeed;
+            Vector3 want = Vector3.ProjectOnPlane(moveDir, n) * settings.crawlSpeed * swimmer.SpeedMultiplier;
             float rate = moveDir.sqrMagnitude > 0.01f ? settings.acceleration : settings.braking;
             tangent = Vector3.Lerp(tangent, want, 1f - Mathf.Exp(-rate * dt));
 

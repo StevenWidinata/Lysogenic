@@ -30,12 +30,16 @@ namespace Lysogenic.Infection
             Sleeping,
             /// <summary>Burst into copies. Nothing left.</summary>
             Burst,
+            /// <summary>Destroyed by a T cell: no copies, no way back in.</summary>
+            Cleared,
         }
 
         private static readonly List<HostCell> All = new();
 
         /// <summary>A cell burst open and released this many copies.</summary>
         public static event Action<HostCell, int> BurstOpen;
+        /// <summary>The virus got into a cell (the player or copies), with this spike.</summary>
+        public static event Action<HostCell, ReceptorShape> Taken;
 
         [SerializeField] private CellType type;
         [Tooltip("On the surface, forward pointing out of the cell.")]
@@ -98,6 +102,10 @@ namespace Lysogenic.Infection
         public CellState State { get; private set; }
         /// <summary>Occupied, sleeping or burst: the virus got this one.</summary>
         public bool IsTaken => State == CellState.Occupied || State == CellState.Sleeping || State == CellState.Burst;
+        /// <summary>The spike that opened this cell. T cells hunt cells opened by spikes the body has learned.</summary>
+        public ReceptorShape InfectedWith { get; private set; }
+        /// <summary>Gone for good: burst or cleared. Not a respawn point, can't be entered.</summary>
+        public bool IsGone => State == CellState.Burst || State == CellState.Cleared;
         public bool IsBeingDocked { get; private set; }
         public float SocketAngle { get; private set; }
         public float ShieldTimeLeft => State == CellState.Shielded ? Mathf.Max(0f, shieldUntil - Time.time) : 0f;
@@ -117,6 +125,7 @@ namespace Lysogenic.Infection
         {
             All.Clear();
             BurstOpen = null;
+            Taken = null;
         }
 
         public void Configure(CellType cellType, Transform receptorPoint, Transform socketPart, Transform keyPart, Transform dock,
@@ -215,7 +224,7 @@ namespace Lysogenic.Infection
             // Breathe a little with the lungs, bulge when something gets in, and shrivel to a husk after a burst.
             punch = Mathf.MoveTowards(punch, 0f, dt * 3f);
             float breath = BodyRhythm.SampleCurrent(RhythmChannel.BreathFullness, seed % 0.2f);
-            float husk = State == CellState.Burst ? 0.55f : 1f;
+            float husk = State == CellState.Burst ? 0.55f : State == CellState.Cleared ? 0.4f : 1f;
             if (body != null)
                 body.transform.localScale = bodyScale * (husk * (1f + 0.04f * breath) + 0.16f * Mathf.Sin(punch * Mathf.PI));
 
@@ -267,10 +276,12 @@ namespace Lysogenic.Infection
         }
 
         /// <summary>The player got in. The alarm clock starts: hide or burst before it runs out.</summary>
-        public void Infect()
+        public void Infect(ReceptorShape spike = ReceptorShape.Wedge)
         {
-            if (IsTaken) return;
+            if (IsTaken || State == CellState.Cleared) return;
+            InfectedWith = spike;
             TakeOver(CellState.Occupied);
+            Taken?.Invoke(this, spike);
             warnAt = Time.time + alarmDelay;
             pendingWarning = StartCoroutine(Alarm(alarmDelay, 0, warnRadius, maxHops, true));
         }
@@ -284,10 +295,26 @@ namespace Lysogenic.Infection
         }
 
         /// <summary>Copies of the virus got in. They hide straight away: quiet.</summary>
-        public bool InfectBySwarm()
+        public bool InfectBySwarm(ReceptorShape spike = ReceptorShape.Wedge)
         {
             if (State != CellState.Healthy) return false;
+            InfectedWith = spike;
             TakeOver(CellState.Sleeping);
+            Taken?.Invoke(this, spike);
+            return true;
+        }
+
+        /// <summary>A T cell destroys an infected cell (sleeping, or with you inside). Quiet, and nothing comes out.</summary>
+        public bool ClearOut()
+        {
+            if (State != CellState.Occupied && State != CellState.Sleeping) return false;
+            CancelWarning();
+            State = CellState.Cleared;
+            punch = 1f;
+            if (shield != null) shield.SetActive(false);
+            if (body != null && burstBody != null) body.sharedMaterial = burstBody;
+            if (socketRenderer != null) socketRenderer.enabled = false;
+            PlaceholderSfx.PlayNear(Sfx.Reject, transform.position, 0.3f, 25f);
             return true;
         }
 
@@ -334,7 +361,7 @@ namespace Lysogenic.Infection
 
         private void RaiseShield()
         {
-            if (IsTaken) return;
+            if (IsTaken || State == CellState.Cleared) return;
             State = CellState.Shielded;
             shieldUntil = Time.time + shieldTime;
             if (shield != null) shield.SetActive(true);
@@ -349,7 +376,7 @@ namespace Lysogenic.Infection
             float r2 = radius * radius;
             foreach (HostCell other in All)
             {
-                if (other == this || other.IsTaken) continue;
+                if (other == this || other.IsTaken || other.State == CellState.Cleared) continue;
                 if ((other.transform.position - transform.position).sqrMagnitude > r2) continue;
                 bool wasHealthy = other.State == CellState.Healthy;
                 other.RaiseShield();

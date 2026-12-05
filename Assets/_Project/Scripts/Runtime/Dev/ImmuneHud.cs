@@ -44,10 +44,19 @@ namespace Lysogenic.Dev
         private void Indicator(ImmuneAgent a)
         {
             bool chase = a.State == ImmuneAgent.Mode.Chase;
-            if (!chase && a.Awareness < 0.05f) return;
+            float inspect = a is TCell t ? t.InspectProgress : 0f;
+            if (!chase && a.Awareness < 0.05f && inspect <= 0f) return;
             Vector3 p = viewCamera.WorldToScreenPoint(a.transform.position + Vector3.up * 1.6f);
             if (p.z <= 0f) return;
             float x = p.x, y = Screen.height - p.y;
+            if (inspect > 0f && !chase && a.Awareness < 0.05f)
+            {
+                // A T cell checking an infected cell: a bar fills until it destroys it.
+                var bar = new Rect(x - 40f, y - 14f, 80f, 8f);
+                Fill(bar, new Color(0f, 0f, 0f, 0.55f));
+                Fill(new Rect(bar.x, bar.y, bar.width * inspect, bar.height), Alarmed);
+                return;
+            }
             var r = new Rect(x - 14f, y - 30f, 28f, 30f);
             Fill(r, new Color(0f, 0f, 0f, 0.55f));
             if (!chase)
