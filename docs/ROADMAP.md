@@ -36,7 +36,7 @@ Design reference: [GDD.md](GDD.md)
 
 Grey boxes only. Each phase adds one system to a shared `Sandbox` scene.
 
-### Phase 3: Swimming
+### Phase 3: Swimming (built, waiting on a playtest)
 - **Goal:** moving through fluid feels good.
 - **Delivers:** a physics-based 3D swim controller (acceleration, drag, a light wobble), a third-person camera that handles tight spaces without clipping, current volumes that push the player, and riding objects (something like a red blood cell to latch onto).
 - **Done when:** swimming through a grey tube with a current is fun for five minutes with nothing else in it.

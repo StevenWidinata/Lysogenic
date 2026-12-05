@@ -1,0 +1,111 @@
+using Lysogenic.World;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace Lysogenic.Movement
+{
+    /// <summary>
+    /// Free 3D swimming. Steering is relative to the camera (forward is where you look),
+    /// Vertical moves straight up or down. Velocity eases toward "the current plus what you're steering",
+    /// so letting go means drifting with the fluid, not stopping dead.
+    /// </summary>
+    [RequireComponent(typeof(Rigidbody))]
+    public sealed class SwimController : MonoBehaviour
+    {
+        [SerializeField] private SwimSettings settings;
+        [SerializeField] private Transform cameraTransform;
+
+        private Rigidbody rb;
+        private InputAction move, vertical, dock;
+        private float strokeTime;
+
+        public SwimSettings Settings => settings;
+        public Vector3 Velocity => Riding != null ? Riding.Velocity : rb.linearVelocity;
+        public Vector3 Flow { get; private set; }
+        /// <summary>Steering direction in world space, length 0 to 1.</summary>
+        public Vector3 Intent { get; private set; }
+        /// <summary>0..1 position in the current stroke, for the legs to animate.</summary>
+        public float StrokePhase { get; private set; }
+        public Rideable Riding { get; private set; }
+        public Rideable NearbyRide { get; private set; }
+
+        public void Configure(SwimSettings swimSettings, Transform cam)
+        {
+            settings = swimSettings;
+            cameraTransform = cam;
+        }
+
+        private void Awake()
+        {
+            rb = GetComponent<Rigidbody>();
+            rb.useGravity = false;
+            rb.linearDamping = 0f;
+            rb.angularDamping = 0f;
+            rb.constraints = RigidbodyConstraints.FreezeRotation;
+            rb.interpolation = RigidbodyInterpolation.Interpolate;
+            rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+
+            InputActionAsset actions = InputSystem.actions;
+            move = actions.FindAction("Player/Move", true);
+            vertical = actions.FindAction("Player/Vertical", true);
+            dock = actions.FindAction("Player/Dock", true);
+            if (cameraTransform == null && Camera.main != null) cameraTransform = Camera.main.transform;
+        }
+
+        private void Update()
+        {
+            Vector2 m = move.ReadValue<Vector2>();
+            float v = vertical.ReadValue<float>();
+            Transform cam = cameraTransform != null ? cameraTransform : transform;
+            Vector3 dir = cam.forward * m.y + cam.right * m.x + Vector3.up * v;
+            Intent = Vector3.ClampMagnitude(dir, 1f);
+
+            NearbyRide = Riding == null ? Rideable.FindNearest(rb.position, settings.rideReach) : null;
+            if (dock.WasPressedThisFrame())
+            {
+                if (Riding != null) Release();
+                else if (NearbyRide != null) Latch(NearbyRide);
+            }
+
+            float effort = Riding == null ? Intent.magnitude : 0f;
+            strokeTime += Time.deltaTime * settings.strokeFrequency * Mathf.Lerp(0.35f, 1f, effort);
+            StrokePhase = strokeTime % 1f;
+        }
+
+        private void FixedUpdate()
+        {
+            float dt = Time.fixedDeltaTime;
+            if (Riding != null)
+            {
+                rb.MovePosition(Riding.LatchPoint);
+                return;
+            }
+
+            Flow = FlowField.Sample(rb.position);
+            float effort = Intent.magnitude;
+            // Each stroke surges forward a little, which is what makes swimming feel alive rather than gliding.
+            float surge = 1f + settings.strokeAmount * Mathf.Sin(StrokePhase * Mathf.PI * 2f) * effort;
+            Vector3 target = Flow + Intent * (settings.maxSpeed * surge);
+            float rate = effort > 0.05f ? settings.acceleration : settings.coastDrag;
+            Vector3 change = (target - rb.linearVelocity) * (1f - Mathf.Exp(-rate * dt));
+            rb.AddForce(change, ForceMode.VelocityChange);
+        }
+
+        private void Latch(Rideable ride)
+        {
+            Riding = ride;
+            ride.Occupied = true;
+            rb.isKinematic = true;
+        }
+
+        private void Release()
+        {
+            Rideable ride = Riding;
+            Riding = null;
+            ride.Occupied = false;
+            rb.isKinematic = false;
+            Transform cam = cameraTransform != null ? cameraTransform : transform;
+            rb.linearVelocity = ride.Velocity + cam.forward * settings.releaseBoost;
+        }
+    }
+}
