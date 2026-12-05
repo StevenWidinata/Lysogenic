@@ -11,12 +11,31 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 
 | Action | Keyboard and mouse | Gamepad |
 |---|---|---|
-| Swim | WASD (forward is where the camera looks) | Left stick |
-| Up / down | Space / Left Ctrl | A / B |
+| Swim or crawl | WASD (forward is where the camera looks) | Left stick |
+| Up / down (swimming) | Space / Left Ctrl | A / B |
+| Grab a surface | Steer into it while swimming | Steer into it |
+| Spring off / let go (crawling) | Space / Left Ctrl | A / B |
 | Look | Mouse (click the game first) | Right stick |
 | Grab or let go of a red blood cell | E or left click | Right trigger |
 | Free the mouse | Esc | Start |
 | Hide the readout | F1 | |
+| Jump to the vessel / crawl course | F2 / F3 | |
+
+You start in the crawl course. Press **F2** for the Phase 3 vessel and **F3** to come back.
+
+## Phase 4: what to try (about five minutes)
+
+The crawl course is a closed grey room. Seven dark discs sit on surfaces that need crawling (or a swim) to reach; they turn mint when you touch one, and the readout counts them.
+
+1. Steer into the floor (hold Ctrl, or point the camera down and press W). You grab on and the legs switch from trailing to walking.
+2. Walk up the ramp to the shelf, then straight into the wall above it. You should tip up onto the wall without stopping, and the camera should roll with you.
+3. Keep going onto the ceiling. Walking upside down should still feel like W is "away from me" and D is "to my right".
+4. Walk off the edge of the hanging beam and the top of the pillar. You should wrap around the edge, not fall off.
+5. Spring off the ceiling (Space) and swim to the floating island. Grab its side and crawl round to its underside.
+6. Crawl through the low tunnel and onto its roof from the inside.
+7. Press F2 and grab the vessel wall. Crawling ignores the current, so you can walk upstream through the squeeze.
+
+The question: **can you cross the room without the camera or controls getting confused?** If something went wrong, say where (which surface or edge) and what happened.
 
 ## Phase 3: what to try (about five minutes)
 
@@ -37,5 +56,13 @@ All the numbers that decide how swimming feels are in `Assets/_Project/Data/Swim
 - **Coast Drag**: how fast you settle into the current when you let go
 - **Stroke Frequency / Stroke Amount**: the rhythm and strength of each push
 - **Ride Reach / Release Boost**: how close you need to be to grab a cell, and the push when you let go
+
+Crawling has its own asset, `Assets/_Project/Data/CrawlSettings.asset`:
+
+- **Crawl Speed / Acceleration / Braking**: how fast and snappy walking on surfaces is
+- **Grab Reach / Grab Min Dot**: how close and how directly you must steer into a surface to grab it (raise Grab Min Dot if you grab walls by accident while swimming)
+- **Spring Speed / Let Go Speed**: the push off a surface with Space or Ctrl
+- **Probe Reach / Lose Surface Grace**: how hard it is to fall off an edge
+- **Camera Turn Sharpness / Camera Return Sharpness**: how fast the camera rolls onto a new surface, and back to level when you swim
 
 The current itself is on the **Vessel** object (`Base Flow Speed`, `Max Flow Speed`, `Wall Slowdown`). The vessel's shape is in `SandboxBuilder.cs`. Run Lysogenic → Rebuild Sandbox after changing it.

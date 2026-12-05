@@ -1,3 +1,4 @@
+using Lysogenic.Movement;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -6,6 +7,8 @@ namespace Lysogenic.Cameras
     /// <summary>
     /// Orbit camera for tight, curved spaces: sphere-casts back from the player and pulls in before
     /// it can clip through a wall, then eases back out. Click to capture the mouse, Esc to free it.
+    /// If the target has an <see cref="ICameraUpSource"/> (crawling on walls and ceilings), the whole orbit
+    /// rolls to match its up direction using the smallest turn, so the view never spins.
     /// </summary>
     public sealed class ThirdPersonCamera : MonoBehaviour
     {
@@ -25,12 +28,16 @@ namespace Lysogenic.Cameras
         private InputAction look, pause;
         private float yaw, pitch = 12f, currentDistance;
         private Vector3 pivot;
+        private ICameraUpSource upSource;
+        private Vector3 frameUp = Vector3.up;
+        private Quaternion frame = Quaternion.identity;
         private readonly RaycastHit[] hits = new RaycastHit[16];
 
         public void Configure(Transform follow, Rigidbody body)
         {
             target = follow;
             targetBody = body;
+            upSource = follow != null ? follow.GetComponent<ICameraUpSource>() : null;
         }
 
         private void Awake()
@@ -40,6 +47,7 @@ namespace Lysogenic.Cameras
             currentDistance = distance;
             if (target != null)
             {
+                upSource ??= target.GetComponent<ICameraUpSource>();
                 yaw = target.eulerAngles.y;
                 pivot = target.position + Vector3.up * pivotHeight;
             }
@@ -80,10 +88,23 @@ namespace Lysogenic.Cameras
             }
             pitch = Mathf.Clamp(pitch, minPitch, maxPitch);
 
-            Vector3 wantPivot = target.position + Vector3.up * pivotHeight;
-            pivot = Vector3.Lerp(pivot, wantPivot, 1f - Mathf.Exp(-followSharpness * dt));
+            // Roll the orbit's frame toward the target's up by the smallest rotation (parallel transport):
+            // walking from floor onto a wall tips the view up the wall instead of spinning it.
+            if (upSource != null)
+            {
+                float t = 1f - Mathf.Exp(-upSource.CameraUpSharpness * dt);
+                Vector3 next = SurfaceMath.StepToward(frameUp, upSource.CameraUp, t, frame * Vector3.forward);
+                frame = Quaternion.Normalize(Quaternion.FromToRotation(frameUp, next) * frame);
+                frameUp = next;
+            }
 
-            Quaternion rot = Quaternion.Euler(pitch, yaw, 0f);
+            Vector3 wantPivot = target.position + frameUp * pivotHeight;
+            // A teleport: jump there instead of sweeping through the walls.
+            pivot = (wantPivot - pivot).sqrMagnitude > 100f
+                ? wantPivot
+                : Vector3.Lerp(pivot, wantPivot, 1f - Mathf.Exp(-followSharpness * dt));
+
+            Quaternion rot = frame * Quaternion.Euler(pitch, yaw, 0f);
             Vector3 back = rot * Vector3.back;
             float allowed = distance;
             int n = Physics.SphereCastNonAlloc(pivot, collisionRadius, back, hits, distance, ~0, QueryTriggerInteraction.Ignore);

@@ -8,6 +8,7 @@ namespace Lysogenic.Movement
     /// Free 3D swimming. Steering is relative to the camera (forward is where you look),
     /// Vertical moves straight up or down. Velocity eases toward "the current plus what you're steering",
     /// so letting go means drifting with the fluid, not stopping dead.
+    /// While a <see cref="CrawlController"/> has you stuck to a surface, it drives the body instead.
     /// </summary>
     [RequireComponent(typeof(Rigidbody))]
     public sealed class SwimController : MonoBehaviour
@@ -16,6 +17,7 @@ namespace Lysogenic.Movement
         [SerializeField] private Transform cameraTransform;
 
         private Rigidbody rb;
+        private CrawlController crawler;
         private InputAction move, vertical, dock;
         private float strokeTime;
 
@@ -28,6 +30,7 @@ namespace Lysogenic.Movement
         public float StrokePhase { get; private set; }
         public Rideable Riding { get; private set; }
         public Rideable NearbyRide { get; private set; }
+        public bool IsCrawling => crawler != null && crawler.IsCrawling;
 
         public void Configure(SwimSettings swimSettings, Transform cam)
         {
@@ -38,6 +41,7 @@ namespace Lysogenic.Movement
         private void Awake()
         {
             rb = GetComponent<Rigidbody>();
+            crawler = GetComponent<CrawlController>();
             rb.useGravity = false;
             rb.linearDamping = 0f;
             rb.angularDamping = 0f;
@@ -67,7 +71,7 @@ namespace Lysogenic.Movement
                 else if (NearbyRide != null) Latch(NearbyRide);
             }
 
-            float effort = Riding == null ? Intent.magnitude : 0f;
+            float effort = Riding == null && !IsCrawling ? Intent.magnitude : 0f;
             strokeTime += Time.deltaTime * settings.strokeFrequency * Mathf.Lerp(0.35f, 1f, effort);
             StrokePhase = strokeTime % 1f;
         }
@@ -82,6 +86,7 @@ namespace Lysogenic.Movement
             }
 
             Flow = FlowField.Sample(rb.position);
+            if (IsCrawling) return; // gripping tissue: the current can't push you
             float effort = Intent.magnitude;
             // Each stroke surges forward a little, which is what makes swimming feel alive rather than gliding.
             float surge = 1f + settings.strokeAmount * Mathf.Sin(StrokePhase * Mathf.PI * 2f) * effort;
@@ -89,6 +94,21 @@ namespace Lysogenic.Movement
             float rate = effort > 0.05f ? settings.acceleration : settings.coastDrag;
             Vector3 change = (target - rb.linearVelocity) * (1f - Mathf.Exp(-rate * dt));
             rb.AddForce(change, ForceMode.VelocityChange);
+        }
+
+        /// <summary>Dev and checkpoint use: drop whatever you're holding and appear somewhere else, standing still.</summary>
+        public void Teleport(Vector3 position)
+        {
+            if (Riding != null)
+            {
+                Riding.Occupied = false;
+                Riding = null;
+                rb.isKinematic = false;
+            }
+            if (crawler != null) crawler.ForceSwim();
+            rb.position = position;
+            transform.position = position;
+            rb.linearVelocity = Vector3.zero;
         }
 
         private void Latch(Rideable ride)

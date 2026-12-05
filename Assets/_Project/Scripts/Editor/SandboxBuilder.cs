@@ -11,8 +11,9 @@ using UnityEngine.SceneManagement;
 namespace Lysogenic.EditorTools
 {
     /// <summary>
-    /// Builds the Phase 3 grey-box: a looping vessel with a current, a swimming player, rideable red blood cells
-    /// and one side jet. Rebuild any time from Lysogenic > Rebuild Sandbox; the tube's shape lives in Points/Radii below.
+    /// Builds the grey-box sandbox. Phase 3: a looping vessel with a current, rideable red blood cells and a side jet.
+    /// Phase 4: a closed crawl course (walls, ceiling, pillar, tunnel, floating island, open water) with markers to touch.
+    /// The player starts in the course; F2/F3 jump between the two. Rebuild any time from Lysogenic > Rebuild Sandbox.
     /// </summary>
     public static class SandboxBuilder
     {
@@ -27,6 +28,9 @@ namespace Lysogenic.EditorTools
             new(46, 1, 70), new(20, -6, 82), new(-12, -4, 72), new(-32, 2, 46), new(-28, 5, 16)
         };
         private static readonly float[] Radii = { 5f, 4f, 3.2f, 1.9f, 2.6f, 4f, 6.5f, 4.5f, 5f };
+
+        // The crawl course is a 40 x 24 x 40 m room well away from the vessel.
+        private static readonly Vector3 Course = new(200f, 0f, 0f);
 
         /// <summary>Command line: rebuild the sandbox, then make the WebGL build.</summary>
         public static void BuildAndExport()
@@ -47,7 +51,18 @@ namespace Lysogenic.EditorTools
             Material darkMat = GetMaterial("Greybox_Dark", new Color(0.12f, 0.12f, 0.13f), 0.6f);
             Material cellMat = GetMaterial("Greybox_Cell", new Color(0.78f, 0.74f, 0.74f), 0.45f);
             Material jetMat = GetMaterial("Greybox_Jet", new Color(0.5f, 0.55f, 0.6f), 0.2f);
-            SwimSettings swim = GetSwimSettings();
+            Material floorMat = GetMaterial("Greybox_Floor", new Color(0.46f, 0.42f, 0.4f), 0.3f);
+            Material ceilingMat = GetMaterial("Greybox_Ceiling", new Color(0.72f, 0.74f, 0.78f), 0.3f);
+            Material wallMat = GetMaterial("Greybox_Wall", new Color(0.6f, 0.58f, 0.57f), 0.3f);
+            foreach (Material m in new[] { floorMat, ceilingMat, wallMat })
+            {
+                m.SetTexture("_BaseMap", GetGridTexture());
+                m.SetTextureScale("_BaseMap", new Vector2(8f, 8f));
+            }
+            Material markerMat = GetMaterial("Greybox_Marker", new Color(0.3f, 0.2f, 0.28f), 0.5f);
+            Material markerOnMat = GetMaterial("Greybox_MarkerOn", new Color(0.55f, 0.95f, 0.78f), 0.5f);
+            SwimSettings swim = GetAsset<SwimSettings>("SwimSettings");
+            CrawlSettings crawl = GetAsset<CrawlSettings>("CrawlSettings");
 
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
@@ -71,6 +86,7 @@ namespace Lysogenic.EditorTools
             tubeGo.AddComponent<MeshFilter>();
             tubeGo.AddComponent<MeshRenderer>().sharedMaterial = tubeMat;
             tubeGo.AddComponent<MeshCollider>();
+            tubeGo.AddComponent<CrawlSurface>();
             var tube = tubeGo.AddComponent<ProceduralTube>();
             tube.Configure(Points, Radii);
             tubeGo.isStatic = true;
@@ -85,16 +101,23 @@ namespace Lysogenic.EditorTools
             cam.fieldOfView = 65f;
             camGo.AddComponent<AudioListener>();
 
+            // Where the dev teleports land. The player starts in the crawl course.
+            TubePath.Sample vesselStart = tube.Path.Evaluate(2f);
+            var vesselSpawn = new GameObject("Spawn: Vessel").transform;
+            vesselSpawn.SetPositionAndRotation(vesselStart.Position, Quaternion.LookRotation(vesselStart.Tangent));
+            Transform courseSpawn = BuildCrawlCourse(floorMat, wallMat, ceilingMat, markerMat, markerOnMat);
+
             // Player: sphere collider body, visual child with eyes for facing and four legs.
-            TubePath.Sample start = tube.Path.Evaluate(2f);
-            var player = new GameObject("Player");
-            player.transform.SetPositionAndRotation(start.Position, Quaternion.LookRotation(start.Tangent));
+            var player = new GameObject("Player") { tag = "Player" };
+            player.transform.SetPositionAndRotation(courseSpawn.position, courseSpawn.rotation);
             var body = player.AddComponent<Rigidbody>();
             body.mass = 1f;
             var sphere = player.AddComponent<SphereCollider>();
             sphere.radius = 0.45f;
             var controller = player.AddComponent<SwimController>();
             controller.Configure(swim, camGo.transform);
+            var crawler = player.AddComponent<CrawlController>();
+            crawler.Configure(crawl, camGo.transform);
 
             var visual = new GameObject("Visual");
             visual.transform.SetParent(player.transform, false);
@@ -114,10 +137,10 @@ namespace Lysogenic.EditorTools
                     .transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
                 legs[i] = hip.transform;
             }
-            visual.AddComponent<SwimmerVisual>().Configure(controller, legs);
+            visual.AddComponent<PlayerVisual>().Configure(controller, crawler, legs);
 
             camGo.AddComponent<ThirdPersonCamera>().Configure(player.transform, body);
-            camGo.transform.SetPositionAndRotation(start.Position - start.Tangent * 4.5f + Vector3.up, Quaternion.LookRotation(start.Tangent));
+            camGo.transform.SetPositionAndRotation(courseSpawn.position - courseSpawn.forward * 4.5f + Vector3.up, courseSpawn.rotation);
 
             // Red blood cells riding the current at different depths and angles.
             var cells = new GameObject("Red Blood Cells");
@@ -145,10 +168,86 @@ namespace Lysogenic.EditorTools
             Primitive(PrimitiveType.Cylinder, "Vent", jet.transform, new Vector3(0f, 0f, -4.2f), new Vector3(3f, 0.25f, 3f), jetMat)
                 .transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
 
-            new GameObject("Dev Overlay").AddComponent<DevOverlay>().Configure(controller);
+            new GameObject("Dev Overlay").AddComponent<DevOverlay>().Configure(controller, crawler, vesselSpawn, courseSpawn);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             Debug.Log($"[Lysogenic] Sandbox rebuilt: vessel {tube.Path.Length:0} m long.");
+        }
+
+        /// <summary>
+        /// A closed room that mixes every surface angle: floor, four walls, ceiling, a ramp up to a wall shelf,
+        /// a pillar with open water above it, a low tunnel, a beam hanging from the ceiling and an island
+        /// floating in open water. Markers sit on the surfaces that need crawling (or swimming) to reach.
+        /// </summary>
+        private static Transform BuildCrawlCourse(Material floor, Material wall, Material ceiling, Material marker, Material markerOn)
+        {
+            var root = new GameObject("Crawl Course");
+            root.transform.position = Course;
+            root.AddComponent<CrawlSurface>();
+            Transform r = root.transform;
+
+            // Shell: the inside faces are at y 0 and 24, x and z +-20.
+            Block("Floor", r, new Vector3(0f, -0.5f, 0f), new Vector3(42f, 1f, 42f), floor);
+            Block("Ceiling", r, new Vector3(0f, 24.5f, 0f), new Vector3(42f, 1f, 42f), ceiling);
+            Block("Wall East", r, new Vector3(20.5f, 12f, 0f), new Vector3(1f, 24f, 42f), wall);
+            Block("Wall West", r, new Vector3(-20.5f, 12f, 0f), new Vector3(1f, 24f, 42f), wall);
+            Block("Wall North", r, new Vector3(0f, 12f, 20.5f), new Vector3(42f, 24f, 1f), wall);
+            Block("Wall South", r, new Vector3(0f, 12f, -20.5f), new Vector3(42f, 24f, 1f), wall);
+
+            // Ramp up to a shelf on the east wall: floor, slope, outside edge, then the wall itself.
+            Block("Ramp", r, new Vector3(10.5f, 2.3f, -10f), new Vector3(10f, 1f, 4f), floor).transform.localRotation = Quaternion.Euler(0f, 0f, 30f);
+            Block("Shelf", r, new Vector3(17.5f, 5.5f, -10f), new Vector3(5f, 1f, 12f), floor);
+
+            // Pillar that stops short of the ceiling: crawl up, then swim the gap or crawl over the top.
+            Block("Pillar", r, new Vector3(-8f, 10f, -6f), new Vector3(4f, 20f, 4f), wall);
+
+            // Low tunnel: walls and roof on the inside to try in a tight space.
+            Block("Tunnel Side A", r, new Vector3(-14.5f, 1.5f, 8f), new Vector3(1f, 3f, 10f), wall);
+            Block("Tunnel Side B", r, new Vector3(-9.5f, 1.5f, 8f), new Vector3(1f, 3f, 10f), wall);
+            Block("Tunnel Roof", r, new Vector3(-12f, 3.5f, 8f), new Vector3(6f, 1f, 10f), ceiling);
+
+            // Beam hanging from the ceiling: four outside edges in a row, upside down.
+            Block("Ceiling Beam", r, new Vector3(-4f, 22.5f, 10f), new Vector3(20f, 3f, 2f), ceiling);
+
+            // Island in open water: only reachable by swimming, then crawl around to its underside.
+            Block("Floating Island", r, new Vector3(5f, 12f, 8f), new Vector3(8f, 3f, 8f), floor);
+
+            var markers = new GameObject("Markers").transform;
+            markers.SetParent(r, false);
+            (string name, Vector3 pos, Vector3 normal)[] spots =
+            {
+                ("Under the tunnel roof", new Vector3(-12f, 2.95f, 8f), Vector3.down),
+                ("Pillar side", new Vector3(-5.95f, 14f, -6f), Vector3.right),
+                ("Pillar top", new Vector3(-8f, 20.05f, -6f), Vector3.up),
+                ("Above the shelf", new Vector3(19.95f, 11f, -10f), Vector3.left),
+                ("Ceiling", new Vector3(8f, 23.95f, -6f), Vector3.down),
+                ("Under the beam", new Vector3(-4f, 20.95f, 10f), Vector3.down),
+                ("Under the island", new Vector3(5f, 10.45f, 8f), Vector3.down),
+            };
+            foreach (var (name, pos, normal) in spots)
+            {
+                var m = new GameObject($"Marker: {name}");
+                m.transform.SetParent(markers, false);
+                m.transform.SetLocalPositionAndRotation(pos, Quaternion.FromToRotation(Vector3.up, normal));
+                var trigger = m.AddComponent<SphereCollider>();
+                trigger.isTrigger = true;
+                trigger.radius = 0.9f;
+                var disc = Primitive(PrimitiveType.Cylinder, "Disc", m.transform, Vector3.zero, new Vector3(1.3f, 0.04f, 1.3f), marker);
+                Object.DestroyImmediate(disc.GetComponent<Collider>());
+                m.AddComponent<TouchMarker>().Configure(disc.GetComponent<Renderer>(), markerOn);
+            }
+
+            var spawn = new GameObject("Spawn: Crawl Course").transform;
+            spawn.SetPositionAndRotation(Course + new Vector3(0f, 0.6f, -16f), Quaternion.identity);
+            root.isStatic = true;
+            return spawn;
+        }
+
+        private static GameObject Block(string name, Transform parent, Vector3 localPos, Vector3 size, Material mat)
+        {
+            GameObject go = Primitive(PrimitiveType.Cube, name, parent, localPos, size, mat);
+            go.isStatic = true;
+            return go;
         }
 
         private static GameObject Primitive(PrimitiveType type, string name, Transform parent, Vector3 pos, Vector3 scale, Material mat)
@@ -206,12 +305,12 @@ namespace Lysogenic.EditorTools
             return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         }
 
-        private static SwimSettings GetSwimSettings()
+        private static T GetAsset<T>(string name) where T : ScriptableObject
         {
-            string path = $"{DataDir}/SwimSettings.asset";
-            var s = AssetDatabase.LoadAssetAtPath<SwimSettings>(path);
+            string path = $"{DataDir}/{name}.asset";
+            var s = AssetDatabase.LoadAssetAtPath<T>(path);
             if (s != null) return s;
-            s = ScriptableObject.CreateInstance<SwimSettings>();
+            s = ScriptableObject.CreateInstance<T>();
             AssetDatabase.CreateAsset(s, path);
             return s;
         }
