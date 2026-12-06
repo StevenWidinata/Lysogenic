@@ -172,11 +172,18 @@ Styled as a notebook (the exact look is set in the art phase). Every entry has t
 
 ### 6.10 Fighting, health and checkpoints
 - **Real-time fighting** in the level: aim, attack with your species' kit (basic attack, skill, ultimate), dodge.
-- **Health bar.** Hits take health. Food chests and some mutations heal you.
-- **Grabbed or swallowed:** when an immune cell grabs or swallows you, you **break free with quick key presses**, or take heavy damage. Copies nearby make it easier.
+- **Every fight has three beats:** the enemy **warns** you (a yellow glow and a line showing where the attack will land), you **get out of the way**, then its **weak spot opens** for a moment and you hit back.
+- **Aiming: soft lock.** Attacks snap to the closest enemy in front of you. A key (or click) switches to the next one. It works the same with a mouse, a gamepad and, later, a touch screen.
+- **The current virus's basic attack: spike ram.** A short dash that hits with your spikes. The other species get their own basic attacks, and every species gets its skill and ultimate in Phase 16.
+- **Health: shell plates.** Your capsid has 5 plates (levels can add more in Phase 15). Each hit cracks or knocks off a plate. Plates **slowly regrow while you rest inside an infected cell**, so infected cells are safe rooms in fights too. Food chests and some mutations heal you as well.
+- **Dodge: a quick dash, with a perfect dodge.** A short burst in any direction, untouchable for a split second, then a short cooldown. Dodge right as an attack's warning flashes and time slows for a moment, so the weak spot is easy to hit.
+- **Grabbed or swallowed:** when an immune cell grabs or swallows you, you **mash one key** to fill a meter and break free, or take heavy damage. Copies nearby fill it faster. The accessibility setting turns mashing into holding the key.
 - **Every enemy is readable:** a clear attack pattern with a warning before it lands, and a weak spot you can scan.
-- **Checkpoints** are placed spots in each organ and the bloodstream, visible in the world. Dying sends you back to the last one you reached, and you lose nothing.
+  - **Neutrophil: lunge and stall.** It glows and shakes for a moment, lunges in a straight line, then stalls, dizzy, with its lobed nucleus (its weak spot) exposed.
+- **Checkpoints are resting cells:** special glowing cells placed in each organ and the bloodstream. Dock into one once and it lights up mint: it becomes your respawn point and a safe spot. Dying sends you back to the last one you lit, and you lose nothing.
+- Fights are bouncy and cartoonish: immune cells get stunned, popped and sent off, never hurt in a grim way.
 - Fighting is always a choice: no regular fight blocks the main route. Bosses are the exception (section 6.12).
+- **Exact numbers** (damage, plates, timings, cooldowns) are set in playtests.
 
 ### 6.11 Exp, levels and food chests
 - **Exp** comes from beating enemies and opening food chests. Levelling up raises your stats a little.
