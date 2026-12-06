@@ -117,12 +117,14 @@ Built to final quality. This is the part shown to the world.
 - **Done when:** a fight with a neutrophil feels fair and readable, and a player can still finish the lungs without fighting.
 - **Design decided (2026-12-06, see GDD 6.10):** soft lock aiming; spike ram as the current virus's basic attack; 5 shell plates that regrow inside infected cells; a quick dash with a perfect dodge (slow motion); mash one key to break free (or hold, as an accessibility setting); the neutrophil lunges and stalls; checkpoints are resting cells you dock into once.
 - **Also decided:** each spike rams differently (Wedge pierces, Block shoves, Star spreads); popped immune cells come back after about a minute; dying calms the zone (alert drops, patrols resume); T cells get their own fight in this phase.
-- **Built in six parts:**
-  - 14.1 Shell plates and resting cells: health, plates regrowing inside infected cells, dying (the zone calms down), resting-cell checkpoints placed in the lungs and the bloodstream, saving the last lit one, and the plates on the HUD.
+- **Learning layer (decided 2026-12-06, GDD 6.13):** built in every phase from now on. Phase 14 builds the system first, then each fight part ships with its discovery cards, facts and tips.
+- **Built in seven parts:**
+  - 14.0 Learning cards: discovery cards (time pauses, one key closes), Real / Game twist tags, Go deeper, and bonus questions in the notebook. The 19 existing notebook pages get their tags, Go deeper text and questions, with every fact checked against trusted health sources.
+  - 14.1 Shell plates and resting cells: health, plates regrowing inside infected cells, dying (the zone calms down), resting-cell checkpoints placed in the lungs and the bloodstream, saving the last lit one, and the plates on the HUD. Ships with a card for the resting cell.
   - 14.2 Your moves: the soft lock (with target switching), the spike ram with its three spike variants, and the dash, plus the new input actions.
-  - 14.3 The neutrophil fight: the warning, the lunge, the stall with its nucleus exposed, the perfect dodge's slow motion, popping it, sending it off and its return after about a minute.
-  - 14.4 Swallowed: the macrophage swallow becomes the break-free struggle (mash or hold), with nearby copies helping, and heavy damage if you fail.
-  - 14.5 The T cell fight (design to be chosen first).
+  - 14.3 The neutrophil fight: the warning, the lunge, the stall with its nucleus exposed, the perfect dodge's slow motion, popping it, sending it off and its return after about a minute. Ships with the neutrophil's discovery card (sticky DNA nets as a Go deeper fact).
+  - 14.4 Swallowed: the macrophage swallow becomes the break-free struggle (mash or hold), with nearby copies helping, and heavy damage if you fail. Ships with the macrophage's discovery card ("big eater").
+  - 14.5 The T cell fight (design to be chosen first). Ships with the T cell's discovery card ("T is for thymus").
   - 14.6 Check: tests, the playtest notes, the browser build, and the "done when" test in the lungs.
 
 ### Phase 15: Exp, levels and food chests

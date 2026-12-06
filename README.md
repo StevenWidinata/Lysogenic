@@ -104,8 +104,9 @@ To push changes you need write access to the GitHub repo: ask the owner to add y
 - **Ask before deciding design.** If the roadmap or design doc doesn't say how something should work, agree on it first, then write the answer into the docs.
 - **Keep the browser build working.** Build WebGL at the end of each phase and check it loads with no console errors.
 - **Add tests** for each new system (pure maths as edit-mode tests, flows in the real lungs as play-mode tests), and keep all of them passing.
+- **Teach as you build.** Every new enemy, mechanic or zone ships with its discovery card, Real / Game twist tags, Go deeper text and a bonus question ([docs/GDD.md](docs/GDD.md) section 6.13). Check every fact against trusted health sources (WHO, CDC, NHS) before it goes in, and keep health tips general, never medical advice.
 - **Update the docs with the code:** the phase's state in [docs/ROADMAP.md](docs/ROADMAP.md), a "what to try" section in [docs/PLAYTEST.md](docs/PLAYTEST.md), and [docs/GDD.md](docs/GDD.md) when the design changes.
-- **Commits** use Conventional Commits with a short lowercase summary: `feat: add ...`, `fix: ...`, `docs: ...`, `refactor: ...`. Commit and push at the end of each phase. Never commit secrets.
+- **Commits** use only three prefixes, with a short lowercase summary: `feat: add ...` (new things, including design and docs), `fix: ...` and `refactor: ...`. Commit and push at the end of each phase. Never commit secrets.
 
 ## Docs
 

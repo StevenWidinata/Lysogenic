@@ -12,7 +12,7 @@ Build plan: [ROADMAP.md](ROADMAP.md) · Ideas not yet decided: [IDEAS.md](IDEAS.
 - **Engine:** Unity 6.6 (6000.6.12f1), Universal Render Pipeline
 - **Platforms:** browser first, then Windows/Mac, then Android/iOS
 - **Players:** single-player. Input and camera code don't assume one player, so co-op can be added later.
-- **Audience:** general gamers, kid- and teen-friendly. The biology is real, but it's there to make the game interesting, not to quiz anyone (a separate quiz mode can do that later).
+- **Audience:** general gamers, kid- and teen-friendly. **Players learn how the immune system really works by playing it** (section 6.13): the biology is real, it's named as you experience it, and the game stays a game first. A separate quiz mode can test it later.
 - **Inspirations:** Plague Inc. (spreading and evolving), Subnautica (getting lost in a strange place), Slime Rancher (warm and approachable), Ori (atmosphere), Genshin Impact (enemies out in the world that you can fight or walk past). None of their content, characters or look is copied.
 
 ## 2. Why it's fun: three pillars
@@ -159,7 +159,7 @@ You collect **genetic material** and spend it on mutations: new abilities, not r
 You start with the Wedge spike only. Block and Star spikes are bought. Spikes are swapped inside infected cells (they work as safe rooms), and a swap is your answer to antibodies that have learned your shape. Fighting mutations come with the species kits (Phase 16).
 
 ### 6.8 The notebook
-Styled as a notebook (the exact look is set in the art phase). Every entry has three short parts: *what it is*, *what it does in the body*, and *what it means for you*. Reading it is optional, but every entry gives one gameplay hint. It also holds a **catalogue page** for each species.
+Styled as a notebook (the exact look is set in the art phase). Every entry has three short parts: *what it is*, *what it does in the body*, and *what it means for you*. Reading it is optional, but every entry gives one gameplay hint. It also holds a **catalogue page** for each species. Every page also carries **Real / Game twist tags**, a **Go deeper** part and a **bonus question** (section 6.13).
 - **Pages are found three ways:** scanning (cells, immune cells and structures such as the airway walls, mucus and cilia), having something happen to you (antibodies, the interferon alarm, fever, the cough), or starting with it (your own page).
 - **Unfound pages show as blank slots** with a hint on how to find them, and a count of pages found. The slice has 19.
 - **Only cells and immune cells pay genetic material** when scanned, so a bigger notebook doesn't change the mutation budget.
@@ -198,6 +198,17 @@ Styled as a notebook (the exact look is set in the art phase). Every entry has t
 - **A boss in every organ.** It guards the way to the organ's finale, and each species can beat it in its own way. The lungs boss guards the right air sacs and is beaten **before the cough**. The cough stays the finale.
 - **An infection minigame in every organ,** on top of normal docking (for example, in the lungs, docking timed to the breath: receptors open wider on the inhale). Normal docking and the hide-or-burst flow stay as they are.
 - **Jackpot cells:** rare cells in each organ that need the minigame to open, and pay a bonus (extra material, exp, later a cosmetic).
+
+### 6.13 Learning layer: learn the immune system by playing it
+Decided 2026-12-06. Every enemy is a real part of the immune system, so the game teaches as you play, without turning into homework.
+- **Learn by playing.** Every mechanic is a real biology idea, and the game names it as it happens ("You just did the lytic cycle!"): a short card, then straight back to playing.
+- **Discovery cards.** The first time you meet something (a cell, an immune cell, a structure, an event), a card slides in with one real fact. Time pauses, one key closes it, and it's saved to its notebook page. Cards stay very short.
+- **Real / Game twist tags.** Every card and notebook page tags what's **Real** and what's a **Game twist** (for example: neutrophils are real first responders; lunging at you is a game twist). Science and fiction never blur.
+- **Simple, with "Go deeper".** Each card opens in simple words for ages 8 and up. A **Go deeper** button adds the real science terms (for example *phagocytosis*) for teens and curious adults.
+- **Bonus questions.** Each notebook page has one optional question. A right answer pays a little genetic material; a wrong one shows the answer, with no penalty. The amounts are balanced against the mutation budget (section 6.7).
+- **The host's habits are events.** You're the germ, so healthy habits are your enemies. The host's real life changes the game: they sleep (immune cells get stronger), wash their hands (a flood in the skin zones, later), get a vaccine (antibodies already know a spike), eat well, move, or stay away from smoke. After each event a **tip card** explains the real habit in the germ's grumpy voice ("Soap is my nightmare"). This builds on the host's existing schedule (section 4).
+- **Accuracy rules.** Every fact is checked against trusted health sources (such as the WHO, CDC and NHS) before it ships. Health tips stay general healthy habits (sleep, hand-washing, vaccines, varied food and water, daily activity, not smoking or vaping) and never replace a doctor: the game says "ask a doctor" for anything personal. Never scary or gross.
+- **Built in every phase from now on:** the card, tag, Go deeper and question system comes first, then every new enemy, mechanic or zone ships with its cards, facts and tips.
 
 ## 7. Zones
 
