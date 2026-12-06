@@ -19,7 +19,7 @@ How to get Lysogenic running on a new machine.
 
 ```
 git lfs install
-git clone https://github.com/xin88vy-cloud/Lysogenic.git
+git clone https://github.com/StevenWidinata/Lysogenic.git
 ```
 
 In Unity Hub: **Projects → Add → Add project from disk** and choose the cloned folder.
