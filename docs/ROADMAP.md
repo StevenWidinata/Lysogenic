@@ -108,7 +108,35 @@ Built to final quality. This is the part shown to the world.
 - **Done when:** players make different mutation choices and can explain why.
 - **Built in four parts:** 13.1 genetic material and the mutation tree (3 branches of 4, bought inside infected cells, no refunds; Block and Star spikes became mutations); 13.2 mutations you can see on the virus; 13.3 the notebook with real entries for every slice cell and structure; 13.4 the whole-body map.
 
-### Phase 14: Art direction lock
+### Phase 14: Fighting, health and checkpoints
+- **Goal:** being seen means a fight you can win, without losing the stealth way to play.
+- **Delivers:**
+  - A health bar; real-time attacking, aiming and dodging; a quick-time struggle to break free when an immune cell grabs or swallows you
+  - Immune cells that fight back, each with an attack pattern and a weak spot
+  - Placed checkpoints in the lungs and the bloodstream; dying sends you back to the last one and you lose nothing
+- **Done when:** a fight with a neutrophil feels fair and readable, and a player can still finish the lungs without fighting.
+
+### Phase 15: Exp, levels and food chests
+- **Goal:** fighting and exploring pay off.
+- **Delivers:** exp dropped by enemies and food chests; levels that raise your stats a little; food chests (sugar, iron, fat) hidden in side passages; a minimum level on every organ gate (you need it and the previous organ finished); new species unlocked by level. Genetic material stays separate and still buys mutations.
+- **Done when:** a player who fights and explores reaches the heart gate's level, and one who only sneaks can see what they're missing.
+
+### Phase 16: Playable species
+- **Goal:** three germs that play differently.
+- **Delivers:** a species system (design, stats, basic attack, skill, ultimate) and three species for the slice: the current virus, a second virus, and a bacterium that spreads by building colonies on the walls instead of getting inside cells. A species choice, and a catalogue page for each in the notebook.
+- **Done when:** players can say which species they prefer and why.
+
+### Phase 17: The lungs boss
+- **Goal:** the lungs end with a fight worth remembering.
+- **Delivers:** a boss guarding the right air sacs, beaten before the cough; the cough stays the finale.
+- **Done when:** the boss can be beaten by each of the three species, in its own way.
+
+### Phase 18: The lungs infection minigame
+- **Goal:** infecting each organ has its own twist.
+- **Delivers:** the lungs minigame on top of normal docking (for example, docking timed to the breath), and rare "jackpot" cells that need it and pay a bonus. Normal docking and the flow stay as they are.
+- **Done when:** players try the jackpot cells on purpose.
+
+### Phase 19: Art direction lock
 - **Goal:** prove the look before making everything.
 - **Delivers:**
   - Style frames for the virus, one airway shot and one air sac shot
@@ -117,17 +145,17 @@ Built to final quality. This is the part shown to the world.
   - A UI style sheet (notebook and anatomy-chart look, typefaces)
 - **Done when:** one in-engine screenshot looks like a real game and like nothing else.
 
-### Phase 15: Art production (slice)
+### Phase 20: Art production (slice)
 - **Goal:** the slice looks finished.
 - **Delivers:** final models and materials for both zones, virus animations (swim, crawl, dock, squeeze, freeze), immune cell animations, effects (burst, alarm, scan, cough), and the virus visibly changing with mutations.
 - **Done when:** the art fits the locked style and the slice runs at target framerate in the browser.
 
-### Phase 16: Sound and music
+### Phase 21: Sound and music
 - **Goal:** the body sounds alive.
 - **Delivers:** heartbeat and breath ambience in time with the rhythm system, adaptive music that reacts to the alert, the muffled outside world (host voice lines, room sounds), signature sounds for each immune agent, and UI sounds.
 - **Done when:** you can play by ear: you hear danger before you see it.
 
-### Phase 17: UI, onboarding and accessibility
+### Phase 22: UI, onboarding and accessibility
 - **Goal:** anyone can pick it up.
 - **Delivers:**
   - The final HUD, main menu, settings, map and encyclopedia screens
@@ -136,12 +164,12 @@ Built to final quality. This is the part shown to the world.
   - Key remapping and gamepad prompts
 - **Done when:** a first-time player gets through the opening without asking a question.
 
-### Phase 18: Browser performance
+### Phase 23: Browser performance
 - **Goal:** loads fast and runs smooth in the browser.
 - **Delivers:** a download-size budget, texture and mesh compression, asset streaming per zone, a loading screen, framerate targets on a mid-range laptop, and tested quality presets.
 - **Done when:** the slice loads and plays smoothly on a mid-range laptop in Chrome, Edge and Firefox.
 
-### Phase 19: Slice release and playtest
+### Phase 24: Slice release and playtest
 - **Goal:** real players, real feedback.
 - **Delivers:** a public browser build (itch.io), a short feedback form, a bug-fix pass and a written summary of what to change.
 - **Done when:** feedback is gathered and the changes are decided and written into the design doc.
@@ -150,36 +178,49 @@ Built to final quality. This is the part shown to the world.
 
 ## Milestone 3: Production (the remaining organs)
 
-Each organ is its own phase, built the same way: **layout and signature mechanic → set piece → art → sound → encyclopedia → playtest**. The order follows the final zone order in the design doc.
+Each organ is its own phase, built the same way: **layout and signature mechanic → infection minigame → boss → set piece → checkpoints and food chests → art → sound → encyclopedia → playtest**. Each organ also has a minimum level to enter. The order follows the final zone order in the design doc.
 
 | Phase | Zone | Signature mechanic to build |
 |---|---|---|
-| 20 | Heart | Valves timed to the beat, the four-chamber run |
-| 21 | Stomach | Acid level system, the meal-time flood |
-| 22 | Intestines | Bacteria factions, recruitable phages |
-| 23 | Liver | Detox cells breaking down idle intruders, the medicine event |
-| 24 | Kidneys | Size-based filters, shrink/swell mutations |
-| 25 | Brain | Blood-brain barrier, riding neuron signals |
+| 25 | Heart | Valves timed to the beat, the four-chamber run |
+| 26 | Stomach | Acid level system, the meal-time flood |
+| 27 | Intestines | Bacteria factions, recruitable phages |
+| 28 | Liver | Detox cells breaking down idle intruders, the medicine event |
+| 29 | Kidneys | Size-based filters, shrink/swell mutations |
+| 30 | Brain | Blood-brain barrier, riding neuron signals |
 
 ---
 
 ## Milestone 4: Full game
 
-### Phase 26: Story and endings
+### Phase 31: Story and endings
 - **Delivers:** the host's day-and-night schedule across the campaign, the full set of host voice lines, the sneeze and latent endings, and New Game+.
 
-### Phase 27: Balance and polish
+### Phase 32: Balance and polish
 - **Delivers:** a full campaign playtest, tuning for the body clock and the immune system, difficulty options, a bug fix pass and a final performance check.
 
 ---
 
-## Milestone 5: Platforms and launch
+## Milestone 5: More body and more modes
 
-### Phase 28: Desktop
+### Phase 33: The whole human
+- **Delivers:** new zones beyond the eight organs: eyes, mouth, nose, head, skin and hands, feet. Different species start in different places (flu in the nose, tetanus in a cut on the hand).
+
+### Phase 34: Wardrobe and more species
+- **Delivers:** cosmetic clothes and capsid patterns (no stats) from chests, jackpot cells and the quiz; more playable viruses, bacteria and maybe fungi.
+
+### Phase 35: Game modes
+- **Delivers:** quiz mode about real viruses and bacteria, time attack, survival, daily challenge, arena, the organ minigames playable on their own, and maybe a doctor mode (play the immune system) and co-op.
+
+---
+
+## Milestone 6: Platforms and launch
+
+### Phase 36: Desktop
 - **Delivers:** Windows and Mac builds, full gamepad support, graphics settings, and optionally a Steam page.
 
-### Phase 29: Mobile
+### Phase 37: Mobile
 - **Delivers:** touch controls, a UI layout for phones, mobile performance tuning, then Android and iOS builds and store listings.
 
-### Phase 30: Launch
+### Phase 38: Launch
 - **Delivers:** the trailer, store pages, the press kit, release builds on every platform, and a plan for the first patch.
