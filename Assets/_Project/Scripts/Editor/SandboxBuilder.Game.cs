@@ -69,6 +69,7 @@ namespace Lysogenic.EditorTools
             sessionGo.AddComponent<MutationScreen>().Configure(rig.Docker);
             sessionGo.AddComponent<NotebookScreen>();
             sessionGo.AddComponent<NotebookEvents>();
+            sessionGo.AddComponent<BodyMapScreen>();
 
             EditorSceneManager.SaveScene(scene, ProjectSetup.GameScene);
         }

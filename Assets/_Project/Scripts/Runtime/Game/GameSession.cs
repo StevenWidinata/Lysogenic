@@ -143,6 +143,38 @@ namespace Lysogenic.Game
 
         public bool IsOrganFinished(string organ) => state != null && state.IsFinished(organ);
 
+        /// <summary>Cells taken in a zone: counted live if you're in it, else from what was saved.</summary>
+        public int TakenCells(string zone)
+        {
+            if (string.IsNullOrEmpty(zone)) return 0;
+            int n = 0;
+            if (zone == loadedZone)
+            {
+                foreach (HostCell c in HostCell.Cells)
+                    if (c.gameObject.scene.name == zone && c.IsTaken) n++;
+                return n;
+            }
+            if (state == null) return 0;
+            string prefix = zone + "/";
+            foreach (CellRecord r in state.cells)
+            {
+                if (r.key == null || !r.key.StartsWith(prefix)) continue;
+                var s = (HostCell.CellState)r.state;
+                if (s == HostCell.CellState.Occupied || s == HostCell.CellState.Sleeping || s == HostCell.CellState.Burst) n++;
+            }
+            return n;
+        }
+
+        /// <summary>Cells in a zone: counted live if you're in it, else <paramref name="fallback"/>.</summary>
+        public int TotalCells(string zone, int fallback)
+        {
+            if (string.IsNullOrEmpty(zone) || zone != loadedZone) return fallback;
+            int n = 0;
+            foreach (HostCell c in HostCell.Cells)
+                if (c.gameObject.scene.name == zone) n++;
+            return n > 0 ? n : fallback;
+        }
+
         /// <summary>Mark an organ taken over (or not), which opens (or shuts) the gates that need it. Saves.</summary>
         public void SetOrganFinished(string organ, bool finished)
         {

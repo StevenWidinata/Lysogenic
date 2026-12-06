@@ -30,6 +30,7 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 | Mutations (inside an infected cell; time stops) | G | D-pad down |
 | Turn your spike while docking | A / D | Left stick |
 | Notebook | Tab | |
+| Body map | M | |
 | Back to your last infected cell (dev) | F7 | |
 | Immune cells on/off (dev) | F8 | |
 | Skip to the next body stage (dev) | F9 | |
@@ -39,6 +40,19 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 | Body rhythm panel (frees the mouse) | F5 | |
 
 You start in the infection room. **F2** is the Phase 3 vessel, **F3** the Phase 4 crawl course, **F4** the Phase 5 breathing room, **F6** brings you back.
+
+## Phase 13.4: what to try (about five minutes)
+
+Press **M** while playing for the **body map**, an anatomy chart of the whole person. Time stands still while it's open; **M** or **Esc** closes it.
+
+- Each part is filled by its state: **mint** when taken, filling up from the bottom while you're infecting it, **white** when open, **grey** when locked, and **faint** for the parts that come after the eight organs (eyes, nose, mouth, skin and hands, feet). The bloodstream is the red dot at the top of the chest, with vessels running down the arms and legs.
+- **Click a part** to see its state, its progress (for example *8 of 17 cells infected (47%)*), what opens it (*Finish the lungs to open its gate*), and one line about what it does in the body.
+- A dot shows **where you are**.
+- The strip along the bottom is the **body clock**: today's day, and when the fever, antibodies and T cells arrive.
+
+1. Open the map early, then again after infecting a few cells. Can you see the lungs filling up?
+2. Is it clear what you need to do to open the heart?
+3. Does the timeline make the coming immune stages feel like a threat you can plan around?
 
 ## Phase 13.3: what to try (about ten minutes)
 

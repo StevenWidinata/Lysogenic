@@ -85,6 +85,9 @@ namespace Lysogenic.Game
             Add("notebook", "New notebook page. Press <b>Tab</b> to read it.",
                 () => NotebookScreen.FoundCount > StartingPages,
                 () => NotebookScreen.Current != null && NotebookScreen.Current.EverOpened, anytime: true);
+            Add("body-map", "Press <b>M</b> to see the whole body and how far you've spread.",
+                () => NotebookScreen.Current != null && NotebookScreen.Current.EverOpened && HostCell.InfectedCount >= 2,
+                () => BodyMapScreen.Current != null && BodyMapScreen.Current.EverOpened, anytime: true);
             Add("lungs-taken", "The lungs are yours. The way out to the bloodstream, off the right air sacs, is open.",
                 () => LungsCough.Current != null && LungsCough.Current.JustFinished, () => takenTime > 6f, anytime: true);
         }
@@ -192,6 +195,7 @@ namespace Lysogenic.Game
             if (showing == null || alpha <= 0.01f) return;
             if (MutationScreen.Current != null && MutationScreen.Current.IsOpen) return;
             if (NotebookScreen.Current != null && NotebookScreen.Current.IsOpen) return;
+            if (BodyMapScreen.Current != null && BodyMapScreen.Current.IsOpen) return;
             style ??= new GUIStyle(GUI.skin.label) { fontSize = 17, richText = true, alignment = TextAnchor.MiddleCenter, wordWrap = true };
             style.normal.textColor = new Color(Ink.r, Ink.g, Ink.b, alpha);
             float w = Mathf.Min(560f, Screen.width - 40f);

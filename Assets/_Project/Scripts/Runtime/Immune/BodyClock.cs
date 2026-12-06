@@ -35,6 +35,10 @@ namespace Lysogenic.Immune
         public BodyStage Stage { get; private set; }
         public SpikeMemory Memory { get; } = new();
         public float SecondsPerDay => secondsPerDay;
+        /// <summary>The days the fever, antibodies and T cells arrive, for the body map's timeline.</summary>
+        public float FeverDay => feverDay;
+        public float AntibodyDay => antibodyDay;
+        public float TCellDay => tCellDay;
         public float NextStageDay => Stage switch
         {
             BodyStage.Innate => feverDay,
