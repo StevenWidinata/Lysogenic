@@ -1,4 +1,5 @@
 using Lysogenic.Cameras;
+using Lysogenic.Progression;
 using Lysogenic.World;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -119,7 +120,7 @@ namespace Lysogenic.Movement
             if (springQueued || letGoQueued)
             {
                 Vector3 along = Vector3.ProjectOnPlane(rb.linearVelocity, n);
-                float push = springQueued ? settings.springSpeed : settings.letGoSpeed;
+                float push = springQueued ? settings.springSpeed * Genome.SpringSpeed : settings.letGoSpeed;
                 StopCrawling(settings.regrabDelay);
                 rb.linearVelocity = along + n * push;
                 return;
@@ -179,9 +180,9 @@ namespace Lysogenic.Movement
 
             Vector3 velocity = rb.linearVelocity;
             Vector3 tangent = Vector3.ProjectOnPlane(velocity, n);
-            Vector3 want = Vector3.ProjectOnPlane(moveDir, n) * settings.crawlSpeed * swimmer.SpeedMultiplier;
+            Vector3 want = Vector3.ProjectOnPlane(moveDir, n) * settings.crawlSpeed * swimmer.SpeedMultiplier * Genome.CrawlSpeed;
             // Cilia drag whatever crawls over them, gripping or not.
-            want += Vector3.ProjectOnPlane(CiliaStrip.SweepAt(pos), n);
+            want += Vector3.ProjectOnPlane(CiliaStrip.SweepAt(pos), n) * Genome.CiliaDrag;
             float rate = moveDir.sqrMagnitude > 0.01f || want.sqrMagnitude > 0.01f ? settings.acceleration : settings.braking;
             tangent = Vector3.Lerp(tangent, want, 1f - Mathf.Exp(-rate * dt));
 

@@ -4,6 +4,7 @@ using Lysogenic.Core;
 using Lysogenic.Immune;
 using Lysogenic.Infection;
 using Lysogenic.Movement;
+using Lysogenic.Progression;
 using Lysogenic.World;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -77,6 +78,9 @@ namespace Lysogenic.Game
             ZoneGate.Entered += OnGate;
             ZoneGate.OrganFinished = IsOrganFinished;
             if (docker != null) docker.EnteredCell += OnEnteredCell;
+            HostCell.Taken += OnCellTaken;
+            HostCell.BurstOpen += OnCellBurst;
+            Encyclopedia.Learned += OnLearned;
         }
 
         private void OnDisable()
@@ -84,6 +88,9 @@ namespace Lysogenic.Game
             ZoneGate.Entered -= OnGate;
             ZoneGate.OrganFinished = null;
             if (docker != null) docker.EnteredCell -= OnEnteredCell;
+            HostCell.Taken -= OnCellTaken;
+            HostCell.BurstOpen -= OnCellBurst;
+            Encyclopedia.Learned -= OnLearned;
             if (Current == this) Current = null;
         }
 
@@ -111,6 +118,24 @@ namespace Lysogenic.Game
         {
             if (State != Mode.Playing || !gate.IsOpen || !gate.LeadsSomewhere) return;
             Travel(gate.TargetZone, gate.TargetEntrance);
+        }
+
+        // ---- Genetic material ----
+        // Loud play pays more: a burst is worth twice a quiet infection. Loading a save fires none of these.
+
+        private void OnCellTaken(HostCell cell, ReceptorShape spike)
+        {
+            if (State == Mode.Playing) Genome.Earn(Genome.ForInfection, "infection");
+        }
+
+        private void OnCellBurst(HostCell cell, int copies)
+        {
+            if (State == Mode.Playing) Genome.Earn(Genome.ForBurst, "burst");
+        }
+
+        private void OnLearned(EncyclopediaEntry entry)
+        {
+            if (State == Mode.Playing) Genome.Earn(Genome.ForScan, "scan");
         }
 
         // ---- Organs ----
@@ -298,6 +323,9 @@ namespace Lysogenic.Game
             }
             state.notebook.Clear();
             state.notebook.AddRange(Encyclopedia.KnownIdList);
+            state.material = Genome.Material;
+            state.mutations.Clear();
+            state.mutations.AddRange(Genome.OwnedIds);
             foreach (HostCell c in HostCell.Cells)
             {
                 string zone = c.gameObject.scene.name;
@@ -322,10 +350,12 @@ namespace Lysogenic.Game
                 clock.Memory.Clear();
                 foreach (SpikeLevel l in state.spikeMemory) clock.Memory.Set((ReceptorShape)l.shape, l.level);
             }
+            Genome.Restore(state.material, state.mutations);
             if (docker != null)
             {
                 docker.ForceEnd();
-                docker.SetSpike(Enum.IsDefined(typeof(ReceptorShape), state.spike) ? (ReceptorShape)state.spike : ReceptorShape.Wedge);
+                var spike = Enum.IsDefined(typeof(ReceptorShape), state.spike) ? (ReceptorShape)state.spike : ReceptorShape.Wedge;
+                docker.SetSpike(Genome.HasSpike(spike) ? spike : ReceptorShape.Wedge);
                 docker.SetRespawn(null);
             }
             Encyclopedia.Restore(state.notebook);

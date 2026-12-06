@@ -2,6 +2,7 @@ using System;
 using Lysogenic.Immune;
 using Lysogenic.Infection;
 using Lysogenic.Movement;
+using Lysogenic.Progression;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -39,7 +40,7 @@ namespace Lysogenic.World
         private SwimController held;
         private ImmuneTarget heldTarget;
         private SwarmController heldSwarm;
-        private readonly WriggleMeter wriggle = new();
+        private WriggleMeter wriggle = new();
         private InputAction move;
         private Vector3 blobScale;
 
@@ -144,7 +145,7 @@ namespace Lysogenic.World
             heldTarget = target;
             heldSwarm = body.GetComponent<SwarmController>();
             Holding = this;
-            wriggle.Reset();
+            wriggle = new WriggleMeter(Genome.MucusWriggles);
             anchor.position = body.position;
             swim.HoldAt(anchor);
             if (heldTarget != null) heldTarget.InMucus = true;

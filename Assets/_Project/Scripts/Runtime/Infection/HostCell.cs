@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using Lysogenic.Audio;
 using Lysogenic.Body;
 using Lysogenic.Immune;
+using Lysogenic.Progression;
 using UnityEngine;
 
 namespace Lysogenic.Infection
@@ -112,7 +113,7 @@ namespace Lysogenic.Infection
         /// <summary>Seconds until this cell's alarm goes out, or -1 if none is pending.</summary>
         public float WarningTimeLeft => pendingWarning != null ? Mathf.Max(0f, warnAt - Time.time) : -1f;
         public int CopiesOnBurst => copiesOnBurst;
-        public int VirionsNeeded => type != null ? Mathf.Max(1, type.virionsNeeded) : 1;
+        public int VirionsNeeded => type != null ? Mathf.Max(1, type.virionsNeeded - Genome.FewerVirions) : 1;
         public Transform Receptor => receptor;
         public Transform DockPoint => dockPoint;
         public Vector3 ExitPoint => receptor.position + receptor.forward * 1.4f;
@@ -283,8 +284,9 @@ namespace Lysogenic.Infection
             InfectedWith = spike;
             TakeOver(CellState.Occupied);
             Taken?.Invoke(this, spike);
-            warnAt = Time.time + alarmDelay;
-            pendingWarning = StartCoroutine(Alarm(alarmDelay, 0, warnRadius, maxHops, true));
+            float delay = alarmDelay * Genome.AlarmDelay;
+            warnAt = Time.time + delay;
+            pendingWarning = StartCoroutine(Alarm(delay, 0, warnRadius, maxHops, true));
         }
 
         /// <summary>The player slips out quietly. Before the alarm fires, that cancels it.</summary>
@@ -331,7 +333,7 @@ namespace Lysogenic.Infection
             if (body != null && burstBody != null) body.sharedMaterial = burstBody;
             if (socketRenderer != null) socketRenderer.enabled = false;
             PlaceholderSfx.PlayNear(Sfx.Burst, transform.position, 0.8f);
-            NoiseEvents.Emit(transform.position, NoiseEvents.Burst);
+            NoiseEvents.Emit(transform.position, (NoiseEvents.Burst.radius * Genome.BurstReach, NoiseEvents.Burst.alert * Genome.BurstAlert));
             BurstOpen?.Invoke(this, copiesOnBurst);
             StartCoroutine(Alarm(burstAlarmDelay, 0, warnRadius * burstRadiusScale, maxHops + 1, false));
             return true;

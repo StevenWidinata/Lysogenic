@@ -2,6 +2,7 @@ using System;
 using Lysogenic.Body;
 using Lysogenic.Infection;
 using Lysogenic.Movement;
+using Lysogenic.Progression;
 using UnityEngine;
 
 namespace Lysogenic.Immune
@@ -49,7 +50,8 @@ namespace Lysogenic.Immune
         public bool IsHidden => docker != null && (docker.State == DockingController.Phase.Inside || docker.State == DockingController.Phase.Entering);
         /// <summary>0 hidden, about 0.5 crawling, 1 swimming in the open.</summary>
         public float Visibility => IsHidden ? 0f
-            : (swimmer.IsCrawling ? crawlVisibility : 1f) * (1f + visibilityPerAntibody * Stuck) * (InMucus ? mucusVisibility : 1f);
+            : (swimmer.IsCrawling ? crawlVisibility : 1f) * (1f + visibilityPerAntibody * Genome.AntibodyEffect * Stuck)
+              * (InMucus ? mucusVisibility : 1f) * Genome.Visibility;
         public bool CanBeCaught => !IsHidden && Time.time >= safeUntil;
         public string LastCaughtBy { get; private set; }
         public float LastCaughtAt { get; private set; } = -100f;
@@ -97,7 +99,7 @@ namespace Lysogenic.Immune
             float a = z != null ? z.Alert : 0f;
             if (BodyRhythm.Current != null)
                 BodyRhythm.Current.SetModifier(this, Mathf.Lerp(1f, heartAtFullAlert, a), Mathf.Lerp(1f, breathAtFullAlert, a));
-            swimmer.SpeedMultiplier = Mathf.Max(slowestSpeed, 1f - slowPerAntibody * Stuck);
+            swimmer.SpeedMultiplier = Mathf.Max(slowestSpeed, 1f - slowPerAntibody * Genome.AntibodyEffect * Stuck);
         }
 
         /// <summary>Swallowed: back to the last infected cell (or the zone's start), with a moment of grace.</summary>

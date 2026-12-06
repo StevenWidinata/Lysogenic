@@ -66,6 +66,7 @@ namespace Lysogenic.EditorTools
             session.Configure(rig.Player, rig.Swim, rig.Docker, rig.Swarm, rig.Target, clock, LungsZone, "start");
             sessionGo.AddComponent<GameMenus>().Configure(session, rig.Player.transform);
             sessionGo.AddComponent<TutorialHints>().Configure(session, rig.Swim, rig.Crawl, rig.Docker);
+            sessionGo.AddComponent<MutationScreen>().Configure(rig.Docker);
 
             EditorSceneManager.SaveScene(scene, ProjectSetup.GameScene);
         }

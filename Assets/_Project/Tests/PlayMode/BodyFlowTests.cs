@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Lysogenic.Immune;
 using Lysogenic.Infection;
 using Lysogenic.Movement;
+using Lysogenic.Progression;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -32,6 +33,7 @@ namespace Lysogenic.Tests
         [TearDown]
         public void TearDown()
         {
+            Genome.Restore(0, null);
             foreach (Object o in spawned)
                 if (o != null) Object.Destroy(o);
             spawned.Clear();
@@ -95,6 +97,8 @@ namespace Lysogenic.Tests
             Assert.That(dock.HandleDockPress(), Is.True);
             yield return new WaitForSeconds(1f);
             Assert.That(dock.State, Is.EqualTo(DockingController.Phase.Inside));
+            Assert.That(dock.SwapSpike(), Is.False, "no other spike grown yet");
+            Genome.Grant(MutationTree.BlockSpike);
             Assert.That(dock.SwapSpike(), Is.True);
             Assert.That(dock.Spike, Is.EqualTo(ReceptorShape.Block));
             Assert.That(player.Stuck, Is.EqualTo(0), "they don't fit a Block");

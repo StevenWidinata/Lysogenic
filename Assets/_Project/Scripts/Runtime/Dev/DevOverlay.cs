@@ -2,6 +2,7 @@ using Lysogenic.Body;
 using Lysogenic.Game;
 using Lysogenic.Infection;
 using Lysogenic.Movement;
+using Lysogenic.Progression;
 using Lysogenic.World;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -58,6 +59,10 @@ namespace Lysogenic.Dev
             }
             // Stands in for reaching the lungs' control threshold until Phase 12 builds it.
             Lysogenic.Game.GameSession session = Lysogenic.Game.GameSession.Current;
+            if (k.f11Key.wasPressedThisFrame && session != null) Genome.Earn(10, "dev");
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (k.f12Key.wasPressedThisFrame && MutationScreen.Current != null && !MutationScreen.Current.IsOpen) MutationScreen.Current.OpenPreview();
+#endif
             if (k.f10Key.wasPressedThisFrame && session != null)
             {
                 // In the lungs, before the cough: start it. Anywhere else: flip the lungs between taken and not.

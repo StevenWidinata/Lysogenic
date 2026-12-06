@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Lysogenic.Audio;
 using Lysogenic.Cameras;
 using Lysogenic.Movement;
+using Lysogenic.Progression;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -131,11 +132,27 @@ namespace Lysogenic.Infection
         public bool SwapSpike()
         {
             if (State != Phase.Inside || spikes == null || spikes.Length < 2) return false;
+            // The next spike you've grown (Block and Star are mutations).
             int i = System.Array.IndexOf(spikes, spike);
-            spike = spikes[(i + 1) % spikes.Length];
+            ReceptorShape next = spike;
+            for (int k = 1; k < spikes.Length; k++)
+            {
+                ReceptorShape s = spikes[(i + k + spikes.Length) % spikes.Length];
+                if (Genome.HasSpike(s)) { next = s; break; }
+            }
+            if (next == spike) return false;
+            spike = next;
             PlaceholderSfx.Play(Sfx.Fit, 0.5f);
             SpikeChanged?.Invoke(spike);
             return true;
+        }
+
+        /// <summary>Tests and dev tools: turn the spike straight into line with the socket (call each frame while docking).</summary>
+        public void LineUpSpike()
+        {
+            if (State != Phase.Docking || cell == null) return;
+            keyAngle = cell.SocketAngle;
+            keyVelocity = 0f;
         }
 
         /// <summary>Wear a spike straight away (loading a save, a new game).</summary>
@@ -304,7 +321,10 @@ namespace Lysogenic.Infection
             if (c.State == HostCell.CellState.Cleared) return $"A T cell cleared this {n} out. Nothing left in it.";
             if (c.State == HostCell.CellState.Sleeping) return $"This {n} is asleep with you inside. <b>F</b> (aimed at it) wakes it.";
             if (!Encyclopedia.IsKnown(c.Entry)) return $"Scan the {n} first: hold <b>right mouse</b> on it.";
-            if (!ReceptorMath.Fits(spike, c.Type.receptor)) return $"Its receptor is a {c.Type.receptor}. Your spike is a {spike}: it won't fit.";
+            if (!ReceptorMath.Fits(spike, c.Type.receptor))
+                return Genome.HasSpike(c.Type.receptor)
+                    ? $"Its receptor is a {c.Type.receptor}. Your spike is a {spike}: swap to your {c.Type.receptor} spike inside an infected cell (<b>T</b>)."
+                    : $"Its receptor is a {c.Type.receptor}. Your spike is a {spike}: grow a {c.Type.receptor} spike first (a mutation, <b>G</b> inside an infected cell).";
             if (c.State == HostCell.CellState.Shielded) return $"Shielded by the alarm for {Mathf.CeilToInt(c.ShieldTimeLeft)} s.";
             int have = 1 + (swarm != null ? swarm.CountFollowingNear(c.transform.position, swarmHelpRadius) : 0);
             if (have < c.VirionsNeeded)
@@ -316,7 +336,7 @@ namespace Lysogenic.Infection
         {
             cell = c;
             c.BeginDock();
-            meter = new DockingMeter(c.Type.lockTime, c.Type.suspicionTime);
+            meter = new DockingMeter(c.Type.lockTime * Genome.LockTime, c.Type.suspicionTime);
             // Start clearly out of fit, so every dock is a little turn.
             float sym = ReceptorMath.SymmetryAngle(c.Type.receptor);
             keyAngle = c.SocketAngle + (Random.value < 0.5f ? -1f : 1f) * Random.Range(c.Type.fitTolerance + 15f, sym * 0.5f);

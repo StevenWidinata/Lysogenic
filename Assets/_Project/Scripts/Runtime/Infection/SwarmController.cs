@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Lysogenic.Audio;
+using Lysogenic.Progression;
 using Lysogenic.World;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -343,7 +344,7 @@ namespace Lysogenic.Infection
                     }
                     target = DockSpot(c);
                     c.DockTimer += dt;
-                    if (c.DockTimer >= copyDockTime && TryEnter(c)) return false;
+                    if (c.DockTimer >= copyDockTime * Genome.CopyDockTime && TryEnter(c)) return false;
                     break;
                 default:
                     target = c.Point;
@@ -363,7 +364,7 @@ namespace Lysogenic.Infection
             HostCell cell = entering.Cell;
             var ready = new List<Copy> { entering };
             foreach (Copy o in copies)
-                if (o != entering && o.State == CopyState.Docking && o.Cell == cell && o.DockTimer >= copyDockTime) ready.Add(o);
+                if (o != entering && o.State == CopyState.Docking && o.Cell == cell && o.DockTimer >= copyDockTime * Genome.CopyDockTime) ready.Add(o);
             if (ready.Count < cell.VirionsNeeded || !cell.InfectBySwarm(docker != null ? docker.Spike : ReceptorShape.Wedge)) return false;
 
             for (int i = 0; i < cell.VirionsNeeded; i++) Remove(ready[i]);

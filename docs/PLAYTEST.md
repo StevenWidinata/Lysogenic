@@ -27,16 +27,38 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 | Send one copy where you aim / send all | Q / hold Q | Right bumper / hold |
 | Recall the swarm | R | Left bumper |
 | Swap spike (inside an infected cell) | T | D-pad up |
+| Mutations (inside an infected cell; time stops) | G | D-pad down |
 | Turn your spike while docking | A / D | Left stick |
 | Notebook | Tab | |
 | Back to your last infected cell (dev) | F7 | |
 | Immune cells on/off (dev) | F8 | |
 | Skip to the next body stage (dev) | F9 | |
 | Dev: in the lungs before the cough, start the cough now; anywhere else, count the lungs as taken or not | F10 | |
+| Dev: +10 genetic material | F11 | |
 | Jump to the vessel / crawl course / breathing room / infection room | F2 / F3 / F4 / F6 | |
 | Body rhythm panel (frees the mouse) | F5 | |
 
 You start in the infection room. **F2** is the Phase 3 vessel, **F3** the Phase 4 crawl course, **F4** the Phase 5 breathing room, **F6** brings you back.
+
+## Phase 13.1: what to try (about fifteen minutes)
+
+The virus now grows. You earn **genetic material** as you go: **1** for each cell you infect (or your copies do), **2** more when a cell bursts, and **1** for each new thing you scan. A small note at the top of the screen tells you each time.
+
+Spend it on **mutations**, but only in the safe room: **inside an infected cell, press G**. Time stands still while the screen is open. There are three branches of four, and each needs the one above it:
+
+| Entry: getting in | Stealth: staying unseen | Mobility: getting around |
+|---|---|---|
+| Block spike (2) | Quiet burst (2) | Strong tail (2) |
+| Quick lock (4) | Slow alarm (4) | Sure grip (4) |
+| Star spike (5) | Slick coat (5) | Long spring (5) |
+| Crowd entry (6) | Faint (6) | Against the current (6) |
+
+The whole tree costs 51; a run through the lungs earns about half of that, and **there are no refunds**. You now **start with the Wedge spike only**: Block and Star are mutations. The lungs can still be taken with Wedge alone (13 of the 17 cells are wedge cells). **F11** gives 10 material for testing.
+
+1. Play the lungs from a new game. What did you buy first, and why?
+2. Was there a moment you wished you'd chosen differently?
+3. Did you notice each mutation working (faster swimming, mucus letting go sooner, quieter bursts...)? Which ones felt like nothing?
+4. Is the material coming in too fast or too slow?
 
 ## Phase 12.4: what to try (the whole lungs, 20 to 40 minutes)
 

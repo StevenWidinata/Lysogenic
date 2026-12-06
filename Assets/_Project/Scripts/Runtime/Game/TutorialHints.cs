@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Lysogenic.Infection;
 using Lysogenic.Movement;
+using Lysogenic.Progression;
 using Lysogenic.World;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -78,6 +79,9 @@ namespace Lysogenic.Game
                 () => OnCilia(), () => ciliaTime > 6f, anytime: true);
             Add("cough", "Something's building in the chest. Grab hold of a wall: crawling keeps your place.",
                 () => CoughIs(LungsCough.Phase.Warning), () => CoughIs(LungsCough.Phase.Coughing) || CoughIs(LungsCough.Phase.Done), anytime: true);
+            Add("grow", "You have genetic material. Inside a cell you're safe: press <b>G</b> to grow mutations.",
+                () => docker != null && docker.State == DockingController.Phase.Inside && Genome.Material >= 2,
+                () => MutationScreen.Current != null && MutationScreen.Current.IsOpen, anytime: true);
             Add("lungs-taken", "The lungs are yours. The way out to the bloodstream, off the right air sacs, is open.",
                 () => LungsCough.Current != null && LungsCough.Current.JustFinished, () => takenTime > 6f, anytime: true);
         }
@@ -172,6 +176,7 @@ namespace Lysogenic.Game
         private void OnGUI()
         {
             if (showing == null || alpha <= 0.01f) return;
+            if (MutationScreen.Current != null && MutationScreen.Current.IsOpen) return;
             style ??= new GUIStyle(GUI.skin.label) { fontSize = 17, richText = true, alignment = TextAnchor.MiddleCenter, wordWrap = true };
             style.normal.textColor = new Color(Ink.r, Ink.g, Ink.b, alpha);
             float w = Mathf.Min(560f, Screen.width - 40f);

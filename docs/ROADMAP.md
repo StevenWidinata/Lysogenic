@@ -102,10 +102,11 @@ Built to final quality. This is the part shown to the world.
 - **Done when:** a new player finishes the lungs in 20–40 minutes and can describe the cough afterwards.
 - **Built in four parts:** 12.1 the opening airway and the whole route (trachea, carina, bronchi, air sacs, the way out); 12.2 bronchi with mucus and cilia; 12.3 breathing air sacs, immune placement and alert tuning; 12.4 the control threshold, the cough and the exit.
 
-### Phase 13: Progression
+### Phase 13: Progression (in progress: 13.1 built)
 - **Goal:** a reason to keep playing.
 - **Delivers:** genetic material, the mutation tree for the slice (about 4 nodes per branch), visible mutation changes on the virus, the encyclopedia with real entries for every slice cell and structure, and the whole-body map.
 - **Done when:** players make different mutation choices and can explain why.
+- **Built in four parts:** 13.1 genetic material and the mutation tree (3 branches of 4, bought inside infected cells, no refunds; Block and Star spikes became mutations); 13.2 mutations you can see on the virus; 13.3 the notebook with real entries for every slice cell and structure; 13.4 the whole-body map.
 
 ### Phase 14: Art direction lock
 - **Goal:** prove the look before making everything.

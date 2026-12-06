@@ -27,6 +27,10 @@ namespace Lysogenic.Game
         public List<CellRecord> cells = new();
         [Tooltip("Organs you've taken over (reached the control threshold in). Opens the gates that need them.")]
         public List<string> finishedOrgans = new();
+        [Tooltip("Genetic material not yet spent.")]
+        public int material;
+        [Tooltip("Mutations bought (ids from the mutation tree).")]
+        public List<string> mutations = new();
         [Tooltip("Tutorial hints you've already followed, so they don't come back.")]
         public List<string> hintsDone = new();
         [Tooltip("The cell you respawn at: zone/name.")]
@@ -51,6 +55,7 @@ namespace Lysogenic.Game
                 s.cells ??= new List<CellRecord>();
                 s.finishedOrgans ??= new List<string>();
                 s.hintsDone ??= new List<string>();
+                s.mutations ??= new List<string>();
                 return s;
             }
             catch (ArgumentException)
