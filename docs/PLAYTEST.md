@@ -32,11 +32,26 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 | Back to your last infected cell (dev) | F7 | |
 | Immune cells on/off (dev) | F8 | |
 | Skip to the next body stage (dev) | F9 | |
-| Count the lungs as taken, or not (dev: opens the lungs' way out and the heart gate) | F10 | |
+| Dev: in the lungs before the cough, start the cough now; anywhere else, count the lungs as taken or not | F10 | |
 | Jump to the vessel / crawl course / breathing room / infection room | F2 / F3 / F4 / F6 | |
 | Body rhythm panel (frees the mouse) | F5 | |
 
 You start in the infection room. **F2** is the Phase 3 vessel, **F3** the Phase 4 crawl course, **F4** the Phase 5 breathing room, **F6** brings you back.
+
+## Phase 12.4: what to try (the whole lungs, 20 to 40 minutes)
+
+The lungs now end properly. Once you've infected **11 of the 17 cells** (60%), the lungs' set piece begins:
+
+- **The warning (about 8 seconds):** the host says their chest feels tight, the breathing goes fast and ragged, the view trembles more and more, and a hint tells you to grab a wall.
+- **The cough:** three blasts over about 6 seconds, each one a sharp breath in and then a blast out. If you're swimming, it throws you back up towards the throat. You lose nothing, but you'll have to come back down. Copies of you that were following get scattered and wait where they land (**R** calls them back). If you're crawling on a wall, you hold your place. If one blast knocks you loose, grab a wall again before the next.
+- **After:** the lungs count as taken, the red way out off the right air sacs opens, and the heart gate in the bloodstream unlocks.
+
+For a full run, start a **new game** and play the lungs from the top without F10. Time yourself.
+
+1. How long did the lungs take? (The target is 20 to 40 minutes.)
+2. Did the warning give you enough time to grab a wall? Did you understand what was coming?
+3. Ride out one cough swimming and one crawling. Does it feel like a big moment, or just a shove?
+4. Afterwards, describe the cough in a sentence, as if telling a friend. (That's the "done" test for this phase.)
 
 ## Phase 12.3: what to try (about ten minutes)
 
@@ -71,14 +86,14 @@ The question: **do the bronchi feel like a place that's trying to push you out, 
 
 A new game now starts the way the story does: you're breathed in at the top of the **trachea**. It's the tutorial, with no immune cells. A short hint at a time shows up at the bottom of the screen and goes away once you've done what it says. Anything you work out yourself is never shown. The trachea runs down to the **carina**, which splits into the **right and left bronchi**. Each ends in a round chamber of **air sacs** with cells to take and immune cells to dodge. The air pulls you in on each breath and pushes back a little on the out-breath.
 
-The way out to the bloodstream (red, off the right air sacs) stays shut until the lungs are taken. For now **F10** counts them as taken; the real way (the cough) comes in 12.4.
+The way out to the bloodstream (red, off the right air sacs) stays shut until the lungs are taken, which happens after the cough (12.4). **F10** starts the cough straight away.
 
 Please start a **new game** for this one (old saves keep their old place).
 
 1. Play the trachea without reading the hints first. Did any of them come too late, too early, or tell you something you already knew?
 2. Get into the first lining cell low in the trachea (the goblet cell next to it doesn't fit your spike: that's on purpose).
 3. Find both air sac chambers. Is it clear which way to go at the carina?
-4. Press **F10**, leave by the red gate, and come back in from the bloodstream. You arrive at the right air sacs.
+4. Press **F10** and sit out the cough (about 15 seconds), leave by the red gate, and come back in from the bloodstream. You arrive at the right air sacs.
 
 The question: **without help, did you get from being breathed in to your first infected cell, and how long did it take?**
 

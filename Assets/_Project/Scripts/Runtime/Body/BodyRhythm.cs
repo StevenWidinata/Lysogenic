@@ -41,6 +41,8 @@ namespace Lysogenic.Body
 
         private RhythmCycle heart, breath;
         private readonly Dictionary<object, Vector2> modifiers = new();
+        private bool breathTaken;
+        private float takenFullness, takenFlow;
 
         /// <summary>Fires on each "lub".</summary>
         public event Action Beat;
@@ -81,6 +83,20 @@ namespace Lysogenic.Body
 
         public void ClearModifier(object key) => modifiers.Remove(key);
 
+        /// <summary>
+        /// Something other than the breath cycle is moving the lungs (a cough): every breath channel reads these values
+        /// until <see cref="ClearBreathOverride"/>. Fullness 0..1, flow -1..1.
+        /// </summary>
+        public void SetBreathOverride(float fullness, float flow)
+        {
+            breathTaken = true;
+            takenFullness = Mathf.Clamp01(fullness);
+            takenFlow = Mathf.Clamp(flow, -1f, 1f);
+        }
+
+        public void ClearBreathOverride() => breathTaken = false;
+        public bool BreathOverridden => breathTaken;
+
         private void Update()
         {
             float dt = Time.deltaTime;
@@ -103,6 +119,8 @@ namespace Lysogenic.Body
         {
             if (Still)
                 return channel == RhythmChannel.BreathFullness ? 0.5f : 0f;
+            if (breathTaken && channel == RhythmChannel.BreathFullness) return takenFullness;
+            if (breathTaken && channel == RhythmChannel.BreathFlow) return takenFlow;
             float hp = HeartPhase - phaseOffset, bp = BreathPhase - phaseOffset;
             return channel switch
             {

@@ -300,6 +300,7 @@ namespace Lysogenic.EditorTools
             dev.AddComponent<ImmuneHud>().Configure(rig.Camera, rig.Target);
             dev.AddComponent<BodyHud>();
             dev.AddComponent<MucusHud>();
+            dev.AddComponent<HostVoiceHud>();
             return dev;
         }
 

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Lysogenic.Audio;
+using Lysogenic.World;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -166,6 +167,33 @@ namespace Lysogenic.Infection
                 c.Cell = null;
                 c.DockTimer = 0f;
             }
+        }
+
+        /// <summary>
+        /// A cough: every copy not already docking is flung along the air and left waiting where it lands, loose but
+        /// not lost (recall brings them back). Returns how many scattered.
+        /// </summary>
+        public int Scatter()
+        {
+            int n = 0;
+            foreach (Copy c in copies)
+            {
+                if (c.State == CopyState.Docking) continue;
+                Vector3 from = c.Body.position;
+                Vector3 flow = FlowField.Sample(from);
+                Vector3 dir = flow.sqrMagnitude > 0.01f ? flow.normalized : Random.onUnitSphere;
+                dir = (dir + Random.insideUnitSphere * 0.45f).normalized;
+                Vector3 to = from + dir * Random.Range(4f, 9f);
+                if (Physics.Linecast(from, to, out RaycastHit hit, ~0, QueryTriggerInteraction.Ignore) && hit.rigidbody != ownBody)
+                    to = hit.point + hit.normal * 0.6f;
+                c.State = CopyState.Waiting;
+                c.Cell = null;
+                c.DockTimer = 0f;
+                c.Point = to;
+                c.Velocity = dir * 12f;
+                n++;
+            }
+            return n;
         }
 
         public int CountFollowingNear(Vector3 position, float radius)

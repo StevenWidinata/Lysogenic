@@ -1,4 +1,5 @@
 using Lysogenic.Body;
+using Lysogenic.Game;
 using Lysogenic.Infection;
 using Lysogenic.Movement;
 using Lysogenic.World;
@@ -58,7 +59,12 @@ namespace Lysogenic.Dev
             // Stands in for reaching the lungs' control threshold until Phase 12 builds it.
             Lysogenic.Game.GameSession session = Lysogenic.Game.GameSession.Current;
             if (k.f10Key.wasPressedThisFrame && session != null)
-                session.SetOrganFinished("Lungs", !session.IsOrganFinished("Lungs"));
+            {
+                // In the lungs, before the cough: start it. Anywhere else: flip the lungs between taken and not.
+                LungsCough cough = LungsCough.Current;
+                if (cough != null && cough.State == LungsCough.Phase.Spreading) cough.StartNow();
+                else session.SetOrganFinished("Lungs", !session.IsOrganFinished("Lungs"));
+            }
             if (k.f2Key.wasPressedThisFrame && vesselSpawn != null) swimmer.Teleport(vesselSpawn.position);
             if (k.f3Key.wasPressedThisFrame && courseSpawn != null) swimmer.Teleport(courseSpawn.position);
             if (k.f4Key.wasPressedThisFrame && breathingSpawn != null) swimmer.Teleport(breathingSpawn.position);
@@ -83,7 +89,10 @@ namespace Lysogenic.Dev
                 : swimmer.NearbyRide != null ? "<b>E</b> or click to grab the red blood cell."
                 : "";
             Lysogenic.Game.GameSession session = Lysogenic.Game.GameSession.Current;
-            string lungs = session == null ? "" : $"<b>F10</b> lungs {(session.IsOrganFinished("Lungs") ? "taken" : "not taken")}  ";
+            LungsCough c = LungsCough.Current;
+            string lungs = session == null ? ""
+                : c != null && c.State == LungsCough.Phase.Spreading ? "<b>F10</b> start the cough  "
+                : $"<b>F10</b> lungs {(session.IsOrganFinished("Lungs") ? "taken" : "not taken")}  ";
             string esc = session != null ? "<b>Esc</b> pause" : "<b>Esc</b> frees the mouse";
             string mouse = Cursor.lockState == CursorLockMode.Locked ? esc : "Click to steer with the mouse";
             BodyRhythm body = BodyRhythm.Current;

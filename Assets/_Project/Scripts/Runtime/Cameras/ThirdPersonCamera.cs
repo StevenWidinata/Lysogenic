@@ -144,6 +144,27 @@ namespace Lysogenic.Cameras
                 : Mathf.Lerp(currentDistance, allowed, 1f - Mathf.Exp(-returnSharpness * dt));
 
             transform.SetPositionAndRotation(pivot + back * currentDistance, rot);
+            ApplyShake();
         }
+
+        /// <summary>A small jitter on top of the final pose, while something shakes the body (a cough).</summary>
+        private void ApplyShake()
+        {
+            float a = CameraShake.Amount;
+            if (a <= 0.001f) return;
+            float t = Time.time * 22f;
+            var jitter = new Vector3(Mathf.PerlinNoise(t, 0.3f) - 0.5f, Mathf.PerlinNoise(0.7f, t) - 0.5f, 0f);
+            transform.position += transform.rotation * jitter * (0.25f * a);
+            transform.rotation *= Quaternion.Euler(0f, 0f, (Mathf.PerlinNoise(t, 4.1f) - 0.5f) * 3f * a);
+        }
+    }
+
+    /// <summary>How hard the camera shakes right now, 0..1. Whoever starts a shake clears it.</summary>
+    public static class CameraShake
+    {
+        public static float Amount { get; set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() => Amount = 0f;
     }
 }

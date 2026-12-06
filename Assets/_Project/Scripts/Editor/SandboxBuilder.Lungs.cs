@@ -172,6 +172,15 @@ namespace Lysogenic.EditorTools
             // room, and it settles a little faster once you're out of sight.
             zone.ConfigureAlert(0.2f, 0.045f, 0.11f, 4f);
 
+            // ---- The cough (12.4): once 60% of the cells are taken, a fit of three blasts towards the throat ----
+            var coughGo = new GameObject("Cough");
+            coughGo.transform.SetParent(r, false);
+            var blast = coughGo.AddComponent<CoughBlast>();
+            blast.Configure(new[] { tracheaTube, rightTube, leftTube },
+                new[] { r.Find("Carina").GetComponent<JunctionChamber>(), r.Find("Right Air Sacs").GetComponent<JunctionChamber>(), r.Find("Left Air Sacs").GetComponent<JunctionChamber>() },
+                new[] { Vector3.up, (RightBend - RightSacs).normalized, (LeftBend - LeftSacs).normalized });
+            coughGo.AddComponent<Lysogenic.Game.LungsCough>().Configure(zone, "Lungs", 0.6f, blast);
+
             // No immune cells in the trachea (the tutorial is safe) or the bronchi (mucus and cilia are enough there).
             // In the right air sacs a neutrophil patrols the near side of the membrane and the macrophage sits on the
             // far side, guarding the way out; reinforcements arrive by the way out too. One neutrophil keeps the left.

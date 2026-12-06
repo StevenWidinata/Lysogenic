@@ -38,7 +38,7 @@ namespace Lysogenic.Game
 
         private readonly List<Hint> hints = new();
         private InputAction look, move, vertical;
-        private float lookTravel, swimTime, riseTime, ciliaTime;
+        private float lookTravel, swimTime, riseTime, ciliaTime, takenTime;
         private bool wasCrawling, sprangOff;
         private Hint showing;
         private float doneAt = -1f;
@@ -76,10 +76,16 @@ namespace Lysogenic.Game
                 () => MucusPatch.Holding != null, () => MucusPatch.Escapes > 0, anytime: true);
             Add("cilia", "Cilia sweep the wall back up. Swim down the middle of the airway to get past.",
                 () => OnCilia(), () => ciliaTime > 6f, anytime: true);
+            Add("cough", "Something's building in the chest. Grab hold of a wall: crawling keeps your place.",
+                () => CoughIs(LungsCough.Phase.Warning), () => CoughIs(LungsCough.Phase.Coughing) || CoughIs(LungsCough.Phase.Done), anytime: true);
+            Add("lungs-taken", "The lungs are yours. The way out to the bloodstream, off the right air sacs, is open.",
+                () => LungsCough.Current != null && LungsCough.Current.JustFinished, () => takenTime > 6f, anytime: true);
         }
 
         private void Add(string id, string text, Func<bool> ready, Func<bool> done, bool anytime = false) =>
             hints.Add(new Hint { Id = id, Text = text, Ready = ready, Done = done, Anytime = anytime });
+
+        private static bool CoughIs(LungsCough.Phase phase) => LungsCough.Current != null && LungsCough.Current.State == phase;
 
         private bool OnCilia() => swimmer != null && CiliaStrip.SweepAt(swimmer.transform.position).sqrMagnitude > 0.25f;
 
@@ -102,6 +108,13 @@ namespace Lysogenic.Game
             {
                 showing = null;
                 doneAt = -1f;
+            }
+            // A situational hint (stuck in mucus, the cough coming) can't wait: it takes over from a tutorial step,
+            // which comes back once it's done.
+            if (showing != null && !showing.Anytime && doneAt < 0f)
+            {
+                foreach (Hint h in hints)
+                    if (h.Anytime && !session.HintDone(h.Id) && h.Ready()) { showing = null; break; }
             }
             if (showing == null)
             {
@@ -135,6 +148,7 @@ namespace Lysogenic.Game
             if (move.ReadValue<Vector2>().magnitude > 0.5f) swimTime += dt;
             if (Mathf.Abs(vertical.ReadValue<float>()) > 0.5f) riseTime += dt;
             if (showing != null && showing.Id == "cilia") ciliaTime += dt; // read it for a while, then it goes
+            if (showing != null && showing.Id == "lungs-taken") takenTime += dt;
             bool crawling = crawler != null && crawler.IsCrawling;
             if (wasCrawling && !crawling && (docker == null || docker.State == DockingController.Phase.None)) sprangOff = true;
             wasCrawling = crawling;
