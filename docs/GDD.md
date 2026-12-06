@@ -174,14 +174,16 @@ Styled as a notebook (the exact look is set in the art phase). Every entry has t
 - **Real-time fighting** in the level: aim, attack with your species' kit (basic attack, skill, ultimate), dodge.
 - **Every fight has three beats:** the enemy **warns** you (a yellow glow and a line showing where the attack will land), you **get out of the way**, then its **weak spot opens** for a moment and you hit back.
 - **Aiming: soft lock.** Attacks snap to the closest enemy in front of you. A key (or click) switches to the next one. It works the same with a mouse, a gamepad and, later, a touch screen.
-- **The current virus's basic attack: spike ram.** A short dash that hits with your spikes. The other species get their own basic attacks, and every species gets its skill and ultimate in Phase 16.
+- **The current virus's basic attack: spike ram.** A short dash that hits with your spikes. **Each spike rams differently** (starting idea, tuned in playtests): the Wedge pierces for more damage, the Block shoves for a big knockback, and the Star spreads, also hitting enemies beside you. So swapping spikes matters in fights as well as against antibodies. The other species get their own basic attacks, and every species gets its skill and ultimate in Phase 16.
 - **Health: shell plates.** Your capsid has 5 plates (levels can add more in Phase 15). Each hit cracks or knocks off a plate. Plates **slowly regrow while you rest inside an infected cell**, so infected cells are safe rooms in fights too. Food chests and some mutations heal you as well.
 - **Dodge: a quick dash, with a perfect dodge.** A short burst in any direction, untouchable for a split second, then a short cooldown. Dodge right as an attack's warning flashes and time slows for a moment, so the weak spot is easy to hit.
 - **Grabbed or swallowed:** when an immune cell grabs or swallows you, you **mash one key** to fill a meter and break free, or take heavy damage. Copies nearby fill it faster. The accessibility setting turns mashing into holding the key.
 - **Every enemy is readable:** a clear attack pattern with a warning before it lands, and a weak spot you can scan.
   - **Neutrophil: lunge and stall.** It glows and shakes for a moment, lunges in a straight line, then stalls, dizzy, with its lobed nucleus (its weak spot) exposed.
-- **Checkpoints are resting cells:** special glowing cells placed in each organ and the bloodstream. Dock into one once and it lights up mint: it becomes your respawn point and a safe spot. Dying sends you back to the last one you lit, and you lose nothing.
-- Fights are bouncy and cartoonish: immune cells get stunned, popped and sent off, never hurt in a grim way.
+  - **Macrophage:** still swallows you on contact; you break free as above.
+  - **T cell:** gets its own fight pattern in Phase 14 (design to be chosen).
+- **Checkpoints are resting cells:** special glowing cells placed in each organ and the bloodstream. Dock into one once and it lights up mint: it becomes your respawn point and a safe spot. Dying sends you back to the last one you lit, and you lose nothing. **The zone calms down** when you come back: its alert drops and immune cells return to their patrols.
+- Fights are bouncy and cartoonish: immune cells get stunned, popped and sent off, never hurt in a grim way. **A popped cell comes back after about a minute** (a new one swims in), so a zone never stays empty.
 - Fighting is always a choice: no regular fight blocks the main route. Bosses are the exception (section 6.12).
 - **Exact numbers** (damage, plates, timings, cooldowns) are set in playtests.
 
