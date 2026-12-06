@@ -68,5 +68,47 @@ namespace Lysogenic.Tests
             Assert.That(path.Samples[0].Radius, Is.EqualTo(2f).Within(1e-3f));
             Assert.That(path.Samples[16].Radius, Is.EqualTo(6f).Within(1e-3f));
         }
+
+        [Test]
+        public void AnOpenPathRunsFromItsFirstPointToItsLastAndStopsThere()
+        {
+            var p = new[] { new Vector3(0, 0, 0), new Vector3(0, 0, 10), new Vector3(0, 0, 20) };
+            TubePath path = new TubePath(p, new[] { 2f, 2f, 2f }, 16, closed: false);
+            Assert.That(path.Closed, Is.False);
+            Assert.That(path.Length, Is.EqualTo(20f).Within(0.05f));
+            Assert.That(Vector3.Distance(path.Evaluate(0f).Position, p[0]), Is.LessThan(1e-3f));
+            Assert.That(Vector3.Distance(path.Evaluate(path.Length).Position, p[2]), Is.LessThan(1e-3f));
+            Assert.That(Vector3.Distance(path.Evaluate(path.Length + 50f).Position, p[2]), Is.LessThan(1e-3f), "no wrapping round");
+            Assert.That(Vector3.Distance(path.Evaluate(-5f).Position, p[0]), Is.LessThan(1e-3f));
+            Assert.That(Vector3.Dot(path.Evaluate(path.Length).Tangent, Vector3.forward), Is.GreaterThan(0.99f));
+        }
+
+        [Test]
+        public void BeyondEndsMeasuresHowFarOutOfAnOpenMouthYouAre()
+        {
+            var p = new[] { new Vector3(0, 0, 0), new Vector3(0, 0, 10), new Vector3(0, 0, 20) };
+            TubePath path = new TubePath(p, new[] { 2f, 2f, 2f }, 16, closed: false);
+            Assert.That(path.BeyondEnds(new Vector3(1f, 0f, 10f)), Is.EqualTo(0f));
+            Assert.That(path.BeyondEnds(new Vector3(0f, 0f, 23f)), Is.EqualTo(3f).Within(0.01f));
+            Assert.That(path.BeyondEnds(new Vector3(0f, 1f, -4f)), Is.EqualTo(4f).Within(0.01f));
+            Assert.That(Circle(20f).BeyondEnds(new Vector3(500f, 0f, 0f)), Is.EqualTo(0f), "a loop has no ends");
+        }
+
+        [Test]
+        public void NearestOnAnOpenPathClampsToTheEnds()
+        {
+            var p = new[] { new Vector3(0, 0, 0), new Vector3(0, 0, 10), new Vector3(0, 0, 20) };
+            TubePath path = new TubePath(p, new[] { 2f, 2f, 2f }, 16, closed: false);
+            Assert.That(path.Nearest(new Vector3(0f, 0f, 40f)).Distance, Is.EqualTo(path.Length).Within(0.05f));
+            Assert.That(path.Nearest(new Vector3(0f, 0f, -40f)).Distance, Is.EqualTo(0f).Within(0.05f));
+            Assert.That(path.Nearest(new Vector3(1f, 0f, 7f)).Position.z, Is.EqualTo(7f).Within(0.1f));
+        }
+
+        [Test]
+        public void AnOpenPathNeedsTwoPointsAndALoopThree()
+        {
+            Assert.DoesNotThrow(() => new TubePath(new[] { Vector3.zero, Vector3.forward }, new[] { 1f, 1f }, 8, closed: false));
+            Assert.Throws<System.ArgumentException>(() => new TubePath(new[] { Vector3.zero, Vector3.forward }, new[] { 1f, 1f }, 8));
+        }
     }
 }

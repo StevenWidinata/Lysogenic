@@ -7,6 +7,7 @@ namespace Lysogenic.World
     /// <summary>
     /// A way into another zone. Swim into it and the game takes you there (the session listens to
     /// <see cref="Entered"/>; in the sandbox nothing does, so gates there do nothing).
+    /// A gate can need an organ finished first: until then a solid barrier closes it and it shows its locked look.
     /// </summary>
     [RequireComponent(typeof(Collider))]
     public sealed class ZoneGate : MonoBehaviour
@@ -18,10 +19,28 @@ namespace Lysogenic.World
         [SerializeField] private string targetEntrance;
         [Tooltip("Where it leads, for the prompt, e.g. \"the lungs\".")]
         [SerializeField] private string label;
+        [Tooltip("Organ that must be finished before this opens, e.g. \"Lungs\". Empty: always open.")]
+        [SerializeField] private string requiresOrgan;
+        [Tooltip("Solid collider that blocks the way while locked.")]
+        [SerializeField] private Collider barrier;
+        [SerializeField] private Renderer membrane;
+        [SerializeField] private Material openLook;
+        [SerializeField] private Material lockedLook;
+
+        private bool? shownOpen;
 
         public string TargetZone => targetZone;
         public string TargetEntrance => targetEntrance;
         public string Label => label;
+        public string RequiresOrgan => requiresOrgan;
+
+        /// <summary>Answers "is this organ finished?". The game session sets it; with none (the sandbox), nothing is.</summary>
+        public static Func<string, bool> OrganFinished;
+
+        public bool IsOpen => string.IsNullOrEmpty(requiresOrgan) || (OrganFinished != null && OrganFinished(requiresOrgan));
+
+        /// <summary>The zone it leads to is in the build (later organs aren't, yet).</summary>
+        public bool LeadsSomewhere => !string.IsNullOrEmpty(targetZone) && Application.CanStreamedLevelBeLoaded(targetZone);
 
         /// <summary>The player swam into a gate.</summary>
         public static event Action<ZoneGate> Entered;
@@ -31,6 +50,7 @@ namespace Lysogenic.World
         {
             All.Clear();
             Entered = null;
+            OrganFinished = null;
         }
 
         public void Configure(string zone, string entrance, string where)
@@ -40,12 +60,34 @@ namespace Lysogenic.World
             label = where;
         }
 
+        public void ConfigureLock(string organ, Collider block, Renderer look, Material open, Material locked)
+        {
+            requiresOrgan = organ;
+            barrier = block;
+            membrane = look;
+            openLook = open;
+            lockedLook = locked;
+            Refresh();
+        }
+
+        private void Update() => Refresh();
+
+        private void Refresh()
+        {
+            bool open = IsOpen;
+            if (shownOpen == open) return;
+            shownOpen = open;
+            if (barrier != null) barrier.enabled = !open;
+            if (membrane != null && openLook != null && lockedLook != null) membrane.sharedMaterial = open ? openLook : lockedLook;
+        }
+
         private void Awake() => GetComponent<Collider>().isTrigger = true;
         private void OnEnable() => All.Add(this);
         private void OnDisable() => All.Remove(this);
 
         private void OnTriggerEnter(Collider other)
         {
+            if (!IsOpen) return;
             if (other.attachedRigidbody != null && other.attachedRigidbody.CompareTag("Player")) Entered?.Invoke(this);
         }
 

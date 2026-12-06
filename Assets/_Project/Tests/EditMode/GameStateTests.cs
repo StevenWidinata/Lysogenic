@@ -34,6 +34,29 @@ namespace Lysogenic.Tests
         }
 
         [Test]
+        public void FinishedOrgansAreSavedAndCanBeUnset()
+        {
+            GameState s = GameState.NewGame("Zone_Bloodstream", "start");
+            Assert.That(s.IsFinished("Lungs"), Is.False);
+            s.SetFinished("Lungs", true);
+            s.SetFinished("Lungs", true);
+            Assert.That(s.finishedOrgans.Count, Is.EqualTo(1), "no duplicates");
+            GameState back = GameState.FromJson(s.ToJson());
+            Assert.That(back.IsFinished("Lungs"), Is.True);
+            back.SetFinished("Lungs", false);
+            Assert.That(back.IsFinished("Lungs"), Is.False);
+        }
+
+        [Test]
+        public void ASaveFromBeforeFinishedOrgansStillLoads()
+        {
+            GameState old = GameState.FromJson("{\"version\":1,\"zone\":\"Zone_Lungs\",\"entrance\":\"from-bloodstream\"}");
+            Assert.That(old, Is.Not.Null);
+            Assert.That(old.finishedOrgans, Is.Not.Null);
+            Assert.That(old.IsFinished("Lungs"), Is.False);
+        }
+
+        [Test]
         public void SettingACellTwiceUpdatesItInPlace()
         {
             var s = GameState.NewGame("Z", "start");

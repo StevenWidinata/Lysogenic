@@ -49,6 +49,10 @@ namespace Lysogenic.Dev
                 foreach (Lysogenic.Immune.ImmuneAgent a in Object.FindObjectsByType<Lysogenic.Immune.ImmuneAgent>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
                     a.enabled = !immuneOff;
             }
+            // Stands in for reaching the lungs' control threshold until Phase 12 builds it.
+            Lysogenic.Game.GameSession session = Lysogenic.Game.GameSession.Current;
+            if (k.f10Key.wasPressedThisFrame && session != null)
+                session.SetOrganFinished("Lungs", !session.IsOrganFinished("Lungs"));
             if (k.f2Key.wasPressedThisFrame && vesselSpawn != null) swimmer.Teleport(vesselSpawn.position);
             if (k.f3Key.wasPressedThisFrame && courseSpawn != null) swimmer.Teleport(courseSpawn.position);
             if (k.f4Key.wasPressedThisFrame && breathingSpawn != null) swimmer.Teleport(breathingSpawn.position);
@@ -72,7 +76,9 @@ namespace Lysogenic.Dev
             string ride = swimmer.Riding != null ? "<b>E</b> or click to let go of the cell."
                 : swimmer.NearbyRide != null ? "<b>E</b> or click to grab the red blood cell."
                 : "";
-            string esc = Lysogenic.Game.GameSession.Current != null ? "<b>Esc</b> pause" : "<b>Esc</b> frees the mouse";
+            Lysogenic.Game.GameSession session = Lysogenic.Game.GameSession.Current;
+            string lungs = session == null ? "" : $"<b>F10</b> lungs {(session.IsOrganFinished("Lungs") ? "taken" : "not taken")}  ";
+            string esc = session != null ? "<b>Esc</b> pause" : "<b>Esc</b> frees the mouse";
             string mouse = Cursor.lockState == CursorLockMode.Locked ? esc : "Click to steer with the mouse";
             BodyRhythm body = BodyRhythm.Current;
             string rhythm = body == null ? ""
@@ -86,7 +92,7 @@ namespace Lysogenic.Dev
             string text =
                 $"<b>{mode}</b>   {swimmer.Velocity.magnitude:0.0} m/s   (yours {rel:0.0}, current {swimmer.Flow.magnitude:0.0}){markers}{rhythm}\n" +
                 $"{controls}\n" +
-                $"{mouse}   {(vesselSpawn != null ? "<b>F2</b> vessel  <b>F3</b> crawl course  <b>F4</b> breathing  <b>F6</b> infection room  " : "")}<b>F5</b> rhythm  <b>F7</b> last infected cell  <b>F8</b> immune cells {(immuneOff ? "off" : "on")}  <b>F9</b> next body stage  <b>F1</b> hide\n{ride}";
+                $"{mouse}   {(vesselSpawn != null ? "<b>F2</b> vessel  <b>F3</b> crawl course  <b>F4</b> breathing  <b>F6</b> infection room  " : "")}<b>F5</b> rhythm  <b>F7</b> last infected cell  <b>F8</b> immune cells {(immuneOff ? "off" : "on")}  <b>F9</b> next body stage  {lungs}<b>F1</b> hide\n{ride}";
             var box = new Rect(16, 16, Mathf.Min(980, Screen.width - 32), 96);
             GUI.color = new Color(0, 0, 0, 0.55f);
             GUI.DrawTexture(box, Texture2D.whiteTexture);

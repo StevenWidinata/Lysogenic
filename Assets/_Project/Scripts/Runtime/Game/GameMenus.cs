@@ -14,6 +14,7 @@ namespace Lysogenic.Game
         private static readonly Color Paper = new(0.96f, 0.94f, 0.88f);
         private static readonly Color Ink = new(0.16f, 0.13f, 0.18f);
         private static readonly Color Mint = new(0.55f, 0.95f, 0.78f);
+        private static readonly Color Coral = new(0.93f, 0.38f, 0.34f);
 
         [SerializeField] private GameSession session;
         [SerializeField] private Transform playerTransform;
@@ -163,11 +164,14 @@ namespace Lysogenic.Game
             if (playerTransform == null) return;
             ZoneGate g = ZoneGate.Nearest(playerTransform.position, 9f);
             if (g == null) return;
-            float w = 360f;
+            string text = !g.IsOpen ? $"Closed. Take over the {g.RequiresOrgan.ToLowerInvariant()} first to open the way to {g.Label}."
+                : !g.LeadsSomewhere ? $"Open, but {g.Label} isn't built yet."
+                : $"Swim through to go to {g.Label}";
+            float w = Mathf.Min(520f, Screen.width - 40f);
             var r = new Rect((Screen.width - w) * 0.5f, Screen.height * 0.18f, w, 30f);
             Fill(r, new Color(0f, 0f, 0f, 0.6f));
-            Fill(new Rect(r.x, r.y, 3f, r.height), Mint);
-            GUI.Label(r, $"Swim through to go to {g.Label}", prompt);
+            Fill(new Rect(r.x, r.y, 3f, r.height), g.IsOpen ? Mint : Coral);
+            GUI.Label(r, text, prompt);
         }
 
         private void MakeStyles()

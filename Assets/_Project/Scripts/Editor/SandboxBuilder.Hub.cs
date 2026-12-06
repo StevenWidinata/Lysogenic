@@ -1,0 +1,240 @@
+using System.Collections.Generic;
+using Lysogenic.Body;
+using Lysogenic.Infection;
+using Lysogenic.Movement;
+using Lysogenic.World;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
+
+namespace Lysogenic.EditorTools
+{
+    /// <summary>
+    /// Phase 11: the bloodstream hub, grey-boxed as the real pulmonary circuit. The heart junction sends blood up the
+    /// pulmonary artery (a fast lane) to the lung junction, and the pulmonary vein brings it back by another way: a
+    /// slow, wide pool, then a narrow rush. One stream of red blood cells rides the whole loop, so hitching a ride
+    /// always gets you round. The lungs gate opens off the lung junction; the heart gate, off the heart junction,
+    /// stays shut until the lungs are taken.
+    /// </summary>
+    public static partial class SandboxBuilder
+    {
+        private static readonly Vector3 HeartJunction = Vector3.zero;
+        private const float HeartJunctionRadius = 14f;
+        private static readonly Vector3 LungJunction = new(10f, 14f, 170f);
+        private const float LungJunctionRadius = 12f;
+
+        private static readonly Vector3 HeartArteryOut = new Vector3(0.15f, 0.3f, 1f).normalized;
+        private static readonly Vector3 HeartVeinIn = new Vector3(1f, -0.35f, 0.25f).normalized;
+        private static readonly Vector3 HeartGateDir = new Vector3(-1f, 0.1f, -0.2f).normalized;
+        private static readonly Vector3 LungArteryIn = new Vector3(-0.1f, -0.25f, -1f).normalized;
+        private static readonly Vector3 LungVeinOut = new Vector3(1f, -0.2f, 0.1f).normalized;
+        private static readonly Vector3 LungGateDir = new Vector3(-0.4f, 0.35f, 0.85f).normalized;
+
+        private const float ArteryRadius = 4.5f;
+        private const float VeinRadius = 4f;
+        private const float StubRadius = 4f;
+
+        private static void BuildBloodstreamZone(Palette pal, Material gateMat)
+        {
+            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            Material junctionMat = GetMaterial("Greybox_Junction", new Color(0.68f, 0.6f, 0.6f), 0.35f);
+            junctionMat.SetTexture("_BaseMap", GetGridTexture());
+            Material lockedMat = GetMaterial("Greybox_GateLocked", new Color(0.93f, 0.38f, 0.34f, 0.45f), 0.8f);
+            MakeTransparent(lockedMat);
+            var root = new GameObject("Bloodstream").transform;
+
+            // ---- Junctions ----
+            Junction("Heart Junction", root, HeartJunction, HeartJunctionRadius, junctionMat,
+                Port(HeartArteryOut, ArteryRadius, JunctionChamber.PortFlow.Out),
+                Port(HeartVeinIn, VeinRadius, JunctionChamber.PortFlow.In),
+                Port(HeartGateDir, StubRadius, JunctionChamber.PortFlow.None));
+            Junction("Lung Junction", root, LungJunction, LungJunctionRadius, junctionMat,
+                Port(LungArteryIn, ArteryRadius, JunctionChamber.PortFlow.In),
+                Port(LungVeinOut, VeinRadius, JunctionChamber.PortFlow.Out),
+                Port(LungGateDir, StubRadius, JunctionChamber.PortFlow.None));
+
+            // ---- Vessels ----
+            // The artery climbs and swings left: one long, steady fast lane.
+            Vector3[] artery =
+            {
+                Mouth(HeartJunction, HeartJunctionRadius, HeartArteryOut, ArteryRadius),
+                HeartJunction + HeartArteryOut * 26f,
+                new(-18f, 20f, 60f),
+                new(-12f, 28f, 105f),
+                LungJunction + LungArteryIn * 24f,
+                Mouth(LungJunction, LungJunctionRadius, LungArteryIn, ArteryRadius),
+            };
+            float[] arteryR = { ArteryRadius, ArteryRadius, 5f, 4.2f, ArteryRadius, ArteryRadius };
+            Vessel("Pulmonary Artery", root, artery, arteryR, pal.Tube, 4.5f, 9f, pulse: true);
+
+            // The vein drops away the other side: out wide into a slow pool, then through a narrow rush home.
+            Vector3[] vein =
+            {
+                Mouth(LungJunction, LungJunctionRadius, LungVeinOut, VeinRadius),
+                LungJunction + LungVeinOut * 22f,
+                new(65f, 0f, 130f),
+                new(72f, -10f, 85f),
+                new(55f, -14f, 45f),
+                HeartJunction + HeartVeinIn * 26f,
+                Mouth(HeartJunction, HeartJunctionRadius, HeartVeinIn, VeinRadius),
+            };
+            float[] veinR = { VeinRadius, VeinRadius, 4.5f, 9f, 2.6f, VeinRadius, VeinRadius };
+            Vessel("Pulmonary Vein", root, vein, veinR, pal.Tube, 3f, 8f, pulse: true);
+
+            // ---- Gates ----
+            ZoneGate lungsGate = GateStub("Lungs", root, LungJunction, LungJunctionRadius, LungGateDir, pal, gateMat, lockedMat,
+                LungsZone, "from-bloodstream", "the lungs", requires: null);
+            ZoneGate heartGate = GateStub("Heart", root, HeartJunction, HeartJunctionRadius, HeartGateDir, pal, gateMat, lockedMat,
+                "Zone_Heart", "from-bloodstream", "the heart", requires: "Lungs");
+
+            // ---- The fast lane: red blood cells riding the whole loop ----
+            var lane = new List<Vector3>();
+            var laneR = new List<float>();
+            for (int i = 0; i < artery.Length; i++) { lane.Add(artery[i]); laneR.Add(arteryR[i] * 0.7f); }
+            lane.Add(LungJunction); laneR.Add(4f);
+            for (int i = 0; i < vein.Length; i++) { lane.Add(vein[i]); laneR.Add(veinR[i] * 0.7f); }
+            lane.Add(HeartJunction); laneR.Add(4f);
+            var laneGo = new GameObject("Fast Lane");
+            laneGo.transform.SetParent(root, false);
+            RideLane rideLane = laneGo.AddComponent<RideLane>();
+            rideLane.Configure(lane.ToArray(), laneR.ToArray(), 1.8f, 3f);
+            var path = new TubePath(lane.ToArray(), laneR.ToArray(), 16);
+            RedBloodCells(root, rideLane, path, 26, pal.Cell);
+
+            // ---- Where you arrive ----
+            var start = new GameObject("Entrance: start").transform;
+            start.SetParent(root, false);
+            start.SetPositionAndRotation(HeartJunction + HeartArteryOut * 5f, Quaternion.LookRotation(HeartArteryOut));
+            start.gameObject.AddComponent<ZoneEntrance>().Configure("start");
+            Vector3 lungsMouth = LungJunction + LungGateDir * (LungJunctionRadius - 4f);
+            var fromLungs = new GameObject("Entrance: from the Lungs").transform;
+            fromLungs.SetParent(root, false);
+            fromLungs.SetPositionAndRotation(lungsMouth, Quaternion.LookRotation(-LungGateDir));
+            fromLungs.gameObject.AddComponent<ZoneEntrance>().Configure("from-lungs");
+
+            var zoneGo = new GameObject("Zone: Bloodstream");
+            zoneGo.transform.position = new Vector3(25f, 6f, 85f);
+            zoneGo.AddComponent<Zone>().Configure("Bloodstream", new Vector3(170f, 90f, 250f), start);
+
+            EditorSceneManager.SaveScene(scene, ProjectSetup.BloodstreamScene);
+            Debug.Log($"[Lysogenic] Bloodstream hub: loop {path.Length:0} m, gates: {lungsGate.Label}, {heartGate.Label} (needs the lungs).");
+        }
+
+        private static JunctionChamber.Port Port(Vector3 dir, float vesselRadius, JunctionChamber.PortFlow flow) =>
+            new() { direction = dir, vesselRadius = vesselRadius, flow = flow };
+
+        /// <summary>The end of a vessel plugged into a junction: far enough in that its wall pierces the sphere all round.</summary>
+        private static Vector3 Mouth(Vector3 centre, float chamberRadius, Vector3 dir, float vesselRadius) =>
+            centre + dir * JunctionChamber.MouthDistance(chamberRadius, vesselRadius);
+
+        private static JunctionChamber Junction(string name, Transform parent, Vector3 centre, float radius, Material mat,
+            params JunctionChamber.Port[] ports)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.position = centre;
+            go.AddComponent<MeshFilter>();
+            go.AddComponent<MeshRenderer>().sharedMaterial = mat;
+            go.AddComponent<MeshCollider>();
+            go.AddComponent<CrawlSurface>();
+            JunctionChamber j = go.AddComponent<JunctionChamber>();
+            j.Configure(radius, ports, 1.6f);
+            go.isStatic = true;
+            return j;
+        }
+
+        private static ProceduralTube Vessel(string name, Transform parent, Vector3[] points, float[] radii, Material mat,
+            float baseFlow, float maxFlow, bool pulse)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.AddComponent<MeshFilter>();
+            go.AddComponent<MeshRenderer>().sharedMaterial = mat;
+            go.AddComponent<MeshCollider>();
+            go.AddComponent<CrawlSurface>();
+            ProceduralTube tube = go.AddComponent<ProceduralTube>();
+            tube.ConfigureFlow(baseFlow, maxFlow);
+            tube.Configure(points, radii, loop: false);
+            if (pulse)
+            {
+                // The blood surges on each beat, like the old test vessel.
+                var surge = go.AddComponent<RhythmCurrent>();
+                surge.SetRhythm(RhythmChannel.HeartPulse);
+                surge.Configure(0.8f, 0.75f);
+            }
+            go.isStatic = true;
+            return tube;
+        }
+
+        /// <summary>
+        /// A short dead-end vessel off a junction with a gate membrane across it and a cap at the far end. A gate
+        /// that needs an organ gets a solid barrier and the locked look until that organ is taken.
+        /// </summary>
+        private static ZoneGate GateStub(string name, Transform parent, Vector3 centre, float chamberRadius, Vector3 dir,
+            Palette pal, Material openMat, Material lockedMat, string zone, string entrance, string label, string requires)
+        {
+            Vector3 mouth = Mouth(centre, chamberRadius, dir, StubRadius);
+            Vector3 end = centre + dir * (chamberRadius + 14f);
+            ProceduralTube stub = Vessel($"{name} Gate Vessel", parent, new[] { mouth, end }, new[] { StubRadius, StubRadius }, pal.Tube, 0f, 0f, pulse: false);
+
+            var cap = Primitive(PrimitiveType.Cylinder, $"{name} Gate Cap", stub.transform, end, new Vector3(StubRadius * 2.2f, 0.4f, StubRadius * 2.2f), pal.Dark);
+            cap.transform.rotation = Quaternion.FromToRotation(Vector3.up, dir);
+            Object.DestroyImmediate(cap.GetComponent<Collider>());
+            var capCol = cap.AddComponent<MeshCollider>();
+            capCol.convex = true;
+            cap.isStatic = true;
+
+            float diameter = StubRadius * 2f;
+            var go = new GameObject($"Gate: {name}");
+            go.transform.SetParent(parent, false);
+            go.transform.SetPositionAndRotation(centre + dir * (chamberRadius + 6f), Quaternion.LookRotation(dir));
+            var box = go.AddComponent<BoxCollider>();
+            box.isTrigger = true;
+            box.size = new Vector3(diameter, diameter, 1.2f);
+            ZoneGate gate = go.AddComponent<ZoneGate>();
+            gate.Configure(zone, entrance, label);
+
+            var disc = Primitive(PrimitiveType.Cylinder, "Membrane", go.transform, Vector3.zero, new Vector3(diameter, 0.05f, diameter), openMat);
+            disc.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            Object.DestroyImmediate(disc.GetComponent<Collider>());
+            Renderer look = disc.GetComponent<Renderer>();
+            look.shadowCastingMode = ShadowCastingMode.Off;
+
+            Collider barrier = null;
+            if (!string.IsNullOrEmpty(requires))
+            {
+                // Just in front of the trigger, so a locked gate stops you before you touch it.
+                var block = new GameObject("Barrier (while locked)");
+                block.transform.SetParent(go.transform, false);
+                block.transform.localPosition = new Vector3(0f, 0f, -0.9f);
+                var bc = block.AddComponent<BoxCollider>();
+                bc.size = new Vector3(diameter, diameter, 0.4f);
+                barrier = bc;
+            }
+            gate.ConfigureLock(requires, barrier, look, openMat, lockedMat);
+            return gate;
+        }
+
+        private static void RedBloodCells(Transform parent, RideLane lane, TubePath path, int count, Material mat)
+        {
+            var cells = new GameObject("Red Blood Cells");
+            cells.transform.SetParent(parent, false);
+            for (int i = 0; i < count; i++)
+            {
+                float at = i * path.Length / count;
+                var rbc = new GameObject($"Red Blood Cell {i + 1}");
+                rbc.transform.SetParent(cells.transform, false);
+                var rb = rbc.AddComponent<Rigidbody>();
+                rb.isKinematic = true;
+                rbc.AddComponent<PathRider>().Configure(lane, at, i * 137f, 0.2f + 0.35f * ((i * 7) % 5) / 4f);
+                rbc.AddComponent<Rideable>();
+                var disc = Primitive(PrimitiveType.Cylinder, "Disc", rbc.transform, Vector3.zero, new Vector3(1.5f, 0.2f, 1.5f), mat);
+                Object.DestroyImmediate(disc.GetComponent<Collider>());
+                var mc = disc.AddComponent<MeshCollider>();
+                mc.convex = true;
+                rbc.transform.position = path.Evaluate(at).Position;
+            }
+        }
+    }
+}

@@ -32,14 +32,27 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 | Back to your last infected cell (dev) | F7 | |
 | Immune cells on/off (dev) | F8 | |
 | Skip to the next body stage (dev) | F9 | |
+| Count the lungs as taken, or not (dev, opens the heart gate) | F10 | |
 | Jump to the vessel / crawl course / breathing room / infection room | F2 / F3 / F4 / F6 | |
 | Body rhythm panel (frees the mouse) | F5 | |
 
 You start in the infection room. **F2** is the Phase 3 vessel, **F3** the Phase 4 crawl course, **F4** the Phase 5 breathing room, **F6** brings you back.
 
+## Phase 11: what to try (about ten minutes)
+
+The bloodstream is now a hub laid out like the real pulmonary circuit. You start in the **heart junction**, a round chamber. The **pulmonary artery** leaves it and climbs to the **lung junction**, where the lungs gate is. The **pulmonary vein** comes back another way: out into a wide, slow pool, then through a narrow stretch where the blood rushes, and back into the heart junction. The blood only flows one way round, so the way back is always forward. A stream of red blood cells rides the whole loop.
+
+1. From the start, grab a red blood cell (**E**) and ride it all the way round once without swimming. Does riding feel faster and better than swimming?
+2. Find the lungs gate (mint, off the lung junction), go through, then come back out. You arrive back at the lung junction.
+3. Find the heart gate (red, off the heart junction). It's solid. Press **F10** to count the lungs as taken: it turns mint and opens, but says the heart isn't built yet. Press **F10** again to lock it.
+4. Try swimming against the flow in the narrow part of the vein. You shouldn't make it. That's on purpose: it pushes you round the loop.
+5. Try crawling on a junction's wall, and look for places where you can slip out of the vessels (please tell me if you find one).
+
+The question: **was getting from the start to the lungs gate and back something you'd do for fun, or just a corridor?**
+
 ## Phase 10: what to try (about ten minutes)
 
-Boot now opens a **title screen** (Continue / New game). The game is split into two zones for now: a stretch of **bloodstream** and the **lungs** (the infection room, for now). See-through mint discs are **gates**: swim through one to fade into the other zone. Everything is grey-box; the real layouts come in Phases 11 and 12.
+Boot now opens a **title screen** (Continue / New game). The game is split into two zones for now: the **bloodstream** and the **lungs** (the infection room, for now). See-through mint discs are **gates**: swim through one to fade into the other zone. Everything is grey-box; the real layouts come in Phases 11 and 12.
 
 1. Start a new game, infect a couple of cells, then swim through the gate into the other zone and back. The cells you took should still be yours.
 2. **Esc** opens the pause menu: Resume, Save, Restart this organ (only in the lungs) and Save and quit to title.

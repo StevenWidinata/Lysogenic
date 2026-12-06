@@ -13,8 +13,8 @@ namespace Lysogenic.EditorTools
 {
     /// <summary>
     /// Phase 10: the game proper, split into scenes. Boot loads Game (player, camera, body clock, HUD, menus),
-    /// which loads one zone at a time on top: the Bloodstream (the vessel, for now) and the Lungs (the infection
-    /// room, for now). Gates join them. The real layouts come in Phases 11 and 12.
+    /// which loads one zone at a time on top: the Bloodstream hub (built in SandboxBuilder.Hub.cs) and the Lungs
+    /// (the infection room, until Phase 12). Gates join them.
     /// </summary>
     public static partial class SandboxBuilder
     {
@@ -47,27 +47,6 @@ namespace Lysogenic.EditorTools
             };
             EditorSceneManager.OpenScene(ProjectSetup.GameScene);
             Debug.Log("[Lysogenic] Game scenes rebuilt: Game, Zone_Bloodstream, Zone_Lungs.");
-        }
-
-        private static void BuildBloodstreamZone(Palette pal, Material gateMat)
-        {
-            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            ProceduralTube tube = BuildVessel(pal, out Transform start);
-            start.gameObject.AddComponent<ZoneEntrance>().Configure("start");
-
-            var zoneGo = new GameObject("Zone: Bloodstream");
-            zoneGo.transform.position = new Vector3(15f, 2f, 40f);
-            zoneGo.AddComponent<Zone>().Configure("Bloodstream", new Vector3(140f, 60f, 140f), start);
-
-            // The gate to the lungs spans the vessel 40 m along; you arrive back a little past it, facing on.
-            TubePath.Sample g = tube.Path.Evaluate(40f);
-            Gate("Gate: Lungs", g.Position, Quaternion.LookRotation(g.Tangent), g.Radius * 1.6f, gateMat, LungsZone, "from-bloodstream", "the lungs");
-            TubePath.Sample back = tube.Path.Evaluate(50f);
-            var arrive = new GameObject("Entrance: from the Lungs").transform;
-            arrive.SetPositionAndRotation(back.Position, Quaternion.LookRotation(back.Tangent));
-            arrive.gameObject.AddComponent<ZoneEntrance>().Configure("from-lungs");
-
-            EditorSceneManager.SaveScene(scene, ProjectSetup.BloodstreamScene);
         }
 
         private static void BuildLungsZone(Palette pal, Material gateMat)

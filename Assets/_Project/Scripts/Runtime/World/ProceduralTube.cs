@@ -4,19 +4,21 @@ using UnityEngine.Rendering;
 namespace Lysogenic.World
 {
     /// <summary>
-    /// A blood vessel (or any tube) built from a closed path: inward-facing mesh, matching collider,
-    /// and the main current along it. Flow speeds up where the tube narrows (same volume, smaller pipe),
+    /// A blood vessel (or any tube) built from a path, closed into a loop or open at both ends (a vessel that runs
+    /// between two junction chambers): inward-facing mesh, matching collider, and the main current along it. Flow speeds up where the tube narrows (same volume, smaller pipe),
     /// and is slower near the wall than in the middle, like real blood flow.
     /// </summary>
     [ExecuteAlways]
     [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider))]
-    public sealed class ProceduralTube : MonoBehaviour, IFlowSource, IScalableFlow
+    public sealed class ProceduralTube : MonoBehaviour, IFlowSource, IScalableFlow, IRidePath
     {
         [SerializeField] private Vector3[] points =
         {
             new(0, 0, 0), new(20, 0, 0), new(20, 0, 20), new(0, 0, 20)
         };
         [SerializeField] private float[] radii = { 4, 4, 4, 4 };
+        [Tooltip("A loop, or open at both ends so it can plug into a junction chamber.")]
+        [SerializeField] private bool closed = true;
         [SerializeField, Range(4, 48)] private int stepsPerSegment = 20;
         [SerializeField, Range(8, 64)] private int ringSides = 32;
 
@@ -33,12 +35,24 @@ namespace Lysogenic.World
         public TubePath Path { get; private set; }
         public float FlowMultiplier { get; set; } = 1f;
 
-        public void Configure(Vector3[] newPoints, float[] newRadii)
+        public void Configure(Vector3[] newPoints, float[] newRadii, bool loop = true)
         {
             points = newPoints;
             radii = newRadii;
+            closed = loop;
             Build();
         }
+
+        /// <summary>Settings for the current; the defaults suit a medium vessel.</summary>
+        public void ConfigureFlow(float baseSpeed, float maxSpeed)
+        {
+            baseFlowSpeed = baseSpeed;
+            maxFlowSpeed = maxSpeed;
+        }
+
+        /// <summary>A red blood cell this far out from the centre line drifts this fast (slower near the wall).</summary>
+        public float RideSpeed(TubePath.Sample at, float radialOffset) =>
+            FlowSpeedAt(at.Radius) * (1f - 0.6f * radialOffset * radialOffset) * FlowMultiplier;
 
         /// <summary>Speed on the centre line for a given tube radius.</summary>
         public float FlowSpeedAt(float radius)
@@ -54,6 +68,8 @@ namespace Lysogenic.World
             TubePath.Sample s = Path.Nearest(position);
             float off = Vector3.Distance(position, s.Position) / s.Radius;
             if (off > 1.25f) return false;
+            // Out of an open vessel's mouth: the junction it opens into decides what the fluid does there.
+            if (Path.BeyondEnds(position) > 0.25f) return false;
             float profile = 1f - wallSlowdown * Mathf.Clamp01(off * off);
             flow = s.Tangent * (FlowSpeedAt(s.Radius) * profile * FlowMultiplier);
             return true;
@@ -83,7 +99,7 @@ namespace Lysogenic.World
 
         public void Build()
         {
-            if (points == null || radii == null || points.Length < 3 || radii.Length != points.Length) return;
+            if (points == null || radii == null || points.Length < (closed ? 3 : 2) || radii.Length != points.Length) return;
 
             var world = new Vector3[points.Length];
             var worldR = new float[radii.Length];
@@ -93,7 +109,7 @@ namespace Lysogenic.World
                 world[i] = transform.TransformPoint(points[i]);
                 worldR[i] = radii[i] * scale;
             }
-            Path = new TubePath(world, worldR, stepsPerSegment);
+            Path = new TubePath(world, worldR, stepsPerSegment, closed);
 
             if (mesh == null)
             {
@@ -114,12 +130,15 @@ namespace Lysogenic.World
         {
             int rings = path.Samples.Count;
             int stride = sides + 1;
-            var verts = new Vector3[rings * stride + stride];
+            // A loop repeats its first ring at the end to close the seam; an open tube just stops at its last ring.
+            int ringRows = path.Closed ? rings + 1 : rings;
+            int quadRows = ringRows - 1;
+            var verts = new Vector3[ringRows * stride];
             var norms = new Vector3[verts.Length];
             var uvs = new Vector2[verts.Length];
-            var tris = new int[rings * sides * 6];
+            var tris = new int[quadRows * sides * 6];
 
-            for (int r = 0; r <= rings; r++)
+            for (int r = 0; r < ringRows; r++)
             {
                 TubePath.Sample s = path.Samples[r % rings];
                 float v = (r == rings ? path.Length : s.Distance) / (2f * Mathf.PI * 4f);
@@ -135,7 +154,7 @@ namespace Lysogenic.World
             }
 
             int t = 0;
-            for (int r = 0; r < rings; r++)
+            for (int r = 0; r < quadRows; r++)
             for (int k = 0; k < sides; k++)
             {
                 int a = r * stride + k, b = a + 1, c = a + stride, d = c + 1;

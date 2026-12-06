@@ -41,7 +41,7 @@ Everything is lit from behind, the way a hand glows red over a torch, because th
 
 ## Status
 
-In development. The core mechanics (Phases 3 to 9) and the game framework (Phase 10: zones, title screen, saving, pause menu) are built in grey-box; the bloodstream and lung layouts are next. How to try it: [docs/PLAYTEST.md](docs/PLAYTEST.md)
+In development. The core mechanics (Phases 3 to 9) and the game framework (Phase 10: zones, title screen, saving, pause menu) and the bloodstream hub (Phase 11) are built in grey-box; the lungs layout is next. How to try it: [docs/PLAYTEST.md](docs/PLAYTEST.md)
 
 - Design: [docs/GDD.md](docs/GDD.md)
 - Roadmap (30 phases): [docs/ROADMAP.md](docs/ROADMAP.md)

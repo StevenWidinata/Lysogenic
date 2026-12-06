@@ -26,12 +26,13 @@ namespace Lysogenic.Tests
             SaveStore.Delete();
         }
 
-        [TearDown]
-        public void TearDown()
+        [UnityTearDown]
+        public IEnumerator TearDown()
         {
             SaveStore.Delete();
             SaveStore.Slot = slotWas;
             Time.timeScale = 1f;
+            yield return SceneReset.ToEmpty();
         }
 
         [UnityTest]

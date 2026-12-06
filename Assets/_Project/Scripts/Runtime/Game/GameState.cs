@@ -25,6 +25,8 @@ namespace Lysogenic.Game
         public List<SpikeLevel> spikeMemory = new();
         public List<string> notebook = new();
         public List<CellRecord> cells = new();
+        [Tooltip("Organs you've taken over (reached the control threshold in). Opens the gates that need them.")]
+        public List<string> finishedOrgans = new();
         [Tooltip("The cell you respawn at: zone/name.")]
         public string respawnCell;
         [Tooltip("The whole state as you entered the current organ, for restarting it.")]
@@ -45,6 +47,7 @@ namespace Lysogenic.Game
                 s.spikeMemory ??= new List<SpikeLevel>();
                 s.notebook ??= new List<string>();
                 s.cells ??= new List<CellRecord>();
+                s.finishedOrgans ??= new List<string>();
                 return s;
             }
             catch (ArgumentException)
@@ -54,6 +57,15 @@ namespace Lysogenic.Game
         }
 
         public GameState Clone() => FromJson(ToJson());
+
+        public bool IsFinished(string organ) => !string.IsNullOrEmpty(organ) && finishedOrgans.Contains(organ);
+
+        public void SetFinished(string organ, bool finished)
+        {
+            if (string.IsNullOrEmpty(organ)) return;
+            if (finished && !finishedOrgans.Contains(organ)) finishedOrgans.Add(organ);
+            if (!finished) finishedOrgans.Remove(organ);
+        }
 
         public static string CellKey(string zone, string cellName) => zone + "/" + cellName;
 

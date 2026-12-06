@@ -75,12 +75,14 @@ namespace Lysogenic.Game
         private void OnEnable()
         {
             ZoneGate.Entered += OnGate;
+            ZoneGate.OrganFinished = IsOrganFinished;
             if (docker != null) docker.EnteredCell += OnEnteredCell;
         }
 
         private void OnDisable()
         {
             ZoneGate.Entered -= OnGate;
+            ZoneGate.OrganFinished = null;
             if (docker != null) docker.EnteredCell -= OnEnteredCell;
             if (Current == this) Current = null;
         }
@@ -107,8 +109,20 @@ namespace Lysogenic.Game
 
         private void OnGate(ZoneGate gate)
         {
-            if (State != Mode.Playing || string.IsNullOrEmpty(gate.TargetZone)) return;
+            if (State != Mode.Playing || !gate.IsOpen || !gate.LeadsSomewhere) return;
             Travel(gate.TargetZone, gate.TargetEntrance);
+        }
+
+        // ---- Organs ----
+
+        public bool IsOrganFinished(string organ) => state != null && state.IsFinished(organ);
+
+        /// <summary>Mark an organ taken over (or not), which opens (or shuts) the gates that need it. Saves.</summary>
+        public void SetOrganFinished(string organ, bool finished)
+        {
+            if (state == null || State != Mode.Playing) return;
+            state.SetFinished(organ, finished);
+            SaveNow();
         }
 
         public void Travel(string zone, string entrance)
