@@ -2,7 +2,7 @@
 
 Ideas for the game that aren't built yet. Each one says where it would fit in the [roadmap](ROADMAP.md) and whether it changes something in the [design doc](GDD.md). Nothing here is decided until it moves into those two documents.
 
-Added 2026-12-06. The decisions below are now in the roadmap (Phases 14–18, 33–35); the design doc still needs updating to match.
+Added 2026-12-06. The decisions below are now in the roadmap (Phases 14–18, 33–35) and in version 3 of the design doc.
 
 ---
 

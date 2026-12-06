@@ -1,17 +1,19 @@
 # Lysogenic: Game Design Document
 
-Version 2, 2026-12-04. Status: pre-production, no code yet.
-Build plan: [ROADMAP.md](ROADMAP.md)
+Version 3, 2026-12-06. Status: in production. The prototype systems and the slice layout are built (Phases 2–12), and progression has started (Phase 13.1).
+Build plan: [ROADMAP.md](ROADMAP.md) · Ideas not yet decided: [IDEAS.md](IDEAS.md)
+
+**What changed in version 3:** fighting, health and checkpoints; exp and levels beside genetic material; food chests; several playable species (viruses and bacteria), each with a basic attack, a skill and an ultimate; a boss and an infection minigame in every organ; the mutation tree as built in 13.1. The stealth flow that's already built stays exactly as it is. Everything new is added on top.
 
 ## 1. The game in one line
 
-**A stealth exploration game where you play a virus. You slip into cells, choose whether to hide inside them or burst them open, and spread through a living body before its immune system learns your shape.**
+**An exploration adventure where you play a germ. You slip into cells, choose whether to hide inside them or burst them open, and spread through a living body, sneaking past the immune system or fighting it, before it learns your shape.**
 
 - **Engine:** Unity 6.6 (6000.6.12f1), Universal Render Pipeline
 - **Platforms:** browser first, then Windows/Mac, then Android/iOS
 - **Players:** single-player. Input and camera code don't assume one player, so co-op can be added later.
-- **Audience:** general gamers. The biology is real, but it's there to make the game interesting, not to quiz anyone.
-- **Inspirations:** Plague Inc. (spreading and evolving), Subnautica (getting lost in a strange place), Slime Rancher (warm and approachable), Ori (atmosphere). None of their content, characters or look is copied.
+- **Audience:** general gamers, kid- and teen-friendly. The biology is real, but it's there to make the game interesting, not to quiz anyone (a separate quiz mode can do that later).
+- **Inspirations:** Plague Inc. (spreading and evolving), Subnautica (getting lost in a strange place), Slime Rancher (warm and approachable), Ori (atmosphere), Genshin Impact (enemies out in the world that you can fight or walk past). None of their content, characters or look is copied.
 
 ## 2. Why it's fun: three pillars
 
@@ -26,36 +28,54 @@ The body is not a static level. It **breathes, beats and digests**, and the leve
 The heartbeat is the game's clock and its music. Players should feel the body's rhythm before they understand it.
 
 ### Pillar 2: Quiet or loud
-Every infected cell asks one question: **hide or burst?**
-- **Hide (lysogenic):** your DNA sleeps inside the cell. It's safe and silent, but your spread is slow.
-- **Burst (lytic):** the cell explodes into a swarm of copies of you. It's fast and powerful, but the immune system notices.
+Two questions come up all the time:
+- **At every infected cell: hide or burst?**
+  - **Hide (lysogenic):** your DNA sleeps inside the cell. It's safe and silent, but your spread is slow.
+  - **Burst (lytic):** the cell explodes into a swarm of copies of you. It's fast and powerful, but the immune system notices.
+- **At every immune cell: sneak past or fight?** Fighting earns exp and material but is loud. Sneaking is safe but leaves you weaker for the next organ.
 
-Stealth players and aggressive players both get a full game out of the same systems.
+Stealth players and aggressive players both get a full game out of the same systems. A player can finish an organ without fighting, though they'll reach the next gate at a lower level.
 
 ### Pillar 3: The body learns you
 The immune system is not a set of fixed enemies. **It adapts to whatever you keep doing.** Antibodies are made to fit your current surface shape. Keep the same shape for too long and every antibody in the body is hunting it. Mutate your spikes and they lose track of you for a while.
 
 This is real biology (antigenic drift), and it keeps you from settling on one build.
 
-## 3. The player: the virus
+## 3. The player: playable species
 
-- A round capsid body with **swappable surface spikes**. The spikes are your abilities, so you can see a player's build at a glance.
-- **Tail fibers** fold in when swimming and spread out as legs when crawling on tissue. One character handles both movement modes.
-- No dialogue. Its personality comes through animation: it squeezes through gaps, gets stuck in mucus, goes still when a macrophage drifts by.
-- The virus itself is fictional. Its parts borrow from real viruses, and the encyclopedia explains which parts are real.
+You play one germ at a time, chosen from the species you've unlocked. New species **unlock as you reach levels** (section 6.11).
+
+### 3.1 What every species has
+- **Its own design and personality.** Chunky, readable mascots with big eyes. No dialogue: personality comes through animation (squeezing through gaps, getting stuck in mucus, going still when a macrophage drifts by).
+- **Its own stats:** swim speed, crawl speed, grip, toughness (health), stealth, swarm size, docking speed.
+- **A kit of three:** a **basic attack** (always available), a **skill** (stronger, with a cooldown) and an **ultimate** (strongest, with a long recharge).
+- **A catalogue page** in the notebook: what the germ is in real life, what illness it causes, and how it plays.
+
+Each species is fictional, but its parts and powers borrow from real germs, and the notebook explains which parts are real.
+
+### 3.2 The slice species
+
+| Species | Kind | How it spreads | Status |
+|---|---|---|---|
+| The current virus | Virus | Docks into cells, then hides or bursts (the flow already built) | Built: round capsid, swappable spikes, tail fibers that fold in to swim and spread out as legs to crawl |
+| A second virus | Virus | Docks into cells, with a different kit and stats | Design to be decided (section 13) |
+| A bacterium | Bacterium | Doesn't get inside cells. Sticks to walls and builds **colonies** (a biofilm) that grow, shield it and count towards the organ's control | Design to be decided (section 13) |
+
+The current virus keeps everything it has: spikes are its surface proteins and the visible part of its build.
 
 ## 4. Story and tone
 
 ### The host has a life
 You never see the person you're inside, but you hear them: muffled, through the tissue. They cough, talk on the phone, say they're feeling off, drink coffee (and their heartbeat speeds up), go to sleep (and the body slows down). Later, medicine arrives as a zone event. That outside world sets the mood, gives the body a schedule, and makes "invading a person" feel strange and a little funny instead of grim.
 
-The tone is curious and mischievous, never gory. The host gets sick, never dies.
+The tone is curious, mischievous and playful, never gory, and fine for kids and teens. Fights are bouncy and cartoonish: immune cells get stunned, popped and sent off, never hurt in a grim way. The host gets sick, never dies.
 
 ### Structure
-- The game opens with the virus being breathed in. The airway is the tutorial.
+- The game opens with the germ being breathed in. The airway is the tutorial.
 - Each organ is a **chapter**, and the bloodstream connects them.
 - The **body clock** counts in-game days and drives the immune system's escalation (section 6.6).
-- **Losing:** the immune system clears you from the organ. You restart at the start of that organ, and the body clock rolls back to when you entered. You never lose the whole campaign.
+- **Dying** (health reaches zero) sends you back to the **last checkpoint** and you **lose nothing**: no material, no exp, no mutations (section 6.10).
+- **Being cleared from an organ** by the immune system still restarts that organ, and the body clock rolls back to when you entered. You never lose the whole campaign.
 
 ### Endings (proposed)
 Which ending you get depends on how you played:
@@ -66,9 +86,9 @@ Which ending you get depends on how you played:
 
 | Loop | Length | What happens |
 |---|---|---|
-| Moment | about 30 seconds | Move through living terrain → scan → find a matching cell → slip in → hide or burst → deal with the alarm |
-| Organ | 20–40 minutes | Spread to the control threshold → trigger the organ's set piece → open the way back to the bloodstream |
-| Campaign | 6–10 hours (target) | Eight organs, a body clock that keeps escalating, the mutation tree, the encyclopedia, an ending |
+| Moment | about 30 seconds | Move through living terrain → scan → find a matching cell → slip in → hide or burst → deal with the alarm, by hiding or by fighting |
+| Organ | 20–40 minutes | Explore (side passages, food chests, checkpoints) → spread towards the control threshold → beat the organ's boss → trigger the set piece → open the way back to the bloodstream |
+| Campaign | 6–10 hours (target) | Eight organs, a body clock that keeps escalating, levels, the mutation tree, new species, the notebook, an ending |
 
 ## 6. Mechanics
 
@@ -78,13 +98,14 @@ Which ending you get depends on how you played:
 - The mode switches automatically when you touch a surface or let go. It's never a menu.
 
 ### 6.2 Scanning
-Hold scan on a cell, structure or immune agent. You learn its receptor shape (needed for infection) and unlock its encyclopedia entry. Scanning is quiet, but staying in plain sight while you do it is not.
+Hold scan on a cell, structure or immune agent. You learn its receptor shape (needed for infection) and unlock its notebook entry. Scanning an immune cell also shows its **weak spot**. Scanning is quiet, but staying in plain sight while you do it is not.
 
 ### 6.3 Infection: the receptor lock
 Viruses get into cells by fitting their surface proteins to the cell's receptors, like a key in a lock.
 - Every cell type has a receptor **shape**. The shapes stay readable for colourblind players, so they never depend on colour alone.
 - Docking is a short skill moment: line up your spike with the receptor while the cell drifts, pulses or gets pushed by the current. Take too long and the cell gets suspicious.
 - No matching spike means you need a mutation, or a different cell.
+- The bacterium skips this: it builds colonies on walls instead (section 3.2).
 
 ### 6.4 Hide or burst
 After you get in, you choose:
@@ -100,98 +121,131 @@ Bursting a cell gives you **copies of yourself** that follow you around. They're
 - **Overwhelm:** some cells need several virions docking at once.
 - **Decoy:** throw a group at a macrophage so it eats them instead of you.
 - **Spread:** send copies to infect cells you can't reach yourself.
+- **Help in a fight:** copies distract immune cells and help you break free when you're grabbed.
 
-Copies are lost to the immune system, hazards and time. The swarm makes loud play feel powerful without turning it into combat.
+Copies are lost to the immune system, hazards and time.
 
 ### 6.6 The immune system
-Mostly you avoid it, trick it and outlast it. You don't fight it.
+Immune cells are out in the world, Genshin-style: you can sneak past them, trick them, or **fight them**. Fighting pays exp and material, but it's loud and raises the zone alert.
 
-| Agent | Arrives | Behaviour | How you deal with it |
-|---|---|---|---|
-| Macrophage | From the start | Slow drifter, swallows you on contact | Avoid it, or feed it decoys |
-| Neutrophil | From the start | Fast, patrols set routes | Read its route and time your moves |
-| Interferon alarm | From the start | Infected cells warn their neighbours, who raise shields | Hide quickly, or burst before the warning spreads |
-| Fever | Mid-game event | The whole zone heats up and immune agents speed up | Stay low and use the cooler areas |
-| Antibodies | After set days | Made to fit your current spike shape. They stick to you and slow you | Mutate your spikes so they stop matching |
-| T cells | Late game | Destroy infected cells, including sleeping ones | Protect key cells and spread your bets |
+| Agent | Arrives | Behaviour | Sneak | Fight |
+|---|---|---|---|---|
+| Macrophage | From the start | Slow drifter, swallows you on contact | Avoid it, or feed it decoys | Tough and slow. If it swallows you, break free (section 6.10) |
+| Neutrophil | From the start | Fast, patrols set routes | Read its route and time your moves | Quick, readable lunges. Dodge, then hit its weak spot |
+| Interferon alarm | From the start | Infected cells warn their neighbours, who raise shields | Hide quickly, or burst before the warning spreads | Not an enemy |
+| Fever | Mid-game event | The whole zone heats up and immune agents speed up | Stay low and use the cooler areas | Not an enemy |
+| Antibodies | After set days | Made to fit your current spike shape. They stick to you and slow you | Mutate your spikes so they stop matching | Shake them off or pop them |
+| T cells | Late game | Destroy infected cells, including sleeping ones | Protect key cells and spread your bets | Calm and precise, the hardest regular enemy |
+
+Each organ also has a **boss** (section 6.12) and, in later organs, rival germs to fight.
 
 **Two layers of pressure:**
-- **Zone alert:** goes up with noise (bursting, being seen, alarms) and comes down while you're hidden. Higher alert means more patrols and faster responses.
+- **Zone alert:** goes up with noise (bursting, fighting, being seen, alarms) and comes down while you're hidden. Higher alert means more patrols and faster responses.
 - **Body clock:** days pass while you play in zones, and stop in menus. Set days bring in fever, then antibodies, then T cells.
 
-Getting caught sends you back to your last infected cell, so taking risks never costs much.
+### 6.7 Mutations (genetic material)
+You collect **genetic material** and spend it on mutations: new abilities, not raw stats. Every mutation physically changes the germ (shown on the model from Phase 13.2).
 
-### 6.7 Mutations
-You collect **genetic material** by bursting cells and scanning, then spend it on mutations. Every mutation physically changes the virus.
+- **Earning it:** infecting a cell gives 1, bursting one gives 2, scanning something new gives 1. Fights and food chests add more (Phase 15).
+- **Spending it:** only inside an infected cell, where time stops. No refunds, so choices matter.
+- **The slice tree:** three branches of four mutations, 51 material in all. One run through the slice earns about half of that, so players have to choose.
 
-| Branch | Examples |
+| Branch | Mutations (cheapest first) |
 |---|---|
-| Entry | New spike shapes (to open new cell types), faster docking, docking with several virions at once |
-| Stealth | Quieter bursts, slower interferon alarms, a surface coat that antibodies can't grip |
-| Mobility | Faster swimming, stronger grip, longer jumps, steering while riding a current |
+| Entry | Block spike, Quick lock, Star spike, Crowd entry |
+| Stealth | Quiet burst, Slow alarm, Slick coat, Faint |
+| Mobility | Strong tail, Sure grip, Long spring, Against the current |
 
-Spikes are swapped at infected cells (they work as safe rooms). A swap is your answer to antibodies that have learned your shape.
+You start with the Wedge spike only. Block and Star spikes are bought. Spikes are swapped inside infected cells (they work as safe rooms), and a swap is your answer to antibodies that have learned your shape. Fighting mutations come with the species kits (Phase 16).
 
-### 6.8 The encyclopedia
-It's styled as a **microscopist's notebook**: ink diagrams, handwritten labels, slide photos. Every entry has three short parts: *what it is*, *what it does in the body*, and *what it means for you*. Reading it is optional, but every entry gives one gameplay hint.
+### 6.8 The notebook
+Styled as a notebook (the exact look is set in the art phase). Every entry has three short parts: *what it is*, *what it does in the body*, and *what it means for you*. Reading it is optional, but every entry gives one gameplay hint. It also holds a **catalogue page** for each species.
 
 ### 6.9 Progress
-- **Per organ:** % infected, with a control threshold that opens the organ's set piece.
-- **Whole body:** a map that looks like an anatomy chart, showing every organ's state, the body clock and the coming immune escalations.
+- **Per organ:** % infected, with a control threshold that opens the organ's finale. The lungs threshold is 60% (11 of 17 cells).
+- **Whole body:** a map that looks like an anatomy chart, showing every organ's state, the body clock and the coming immune escalations. It can show the whole person from the start, with locked areas greyed out.
+- **Your germ:** level, exp, genetic material and unlocked species.
+
+### 6.10 Fighting, health and checkpoints
+- **Real-time fighting** in the level: aim, attack with your species' kit (basic attack, skill, ultimate), dodge.
+- **Health bar.** Hits take health. Food chests and some mutations heal you.
+- **Grabbed or swallowed:** when an immune cell grabs or swallows you, you **break free with quick key presses**, or take heavy damage. Copies nearby make it easier.
+- **Every enemy is readable:** a clear attack pattern with a warning before it lands, and a weak spot you can scan.
+- **Checkpoints** are placed spots in each organ and the bloodstream, visible in the world. Dying sends you back to the last one you reached, and you lose nothing.
+- Fighting is always a choice: no regular fight blocks the main route. Bosses are the exception (section 6.12).
+
+### 6.11 Exp, levels and food chests
+- **Exp** comes from beating enemies and opening food chests. Levelling up raises your stats a little.
+- **Exp and genetic material are separate:** exp makes you stronger, material buys new abilities.
+- **Food chests** are pockets of nutrients (sugar, iron, fat) hidden in side passages and secret areas. They give health, exp, material, and later cosmetics.
+- **Organ gates need two things:** the previous organ finished, and a **minimum level** for that organ.
+- **New species unlock** at set levels.
+
+### 6.12 Bosses and organ minigames
+- **A boss in every organ.** It guards the way to the organ's finale, and each species can beat it in its own way. The lungs boss guards the right air sacs and is beaten **before the cough**. The cough stays the finale.
+- **An infection minigame in every organ,** on top of normal docking (for example, in the lungs, docking timed to the breath: receptors open wider on the inhale). Normal docking and the hide-or-burst flow stay as they are.
+- **Jackpot cells:** rare cells in each organ that need the minigame to open, and pay a bonus (extra material, exp, later a cosmetic).
 
 ## 7. Zones
 
 The world is connected zones that load one at a time, so it fits the memory limits of browser and mobile builds.
 
-| # | Zone | Movement | Signature mechanic | Set piece |
-|---|---|---|---|---|
-| 0 | Bloodstream (hub) | Swim | Fast currents, riding red blood cells, organ gates | The first trip into the heart's pull |
-| 1 | **Lungs (first organ)** | Crawl in airways, swim in air sacs | Breathing changes the space, mucus traps you, cilia sweep you back | **The cough:** the whole zone blasts outward, and you grip on or ride it out |
-| 2 | Heart | Swim, timed | Valves open on the beat | Get through all four chambers on one beat sequence |
-| 3 | Stomach | Crawl | Acid level rises and falls with meals | **Meal time:** an acid flood you escape upward |
-| 4 | Intestines | Crawl and swim | Gut bacteria factions, and phages you can recruit | Turn the microbiome against the gut lining |
-| 5 | Liver | Crawl | Detox cells break down anything that stays put | Medicine arrives, and the liver turns hostile |
-| 6 | Kidneys | Swim | Filters reject the wrong size, so you shrink or swell with mutations | The filtration chase |
-| 7 | Brain | Swim along signals | Blood-brain barrier, ride neuron signals | Get through the barrier past microglia |
+| # | Zone | Movement | Signature mechanic | Infection minigame (idea) | Finale |
+|---|---|---|---|---|---|
+| 0 | Bloodstream (hub) | Swim | Fast currents, riding red blood cells, organ gates | None | The first trip into the heart's pull |
+| 1 | **Lungs (first organ)** | Crawl in airways, swim in air sacs | Breathing changes the space, mucus traps you, cilia sweep you back | Dock in time with the breath | Boss in the right air sacs, then **the cough:** the whole zone blasts outward, and you grip on or ride it out |
+| 2 | Heart | Swim, timed | Valves open on the beat | Dock on the beat | Get through all four chambers on one beat sequence |
+| 3 | Stomach | Crawl | Acid level rises and falls with meals | Race the rising acid | **Meal time:** an acid flood you escape upward |
+| 4 | Intestines | Crawl and swim | Gut bacteria factions, and phages you can recruit | Swap genes with friendly bacteria | Turn the microbiome against the gut lining |
+| 5 | Liver | Crawl | Detox cells break down anything that stays put | Disguise yourself as a nutrient | Medicine arrives, and the liver turns hostile |
+| 6 | Kidneys | Swim | Filters reject the wrong size, so you shrink or swell with mutations | Shrink or swell to fit the filters | The filtration chase |
+| 7 | Brain | Swim along signals | Blood-brain barrier, ride neuron signals | Copy a neuron's firing pattern | Get through the barrier past microglia |
 
-The play order of zones 2 to 7 is still to be decided. The table shows one possible order.
+Every organ from the lungs on has a boss before its finale. The play order of zones 2 to 7 is still to be decided; the table shows one possible order. More of the body (eyes, mouth, nose, head, skin and hands, feet) comes after the eight organs (Phase 33).
 
 ## 8. Look and sound
 
 ### Art rules
-1. **Everything is lit from behind.** There's no sun in a body. Light shines *through* tissue, the way a hand glows over a torch: warm reds, soft pinks, a deep translucent glow from within. This one rule sets Lysogenic apart from generic "neon microscope" art.
+These are the version 2 rules. They get checked against the mascot direction (chunky, friendly, kid- and teen-friendly) when the art is locked in Phase 19.
+1. **Everything is lit from behind.** There's no sun in a body. Light shines *through* tissue, the way a hand glows over a torch: warm reds, soft pinks, a deep translucent glow from within.
 2. **Wet and soft.** Glossy highlights, subsurface scattering, slow wobble. Nothing hard or metallic except medicine, which should look clinical and foreign.
 3. **Stylized, not realistic.** Simple shapes and big readable silhouettes. Detail comes from shaders and lighting, not dense models, which is buildable alone and runs on phones.
 4. **Each organ has its own palette.** For example: bloodstream deep red and amber, lungs pale pink and cold blue air, stomach acid green on dark mauve, brain violet-grey with white signal light.
-5. **Immune cells read as characters.** The macrophage is a slow, hungry blob. The neutrophil is a twitchy patroller. T cells are calm and precise. Behaviour tells you who's who before any UI does.
+5. **Immune cells read as characters.** The macrophage is a slow, hungry blob. The neutrophil is a twitchy patroller. T cells are calm and precise. Behaviour tells you who's who before any UI does, and their weak spots are visible in their design.
 
 ### Interface
-- A small HUD: zone alert, the body clock and swarm count, placed at the edges.
-- The menus, map and encyclopedia use the notebook and anatomy-chart style. No sci-fi holograms.
+- A small HUD at the edges: health, zone alert, the body clock, swarm count, and the skill and ultimate cooldowns.
+- The menus, map and notebook use one consistent style, set in the art phase. No sci-fi holograms.
 
 ### Sound
-- The **heartbeat is the metronome**. Music layers come in and drop out with the zone alert.
+- The **heartbeat is the metronome**. Music layers come in and drop out with the zone alert, and a fight layer joins during fights.
 - The outside world comes through muffled: the host's voice, their room, the coffee machine.
 - Every immune agent has a sound you can recognize, so you can hear danger before you see it.
 
 ## 9. Controls
-- **Desktop/web:** WASD and mouse, full gamepad support, remappable keys
-- **Mobile:** virtual stick, plus tap buttons for scan, dock, burst and swarm commands
+- **Desktop/web:** WASD and mouse, full gamepad support, remappable keys. Actions: move, camera, scan, dock, burst, swarm, basic attack, skill, ultimate, dodge, and the break-free key.
+- **Mobile:** virtual stick, plus tap buttons for scan, dock, burst, swarm, attack, skill, ultimate and dodge.
 - All input goes through Unity's Input System.
 
 ## 10. Accessibility
-Receptor shapes don't depend on colour. The game has subtitles for the host's voice and important sounds, a reduce-motion setting (camera shake, the breathing sway), remappable controls, and adjustable immune difficulty.
+Receptor shapes don't depend on colour. The game has subtitles for the host's voice and important sounds, a reduce-motion setting (camera shake, the breathing sway), remappable controls, adjustable immune difficulty, and an option to make the break-free presses easier (hold instead of mash).
 
 ## 11. Saving
-The game autosaves on zone exit and at infected cells. The browser version saves in the browser, and desktop and mobile save to local files. No accounts.
+The game autosaves on zone exit, at infected cells and at checkpoints. The browser version saves in the browser, and desktop and mobile save to local files. No accounts.
 
 ## 12. Scope
-- **Full game:** eight zones, both endings, New Game+.
-- **First milestone (vertical slice):** the bloodstream plus the lungs, built to final quality and playable in the browser. Nothing else gets built until people who play the slice want more.
+- **Full game:** eight organs, both endings, New Game+.
+- **First milestone (vertical slice):** the bloodstream plus the lungs, built to final quality and playable in the browser. Before the art phase, the slice also gets fighting, health and checkpoints, exp, levels and food chests, the three species, the lungs boss and the lungs minigame (Phases 14–18).
+- **After the full game:** the whole human (eyes, mouth, nose, head, hands, feet), the wardrobe (cosmetics only, no stats), more species, and new modes (quiz, time attack, survival, daily challenge, arena, and maybe doctor mode and co-op). See Phases 33–35.
 
 ## 13. Open questions
+- The second virus: which real virus it's based on, its look, stats and kit
+- The bacterium: which real bacterium it's based on, its look, stats and kit, and how its colonies count towards control
+- The lungs boss: what it is and how it fights
+- The minimum level for each organ gate, and the levels that unlock each species
+- How much exp and material fights and chests give
 - Play order of zones 2 to 7
-- The virus's name
+- The germs' names
 - How many in-game days a full campaign lasts
 - Whether the host gets a name and a face in the endings
 - Whether New Game+ moves to a different body (for example, a child or an athlete, with a different immune system)
