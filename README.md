@@ -1,50 +1,116 @@
 # Lysogenic
 
-You are a virus. The body you've landed in is huge, alive and doesn't know you're there yet.
+You are a germ. The body you've landed in is huge, alive and doesn't know you're there yet.
 
-Lysogenic is a single-player 3D stealth exploration game. You slip into cells, choose whether to hide inside them or burst them open, and spread from organ to organ before the immune system learns your shape and shuts you down.
+Lysogenic is a single-player 3D exploration adventure. You slip into cells, choose whether to hide inside them or burst them open, and spread from organ to organ. Immune cells are out in the world: you can sneak past them or fight them, before the body learns your shape and shuts you down. It's kid- and teen-friendly, curious and a bit mischievous, never gory.
 
-It's being built in Unity, browser first, with desktop and mobile versions later.
+It's built in **Unity 6.6**, browser first, with desktop and mobile versions later.
+
+**New to the project? Read this page top to bottom, then [docs/SETUP.md](docs/SETUP.md).**
+
+---
 
 ## How it plays
 
-**The body moves.** The lungs breathe, the heart beats, the stomach floods with acid at mealtimes. Levels shift with that rhythm: gaps open on an inhale, valves swing open on a beat. You learn to move with the body, not against it.
+**The body moves.** The lungs breathe, the heart beats, the stomach floods with acid at mealtimes. Levels shift with that rhythm: gaps open on an inhale, valves swing open on a beat.
 
 **Every infection is a choice.** Once you're inside a cell:
 - **Hide** (the lysogenic cycle, where the game gets its name): your DNA sleeps in the cell, safe and silent, but you spread slowly.
-- **Burst** (the lytic cycle): the cell explodes into a swarm of copies of you that follow you around. You can send them to infect other cells, or throw them at a macrophage as a decoy. It's fast, and it's loud.
+- **Burst** (the lytic cycle): the cell explodes into a swarm of copies of you. Send them to infect other cells, or throw them at a macrophage as a decoy. It's fast, and it's loud.
 
-**The body learns you.** The immune system adapts. Antibodies are made to fit the shape you're using, so if you keep the same spikes for too long, the whole body is hunting them. Mutate and they lose track of you, until they catch up again.
+**The body learns you.** Antibodies are made to fit the spike you're using. Keep the same one too long and the whole body hunts it. Mutate and they lose track of you for a while.
 
-You mostly avoid the immune system rather than fight it. Getting caught sends you back to your last infected cell, so taking risks never costs much.
+**You grow.** Genetic material buys mutations, and every mutation shows on your body. Coming next: fighting, exp and levels, food chests, three playable species (two viruses and a bacterium), and a boss in every organ.
 
-## The world
+The bloodstream is the hub that joins seven organs (lungs, heart, stomach, intestines, liver, kidneys, brain), eight zones in all, each with its own rules. The full design is in [docs/GDD.md](docs/GDD.md).
 
-The bloodstream is the hub. It connects eight organs, and each one is a chapter with its own rules:
+---
 
-| Zone | What makes it different |
-|---|---|
-| Bloodstream | Fast currents, riding red blood cells between organs |
-| Lungs | Breathing reshapes the space. Mucus traps you, and the cough blasts the whole zone |
-| Heart | Valves open on the beat |
-| Stomach | Acid rises and falls with meals |
-| Intestines | Gut bacteria with their own agenda |
-| Liver | Detox cells break down anything that sits still |
-| Kidneys | Filters that only let the right size through |
-| Brain | A barrier that's almost impossible to cross |
+## Where the project is (2026-12-06)
 
-You hear the person you're inside, muffled through the tissue: coughing, on the phone, saying they feel off. They get sick. They don't die. How you played decides the ending: ride a sneeze out into a new host, or settle in as a permanent, hidden passenger.
+The bloodstream and the lungs are playable in grey box (plain shapes, no final art), in the browser and in the editor.
 
-## Look
+| Phase | What it is | State |
+|---|---|---|
+| 1–2 | Design doc, Unity project, browser build | Done |
+| 3–9 | Prototype: swimming, crawling, the breathing and beating body, scanning and docking into cells, hide or burst and the swarm, immune cells and the alert meter, the body clock (fever, antibodies, T cells) and spike swapping | Built |
+| 10 | Game framework: title screen, zones loaded one at a time, saving, pause menu | Built |
+| 11 | The bloodstream hub, with gates to the organs | Built |
+| 12 | The lungs: airway tutorial, bronchi with mucus and cilia, breathing air sacs, the cough finale | Built |
+| 13 | Progression: genetic material and a 12-mutation tree, mutations shown on the virus and its copies, the notebook (19 pages), the whole-body map | Built |
+| **14** | **Fighting, health and checkpoints** | **Next** |
+| 15–18 | Exp, levels and food chests; three playable species; the lungs boss; the lungs infection minigame | Planned |
+| 19–24 | Art, sound, final UI, performance, slice release | Planned |
+| 25–38 | The other six organs, story and endings, the whole human, more modes, desktop and mobile | Planned |
 
-Everything is lit from behind, the way a hand glows red over a torch, because there's no sun inside a body. The art is stylized, soft and wet-looking, with its own palette for each organ. Immune cells act like characters you learn to read. The encyclopedia is a microscopist's notebook full of ink diagrams, and every entry is real biology.
+**Nothing from Phase 3 on has been properly playtested yet.** Before building much more, play it ([docs/PLAYTEST.md](docs/PLAYTEST.md) has what to try for each phase) and fix what isn't fun.
 
-## Status
+### What to do next
 
-In development. The core mechanics (Phases 3 to 9) and the game framework (Phase 10: zones, title screen, saving, pause menu) and the bloodstream hub (Phase 11) are built in grey-box; the lungs layout is next. How to try it: [docs/PLAYTEST.md](docs/PLAYTEST.md)
+**Phase 14: fighting, health and checkpoints.** The full plan is in [docs/ROADMAP.md](docs/ROADMAP.md). In short:
+- A health bar, real-time attacking, aiming and dodging, and breaking free with quick key presses when an immune cell grabs or swallows you.
+- Immune cells that fight back, each with a readable attack pattern and a weak spot.
+- Checkpoints placed in the lungs and the bloodstream. Dying sends you back to the last one, and you lose nothing.
+- **Done when:** a fight with a neutrophil feels fair and readable, and a player can still finish the lungs without fighting.
 
-- Design: [docs/GDD.md](docs/GDD.md)
-- Roadmap (30 phases): [docs/ROADMAP.md](docs/ROADMAP.md)
-- Setup: [docs/SETUP.md](docs/SETUP.md)
+These are still open and need deciding before or during Phases 14–16 (see section 13 of the design doc):
+- The second virus and the bacterium: which real germs, their look, stats and kits (basic attack, skill, ultimate)
+- The lungs boss: what it is and how it fights
+- The minimum level for each organ gate, and the levels that unlock each species
+- How much exp and material fights and chests give
+- The play order of the organs after the heart
 
-First goal: the bloodstream and the lungs, built to final quality and playable in the browser.
+Ideas that aren't decided yet live in [docs/IDEAS.md](docs/IDEAS.md).
+
+---
+
+## Getting it running
+
+1. Follow [docs/SETUP.md](docs/SETUP.md): Unity Hub, **Unity 6.6 (6000.6.12f1)** with Web Build Support, then `git lfs install` and clone.
+2. Open the project, open `Assets/_Project/Scenes/Boot.unity` and press **Play**. New game starts in the lungs.
+3. Controls and dev keys are in [docs/PLAYTEST.md](docs/PLAYTEST.md). Handy ones: **F1** dev readout, **F7** back to your last infected cell, **F8** immune cells on/off, **F9** skip a body stage, **F10** start the cough, **F11** +10 genetic material.
+4. To play in a browser: **Lysogenic → Build WebGL**, then `python -m http.server 8000 --directory Builds/WebGL` and open http://localhost:8000.
+
+To push changes you need write access to the GitHub repo: ask the owner to add you as a collaborator.
+
+---
+
+## How the project is put together
+
+- **Code:** `Assets/_Project/Scripts/Runtime`, one folder per system:
+  - `Movement`: swimming and crawling.
+  - `Body`: breathing and the heartbeat.
+  - `Infection`: cells, scanning, docking, the swarm and the notebook.
+  - `Immune`: immune cells, the alert, the body clock and antibodies.
+  - `Progression`: genetic material, mutations and the mutation look.
+  - `World`: tubes, currents, mucus, cilia, gates and the cough blast.
+  - `Game`: session, saving, menus, hints, the mutation screen, notebook and body map.
+  - `Dev`: prototype HUDs and dev keys.
+- **Scenes are generated by code.** `Assets/_Project/Scripts/Editor/SandboxBuilder*.cs` builds every scene (`Game`, `Zone_Lungs`, `Zone_Bloodstream`, `Sandbox`). To change a level, change the builder and run **Lysogenic → Rebuild Game Scenes**. Don't hand-edit those scenes: the next rebuild overwrites them.
+- **Tuning data:** `Assets/_Project/Data` (swim and crawl feel, cell types). [docs/PLAYTEST.md](docs/PLAYTEST.md) lists what each number does.
+- **Tests:** `Assets/_Project/Tests` (81 edit-mode, 34 play-mode, all passing). Run them in **Window → General → Test Runner**, or headless with Unity closed:
+  ```
+  "C:\Program Files\Unity\Hub\Editor\6000.6.12f1\Editor\Unity.exe" -batchmode -projectPath . -runTests -testPlatform EditMode -testResults edit.xml
+  "C:\Program Files\Unity\Hub\Editor\6000.6.12f1\Editor\Unity.exe" -batchmode -projectPath . -runTests -testPlatform PlayMode -testResults play.xml
+  ```
+- **UI is placeholder** (Unity IMGUI, paper-and-ink style). The real UI comes in Phase 22.
+
+---
+
+## How we work
+
+- **One phase at a time.** Every phase has a goal and a "done when" test you can play. Big phases are split into parts (13.1, 13.2...). Finish one, check it, then start the next.
+- **Grey box first.** Plain shapes until a mechanic is fun. Art comes in Phase 19.
+- **Ask before deciding design.** If the roadmap or design doc doesn't say how something should work, agree on it first, then write the answer into the docs.
+- **Keep the browser build working.** Build WebGL at the end of each phase and check it loads with no console errors.
+- **Add tests** for each new system (pure maths as edit-mode tests, flows in the real lungs as play-mode tests), and keep all of them passing.
+- **Update the docs with the code:** the phase's state in [docs/ROADMAP.md](docs/ROADMAP.md), a "what to try" section in [docs/PLAYTEST.md](docs/PLAYTEST.md), and [docs/GDD.md](docs/GDD.md) when the design changes.
+- **Commits** use Conventional Commits with a short lowercase summary: `feat: add ...`, `fix: ...`, `docs: ...`, `refactor: ...`. Commit and push at the end of each phase. Never commit secrets.
+
+## Docs
+
+- [docs/GDD.md](docs/GDD.md): the design (version 3)
+- [docs/ROADMAP.md](docs/ROADMAP.md): every phase, with goals and "done when" tests
+- [docs/PLAYTEST.md](docs/PLAYTEST.md): controls, dev keys, what to try in each phase, tuning
+- [docs/SETUP.md](docs/SETUP.md): installing Unity and getting the project
+- [docs/IDEAS.md](docs/IDEAS.md): ideas that aren't decided yet
