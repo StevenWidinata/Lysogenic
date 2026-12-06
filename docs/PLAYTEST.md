@@ -38,6 +38,20 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 
 You start in the infection room. **F2** is the Phase 3 vessel, **F3** the Phase 4 crawl course, **F4** the Phase 5 breathing room, **F6** brings you back.
 
+## Phase 12.2: what to try (about ten minutes)
+
+The two bronchi (below the carina) now fight back, the way real airways clear themselves:
+
+- **Cilia stripes** (pale bands along the walls, with stripes running up them) sweep anything near the wall back up towards the throat, in waves. Crawling over a stripe drags you back; swimming down the middle of the airway gets past.
+- **Mucus** (yellow-green blobs on the walls) creeps slowly up the airway. Touch one and you're stuck: it carries you up with it, and immune cells spot you more easily. **Tap the move keys** (or swing from side to side) to wriggle free. Copies of you following nearby tug you out even if you do nothing. If it reaches the top of the bronchus with you still in it, it lets go. You can't be grabbed again for a moment after you get free.
+
+1. Crawl down a bronchus along a cilia stripe, then try the middle. Does the difference read without being told?
+2. Get stuck in mucus on purpose. How many taps did it take, and did it feel like wriggling or like a chore?
+3. Burst a cell to get some copies, then get stuck again with them following. Do they visibly help?
+4. Get stuck in the right bronchus near the air sacs and see whether the neutrophil notices you.
+
+The question: **do the bronchi feel like a place that's trying to push you out, without being annoying?**
+
 ## Phase 12.1: what to try (about ten minutes)
 
 A new game now starts the way the story does: you're breathed in at the top of the **trachea**. It's the tutorial, with no immune cells. A short hint at a time shows up at the bottom of the screen and goes away once you've done what it says. Anything you work out yourself is never shown. The trachea runs down to the **carina**, which splits into the **right and left bronchi**. Each ends in a round chamber of **air sacs** with cells to take and immune cells to dodge. The air pulls you in on each breath and pushes back a little on the out-breath.

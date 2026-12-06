@@ -12,7 +12,8 @@ namespace Lysogenic.EditorTools
     /// quiet tutorial stretch with the first cells to scan and open. It runs down to the carina, which splits into the
     /// left and right bronchi, each ending in a chamber of air sacs with cells to take and immune cells to dodge. The
     /// way out to the bloodstream is in the right air sacs, shut until the lungs are taken. Air flows in on the inhale
-    /// and out on the exhale. Mucus and cilia (12.2), breathing air sacs (12.3) and the cough (12.4) come next.
+    /// and out on the exhale. Phase 12.2 lines the bronchi with cilia stripes and creeping mucus. Breathing air sacs
+    /// (12.3) and the cough (12.4) come next.
     /// </summary>
     public static partial class SandboxBuilder
     {
@@ -142,6 +143,9 @@ namespace Lysogenic.EditorTools
             OnChamber("Club Cell 2", club, LeftSacs, LeftSacsRadius, new Vector3(0.1f, 0.3f, -0.95f));
             OnChamber("Ciliated Cell 4", ciliated, LeftSacs, LeftSacsRadius, new Vector3(-0.6f, 0f, 0.8f));
 
+            // ---- Bronchi: cilia and mucus (12.2) ----
+            BuildBronchusHazards(r, rightTube, leftTube);
+
             // ---- Zone and immune cells ----
             var start = new GameObject("Entrance: start (breathed in)").transform;
             start.SetParent(r, false);
@@ -174,6 +178,79 @@ namespace Lysogenic.EditorTools
             EditorSceneManager.SaveScene(scene, ProjectSetup.LungsScene);
             Debug.Log($"[Lysogenic] Lungs: trachea {tl:0} m, bronchi {rightTube.Path.Length:0} / {leftTube.Path.Length:0} m, " +
                       $"{HostCellCount(cells)} cells, exit: {exit.Label} (needs the lungs).");
+        }
+
+        /// <summary>
+        /// Cilia stripes that sweep the walls back up, and blobs of mucus creeping up them. Angles keep them off the
+        /// cells already on those walls (right: 120 and 300 degrees; left: 60 and 210).
+        /// </summary>
+        private static void BuildBronchusHazards(Transform parent, ProceduralTube right, ProceduralTube left)
+        {
+            Material cilia = GetMaterial("Greybox_Cilia", new Color(0.86f, 0.8f, 0.74f), 0.3f);
+            cilia.SetTexture("_BaseMap", GetStripeTexture());
+            Material mucus = GetMaterial("Greybox_Mucus", new Color(0.8f, 0.84f, 0.46f, 0.72f), 0.9f);
+            MakeTransparent(mucus);
+
+            var group = new GameObject("Bronchus Hazards").transform;
+            group.SetParent(parent, false);
+            float rl = right.Path.Length, ll = left.Path.Length;
+            Cilia("Cilia: Right 1", group, right, 3f, rl - 3f, 30f, cilia);
+            Cilia("Cilia: Right 2", group, right, 6f, rl - 6f, 210f, cilia);
+            Cilia("Cilia: Left", group, left, 3f, ll - 3f, 150f, cilia);
+
+            Mucus("Mucus: Right 1", group, right, rl * 0.55f, 250f, mucus);
+            Mucus("Mucus: Right 2", group, right, rl * 0.8f, 80f, mucus);
+            Mucus("Mucus: Right 3", group, right, rl * 0.95f, 340f, mucus);
+            Mucus("Mucus: Left 1", group, left, ll * 0.6f, 270f, mucus);
+            Mucus("Mucus: Left 2", group, left, ll * 0.9f, 20f, mucus);
+        }
+
+        private static void Cilia(string name, Transform parent, ProceduralTube airway, float from, float to, float angle, Material mat)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.AddComponent<MeshFilter>();
+            go.AddComponent<MeshRenderer>().sharedMaterial = mat;
+            go.AddComponent<CiliaStrip>().Configure(airway, from, to, angle, 70f, 3.5f);
+        }
+
+        private static void Mucus(string name, Transform parent, ProceduralTube airway, float home, float angle, Material mat)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            // It moves, so it gets a kinematic body: the physics engine then treats the trigger as moving, not static.
+            go.AddComponent<Rigidbody>().isKinematic = true;
+            var trigger = go.AddComponent<SphereCollider>();
+            trigger.isTrigger = true;
+            trigger.radius = 1.25f;
+            // Flattened against the wall: local up faces into the airway.
+            var blob = Primitive(PrimitiveType.Sphere, "Blob", go.transform, Vector3.zero, new Vector3(2.8f, 1.7f, 3.4f), mat);
+            Object.DestroyImmediate(blob.GetComponent<Collider>());
+            blob.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            go.AddComponent<MucusPatch>().Configure(airway, home, 2.5f, angle, 0.68f, 0.35f, blob.transform);
+        }
+
+        /// <summary>Soft bands across a strip, for the cilia's travelling waves.</summary>
+        private static Texture2D GetStripeTexture()
+        {
+            string path = $"{GreyboxDir}/Greybox_Stripes.png";
+            var existing = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            if (existing != null) return existing;
+            const int w = 8, h = 64;
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            for (int y = 0; y < h; y++)
+            {
+                float v = 0.72f + 0.28f * Mathf.Max(0f, Mathf.Sin(y / (float)h * Mathf.PI * 2f));
+                for (int x = 0; x < w; x++) tex.SetPixel(x, y, new Color(v, v, v, 1f));
+            }
+            tex.Apply();
+            System.IO.File.WriteAllBytes(path, tex.EncodeToPNG());
+            Object.DestroyImmediate(tex);
+            UnityEditor.AssetDatabase.ImportAsset(path);
+            var importer = (UnityEditor.TextureImporter)UnityEditor.AssetImporter.GetAtPath(path);
+            importer.wrapMode = TextureWrapMode.Repeat;
+            importer.SaveAndReimport();
+            return UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         }
 
         private static int HostCellCount(Transform cells) => cells.GetComponentsInChildren<HostCell>(true).Length;

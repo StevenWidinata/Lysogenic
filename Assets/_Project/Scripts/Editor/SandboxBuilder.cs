@@ -299,6 +299,7 @@ namespace Lysogenic.EditorTools
             dev.AddComponent<InfectionHud>().Configure(rig.Scanner, rig.Docker, rig.Swarm);
             dev.AddComponent<ImmuneHud>().Configure(rig.Camera, rig.Target);
             dev.AddComponent<BodyHud>();
+            dev.AddComponent<MucusHud>();
             return dev;
         }
 

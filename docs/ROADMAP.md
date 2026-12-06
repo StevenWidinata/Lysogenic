@@ -90,7 +90,7 @@ Built to final quality. This is the part shown to the world.
 - **Delivers:** a grey-box vessel network, fast lanes for riding red blood cells, organ gates (locked and unlocked), and a route back from every organ.
 - **Done when:** getting from one gate to another is something players enjoy, not a loading corridor.
 
-### Phase 12: Lungs layout (in progress: 12.1 built)
+### Phase 12: Lungs layout (in progress: 12.1 and 12.2 built)
 - **Goal:** one complete organ chapter.
 - **Delivers:**
   - The opening airway (tutorial: movement, scanning, the first infection)

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Lysogenic.Infection;
 using Lysogenic.Movement;
+using Lysogenic.World;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -24,6 +25,8 @@ namespace Lysogenic.Game
             public string Text;
             public Func<bool> Ready;
             public Func<bool> Done;
+            /// <summary>Shown whenever it's useful, not in tutorial order (mucus, cilia).</summary>
+            public bool Anytime;
         }
 
         [SerializeField] private GameSession session;
@@ -35,7 +38,7 @@ namespace Lysogenic.Game
 
         private readonly List<Hint> hints = new();
         private InputAction look, move, vertical;
-        private float lookTravel, swimTime, riseTime;
+        private float lookTravel, swimTime, riseTime, ciliaTime;
         private bool wasCrawling, sprangOff;
         private Hint showing;
         private float doneAt = -1f;
@@ -69,10 +72,16 @@ namespace Lysogenic.Game
                 () => NearCell(6f, needsFit: true) != null, () => docker != null && docker.State != DockingController.Phase.None);
             Add("fit", "Turn your spike with <b>A</b> and <b>D</b> until it lines up with the socket.",
                 () => docker != null && docker.State == DockingController.Phase.Docking, () => docker != null && docker.IsInside);
+            Add("mucus", "Stuck in mucus. Tap the move keys to wriggle free. Your copies help pull you out.",
+                () => MucusPatch.Holding != null, () => MucusPatch.Escapes > 0, anytime: true);
+            Add("cilia", "Cilia sweep the wall back up. Swim down the middle of the airway to get past.",
+                () => OnCilia(), () => ciliaTime > 6f, anytime: true);
         }
 
-        private void Add(string id, string text, Func<bool> ready, Func<bool> done) =>
-            hints.Add(new Hint { Id = id, Text = text, Ready = ready, Done = done });
+        private void Add(string id, string text, Func<bool> ready, Func<bool> done, bool anytime = false) =>
+            hints.Add(new Hint { Id = id, Text = text, Ready = ready, Done = done, Anytime = anytime });
+
+        private bool OnCilia() => swimmer != null && CiliaStrip.SweepAt(swimmer.transform.position).sqrMagnitude > 0.25f;
 
         private void Update()
         {
@@ -96,11 +105,17 @@ namespace Lysogenic.Game
             }
             if (showing == null)
             {
+                // Situational hints first, whenever they apply; then the tutorial, one at a time, in order.
                 foreach (Hint h in hints)
+                    if (h.Anytime && !session.HintDone(h.Id) && h.Ready()) { showing = h; break; }
+                if (showing == null)
                 {
-                    if (session.HintDone(h.Id)) continue;
-                    if (h.Ready()) showing = h;
-                    break; // one at a time, in order
+                    foreach (Hint h in hints)
+                    {
+                        if (h.Anytime || session.HintDone(h.Id)) continue;
+                        if (h.Ready()) showing = h;
+                        break;
+                    }
                 }
             }
             float target = showing != null && doneAt < 0f && session.Fade < 0.5f ? 1f : 0f;
@@ -119,6 +134,7 @@ namespace Lysogenic.Game
             lookTravel += look.ReadValue<Vector2>().magnitude;
             if (move.ReadValue<Vector2>().magnitude > 0.5f) swimTime += dt;
             if (Mathf.Abs(vertical.ReadValue<float>()) > 0.5f) riseTime += dt;
+            if (showing != null && showing.Id == "cilia") ciliaTime += dt; // read it for a while, then it goes
             bool crawling = crawler != null && crawler.IsCrawling;
             if (wasCrawling && !crawling && (docker == null || docker.State == DockingController.Phase.None)) sprangOff = true;
             wasCrawling = crawling;

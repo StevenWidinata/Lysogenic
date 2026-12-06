@@ -180,7 +180,9 @@ namespace Lysogenic.Movement
             Vector3 velocity = rb.linearVelocity;
             Vector3 tangent = Vector3.ProjectOnPlane(velocity, n);
             Vector3 want = Vector3.ProjectOnPlane(moveDir, n) * settings.crawlSpeed * swimmer.SpeedMultiplier;
-            float rate = moveDir.sqrMagnitude > 0.01f ? settings.acceleration : settings.braking;
+            // Cilia drag whatever crawls over them, gripping or not.
+            want += Vector3.ProjectOnPlane(CiliaStrip.SweepAt(pos), n);
+            float rate = moveDir.sqrMagnitude > 0.01f || want.sqrMagnitude > 0.01f ? settings.acceleration : settings.braking;
             tangent = Vector3.Lerp(tangent, want, 1f - Mathf.Exp(-rate * dt));
 
             // Hold the body a fixed gap from the surface point we're standing on.

@@ -30,6 +30,8 @@ namespace Lysogenic.Immune
         [SerializeField] private float slowestSpeed = 0.45f;
         [Tooltip("Each antibody stuck to you makes you this much easier to spot.")]
         [SerializeField] private float visibilityPerAntibody = 0.3f;
+        [Tooltip("How much easier you are to spot while stuck in mucus.")]
+        [SerializeField] private float mucusVisibility = 1.6f;
 
         private SwimController swimmer;
         private DockingController docker;
@@ -40,11 +42,14 @@ namespace Lysogenic.Immune
         public DockingController Docker => docker;
         /// <summary>How many antibodies are stuck to you right now.</summary>
         public int Stuck { get; private set; }
+        /// <summary>Held in a blob of mucus: easier to spot, and you can't crawl to hide.</summary>
+        public bool InMucus { get; set; }
         /// <summary>Everything stuck to you falls off (you swapped spikes, or were caught).</summary>
         public event Action ShedAntibodies;
         public bool IsHidden => docker != null && (docker.State == DockingController.Phase.Inside || docker.State == DockingController.Phase.Entering);
         /// <summary>0 hidden, about 0.5 crawling, 1 swimming in the open.</summary>
-        public float Visibility => IsHidden ? 0f : (swimmer.IsCrawling ? crawlVisibility : 1f) * (1f + visibilityPerAntibody * Stuck);
+        public float Visibility => IsHidden ? 0f
+            : (swimmer.IsCrawling ? crawlVisibility : 1f) * (1f + visibilityPerAntibody * Stuck) * (InMucus ? mucusVisibility : 1f);
         public bool CanBeCaught => !IsHidden && Time.time >= safeUntil;
         public string LastCaughtBy { get; private set; }
         public float LastCaughtAt { get; private set; } = -100f;
