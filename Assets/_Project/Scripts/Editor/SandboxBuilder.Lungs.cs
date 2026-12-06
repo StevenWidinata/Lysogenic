@@ -12,8 +12,9 @@ namespace Lysogenic.EditorTools
     /// quiet tutorial stretch with the first cells to scan and open. It runs down to the carina, which splits into the
     /// left and right bronchi, each ending in a chamber of air sacs with cells to take and immune cells to dodge. The
     /// way out to the bloodstream is in the right air sacs, shut until the lungs are taken. Air flows in on the inhale
-    /// and out on the exhale. Phase 12.2 lines the bronchi with cilia stripes and creeping mucus. Breathing air sacs
-    /// (12.3) and the cough (12.4) come next.
+    /// and out on the exhale. Phase 12.2 lines the bronchi with cilia stripes and creeping mucus. Phase 12.3 makes the
+    /// air sacs breathe: a membrane across the right air sacs whose ways through change with each breath, and swelling
+    /// alveoli in the left that crowd its cells on every inhale. The cough (12.4) comes next.
     /// </summary>
     public static partial class SandboxBuilder
     {
@@ -134,7 +135,7 @@ namespace Lysogenic.EditorTools
             // The right air sacs: the busiest room, and the way out.
             OnChamber("Lining Cell 5", lining, RightSacs, RightSacsRadius, new Vector3(0.3f, 0.9f, 0.2f));
             OnChamber("Lining Cell 6", lining, RightSacs, RightSacsRadius, new Vector3(0.9f, 0.1f, -0.3f));
-            OnChamber("Goblet Cell 2", goblet, RightSacs, RightSacsRadius, new Vector3(0.2f, -0.2f, -1f));
+            OnChamber("Goblet Cell 2", goblet, RightSacs, RightSacsRadius, new Vector3(0.5f, -0.6f, -0.6f));
             OnChamber("Basal Cell 1", basal, RightSacs, RightSacsRadius, new Vector3(0.6f, -0.5f, 0.6f));
             OnChamber("Club Cell 1", club, RightSacs, RightSacsRadius, new Vector3(-0.2f, 0.4f, 0.9f));
             // The left air sacs: quieter, with the other club and basal cells.
@@ -145,6 +146,12 @@ namespace Lysogenic.EditorTools
 
             // ---- Bronchi: cilia and mucus (12.2) ----
             BuildBronchusHazards(r, rightTube, leftTube);
+
+            // ---- Air sacs that breathe (12.3) ----
+            Vector3 membraneAxis = RightMembraneAxis();
+            BuildRightMembrane(r.Find("Right Air Sacs"), membraneAxis, pal, sacMat);
+            BuildLeftAlveoli(r.Find("Left Air Sacs"), sacMat,
+                new Vector3(-0.8f, 0.5f, 0.2f), new Vector3(-0.3f, -0.9f, 0.3f), new Vector3(0.1f, 0.3f, -0.95f), new Vector3(-0.6f, 0f, 0.8f));
 
             // ---- Zone and immune cells ----
             var start = new GameObject("Entrance: start (breathed in)").transform;
@@ -161,15 +168,20 @@ namespace Lysogenic.EditorTools
             Zone zone = root.AddComponent<Zone>();
             zone.Configure("Lungs", new Vector3(160f, 150f, 80f), start);
             zone.SetOrgan(true);
+            // A big organ played over 20 to 40 minutes: being seen raises the alert a little slower than in the test
+            // room, and it settles a little faster once you're out of sight.
+            zone.ConfigureAlert(0.2f, 0.045f, 0.11f, 4f);
 
-            // No immune cells in the trachea: the tutorial is safe. The right air sacs are patrolled; reinforcements and
-            // antibodies gather there too. One neutrophil keeps an eye on the left.
+            // No immune cells in the trachea (the tutorial is safe) or the bronchi (mucus and cilia are enough there).
+            // In the right air sacs a neutrophil patrols the near side of the membrane and the macrophage sits on the
+            // far side, guarding the way out; reinforcements arrive by the way out too. One neutrophil keeps the left.
             BuildImmuneCells(r, pal.Immune, new ImmuneLayout
             {
-                Macrophage = RightSacs + new Vector3(-3f, -4f, 2f),
-                HighPatrol = Ring(RightSacs + Vector3.up * 5f, 9f, 4),
-                LowPatrol = Ring(LeftSacs, 7f, 4),
-                ExtraPatrol = Ring(RightSacs + Vector3.down * 4f, 8f, 4),
+                Macrophage = RightSacs + membraneAxis * 7f,
+                MacrophageWander = 5f,
+                HighPatrol = Ring(RightSacs - membraneAxis * 6f, 7f, 5, membraneAxis),
+                LowPatrol = Ring(LeftSacs, 5.5f, 4),
+                ExtraPatrol = Ring(RightSacs + membraneAxis * 6f, 6f, 4, membraneAxis),
                 Entrance = RightSacs + ExitDir * (RightSacsRadius - 3f),
                 CloudCentre = RightSacs,
                 CloudSize = Vector3.one * 20f,
@@ -255,16 +267,86 @@ namespace Lysogenic.EditorTools
 
         private static int HostCellCount(Transform cells) => cells.GetComponentsInChildren<HostCell>(true).Length;
 
-        /// <summary>A flat patrol loop of points round a centre.</summary>
-        private static Vector3[] Ring(Vector3 centre, float radius, int points)
+        /// <summary>A patrol loop of points round a centre, flat unless a facing is given.</summary>
+        private static Vector3[] Ring(Vector3 centre, float radius, int points, Vector3? facing = null)
         {
+            Quaternion turn = facing.HasValue ? Quaternion.FromToRotation(Vector3.up, facing.Value) : Quaternion.identity;
             var p = new Vector3[points];
             for (int i = 0; i < points; i++)
             {
                 float a = i / (float)points * Mathf.PI * 2f;
-                p[i] = centre + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * radius;
+                p[i] = centre + turn * new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * radius;
             }
             return p;
+        }
+
+        /// <summary>From the bronchus's opening to the way out: the membrane across the right air sacs faces along this.</summary>
+        private static Vector3 RightMembraneAxis() => (ExitDir - (RightBend - RightSacs).normalized).normalized;
+
+        /// <summary>
+        /// A membrane across the right air sacs, between the bronchus and the way out, with three ways through. Two have
+        /// doors that slide open as the lungs fill and shut as they empty; the third is plugged by an alveolus that
+        /// swells into it on the inhale. So there's always a way through, but which one depends on the breath.
+        /// Built as a grid of 5 m panels (with gaps for the holes), so it can be crawled on like the walls.
+        /// </summary>
+        private static void BuildRightMembrane(Transform chamber, Vector3 axis, Palette pal, Material sacMat)
+        {
+            const float cell = 5f, thick = 0.6f;
+            var membrane = new GameObject("Membrane").transform;
+            membrane.SetParent(chamber, false);
+            membrane.SetPositionAndRotation(chamber.position, Quaternion.LookRotation(axis));
+            (int x, int y)[] doorHoles = { (1, 3), (4, 3) };
+            (int x, int y) swellHole = (2, 1);
+            for (int ix = 0; ix < 6; ix++)
+            for (int iy = 0; iy < 6; iy++)
+            {
+                if (System.Array.IndexOf(doorHoles, (ix, iy)) >= 0 || (ix, iy) == swellHole) continue;
+                var c = new Vector2(-12.5f + ix * cell, -12.5f + iy * cell);
+                // Skip panels wholly outside the sphere (the corners).
+                var nearest = new Vector2(Mathf.Max(0f, Mathf.Abs(c.x) - cell * 0.5f), Mathf.Max(0f, Mathf.Abs(c.y) - cell * 0.5f));
+                if (nearest.magnitude >= RightSacsRadius) continue;
+                Block($"Panel {ix},{iy}", membrane, new Vector3(c.x, c.y, 0f), new Vector3(cell, cell, thick), pal.Wall);
+            }
+            foreach ((int x, int y) h in doorHoles)
+            {
+                var c = new Vector2(-12.5f + h.x * cell, -12.5f + h.y * cell);
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    Vector3 shut = new(c.x + side * cell * 0.25f, c.y, 0f);
+                    Vector3 open = new(c.x + side * cell * 0.75f, c.y, 0f);
+                    GameObject door = Mover($"Breath Door {h.x},{h.y} {(side < 0 ? "A" : "B")}", membrane, shut, new Vector3(cell * 0.5f, cell, thick * 0.8f), pal.Dark);
+                    var slide = door.AddComponent<RhythmSlide>();
+                    slide.SetRhythm(RhythmChannel.BreathFullness);
+                    slide.Configure(shut, open);
+                }
+            }
+            {
+                var c = new Vector2(-12.5f + swellHole.x * cell, -12.5f + swellHole.y * cell);
+                // On the far side, just behind the hole: at full size it bulges right through it.
+                GameObject plug = Mover("Swelling Alveolus", membrane, new Vector3(c.x, c.y, 3f), Vector3.one * 3f, sacMat, PrimitiveType.Sphere);
+                var swell = plug.AddComponent<RhythmSwell>();
+                swell.SetRhythm(RhythmChannel.BreathFullness);
+                swell.Configure(Vector3.one * 3f, Vector3.one * 7.6f);
+            }
+        }
+
+        /// <summary>
+        /// Alveoli beside each cell in the left air sacs, swelling over it on the inhale: open those cells between breaths.
+        /// Each one sits a little round the wall from its cell and breathes slightly after the one before.
+        /// </summary>
+        private static void BuildLeftAlveoli(Transform chamber, Material sacMat, params Vector3[] cellDirs)
+        {
+            for (int i = 0; i < cellDirs.Length; i++)
+            {
+                Vector3 c = cellDirs[i].normalized;
+                Vector3 aside = Vector3.Cross(c, Mathf.Abs(c.y) > 0.9f ? Vector3.right : Vector3.up).normalized;
+                Vector3 dir = (c + aside * 0.42f).normalized;
+                GameObject alv = Mover($"Alveolus {i + 1}", chamber, Quaternion.Inverse(chamber.rotation) * dir * (LeftSacsRadius - 1f),
+                    Vector3.one * 4f, sacMat, PrimitiveType.Sphere);
+                var swell = alv.AddComponent<RhythmSwell>();
+                swell.SetRhythm(RhythmChannel.BreathFullness, i * 0.05f);
+                swell.Configure(Vector3.one * 4f, Vector3.one * 8.5f);
+            }
         }
 
         /// <summary>An airway: an open vessel whose air flows in on the inhale and back out on the exhale.</summary>

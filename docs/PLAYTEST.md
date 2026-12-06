@@ -38,6 +38,21 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 
 You start in the infection room. **F2** is the Phase 3 vessel, **F3** the Phase 4 crawl course, **F4** the Phase 5 breathing room, **F6** brings you back.
 
+## Phase 12.3: what to try (about ten minutes)
+
+The air sacs now breathe:
+
+- **Right air sacs** (the way out): a membrane now splits the chamber between the bronchus and the way out. It has three ways through. Two have dark doors that slide open as the lungs fill and shut as they empty. The third is plugged by an alveolus that swells into it on the in-breath and shrinks back on the out-breath. There's always one way open, but which one depends on the breath.
+- **Left air sacs**: an alveolus sits beside each cell and swells over it on every in-breath. Docking takes a moment, so open these cells on the out-breath.
+- **Immune cells** are placed around this now. The trachea and bronchi have none. In the right air sacs, a neutrophil patrols your side of the membrane and the macrophage guards the far side, by the way out (reinforcements come in that way too). One neutrophil patrols the left air sacs.
+- **The lungs' alert** rises a bit slower than in the old test room and settles a bit faster once you're out of sight, since the lungs take 20 to 40 minutes.
+
+1. Cross the right membrane twice: once through a door, once past the alveolus. Do you start reading the breath to choose?
+2. Open a left air sac cell while the alveolus beside it breathes. Too fiddly, or a nice bit of timing?
+3. Get spotted in the right air sacs and watch the alert. Does it feel fair: enough time to react, and does it calm down?
+
+The question: **do the air sacs feel alive, like the room itself is breathing?**
+
 ## Phase 12.2: what to try (about ten minutes)
 
 The two bronchi (below the carina) now fight back, the way real airways clear themselves:

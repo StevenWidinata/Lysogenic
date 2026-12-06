@@ -21,7 +21,17 @@ namespace Lysogenic.Infection
         [Tooltip("An organ (not the bloodstream): entering it marks the point an organ restart goes back to.")]
         [SerializeField] private bool isOrgan;
 
-        private readonly AlertMeter alert = new();
+        [Header("Alert")]
+        [Tooltip("Alert gained per second while an immune cell can see you.")]
+        [SerializeField] private float seenRate = 0.25f;
+        [Tooltip("Alert lost per second once things have been quiet for a while.")]
+        [SerializeField] private float decayRate = 0.035f;
+        [Tooltip("Alert lost per second while you're hidden inside a cell.")]
+        [SerializeField] private float hiddenDecayRate = 0.09f;
+        [Tooltip("Seconds of quiet before the alert starts to fall.")]
+        [SerializeField] private float quietDelay = 4f;
+
+        private AlertMeter alert = new();
         private bool seenThisFrame;
 
         public string DisplayName => displayName;
@@ -41,6 +51,18 @@ namespace Lysogenic.Infection
             size = boxSize;
             spawnPoint = spawn;
         }
+
+        /// <summary>How fast this zone's alert rises and falls.</summary>
+        public void ConfigureAlert(float seen, float decay, float hiddenDecay, float quiet)
+        {
+            seenRate = seen;
+            decayRate = decay;
+            hiddenDecayRate = hiddenDecay;
+            quietDelay = quiet;
+            alert = new AlertMeter(seenRate, decayRate, hiddenDecayRate, quietDelay);
+        }
+
+        private void Awake() => alert = new AlertMeter(seenRate, decayRate, hiddenDecayRate, quietDelay);
 
         private void OnEnable()
         {

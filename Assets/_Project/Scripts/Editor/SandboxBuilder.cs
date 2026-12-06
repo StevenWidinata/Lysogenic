@@ -566,6 +566,7 @@ namespace Lysogenic.EditorTools
         private sealed class ImmuneLayout
         {
             public Vector3 Macrophage;
+            public float MacrophageWander = 8f;
             public Vector3[] HighPatrol, LowPatrol, ExtraPatrol;
             public Vector3 Entrance;
             public Vector3 CloudCentre, CloudSize;
@@ -608,7 +609,7 @@ namespace Lysogenic.EditorTools
 
             Macrophage macro = ImmuneCellObject<Macrophage>("Macrophage", group, at.Macrophage, Vector3.back, 1.3f,
                 new Color(0.86f, 0.84f, 0.7f), mats, lobes: 1);
-            macro.Configure("Macrophage", macroEntry, 1.3f, 8f);
+            macro.Configure("Macrophage", macroEntry, 1.3f, at.MacrophageWander);
 
             if (at.HighPatrol != null)
             {
