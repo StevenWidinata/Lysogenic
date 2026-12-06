@@ -1,0 +1,84 @@
+using System.Collections.Generic;
+using Lysogenic.Infection;
+using NUnit.Framework;
+using UnityEditor;
+
+namespace Lysogenic.Tests
+{
+    /// <summary>The notebook's catalogue: every slice page, written the same way, and which ones pay material.</summary>
+    public sealed class NotebookTests
+    {
+        [TearDown]
+        public void TearDown() => Encyclopedia.Restore(null);
+
+        [Test]
+        public void TheSliceNotebookHasNineteenPagesWithUniqueIds()
+        {
+            var ids = new HashSet<string>();
+            foreach (NotebookSlot s in NotebookCatalog.All) Assert.That(ids.Add(s.Id), Is.True, $"{s.Id} twice");
+            Assert.That(NotebookCatalog.All.Count, Is.EqualTo(19));
+        }
+
+        [Test]
+        public void EveryWrittenPageHasATitleAndAllThreeParts()
+        {
+            foreach (NotebookSlot s in NotebookCatalog.All)
+            {
+                if (s.Entry == null) continue;
+                Assert.That(s.Entry.id, Is.EqualTo(s.Id));
+                Assert.That(s.Entry.title, Is.Not.Empty, s.Id);
+                Assert.That(s.Entry.whatItIs, Is.Not.Empty, s.Id);
+                Assert.That(s.Entry.whatItDoes, Is.Not.Empty, s.Id);
+                Assert.That(s.Entry.whatItMeansForYou, Is.Not.Empty, s.Id);
+            }
+        }
+
+        [Test]
+        public void OnlyCellsAndImmuneCellsPayForAScan()
+        {
+            foreach (NotebookSlot s in NotebookCatalog.All)
+            {
+                bool shouldPay = s.Find == NotebookFind.Scan && (s.Section == NotebookSection.Cells || s.Section == NotebookSection.Immune);
+                Assert.That(s.PaysMaterial, Is.EqualTo(shouldPay), s.Id);
+            }
+            Assert.That(NotebookCatalog.PaysMaterial(NotebookCatalog.Trachea), Is.False);
+            Assert.That(NotebookCatalog.PaysMaterial("lining-cell"), Is.True);
+            Assert.That(NotebookCatalog.PaysMaterial("something-in-the-sandbox"), Is.True, "test rooms pay as cells do");
+        }
+
+        [Test]
+        public void EveryLungCellTypeHasItsPageInTheCellsSection()
+        {
+            string[] guids = AssetDatabase.FindAssets("t:CellType", new[] { "Assets/_Project/Data/Cells" });
+            Assert.That(guids.Length, Is.EqualTo(5));
+            foreach (string g in guids)
+            {
+                var type = AssetDatabase.LoadAssetAtPath<CellType>(AssetDatabase.GUIDToAssetPath(g));
+                NotebookSlot slot = NotebookCatalog.Find(type.entry.id);
+                Assert.That(slot, Is.Not.Null, type.entry.id);
+                Assert.That(slot.Section, Is.EqualTo(NotebookSection.Cells));
+            }
+        }
+
+        [Test]
+        public void YourOwnPageIsAlwaysThereAndWrittenPagesComeBackFromASave()
+        {
+            Encyclopedia.Restore(null);
+            Assert.That(Encyclopedia.IsKnown(NotebookCatalog.You), Is.True);
+            Encyclopedia.Restore(new[] { NotebookCatalog.Mucus, NotebookCatalog.Fever });
+            Assert.That(Encyclopedia.IsKnown(NotebookCatalog.You), Is.True);
+            Assert.That(Encyclopedia.IsKnown(NotebookCatalog.Mucus), Is.True);
+            Assert.That(Encyclopedia.Lookup(NotebookCatalog.Fever).title, Is.EqualTo("Fever"));
+            Assert.That(Encyclopedia.Entries.Count, Is.EqualTo(3));
+        }
+
+        [Test]
+        public void LearningAPageThatHappensToYouWorksOnce()
+        {
+            Encyclopedia.Restore(null);
+            Assert.That(Encyclopedia.Learn(NotebookCatalog.Cough), Is.True);
+            Assert.That(Encyclopedia.Learn(NotebookCatalog.Cough), Is.False);
+            Assert.That(Encyclopedia.Learn("not-a-page"), Is.False);
+        }
+    }
+}

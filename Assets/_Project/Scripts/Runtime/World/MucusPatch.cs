@@ -15,8 +15,11 @@ namespace Lysogenic.World
     /// it lets go and a fresh blob gathers back where it started.
     /// </summary>
     [RequireComponent(typeof(SphereCollider))]
-    public sealed class MucusPatch : MonoBehaviour
+    public sealed class MucusPatch : MonoBehaviour, IScannable
     {
+        public string ScanName => "Mucus";
+        public EncyclopediaEntry Entry => NotebookCatalog.EntryFor(NotebookCatalog.Mucus);
+
         [SerializeField] private ProceduralTube airway;
         [Tooltip("Where along the airway it gathers, in metres from the airway's start.")]
         [SerializeField] private float homeDistance = 20f;

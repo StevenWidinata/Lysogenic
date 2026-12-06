@@ -7,7 +7,7 @@ namespace Lysogenic.Dev
 {
     /// <summary>
     /// Prototype-only infection UI: the aiming dot, scan progress, the two docking meters, the encyclopedia card
-    /// after each scan and the notebook (Tab). The real, notebook-styled UI comes in Phase 17.
+    /// after each scan. The notebook itself is the game's <c>NotebookScreen</c> (Tab).
     /// </summary>
     public sealed class InfectionHud : MonoBehaviour
     {
@@ -23,8 +23,6 @@ namespace Lysogenic.Dev
 
         private EncyclopediaEntry card;
         private float cardUntil;
-        private bool notebook;
-        private Vector2 notebookScroll;
         private GUIStyle text, title, small, centred, ink, inkSmall;
 
         public void Configure(Scanner scan, DockingController dock, SwarmController copies)
@@ -41,12 +39,6 @@ namespace Lysogenic.Dev
         {
             card = entry;
             cardUntil = Time.unscaledTime + cardSeconds;
-        }
-
-        private void Update()
-        {
-            Keyboard k = Keyboard.current;
-            if (k != null && k.tabKey.wasPressedThisFrame) notebook = !notebook;
         }
 
         private void OnGUI()
@@ -72,8 +64,7 @@ namespace Lysogenic.Dev
                     break;
             }
 
-            if (notebook) Notebook();
-            else if (card != null && Time.unscaledTime < cardUntil) Card(card, new Rect(Screen.width - 376f, 130f, 360f, 250f));
+            if (card != null && Time.unscaledTime < cardUntil && (Lysogenic.Game.NotebookScreen.Current == null || !Lysogenic.Game.NotebookScreen.Current.IsOpen)) Card(card, new Rect(Screen.width - 376f, 130f, 360f, 250f));
         }
 
         /// <summary>The hide-or-burst choice, with the alarm counting down.</summary>
@@ -157,36 +148,11 @@ namespace Lysogenic.Dev
             GUI.Label(new Rect(box.x + 12f, box.y + 78f, box.width - 24f, 20f), "<b>A</b> / <b>D</b> turn    <b>E</b> back off", small);
         }
 
-        private void Notebook()
-        {
-            float height = Encyclopedia.Entries.Count == 0 ? 90f : Mathf.Min(560f, Screen.height - 150f);
-            var r = new Rect(Screen.width - 396f, 130f, 380f, height);
-            Fill(r, Paper);
-            GUI.Label(new Rect(r.x + 16f, r.y + 10f, r.width - 32f, 26f), $"Notebook   ({Encyclopedia.Entries.Count} entries, <b>Tab</b> closes)", title);
-            if (Encyclopedia.Entries.Count == 0)
-            {
-                GUI.Label(new Rect(r.x + 16f, r.y + 44f, r.width - 32f, 60f), "Nothing yet. Hold right mouse on a cell to scan it.", ink);
-                return;
-            }
-            var view = new Rect(r.x + 8f, r.y + 42f, r.width - 16f, r.height - 52f);
-            float h = 0f;
-            foreach (EncyclopediaEntry e in Encyclopedia.Entries) h += EntryHeight(e, view.width - 32f) + 16f;
-            notebookScroll = GUI.BeginScrollView(view, notebookScroll, new Rect(0f, 0f, view.width - 20f, h));
-            float y = 0f;
-            foreach (EncyclopediaEntry e in Encyclopedia.Entries)
-            {
-                float eh = EntryHeight(e, view.width - 32f);
-                DrawEntry(e, new Rect(8f, y, view.width - 32f, eh));
-                y += eh + 16f;
-            }
-            GUI.EndScrollView();
-        }
-
         private void Card(EncyclopediaEntry e, Rect r)
         {
             r.height = EntryHeight(e, r.width - 32f) + 44f;
             Fill(r, Paper);
-            GUI.Label(new Rect(r.x + 16f, r.y + 8f, r.width - 32f, 20f), "New notebook entry", inkSmall);
+            GUI.Label(new Rect(r.x + 16f, r.y + 8f, r.width - 32f, 20f), "New notebook page   (<b>Tab</b> to open the notebook)", inkSmall);
             DrawEntry(e, new Rect(r.x + 16f, r.y + 30f, r.width - 32f, r.height - 40f));
         }
 

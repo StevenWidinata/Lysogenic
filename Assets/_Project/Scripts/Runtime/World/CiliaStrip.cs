@@ -1,3 +1,4 @@
+using Lysogenic.Infection;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -12,7 +13,7 @@ namespace Lysogenic.World
     /// </summary>
     [ExecuteAlways]
     [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
-    public sealed class CiliaStrip : MonoBehaviour, IFlowSource
+    public sealed class CiliaStrip : MonoBehaviour, IFlowSource, IScanRegion
     {
         private static readonly List<CiliaStrip> All = new();
         private static readonly int BaseMapSt = Shader.PropertyToID("_BaseMap_ST");
@@ -86,9 +87,34 @@ namespace Lysogenic.World
             return true;
         }
 
+        public string ScanName => "Cilia";
+        public EncyclopediaEntry Entry => NotebookCatalog.EntryFor(NotebookCatalog.Cilia);
+
+        /// <summary>A point on the wall in the middle of the stripe, <paramref name="along01"/> of the way along it.</summary>
+        public Vector3 WallPoint(float along01)
+        {
+            TubePath.Sample s = airway.Path.Evaluate(Mathf.Lerp(fromDistance, toDistance, along01));
+            float a = angle * Mathf.Deg2Rad;
+            return s.Position + (s.Normal * Mathf.Cos(a) + s.Binormal * Mathf.Sin(a)) * s.Radius;
+        }
+
+        /// <summary>Whether a point on (or near) the airway wall is on this stripe, for scanning it.</summary>
+        public bool Covers(Vector3 point)
+        {
+            if (airway == null || airway.Path == null) return false;
+            TubePath.Sample s = airway.Path.Nearest(point);
+            if (s.Distance < fromDistance || s.Distance > toDistance) return false;
+            Vector3 off = point - s.Position;
+            float radial = off.magnitude / s.Radius;
+            if (radial < 0.75f || radial > 1.25f) return false;
+            float pointAngle = Mathf.Atan2(Vector3.Dot(off, s.Binormal), Vector3.Dot(off, s.Normal)) * Mathf.Rad2Deg;
+            return Mathf.Abs(Mathf.DeltaAngle(pointAngle, angle)) <= width * 0.5f;
+        }
+
         private void OnEnable()
         {
             All.Add(this);
+            NotebookScanTarget.AddRegion(this);
             FlowField.Register(this);
             Build();
         }
@@ -96,6 +122,7 @@ namespace Lysogenic.World
         private void OnDisable()
         {
             All.Remove(this);
+            NotebookScanTarget.RemoveRegion(this);
             FlowField.Unregister(this);
         }
 

@@ -128,7 +128,7 @@ namespace Lysogenic.Tests
             SwarmController swarm = player.GetComponent<SwarmController>();
             swarm.Spawn(player.transform.position + Vector3.up * 2f, 2);
             yield return null;
-            MutationLook[] copies = Object.FindObjectsByType<MutationLook>(FindObjectsSortMode.None);
+            MutationLook[] copies = Object.FindObjectsByType<MutationLook>();
             int copyLooks = 0;
             foreach (MutationLook c in copies)
             {
@@ -140,7 +140,7 @@ namespace Lysogenic.Tests
             }
             Assert.That(copyLooks, Is.EqualTo(2));
             Genome.Grant(MutationTree.BlockSpike);
-            foreach (MutationLook c in Object.FindObjectsByType<MutationLook>(FindObjectsSortMode.None))
+            foreach (MutationLook c in Object.FindObjectsByType<MutationLook>())
                 Assert.That(c.Shows(MutationTree.BlockSpike), Is.True);
 
             // The screen's preview follows the genome, and a part bought there pops in from nothing.

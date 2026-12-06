@@ -147,6 +147,14 @@ namespace Lysogenic.EditorTools
             // ---- Bronchi: cilia and mucus (12.2) ----
             BuildBronchusHazards(r, rightTube, leftTube);
 
+            // ---- Notebook (13.3): the airways and air sacs can be scanned. Cells inside keep their own entries. ----
+            ScanAs(r, "Trachea", NotebookCatalog.Trachea);
+            ScanAs(r, "Carina", NotebookCatalog.Trachea);
+            ScanAs(r, "Right Bronchus", NotebookCatalog.Bronchi);
+            ScanAs(r, "Left Bronchus", NotebookCatalog.Bronchi);
+            ScanAs(r, "Right Air Sacs", NotebookCatalog.AirSacs);
+            ScanAs(r, "Left Air Sacs", NotebookCatalog.AirSacs);
+
             // ---- Air sacs that breathe (12.3) ----
             Vector3 membraneAxis = RightMembraneAxis();
             BuildRightMembrane(r.Find("Right Air Sacs"), membraneAxis, pal, sacMat);
@@ -356,6 +364,13 @@ namespace Lysogenic.EditorTools
                 swell.SetRhythm(RhythmChannel.BreathFullness, i * 0.05f);
                 swell.Configure(Vector3.one * 4f, Vector3.one * 8.5f);
             }
+        }
+
+        private static void ScanAs(Transform parent, string child, string entryId)
+        {
+            Transform t = parent.Find(child);
+            if (t == null) throw new System.InvalidOperationException($"No {child} under {parent.name} to make scannable");
+            t.gameObject.AddComponent<NotebookScanTarget>().Configure(entryId);
         }
 
         /// <summary>An airway: an open vessel whose air flows in on the inhale and back out on the exhale.</summary>

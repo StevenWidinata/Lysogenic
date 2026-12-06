@@ -68,7 +68,7 @@ namespace Lysogenic.Game
             Add("grab", "Swim into the wall to grab on.", () => true, () => crawler != null && crawler.IsCrawling);
             Add("spring", "You're crawling. <b>Space</b> springs you off the wall.", () => crawler != null && crawler.IsCrawling, () => sprangOff);
             Add("scan", "A cell. Keep it in the middle of the screen and hold <b>right mouse</b> to scan it.",
-                () => NearCell(10f, needsFit: false) != null, () => Encyclopedia.Entries.Count > 0);
+                () => NearCell(10f, needsFit: false) != null, () => NotebookScreen.FoundCount > StartingPages);
             Add("dock", "Its receptor fits your spike. Get close and press <b>E</b> to dock.",
                 () => NearCell(6f, needsFit: true) != null, () => docker != null && docker.State != DockingController.Phase.None);
             Add("fit", "Turn your spike with <b>A</b> and <b>D</b> until it lines up with the socket.",
@@ -82,12 +82,26 @@ namespace Lysogenic.Game
             Add("grow", "You have genetic material. Inside a cell you're safe: press <b>G</b> to grow mutations.",
                 () => docker != null && docker.State == DockingController.Phase.Inside && Genome.Material >= 2,
                 () => MutationScreen.Current != null && MutationScreen.Current.IsOpen, anytime: true);
+            Add("notebook", "New notebook page. Press <b>Tab</b> to read it.",
+                () => NotebookScreen.FoundCount > StartingPages,
+                () => NotebookScreen.Current != null && NotebookScreen.Current.EverOpened, anytime: true);
             Add("lungs-taken", "The lungs are yours. The way out to the bloodstream, off the right air sacs, is open.",
                 () => LungsCough.Current != null && LungsCough.Current.JustFinished, () => takenTime > 6f, anytime: true);
         }
 
         private void Add(string id, string text, Func<bool> ready, Func<bool> done, bool anytime = false) =>
             hints.Add(new Hint { Id = id, Text = text, Ready = ready, Done = done, Anytime = anytime });
+
+        /// <summary>Pages the notebook starts with (your own), so a hint can tell when you've found something.</summary>
+        private static int StartingPages
+        {
+            get
+            {
+                int n = 0;
+                foreach (NotebookSlot s in NotebookCatalog.All) if (s.Find == NotebookFind.Start) n++;
+                return n;
+            }
+        }
 
         private static bool CoughIs(LungsCough.Phase phase) => LungsCough.Current != null && LungsCough.Current.State == phase;
 
@@ -177,6 +191,7 @@ namespace Lysogenic.Game
         {
             if (showing == null || alpha <= 0.01f) return;
             if (MutationScreen.Current != null && MutationScreen.Current.IsOpen) return;
+            if (NotebookScreen.Current != null && NotebookScreen.Current.IsOpen) return;
             style ??= new GUIStyle(GUI.skin.label) { fontSize = 17, richText = true, alignment = TextAnchor.MiddleCenter, wordWrap = true };
             style.normal.textColor = new Color(Ink.r, Ink.g, Ink.b, alpha);
             float w = Mathf.Min(560f, Screen.width - 40f);

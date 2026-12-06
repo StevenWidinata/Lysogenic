@@ -40,6 +40,25 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 
 You start in the infection room. **F2** is the Phase 3 vessel, **F3** the Phase 4 crawl course, **F4** the Phase 5 breathing room, **F6** brings you back.
 
+## Phase 13.3: what to try (about ten minutes)
+
+The notebook is now a real screen. Press **Tab** while playing; time stands still while it's open, and **Tab** or **Esc** closes it. Pages are listed on the left by section, and the ones you haven't found are blank **?** slots that tell you how to fill them. The count at the top says how many of the **19** pages you've found.
+
+| Section | Pages | How you find them |
+|---|---|---|
+| Cells | Airway lining, ciliated, goblet, basal, club cell | Scan them |
+| Immune system | Macrophage, neutrophil, killer T cell | Scan them |
+| Immune system | Antibodies, interferon alarm, fever | They fill in the first time they happen to you |
+| The body | Trachea, bronchi, air sacs, mucus, cilia, red blood cell | Scan them (aim at the airway walls, a blob of mucus, a cilia stripe, a red blood cell in the bloodstream) |
+| The body | The cough | Fills in when the host coughs |
+| You | Your virus | There from the start |
+
+Only cells and immune cells pay genetic material when scanned, so the mutation budget is the same as before. A new page shows a card at the side, and the notebook opens on the newest page you haven't read.
+
+1. Find as many pages as you can in the lungs. Did any feel impossible to find?
+2. Read a few. Was each one short enough, and did its last part (what it means for you) help?
+3. Scanning walls now shows a name in the middle of the screen. Is that useful or in the way?
+
 ## Phase 13.2: what to try (about five minutes)
 
 Every mutation now shows on the virus, so you can read a build at a glance. The parts are grey-box shapes until the art phase.

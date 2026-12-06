@@ -58,17 +58,21 @@ namespace Lysogenic.Infection
         {
             Vector3 origin = cameraTransform.position;
             Vector3 dir = cameraTransform.forward;
-            int n = Physics.SphereCastNonAlloc(origin, aimRadius, dir, hits, range, ~0, QueryTriggerInteraction.Ignore);
+            // Triggers count only if they're scannable (a blob of mucus): zones and currents never block a scan.
+            int n = Physics.SphereCastNonAlloc(origin, aimRadius, dir, hits, range, ~0, QueryTriggerInteraction.Collide);
             float best = float.MaxValue;
             Collider nearest = null;
+            Vector3 point = default;
             for (int i = 0; i < n; i++)
             {
                 if (hits[i].rigidbody == ownBody && ownBody != null) continue;
                 if (hits[i].distance <= 0f || hits[i].distance >= best) continue;
+                if (hits[i].collider.isTrigger && hits[i].collider.GetComponentInParent<IScannable>() == null) continue;
                 best = hits[i].distance;
                 nearest = hits[i].collider;
+                point = hits[i].point;
             }
-            return nearest != null ? nearest.GetComponentInParent<IScannable>() : null;
+            return nearest != null ? NotebookScanTarget.Resolve(nearest.GetComponentInParent<IScannable>(), point) : null;
         }
     }
 }

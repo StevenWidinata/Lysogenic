@@ -135,7 +135,8 @@ namespace Lysogenic.Game
 
         private void OnLearned(EncyclopediaEntry entry)
         {
-            if (State == Mode.Playing) Genome.Earn(Genome.ForScan, "scan");
+            // Cells and immune cells pay; structures and things that happen to you only fill the notebook.
+            if (State == Mode.Playing && NotebookCatalog.PaysMaterial(entry.id)) Genome.Earn(Genome.ForScan, "scan");
         }
 
         // ---- Organs ----

@@ -229,6 +229,7 @@ namespace Lysogenic.EditorTools
                 rb.isKinematic = true;
                 rbc.AddComponent<PathRider>().Configure(lane, at, i * 137f, 0.2f + 0.35f * ((i * 7) % 5) / 4f);
                 rbc.AddComponent<Rideable>();
+                rbc.AddComponent<NotebookScanTarget>().Configure(NotebookCatalog.RedBloodCell);
                 var disc = Primitive(PrimitiveType.Cylinder, "Disc", rbc.transform, Vector3.zero, new Vector3(1.5f, 0.2f, 1.5f), mat);
                 Object.DestroyImmediate(disc.GetComponent<Collider>());
                 var mc = disc.AddComponent<MeshCollider>();

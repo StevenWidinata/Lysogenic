@@ -41,6 +41,8 @@ namespace Lysogenic.Infection
         public static event Action<HostCell, int> BurstOpen;
         /// <summary>The virus got into a cell (the player or copies), with this spike.</summary>
         public static event Action<HostCell, ReceptorShape> Taken;
+        /// <summary>A cell sent out the interferon alarm (the first cell of a warning, not each one it reaches).</summary>
+        public static event Action<HostCell> AlarmRaised;
 
         [SerializeField] private CellType type;
         [Tooltip("On the surface, forward pointing out of the cell.")]
@@ -401,7 +403,11 @@ namespace Lysogenic.Infection
             yield return new WaitForSeconds(delay);
             if (isPendingWarning) pendingWarning = null;
             PlaceholderSfx.PlayNear(Sfx.Alarm, transform.position, hop == 0 ? 0.55f : 0.35f);
-            if (hop == 0) NoiseEvents.Emit(transform.position, NoiseEvents.CellAlarm);
+            if (hop == 0)
+            {
+                NoiseEvents.Emit(transform.position, NoiseEvents.CellAlarm);
+                AlarmRaised?.Invoke(this);
+            }
             float r2 = radius * radius;
             foreach (HostCell other in All)
             {

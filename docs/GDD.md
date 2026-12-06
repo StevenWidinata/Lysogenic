@@ -160,6 +160,10 @@ You start with the Wedge spike only. Block and Star spikes are bought. Spikes ar
 
 ### 6.8 The notebook
 Styled as a notebook (the exact look is set in the art phase). Every entry has three short parts: *what it is*, *what it does in the body*, and *what it means for you*. Reading it is optional, but every entry gives one gameplay hint. It also holds a **catalogue page** for each species.
+- **Pages are found three ways:** scanning (cells, immune cells and structures such as the airway walls, mucus and cilia), having something happen to you (antibodies, the interferon alarm, fever, the cough), or starting with it (your own page).
+- **Unfound pages show as blank slots** with a hint on how to find them, and a count of pages found. The slice has 19.
+- **Only cells and immune cells pay genetic material** when scanned, so a bigger notebook doesn't change the mutation budget.
+- Time stands still while the notebook is open.
 
 ### 6.9 Progress
 - **Per organ:** % infected, with a control threshold that opens the organ's finale. The lungs threshold is 60% (11 of 17 cells).

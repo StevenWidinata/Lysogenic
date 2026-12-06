@@ -56,8 +56,9 @@ namespace Lysogenic.Game
                 if (onTitle) PointerGate.Hold(); else PointerGate.Release();
                 wasTitle = onTitle;
             }
-            // Esc closes the mutation screen rather than pausing.
-            bool screenHasIt = MutationScreen.Current != null && MutationScreen.Current.HoldsPause;
+            // Esc closes the mutation screen or the notebook rather than pausing.
+            bool screenHasIt = (MutationScreen.Current != null && MutationScreen.Current.HoldsPause)
+                || (NotebookScreen.Current != null && NotebookScreen.Current.HoldsPause);
             if (session.State == GameSession.Mode.Playing && pause.WasPressedThisFrame() && !screenHasIt) SetPaused(!Paused);
             if (session.State != GameSession.Mode.Playing && Paused) SetPaused(false);
         }
