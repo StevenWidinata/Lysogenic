@@ -147,6 +147,12 @@ Built to final quality. This is the part shown to the world.
 - **Delivers:** the lungs minigame on top of normal docking (for example, docking timed to the breath), and rare "jackpot" cells that need it and pay a bonus. Normal docking and the flow stay as they are.
 - **Done when:** players try the jackpot cells on purpose.
 
+### Phase 18b: The host's habits
+Numbered 18b so the phases after it keep their numbers. Decided 2026-12-07 (GDD 6.13).
+- **Goal:** players feel why healthy habits work, because each one makes life harder for their germ.
+- **Delivers:** host-habit events on the host's daily schedule, the first ones fitting the slice (bloodstream and lungs): sleeping (immune cells get stronger at night), a vaccine (antibodies already know a spike when it arrives), eating well and drinking water, and being active. Each event ends with a tip card in the germ's grumpy voice, checked against trusted health sources. Hand-washing comes with the skin and hands zones later. The exact effects are designed (as a design page to choose from) at the start of this phase.
+- **Done when:** after playing, a player can name a real healthy habit and explain why it made the game harder for their germ.
+
 ### Phase 19: Art direction lock
 - **Goal:** prove the look before making everything.
 - **Delivers:**

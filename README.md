@@ -39,7 +39,7 @@ The bloodstream and the lungs are playable in grey box (plain shapes, no final a
 | 12 | The lungs: airway tutorial, bronchi with mucus and cilia, breathing air sacs, the cough finale | Built |
 | 13 | Progression: genetic material and a 12-mutation tree, mutations shown on the virus and its copies, the notebook (19 pages), the whole-body map | Built |
 | **14** | **Fighting, health and checkpoints** | **Next** |
-| 15–18 | Exp, levels and food chests; three playable species; the lungs boss; the lungs infection minigame | Planned |
+| 15–18b | Exp, levels and food chests; three playable species; the lungs boss; the lungs infection minigame; the host's healthy habits as game events | Planned |
 | 19–24 | Art, sound, final UI, performance, slice release | Planned |
 | 25–38 | The other six organs, story and endings, the whole human, more modes, desktop and mobile | Planned |
 
