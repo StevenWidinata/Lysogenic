@@ -471,7 +471,8 @@ namespace Lysogenic.EditorTools
         /// walls; some float and turn, so you swim round to their receptor. Neighbours are close enough that the
         /// interferon alarm shapes the order you take them in.
         /// </summary>
-        private static Transform BuildInfectionRoom(Material floor, Material wall, Material ceiling, CellMaterials mats, ImmuneMaterials immune)
+        /// <summary>The airway's cell types, shared by the test room and the lungs. Saved as assets in Data/Cells.</summary>
+        private static (CellType lining, CellType ciliated, CellType goblet, CellType basal, CellType club) LungCellTypes()
         {
             EnsureFolder(DataDir, "Cells");
             CellType lining = CellTypeAsset("LiningCell", "Lining cell", ReceptorShape.Wedge, 18f, 1.2f, 10f, 11f, 1.1f, 7f,
@@ -500,6 +501,12 @@ namespace Lysogenic.EditorTools
                 "A dome-shaped cell in the smallest airways, with no cilia.",
                 "It makes a protective liquid that coats the airway, and helps break down harmful things you breathe in.",
                 "Its receptor is a Star. Grow a Star spike (T, inside a cell you've infected) to open it.");
+            return (lining, ciliated, goblet, basal, club);
+        }
+
+        private static Transform BuildInfectionRoom(Material floor, Material wall, Material ceiling, CellMaterials mats, ImmuneMaterials immune)
+        {
+            (CellType lining, CellType ciliated, CellType goblet, CellType basal, CellType club) = LungCellTypes();
             Mesh wedge = GetPolygonMesh(3), block = GetPolygonMesh(4), star = GetPolygonMesh(5);
 
             var root = new GameObject("Infection Room");
@@ -545,7 +552,7 @@ namespace Lysogenic.EditorTools
             foreach (var c in layout)
                 HostCellObject(c.name, cells, c.pos, c.normal, c.type, c.type.receptor == ReceptorShape.Block ? block : c.type.receptor == ReceptorShape.Star ? star : wedge, mats, c.spin, c.bob);
 
-            BuildImmuneCells(r, immune);
+            BuildImmuneCells(r, immune, InfectionRoomImmune);
             return spawn;
         }
 
@@ -554,8 +561,31 @@ namespace Lysogenic.EditorTools
             public Material Body, Nucleus, Cone, Antibody;
         }
 
-        /// <summary>One macrophage in the middle, two neutrophils on patrol loops, and one more that comes when the room is Alarmed.</summary>
-        private static void BuildImmuneCells(Transform room, ImmuneMaterials mats)
+        /// <summary>Where a room's immune cells go, in the room's local space.</summary>
+        private sealed class ImmuneLayout
+        {
+            public Vector3 Macrophage;
+            public Vector3[] HighPatrol, LowPatrol, ExtraPatrol;
+            public Vector3 Entrance;
+            public Vector3 CloudCentre, CloudSize;
+        }
+
+        private static readonly ImmuneLayout InfectionRoomImmune = new()
+        {
+            Macrophage = new Vector3(0f, 4f, 5f),
+            HighPatrol = new Vector3[] { new(-13f, 12f, -12f), new(13f, 12f, -12f), new(13f, 12f, 12f), new(-13f, 12f, 12f) },
+            LowPatrol = new Vector3[] { new(12f, 3f, 12f), new(12f, 3f, 0f), new(-12f, 3f, 0f), new(-12f, 3f, 12f) },
+            ExtraPatrol = new Vector3[] { new(0f, 9f, -12f), new(10f, 7f, 0f), new(0f, 9f, 12f), new(-10f, 7f, 0f) },
+            Entrance = new Vector3(0f, 9f, -15f),
+            CloudCentre = new Vector3(0f, 9f, 0f),
+            CloudSize = new Vector3(32f, 16f, 32f),
+        };
+
+        /// <summary>
+        /// One macrophage, two neutrophils on patrol loops (either can be left out), one more that comes when the room
+        /// is Alarmed, antibodies from day 5 and a T cell on day 7.
+        /// </summary>
+        private static void BuildImmuneCells(Transform room, ImmuneMaterials mats, ImmuneLayout at)
         {
             var group = new GameObject("Immune Cells").transform;
             group.SetParent(room, false);
@@ -575,30 +605,35 @@ namespace Lysogenic.EditorTools
                 whatItMeansForYou = "It follows a fixed route, so learn it. It dashes faster than you swim, but only for a moment: break its line of sight while it gets its breath back. Crawling on tissue makes you harder to spot.",
             };
 
-            Macrophage macro = ImmuneCellObject<Macrophage>("Macrophage", group, new Vector3(0f, 4f, 5f), Vector3.back, 1.3f,
+            Macrophage macro = ImmuneCellObject<Macrophage>("Macrophage", group, at.Macrophage, Vector3.back, 1.3f,
                 new Color(0.86f, 0.84f, 0.7f), mats, lobes: 1);
             macro.Configure("Macrophage", macroEntry, 1.3f, 8f);
 
-            Neutrophil high = ImmuneCellObject<Neutrophil>("Neutrophil 1", group, new Vector3(-13f, 12f, -12f), Vector3.right, 0.7f,
-                new Color(0.86f, 0.82f, 0.9f), mats, lobes: 3);
-            high.Configure("Neutrophil", neutroEntry, 0.7f, Route(room, new(-13f, 12f, -12f), new(13f, 12f, -12f), new(13f, 12f, 12f), new(-13f, 12f, 12f)));
+            if (at.HighPatrol != null)
+            {
+                Neutrophil high = ImmuneCellObject<Neutrophil>("Neutrophil 1", group, at.HighPatrol[0], Vector3.right, 0.7f,
+                    new Color(0.86f, 0.82f, 0.9f), mats, lobes: 3);
+                high.Configure("Neutrophil", neutroEntry, 0.7f, Route(room, at.HighPatrol));
+            }
+            if (at.LowPatrol != null)
+            {
+                Neutrophil low = ImmuneCellObject<Neutrophil>("Neutrophil 2", group, at.LowPatrol[0], Vector3.back, 0.7f,
+                    new Color(0.86f, 0.82f, 0.9f), mats, lobes: 3);
+                low.Configure("Neutrophil", neutroEntry, 0.7f, Route(room, at.LowPatrol));
+            }
 
-            Neutrophil low = ImmuneCellObject<Neutrophil>("Neutrophil 2", group, new Vector3(12f, 3f, 12f), Vector3.back, 0.7f,
-                new Color(0.86f, 0.82f, 0.9f), mats, lobes: 3);
-            low.Configure("Neutrophil", neutroEntry, 0.7f, Route(room, new(12f, 3f, 12f), new(12f, 3f, 0f), new(-12f, 3f, 0f), new(-12f, 3f, 12f)));
-
-            Neutrophil extra = ImmuneCellObject<Neutrophil>("Neutrophil (template)", group, new Vector3(0f, 9f, -15f), Vector3.forward, 0.7f,
+            Neutrophil extra = ImmuneCellObject<Neutrophil>("Neutrophil (template)", group, at.Entrance, Vector3.forward, 0.7f,
                 new Color(0.9f, 0.74f, 0.82f), mats, lobes: 3);
-            extra.Configure("Neutrophil", neutroEntry, 0.7f, Route(room, new(0f, 9f, -12f), new(10f, 7f, 0f), new(0f, 9f, 12f), new(-10f, 7f, 0f)));
+            extra.Configure("Neutrophil", neutroEntry, 0.7f, Route(room, at.ExtraPatrol));
             extra.gameObject.SetActive(false);
 
             var entrance = new GameObject("Immune Entrance").transform;
             entrance.SetParent(room, false);
-            entrance.localPosition = new Vector3(0f, 9f, -15f);
+            entrance.localPosition = at.Entrance;
             room.gameObject.AddComponent<Reinforcements>().Configure(extra, entrance, 1);
 
             // From day 5 the room fills with antibodies; on day 7 a T cell arrives and stays.
-            room.gameObject.AddComponent<AntibodyCloud>().Configure(16, new Vector3(0f, 9f, 0f), new Vector3(32f, 16f, 32f), mats.Antibody);
+            room.gameObject.AddComponent<AntibodyCloud>().Configure(16, at.CloudCentre, at.CloudSize, mats.Antibody);
             var tEntry = new EncyclopediaEntry
             {
                 id = "killer-t-cell", title = "Killer T cell",
@@ -606,7 +641,7 @@ namespace Lysogenic.EditorTools
                 whatItDoes = "It checks the body's cells and destroys any that are infected with something it has learned to recognise.",
                 whatItMeansForYou = "It destroys cells you've infected, sleeping ones too, but only ones opened by a spike the body has learned. Cells taken with a fresh spike are safe from it.",
             };
-            TCell tCell = ImmuneCellObject<TCell>("T Cell (template)", group, new Vector3(0f, 9f, -15f), Vector3.forward, 0.75f,
+            TCell tCell = ImmuneCellObject<TCell>("T Cell (template)", group, at.Entrance, Vector3.forward, 0.75f,
                 new Color(0.7f, 0.82f, 0.95f), mats, lobes: 1);
             tCell.ConfigureBase("Killer T cell", tEntry, 0.75f);
             tCell.gameObject.SetActive(false);

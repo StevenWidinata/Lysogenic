@@ -21,9 +21,15 @@ namespace Lysogenic.Dev
         [SerializeField] private Transform breathingSpawn;
         [SerializeField] private Transform infectionSpawn;
         [SerializeField] private DockingController docker;
+        [Tooltip("Off in the real game, where the tutorial hints teach the controls; F1 still shows it.")]
+        [SerializeField] private bool startVisible = true;
         private bool visible = true;
         private bool immuneOff;
         private GUIStyle style;
+
+        public void SetStartVisible(bool on) => startVisible = on;
+
+        private void Awake() => visible = startVisible;
 
         public void Configure(SwimController swim, CrawlController crawl, Transform vessel, Transform course, Transform breathing,
             Transform infection, DockingController dock)

@@ -1,0 +1,159 @@
+using System;
+using System.Collections.Generic;
+using Lysogenic.Infection;
+using Lysogenic.Movement;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace Lysogenic.Game
+{
+    /// <summary>
+    /// The airway tutorial's hints: one short line at a time, shown when it's useful and gone once you've done it.
+    /// Anything you work out on your own is ticked off without ever being shown. Followed hints are saved, so they
+    /// never come back. Keyboard wording for now; gamepad glyphs come with the real UI.
+    /// </summary>
+    public sealed class TutorialHints : MonoBehaviour
+    {
+        private static readonly Color Paper = new(0.96f, 0.94f, 0.88f, 0.96f);
+        private static readonly Color Ink = new(0.16f, 0.13f, 0.18f);
+        private static readonly Color Mint = new(0.55f, 0.95f, 0.78f);
+
+        private sealed class Hint
+        {
+            public string Id;
+            public string Text;
+            public Func<bool> Ready;
+            public Func<bool> Done;
+        }
+
+        [SerializeField] private GameSession session;
+        [SerializeField] private SwimController swimmer;
+        [SerializeField] private CrawlController crawler;
+        [SerializeField] private DockingController docker;
+        [Tooltip("Seconds a hint stays up after you've done it, so it doesn't blink away.")]
+        [SerializeField] private float lingerSeconds = 0.8f;
+
+        private readonly List<Hint> hints = new();
+        private InputAction look, move, vertical;
+        private float lookTravel, swimTime, riseTime;
+        private bool wasCrawling, sprangOff;
+        private Hint showing;
+        private float doneAt = -1f;
+        private float alpha;
+        private GUIStyle style;
+
+        public void Configure(GameSession gameSession, SwimController swim, CrawlController crawl, DockingController dock)
+        {
+            session = gameSession;
+            swimmer = swim;
+            crawler = crawl;
+            docker = dock;
+        }
+
+        /// <summary>The hint on screen right now, or null. For tests.</summary>
+        public string Showing => showing != null && doneAt < 0f ? showing.Id : null;
+
+        private void Awake()
+        {
+            look = InputSystem.actions.FindAction("Player/Look", true);
+            move = InputSystem.actions.FindAction("Player/Move", true);
+            vertical = InputSystem.actions.FindAction("Player/Vertical", true);
+            Add("look", "Move the mouse to look around.", () => true, () => lookTravel > 250f);
+            Add("swim", "<b>W A S D</b> to swim. You go where you're looking.", () => true, () => swimTime > 1.5f);
+            Add("rise", "<b>Space</b> to rise, <b>Ctrl</b> to sink.", () => true, () => riseTime > 0.6f);
+            Add("grab", "Swim into the wall to grab on.", () => true, () => crawler != null && crawler.IsCrawling);
+            Add("spring", "You're crawling. <b>Space</b> springs you off the wall.", () => crawler != null && crawler.IsCrawling, () => sprangOff);
+            Add("scan", "A cell. Keep it in the middle of the screen and hold <b>right mouse</b> to scan it.",
+                () => NearCell(10f, needsFit: false) != null, () => Encyclopedia.Entries.Count > 0);
+            Add("dock", "Its receptor fits your spike. Get close and press <b>E</b> to dock.",
+                () => NearCell(6f, needsFit: true) != null, () => docker != null && docker.State != DockingController.Phase.None);
+            Add("fit", "Turn your spike with <b>A</b> and <b>D</b> until it lines up with the socket.",
+                () => docker != null && docker.State == DockingController.Phase.Docking, () => docker != null && docker.IsInside);
+        }
+
+        private void Add(string id, string text, Func<bool> ready, Func<bool> done) =>
+            hints.Add(new Hint { Id = id, Text = text, Ready = ready, Done = done });
+
+        private void Update()
+        {
+            if (session == null || session.State != GameSession.Mode.Playing || swimmer == null || !swimmer.isActiveAndEnabled)
+            {
+                alpha = 0f;
+                return;
+            }
+            Track();
+
+            // Tick off anything already done, shown or not.
+            foreach (Hint h in hints)
+                if (!session.HintDone(h.Id) && h.Done()) Finish(h);
+
+            // Marked done some other way (a test, a loaded save): let it go like any finished hint.
+            if (showing != null && doneAt < 0f && session.HintDone(showing.Id)) doneAt = Time.unscaledTime;
+            if (showing != null && doneAt >= 0f && Time.unscaledTime - doneAt > lingerSeconds)
+            {
+                showing = null;
+                doneAt = -1f;
+            }
+            if (showing == null)
+            {
+                foreach (Hint h in hints)
+                {
+                    if (session.HintDone(h.Id)) continue;
+                    if (h.Ready()) showing = h;
+                    break; // one at a time, in order
+                }
+            }
+            float target = showing != null && doneAt < 0f && session.Fade < 0.5f ? 1f : 0f;
+            alpha = Mathf.MoveTowards(alpha, target, Time.unscaledDeltaTime * 4f);
+        }
+
+        private void Finish(Hint h)
+        {
+            session.MarkHintDone(h.Id);
+            if (h == showing) doneAt = Time.unscaledTime;
+        }
+
+        private void Track()
+        {
+            float dt = Time.deltaTime;
+            lookTravel += look.ReadValue<Vector2>().magnitude;
+            if (move.ReadValue<Vector2>().magnitude > 0.5f) swimTime += dt;
+            if (Mathf.Abs(vertical.ReadValue<float>()) > 0.5f) riseTime += dt;
+            bool crawling = crawler != null && crawler.IsCrawling;
+            if (wasCrawling && !crawling && (docker == null || docker.State == DockingController.Phase.None)) sprangOff = true;
+            wasCrawling = crawling;
+        }
+
+        private HostCell NearCell(float reach, bool needsFit)
+        {
+            Vector3 at = swimmer.transform.position;
+            HostCell best = null;
+            float bd = reach * reach;
+            foreach (HostCell c in HostCell.Cells)
+            {
+                if (c.State != HostCell.CellState.Healthy) continue;
+                if (needsFit && (docker == null || c.Type == null || c.Type.receptor != docker.Spike)) continue;
+                float d = (c.transform.position - at).sqrMagnitude;
+                if (d < bd) { bd = d; best = c; }
+            }
+            return best;
+        }
+
+        private void OnGUI()
+        {
+            if (showing == null || alpha <= 0.01f) return;
+            style ??= new GUIStyle(GUI.skin.label) { fontSize = 17, richText = true, alignment = TextAnchor.MiddleCenter, wordWrap = true };
+            style.normal.textColor = new Color(Ink.r, Ink.g, Ink.b, alpha);
+            float w = Mathf.Min(560f, Screen.width - 40f);
+            // Above the body panel and alert meter at the bottom right, below the player.
+            var r = new Rect((Screen.width - w) * 0.5f, Screen.height * 0.62f, w, 46f);
+            Color was = GUI.color;
+            GUI.color = new Color(Paper.r, Paper.g, Paper.b, Paper.a * alpha);
+            GUI.DrawTexture(r, Texture2D.whiteTexture);
+            GUI.color = new Color(Mint.r, Mint.g, Mint.b, alpha);
+            GUI.DrawTexture(new Rect(r.x, r.y, 4f, r.height), Texture2D.whiteTexture);
+            GUI.color = was;
+            GUI.Label(new Rect(r.x + 12f, r.y, r.width - 24f, r.height), showing.Text, style);
+        }
+    }
+}

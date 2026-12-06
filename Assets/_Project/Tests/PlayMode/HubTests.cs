@@ -117,7 +117,9 @@ namespace Lysogenic.Tests
             Assert.That(session, Is.Not.Null);
             session.NewGame();
             yield return UntilPlaying(session);
-            Assert.That(session.ZoneName, Is.EqualTo("Zone_Bloodstream"));
+            // A new game starts in the lungs; go straight out to the hub.
+            session.Travel("Zone_Bloodstream", "from-lungs");
+            yield return UntilZone(session, "Zone_Bloodstream");
             got(session);
         }
 

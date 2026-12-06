@@ -90,7 +90,7 @@ Built to final quality. This is the part shown to the world.
 - **Delivers:** a grey-box vessel network, fast lanes for riding red blood cells, organ gates (locked and unlocked), and a route back from every organ.
 - **Done when:** getting from one gate to another is something players enjoy, not a loading corridor.
 
-### Phase 12: Lungs layout
+### Phase 12: Lungs layout (in progress: 12.1 built)
 - **Goal:** one complete organ chapter.
 - **Delivers:**
   - The opening airway (tutorial: movement, scanning, the first infection)
@@ -100,6 +100,7 @@ Built to final quality. This is the part shown to the world.
   - **The cough** set piece
   - The control threshold and the exit
 - **Done when:** a new player finishes the lungs in 20–40 minutes and can describe the cough afterwards.
+- **Built in four parts:** 12.1 the opening airway and the whole route (trachea, carina, bronchi, air sacs, the way out); 12.2 bronchi with mucus and cilia; 12.3 breathing air sacs, immune placement and alert tuning; 12.4 the control threshold, the cough and the exit.
 
 ### Phase 13: Progression
 - **Goal:** a reason to keep playing.

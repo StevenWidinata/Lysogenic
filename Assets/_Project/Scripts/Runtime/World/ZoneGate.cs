@@ -85,7 +85,13 @@ namespace Lysogenic.World
         private void OnEnable() => All.Add(this);
         private void OnDisable() => All.Remove(this);
 
-        private void OnTriggerEnter(Collider other)
+        private void OnTriggerEnter(Collider other) => Pass(other);
+
+        // Also while you stay in it, so a gate that opens with you already inside it still takes you.
+        // The session ignores repeats while the next zone loads.
+        private void OnTriggerStay(Collider other) => Pass(other);
+
+        private void Pass(Collider other)
         {
             if (!IsOpen) return;
             if (other.attachedRigidbody != null && other.attachedRigidbody.CompareTag("Player")) Entered?.Invoke(this);

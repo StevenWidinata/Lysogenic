@@ -4,7 +4,7 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 
 ## Run it
 
-- **In Unity:** open `Assets/_Project/Scenes/Boot.unity` and press Play. It starts on the title screen and plays the two Phase 10 zones. Open `Sandbox` and press Play for the old test rooms (F2 to F6 work there).
+- **In Unity:** open `Assets/_Project/Scenes/Boot.unity` and press Play. It starts on the title screen; a new game starts in the lungs. The readout at the top left is hidden there (**F1** shows it). Open `Sandbox` and press Play for the old test rooms (F2 to F6 work there).
 - **Save files:** in the browser the save lives in browser storage; in the editor and on desktop it's `save.json` in Unity's persistent data folder. Delete it to see the title screen with no save.
 - **In the browser:** Lysogenic → Build WebGL, then `python -m http.server 8000 --directory Builds/WebGL` and open http://localhost:8000.
 
@@ -32,19 +32,36 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 | Back to your last infected cell (dev) | F7 | |
 | Immune cells on/off (dev) | F8 | |
 | Skip to the next body stage (dev) | F9 | |
-| Count the lungs as taken, or not (dev, opens the heart gate) | F10 | |
+| Count the lungs as taken, or not (dev: opens the lungs' way out and the heart gate) | F10 | |
 | Jump to the vessel / crawl course / breathing room / infection room | F2 / F3 / F4 / F6 | |
 | Body rhythm panel (frees the mouse) | F5 | |
 
 You start in the infection room. **F2** is the Phase 3 vessel, **F3** the Phase 4 crawl course, **F4** the Phase 5 breathing room, **F6** brings you back.
 
+## Phase 12.1: what to try (about ten minutes)
+
+A new game now starts the way the story does: you're breathed in at the top of the **trachea**. It's the tutorial, with no immune cells. A short hint at a time shows up at the bottom of the screen and goes away once you've done what it says. Anything you work out yourself is never shown. The trachea runs down to the **carina**, which splits into the **right and left bronchi**. Each ends in a round chamber of **air sacs** with cells to take and immune cells to dodge. The air pulls you in on each breath and pushes back a little on the out-breath.
+
+The way out to the bloodstream (red, off the right air sacs) stays shut until the lungs are taken. For now **F10** counts them as taken; the real way (the cough) comes in 12.4.
+
+Please start a **new game** for this one (old saves keep their old place).
+
+1. Play the trachea without reading the hints first. Did any of them come too late, too early, or tell you something you already knew?
+2. Get into the first lining cell low in the trachea (the goblet cell next to it doesn't fit your spike: that's on purpose).
+3. Find both air sac chambers. Is it clear which way to go at the carina?
+4. Press **F10**, leave by the red gate, and come back in from the bloodstream. You arrive at the right air sacs.
+
+The question: **without help, did you get from being breathed in to your first infected cell, and how long did it take?**
+
+Mucus and cilia (12.2), breathing air sacs and immune tuning (12.3), and the cough (12.4) are still to come.
+
 ## Phase 11: what to try (about ten minutes)
 
 The bloodstream is now a hub laid out like the real pulmonary circuit. You start in the **heart junction**, a round chamber. The **pulmonary artery** leaves it and climbs to the **lung junction**, where the lungs gate is. The **pulmonary vein** comes back another way: out into a wide, slow pool, then through a narrow stretch where the blood rushes, and back into the heart junction. The blood only flows one way round, so the way back is always forward. A stream of red blood cells rides the whole loop.
 
-1. From the start, grab a red blood cell (**E**) and ride it all the way round once without swimming. Does riding feel faster and better than swimming?
+1. Press **F10**, leave the lungs by the red gate, then grab a red blood cell (**E**) and ride it all the way round once without swimming. Does riding feel faster and better than swimming?
 2. Find the lungs gate (mint, off the lung junction), go through, then come back out. You arrive back at the lung junction.
-3. Find the heart gate (red, off the heart junction). It's solid. Press **F10** to count the lungs as taken: it turns mint and opens, but says the heart isn't built yet. Press **F10** again to lock it.
+3. Find the heart gate off the heart junction. With the lungs counted as taken (**F10**) it's mint and open, but says the heart isn't built yet. Press **F10** again and it turns red and solid.
 4. Try swimming against the flow in the narrow part of the vein. You shouldn't make it. That's on purpose: it pushes you round the loop.
 5. Try crawling on a junction's wall, and look for places where you can slip out of the vessels (please tell me if you find one).
 

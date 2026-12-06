@@ -45,6 +45,11 @@ namespace Lysogenic.Tests
 
             session.NewGame();
             yield return UntilPlaying(session);
+            Assert.That(session.ZoneName, Is.EqualTo("Zone_Lungs"), "a new game starts by being breathed in");
+            Assert.That(session.CanRestartOrgan, Is.True);
+
+            session.Travel("Zone_Bloodstream", "from-lungs");
+            yield return UntilPlaying(session);
             Assert.That(session.ZoneName, Is.EqualTo("Zone_Bloodstream"));
             Assert.That(session.CanRestartOrgan, Is.False, "the bloodstream isn't an organ");
 
@@ -91,7 +96,7 @@ namespace Lysogenic.Tests
             session.Continue();
             yield return UntilPlaying(session);
             Assert.That(session.SaveWasUnreadable, Is.True);
-            Assert.That(session.ZoneName, Is.EqualTo("Zone_Bloodstream"));
+            Assert.That(session.ZoneName, Is.EqualTo("Zone_Lungs"));
         }
 
         private static IEnumerator LoadGame()

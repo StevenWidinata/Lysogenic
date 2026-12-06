@@ -125,6 +125,16 @@ namespace Lysogenic.Game
             SaveNow();
         }
 
+        // ---- Tutorial ----
+
+        public bool HintDone(string id) => state != null && state.hintsDone.Contains(id);
+
+        /// <summary>Remember a followed hint. Saved with the next save, not on its own.</summary>
+        public void MarkHintDone(string id)
+        {
+            if (state != null && !state.hintsDone.Contains(id)) state.hintsDone.Add(id);
+        }
+
         public void Travel(string zone, string entrance)
         {
             if (State != Mode.Playing) return;
