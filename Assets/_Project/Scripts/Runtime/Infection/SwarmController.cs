@@ -151,6 +151,13 @@ namespace Lysogenic.Infection
             return sent;
         }
 
+        /// <summary>All copies fall apart at once (changing zone, loading).</summary>
+        public void Clear()
+        {
+            foreach (Copy c in copies) if (c.Body != null) Destroy(c.Body.gameObject);
+            copies.Clear();
+        }
+
         public void RecallAll()
         {
             foreach (Copy c in copies)

@@ -26,7 +26,7 @@ namespace Lysogenic.EditorTools
     /// The player starts in the infection room; F2/F3/F4/F6 jump between the four areas.
     /// Rebuild any time from Lysogenic > Rebuild Sandbox.
     /// </summary>
-    public static class SandboxBuilder
+    public static partial class SandboxBuilder
     {
         private const string ScenePath = "Assets/_Project/Scenes/Sandbox.unity";
         private const string GreyboxDir = "Assets/_Project/Art/Greybox";
@@ -51,57 +51,92 @@ namespace Lysogenic.EditorTools
         public static void BuildAndExport()
         {
             Build();
+            BuildGame();
             ProjectSetup.BuildWebGL();
         }
 
         [MenuItem("Lysogenic/Rebuild Sandbox")]
         public static void Build()
         {
+            Palette pal = LoadPalette();
+            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            SetupAtmosphere();
+
+            ProceduralTube tube = BuildVessel(pal, out Transform vesselSpawn);
+            Transform courseSpawn = BuildCrawlCourse(pal.Floor, pal.Wall, pal.Ceiling, pal.Marker, pal.MarkerOn);
+            Transform infectionSpawn = BuildInfectionRoom(pal.Floor, pal.Wall, pal.Ceiling, pal.Cells, pal.Immune);
+            Transform breathingSpawn = BuildBreathingRoom(pal.Floor, pal.Wall, pal.Ceiling, pal.Dark, pal.Sac, pal.Valve, pal.Jet, pal.Marker, pal.MarkerOn);
+
+            BuildBodyRhythm();
+            PlayerRig rig = BuildPlayerRig(pal, infectionSpawn);
+            BuildDevUi(rig, vesselSpawn, courseSpawn, breathingSpawn, infectionSpawn);
+
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            Debug.Log($"[Lysogenic] Sandbox rebuilt: vessel {tube.Path.Length:0} m long.");
+        }
+
+        /// <summary>Every grey-box material and settings asset the builders share.</summary>
+        private sealed class Palette
+        {
+            public Material Tube, Player, Dark, Cell, Jet, Floor, Ceiling, Wall, Marker, MarkerOn, Sac, Valve;
+            public CellMaterials Cells;
+            public ImmuneMaterials Immune;
+            public SwimSettings Swim;
+            public CrawlSettings Crawl;
+        }
+
+        private static Palette LoadPalette()
+        {
             EnsureFolder("Assets/_Project/Art", "Greybox");
-            Material tubeMat = GetMaterial("Greybox_Tube", new Color(0.62f, 0.6f, 0.6f), 0.35f);
-            // A faint grid on the vessel wall so speed and direction read at a glance.
-            tubeMat.SetTexture("_BaseMap", GetGridTexture());
-            tubeMat.SetTextureScale("_BaseMap", new Vector2(10f, 8f));
-            Material playerMat = GetMaterial("Greybox_Player", new Color(0.92f, 0.92f, 0.9f), 0.5f);
-            Material darkMat = GetMaterial("Greybox_Dark", new Color(0.12f, 0.12f, 0.13f), 0.6f);
-            Material cellMat = GetMaterial("Greybox_Cell", new Color(0.78f, 0.74f, 0.74f), 0.45f);
-            Material jetMat = GetMaterial("Greybox_Jet", new Color(0.5f, 0.55f, 0.6f), 0.2f);
-            Material floorMat = GetMaterial("Greybox_Floor", new Color(0.46f, 0.42f, 0.4f), 0.3f);
-            Material ceilingMat = GetMaterial("Greybox_Ceiling", new Color(0.72f, 0.74f, 0.78f), 0.3f);
-            Material wallMat = GetMaterial("Greybox_Wall", new Color(0.6f, 0.58f, 0.57f), 0.3f);
-            foreach (Material m in new[] { floorMat, ceilingMat, wallMat })
+            var p = new Palette
+            {
+                Tube = GetMaterial("Greybox_Tube", new Color(0.62f, 0.6f, 0.6f), 0.35f),
+                Player = GetMaterial("Greybox_Player", new Color(0.92f, 0.92f, 0.9f), 0.5f),
+                Dark = GetMaterial("Greybox_Dark", new Color(0.12f, 0.12f, 0.13f), 0.6f),
+                Cell = GetMaterial("Greybox_Cell", new Color(0.78f, 0.74f, 0.74f), 0.45f),
+                Jet = GetMaterial("Greybox_Jet", new Color(0.5f, 0.55f, 0.6f), 0.2f),
+                Floor = GetMaterial("Greybox_Floor", new Color(0.46f, 0.42f, 0.4f), 0.3f),
+                Ceiling = GetMaterial("Greybox_Ceiling", new Color(0.72f, 0.74f, 0.78f), 0.3f),
+                Wall = GetMaterial("Greybox_Wall", new Color(0.6f, 0.58f, 0.57f), 0.3f),
+                Marker = GetMaterial("Greybox_Marker", new Color(0.3f, 0.2f, 0.28f), 0.5f),
+                MarkerOn = GetMaterial("Greybox_MarkerOn", new Color(0.55f, 0.95f, 0.78f), 0.5f),
+                Sac = GetMaterial("Greybox_Sac", new Color(0.78f, 0.64f, 0.64f), 0.55f),
+                Valve = GetMaterial("Greybox_Valve", new Color(0.45f, 0.3f, 0.34f), 0.45f),
+                Swim = GetAsset<SwimSettings>("SwimSettings"),
+                Crawl = GetAsset<CrawlSettings>("CrawlSettings"),
+            };
+            // A faint grid on the vessel wall and room surfaces so speed and direction read at a glance.
+            p.Tube.SetTexture("_BaseMap", GetGridTexture());
+            p.Tube.SetTextureScale("_BaseMap", new Vector2(10f, 8f));
+            foreach (Material m in new[] { p.Floor, p.Ceiling, p.Wall })
             {
                 m.SetTexture("_BaseMap", GetGridTexture());
                 m.SetTextureScale("_BaseMap", new Vector2(8f, 8f));
             }
-            Material markerMat = GetMaterial("Greybox_Marker", new Color(0.3f, 0.2f, 0.28f), 0.5f);
-            Material markerOnMat = GetMaterial("Greybox_MarkerOn", new Color(0.55f, 0.95f, 0.78f), 0.5f);
-            Material sacMat = GetMaterial("Greybox_Sac", new Color(0.78f, 0.64f, 0.64f), 0.55f);
-            Material valveMat = GetMaterial("Greybox_Valve", new Color(0.45f, 0.3f, 0.34f), 0.45f);
-            var cellMats = new CellMaterials
+            p.Cells = new CellMaterials
             {
                 Body = GetMaterial("Greybox_CellBody", new Color(0.8f, 0.76f, 0.72f), 0.45f),
                 Infected = GetMaterial("Greybox_CellInfected", new Color(0.5f, 0.86f, 0.7f), 0.5f),
-                Socket = darkMat,
-                Key = markerOnMat,
+                Socket = p.Dark,
+                Key = p.MarkerOn,
                 Shield = GetMaterial("Greybox_Shield", new Color(0.62f, 0.8f, 1f, 0.22f), 0.8f),
                 Burst = GetMaterial("Greybox_CellBurst", new Color(0.36f, 0.27f, 0.3f), 0.2f),
             };
-            MakeTransparent(cellMats.Shield);
-            var immuneMats = new ImmuneMaterials
+            MakeTransparent(p.Cells.Shield);
+            p.Immune = new ImmuneMaterials
             {
                 Body = GetMaterial("Greybox_ImmuneBody", Color.white, 0.55f),
                 Nucleus = GetMaterial("Greybox_ImmuneNucleus", new Color(0.42f, 0.36f, 0.55f), 0.3f),
                 Cone = GetMaterial("Greybox_SightCone", new Color(1f, 1f, 0.9f, 0.06f), 0f, "Universal Render Pipeline/Unlit"),
                 Antibody = GetMaterial("Greybox_Antibody", new Color(0.98f, 0.9f, 0.55f), 0.6f),
             };
-            MakeTransparent(immuneMats.Cone);
-            SwimSettings swim = GetAsset<SwimSettings>("SwimSettings");
-            CrawlSettings crawl = GetAsset<CrawlSettings>("CrawlSettings");
+            MakeTransparent(p.Immune.Cone);
+            return p;
+        }
 
-            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-
-            // Light and atmosphere: soft key light, flat ambient, fog so distance reads inside the tube.
+        /// <summary>Light and atmosphere for the active scene: soft key light, flat ambient, fog so distance reads.</summary>
+        private static void SetupAtmosphere()
+        {
             var lightGo = new GameObject("Key Light");
             var light = lightGo.AddComponent<Light>();
             light.type = LightType.Directional;
@@ -115,11 +150,14 @@ namespace Lysogenic.EditorTools
             RenderSettings.fogMode = FogMode.ExponentialSquared;
             RenderSettings.fogDensity = 0.025f;
             RenderSettings.fogColor = new Color(0.16f, 0.13f, 0.13f);
+        }
 
-            // The vessel.
+        /// <summary>The vessel loop with its heartbeat surge, red blood cells to ride and an updraft jet.</summary>
+        private static ProceduralTube BuildVessel(Palette pal, out Transform spawn)
+        {
             var tubeGo = new GameObject("Vessel");
             tubeGo.AddComponent<MeshFilter>();
-            tubeGo.AddComponent<MeshRenderer>().sharedMaterial = tubeMat;
+            tubeGo.AddComponent<MeshRenderer>().sharedMaterial = pal.Tube;
             tubeGo.AddComponent<MeshCollider>();
             tubeGo.AddComponent<CrawlSurface>();
             var tube = tubeGo.AddComponent<ProceduralTube>();
@@ -130,82 +168,9 @@ namespace Lysogenic.EditorTools
             surge.Configure(0.8f, 0.75f);
             tubeGo.isStatic = true;
 
-            // Camera first, so the player can be pointed at it.
-            var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
-            var cam = camGo.AddComponent<Camera>();
-            cam.nearClipPlane = 0.05f;
-            cam.farClipPlane = 200f;
-            cam.clearFlags = CameraClearFlags.SolidColor;
-            cam.backgroundColor = RenderSettings.fogColor;
-            cam.fieldOfView = 65f;
-            camGo.AddComponent<AudioListener>();
-
-            // Where the dev teleports land. The player starts in the crawl course.
             TubePath.Sample vesselStart = tube.Path.Evaluate(2f);
-            var vesselSpawn = new GameObject("Spawn: Vessel").transform;
-            vesselSpawn.SetPositionAndRotation(vesselStart.Position, Quaternion.LookRotation(vesselStart.Tangent));
-            Transform courseSpawn = BuildCrawlCourse(floorMat, wallMat, ceilingMat, markerMat, markerOnMat);
-            Transform infectionSpawn = BuildInfectionRoom(floorMat, wallMat, ceilingMat, cellMats, immuneMats);
-            Transform breathingSpawn = BuildBreathingRoom(floorMat, wallMat, ceilingMat, darkMat, sacMat, valveMat, jetMat, markerMat, markerOnMat);
-
-            // The body's clock, a placeholder heartbeat you can hear, and the F5 panel to play with both.
-            var bodyGo = new GameObject("Body Rhythm");
-            bodyGo.AddComponent<BodyRhythm>();
-            bodyGo.AddComponent<AudioSource>();
-            bodyGo.AddComponent<HeartbeatSound>();
-            // One body day a minute: fever on day 3, antibodies on day 5, T cells on day 7.
-            bodyGo.AddComponent<BodyClock>().Configure(60f, 3f, 5f, 7f);
-
-            // Player: sphere collider body, visual child with eyes for facing and four legs.
-            var player = new GameObject("Player") { tag = "Player" };
-            player.transform.SetPositionAndRotation(infectionSpawn.position, infectionSpawn.rotation);
-            var body = player.AddComponent<Rigidbody>();
-            body.mass = 1f;
-            var sphere = player.AddComponent<SphereCollider>();
-            sphere.radius = 0.45f;
-            var controller = player.AddComponent<SwimController>();
-            controller.Configure(swim, camGo.transform);
-            var crawler = player.AddComponent<CrawlController>();
-            crawler.Configure(crawl, camGo.transform);
-            var docker = player.AddComponent<DockingController>();
-            var scanner = player.AddComponent<Scanner>();
-            scanner.Configure(camGo.transform);
-            var swarm = player.AddComponent<SwarmController>();
-            swarm.Configure(camGo.transform, cellMats.Infected, darkMat);
-            var target = player.AddComponent<ImmuneTarget>();
-
-            var visual = new GameObject("Visual");
-            visual.transform.SetParent(player.transform, false);
-            Primitive(PrimitiveType.Sphere, "Body", visual.transform, Vector3.zero, Vector3.one * 0.9f, playerMat);
-            Primitive(PrimitiveType.Sphere, "Eye L", visual.transform, new Vector3(-0.17f, 0.1f, 0.38f), Vector3.one * 0.16f, darkMat);
-            Primitive(PrimitiveType.Sphere, "Eye R", visual.transform, new Vector3(0.17f, 0.1f, 0.38f), Vector3.one * 0.16f, darkMat);
-            Primitive(PrimitiveType.Cylinder, "Spike", visual.transform, new Vector3(0f, 0.55f, 0f), new Vector3(0.06f, 0.15f, 0.06f), darkMat);
-            var legs = new Transform[4];
-            Vector3[] hips = { new(0.18f, -0.2f, -0.25f), new(-0.18f, -0.2f, -0.25f), new(0.18f, 0.12f, -0.3f), new(-0.18f, 0.12f, -0.3f) };
-            for (int i = 0; i < 4; i++)
-            {
-                var hip = new GameObject($"Leg {i + 1}");
-                hip.transform.SetParent(visual.transform, false);
-                hip.transform.localPosition = hips[i];
-                // capsule pointing along the hip's local +Z, so rotating the hip swings the leg
-                Primitive(PrimitiveType.Capsule, "Fiber", hip.transform, new Vector3(0f, 0f, 0.32f), new Vector3(0.09f, 0.32f, 0.09f), darkMat)
-                    .transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-                legs[i] = hip.transform;
-            }
-            visual.AddComponent<PlayerVisual>().Configure(controller, crawler, legs);
-            // The spike's shape sits flat on its tip, facing the camera behind you.
-            var tip = new GameObject("Spike Tip");
-            tip.transform.SetParent(visual.transform, false);
-            tip.transform.SetLocalPositionAndRotation(new Vector3(0f, 0.78f, 0f), Quaternion.Euler(0f, 180f, 0f));
-            tip.transform.localScale = Vector3.one * 0.13f;
-            var tipFilter = tip.AddComponent<MeshFilter>();
-            tip.AddComponent<MeshRenderer>().sharedMaterial = markerOnMat;
-            visual.AddComponent<SpikeLook>().Configure(docker, tipFilter, GetPolygonMesh(3), GetPolygonMesh(4), GetPolygonMesh(5));
-
-            var follow = camGo.AddComponent<ThirdPersonCamera>();
-            follow.Configure(player.transform, body);
-            docker.Configure(follow);
-            camGo.transform.SetPositionAndRotation(infectionSpawn.position - infectionSpawn.forward * 4.5f + Vector3.up, infectionSpawn.rotation);
+            spawn = new GameObject("Spawn: Vessel").transform;
+            spawn.SetPositionAndRotation(vesselStart.Position, Quaternion.LookRotation(vesselStart.Tangent));
 
             // Red blood cells riding the current at different depths and angles.
             var cells = new GameObject("Red Blood Cells");
@@ -217,7 +182,7 @@ namespace Lysogenic.EditorTools
                 rb.isKinematic = true;
                 rbc.AddComponent<PathRider>().Configure(tube, 12f + i * tube.Path.Length / 10f, i * 137f, 0.25f + 0.3f * ((i * 7) % 5) / 4f);
                 rbc.AddComponent<Rideable>();
-                var disc = Primitive(PrimitiveType.Cylinder, "Disc", rbc.transform, Vector3.zero, new Vector3(1.5f, 0.2f, 1.5f), cellMat);
+                var disc = Primitive(PrimitiveType.Cylinder, "Disc", rbc.transform, Vector3.zero, new Vector3(1.5f, 0.2f, 1.5f), pal.Cell);
                 Object.DestroyImmediate(disc.GetComponent<Collider>());
                 var mc = disc.AddComponent<MeshCollider>();
                 mc.convex = true;
@@ -230,18 +195,111 @@ namespace Lysogenic.EditorTools
             var jet = new GameObject("Updraft Jet");
             jet.transform.SetPositionAndRotation(chamber.Position - Vector3.up * 3f, Quaternion.LookRotation(Vector3.up, chamber.Tangent));
             jet.AddComponent<CurrentVolume>().Configure(new Vector3(3.5f, 3.5f, 9f), 6f);
-            Primitive(PrimitiveType.Cylinder, "Vent", jet.transform, new Vector3(0f, 0f, -4.2f), new Vector3(3f, 0.25f, 3f), jetMat)
+            Primitive(PrimitiveType.Cylinder, "Vent", jet.transform, new Vector3(0f, 0f, -4.2f), new Vector3(3f, 0.25f, 3f), pal.Jet)
                 .transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            return tube;
+        }
 
+        /// <summary>The body's clock, a placeholder heartbeat you can hear, and the days that bring each stage.</summary>
+        private static BodyClock BuildBodyRhythm()
+        {
+            var bodyGo = new GameObject("Body Rhythm");
+            bodyGo.AddComponent<BodyRhythm>();
+            bodyGo.AddComponent<AudioSource>();
+            bodyGo.AddComponent<HeartbeatSound>();
+            // One body day a minute: fever on day 3, antibodies on day 5, T cells on day 7.
+            BodyClock clock = bodyGo.AddComponent<BodyClock>();
+            clock.Configure(60f, 3f, 5f, 7f);
+            return clock;
+        }
+
+        private sealed class PlayerRig
+        {
+            public GameObject Player;
+            public Camera Camera;
+            public SwimController Swim;
+            public CrawlController Crawl;
+            public DockingController Docker;
+            public Scanner Scanner;
+            public SwarmController Swarm;
+            public ImmuneTarget Target;
+        }
+
+        /// <summary>The camera and the player: sphere collider body, a visual with eyes, legs and spike, and every ability.</summary>
+        private static PlayerRig BuildPlayerRig(Palette pal, Transform spawn)
+        {
+            var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
+            var cam = camGo.AddComponent<Camera>();
+            cam.nearClipPlane = 0.05f;
+            cam.farClipPlane = 200f;
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = RenderSettings.fogColor;
+            cam.fieldOfView = 65f;
+            camGo.AddComponent<AudioListener>();
+
+            var player = new GameObject("Player") { tag = "Player" };
+            player.transform.SetPositionAndRotation(spawn.position, spawn.rotation);
+            var body = player.AddComponent<Rigidbody>();
+            body.mass = 1f;
+            var sphere = player.AddComponent<SphereCollider>();
+            sphere.radius = 0.45f;
+            var rig = new PlayerRig { Player = player, Camera = cam };
+            rig.Swim = player.AddComponent<SwimController>();
+            rig.Swim.Configure(pal.Swim, camGo.transform);
+            rig.Crawl = player.AddComponent<CrawlController>();
+            rig.Crawl.Configure(pal.Crawl, camGo.transform);
+            rig.Docker = player.AddComponent<DockingController>();
+            rig.Scanner = player.AddComponent<Scanner>();
+            rig.Scanner.Configure(camGo.transform);
+            rig.Swarm = player.AddComponent<SwarmController>();
+            rig.Swarm.Configure(camGo.transform, pal.Cells.Infected, pal.Dark);
+            rig.Target = player.AddComponent<ImmuneTarget>();
+
+            var visual = new GameObject("Visual");
+            visual.transform.SetParent(player.transform, false);
+            Primitive(PrimitiveType.Sphere, "Body", visual.transform, Vector3.zero, Vector3.one * 0.9f, pal.Player);
+            Primitive(PrimitiveType.Sphere, "Eye L", visual.transform, new Vector3(-0.17f, 0.1f, 0.38f), Vector3.one * 0.16f, pal.Dark);
+            Primitive(PrimitiveType.Sphere, "Eye R", visual.transform, new Vector3(0.17f, 0.1f, 0.38f), Vector3.one * 0.16f, pal.Dark);
+            Primitive(PrimitiveType.Cylinder, "Spike", visual.transform, new Vector3(0f, 0.55f, 0f), new Vector3(0.06f, 0.15f, 0.06f), pal.Dark);
+            var legs = new Transform[4];
+            Vector3[] hips = { new(0.18f, -0.2f, -0.25f), new(-0.18f, -0.2f, -0.25f), new(0.18f, 0.12f, -0.3f), new(-0.18f, 0.12f, -0.3f) };
+            for (int i = 0; i < 4; i++)
+            {
+                var hip = new GameObject($"Leg {i + 1}");
+                hip.transform.SetParent(visual.transform, false);
+                hip.transform.localPosition = hips[i];
+                // capsule pointing along the hip's local +Z, so rotating the hip swings the leg
+                Primitive(PrimitiveType.Capsule, "Fiber", hip.transform, new Vector3(0f, 0f, 0.32f), new Vector3(0.09f, 0.32f, 0.09f), pal.Dark)
+                    .transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+                legs[i] = hip.transform;
+            }
+            visual.AddComponent<PlayerVisual>().Configure(rig.Swim, rig.Crawl, legs);
+            // The spike's shape sits flat on its tip, facing the camera behind you.
+            var tip = new GameObject("Spike Tip");
+            tip.transform.SetParent(visual.transform, false);
+            tip.transform.SetLocalPositionAndRotation(new Vector3(0f, 0.78f, 0f), Quaternion.Euler(0f, 180f, 0f));
+            tip.transform.localScale = Vector3.one * 0.13f;
+            var tipFilter = tip.AddComponent<MeshFilter>();
+            tip.AddComponent<MeshRenderer>().sharedMaterial = pal.MarkerOn;
+            visual.AddComponent<SpikeLook>().Configure(rig.Docker, tipFilter, GetPolygonMesh(3), GetPolygonMesh(4), GetPolygonMesh(5));
+
+            var follow = camGo.AddComponent<ThirdPersonCamera>();
+            follow.Configure(player.transform, body);
+            rig.Docker.Configure(follow);
+            camGo.transform.SetPositionAndRotation(spawn.position - spawn.forward * 4.5f + Vector3.up, spawn.rotation);
+            return rig;
+        }
+
+        /// <summary>The prototype HUDs and dev keys. Teleport targets can be null (the game has no dev teleports).</summary>
+        private static GameObject BuildDevUi(PlayerRig rig, Transform vessel, Transform course, Transform breathing, Transform infection)
+        {
             var dev = new GameObject("Dev Overlay");
-            dev.AddComponent<DevOverlay>().Configure(controller, crawler, vesselSpawn, courseSpawn, breathingSpawn, infectionSpawn, docker);
+            dev.AddComponent<DevOverlay>().Configure(rig.Swim, rig.Crawl, vessel, course, breathing, infection, rig.Docker);
             dev.AddComponent<RhythmPanel>();
-            dev.AddComponent<InfectionHud>().Configure(scanner, docker, swarm);
-            dev.AddComponent<ImmuneHud>().Configure(cam, target);
+            dev.AddComponent<InfectionHud>().Configure(rig.Scanner, rig.Docker, rig.Swarm);
+            dev.AddComponent<ImmuneHud>().Configure(rig.Camera, rig.Target);
             dev.AddComponent<BodyHud>();
-
-            EditorSceneManager.SaveScene(scene, ScenePath);
-            Debug.Log($"[Lysogenic] Sandbox rebuilt: vessel {tube.Path.Length:0} m long.");
+            return dev;
         }
 
         /// <summary>

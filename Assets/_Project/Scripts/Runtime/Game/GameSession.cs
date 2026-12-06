@@ -1,0 +1,324 @@
+using System;
+using System.Collections;
+using Lysogenic.Core;
+using Lysogenic.Immune;
+using Lysogenic.Infection;
+using Lysogenic.Movement;
+using Lysogenic.World;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace Lysogenic.Game
+{
+    /// <summary>
+    /// Holds the game together between zones. Lives in the persistent Game scene with the player, camera and HUD;
+    /// zones are separate scenes loaded on top, one at a time. Starts a new game or continues the save, takes you
+    /// through gates (fade out, swap zones, fade in), autosaves on leaving a zone and on slipping into a cell,
+    /// and restarts an organ with the body clock rolled back to when you entered it.
+    /// </summary>
+    public sealed class GameSession : MonoBehaviour
+    {
+        public enum Mode { Title, Loading, Playing }
+
+        public static GameSession Current { get; private set; }
+
+        [SerializeField] private string firstZone = "Zone_Bloodstream";
+        [SerializeField] private string firstEntrance = "start";
+        [SerializeField] private float fadeTime = 0.35f;
+        [Header("Player")]
+        [SerializeField] private GameObject player;
+        [SerializeField] private SwimController swimmer;
+        [SerializeField] private DockingController docker;
+        [SerializeField] private SwarmController swarm;
+        [SerializeField] private ImmuneTarget target;
+        [SerializeField] private BodyClock clock;
+
+        private GameState state;
+        private string loadedZone;
+
+        public Mode State { get; private set; } = Mode.Title;
+        /// <summary>0 clear, 1 black.</summary>
+        public float Fade { get; private set; } = 1f;
+        public bool HasSave => SaveStore.Exists;
+        public string ZoneName => loadedZone;
+        /// <summary>The zone you're in is an organ you can restart.</summary>
+        public bool CanRestartOrgan => State == Mode.Playing && state != null && !string.IsNullOrEmpty(state.organEntry);
+        public float LastSavedAt { get; private set; } = -100f;
+        /// <summary>The save couldn't be read and a new game was started instead.</summary>
+        public bool SaveWasUnreadable { get; private set; }
+
+        public event Action<string> ZoneLoaded;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() => Current = null;
+
+        public void Configure(GameObject playerObject, SwimController swim, DockingController dock, SwarmController copies,
+            ImmuneTarget immuneTarget, BodyClock bodyClock, string zone, string entrance)
+        {
+            player = playerObject;
+            swimmer = swim;
+            docker = dock;
+            swarm = copies;
+            target = immuneTarget;
+            clock = bodyClock;
+            firstZone = zone;
+            firstEntrance = entrance;
+        }
+
+        private void Awake()
+        {
+            Current = this;
+            if (player != null) player.SetActive(false);
+            if (clock != null) clock.enabled = false;
+        }
+
+        private void OnEnable()
+        {
+            ZoneGate.Entered += OnGate;
+            if (docker != null) docker.EnteredCell += OnEnteredCell;
+        }
+
+        private void OnDisable()
+        {
+            ZoneGate.Entered -= OnGate;
+            if (docker != null) docker.EnteredCell -= OnEnteredCell;
+            if (Current == this) Current = null;
+        }
+
+        // ---- Starting ----
+
+        public void NewGame() => Begin(GameState.NewGame(firstZone, firstEntrance));
+
+        public void Continue()
+        {
+            GameState saved = GameState.FromJson(SaveStore.Read());
+            SaveWasUnreadable = saved == null;
+            Begin(saved ?? GameState.NewGame(firstZone, firstEntrance));
+        }
+
+        private void Begin(GameState s)
+        {
+            if (State == Mode.Loading) return;
+            state = s;
+            StartCoroutine(EnterZone(state.zone, state.entrance, state.hasPosition, applyGlobal: true));
+        }
+
+        // ---- Moving between zones ----
+
+        private void OnGate(ZoneGate gate)
+        {
+            if (State != Mode.Playing || string.IsNullOrEmpty(gate.TargetZone)) return;
+            Travel(gate.TargetZone, gate.TargetEntrance);
+        }
+
+        public void Travel(string zone, string entrance)
+        {
+            if (State != Mode.Playing) return;
+            Capture();
+            state.zone = zone;
+            state.entrance = entrance;
+            state.hasPosition = false;
+            // Leaving an organ forgets its restart point; entering one sets a new one (in EnterZone).
+            state.organEntry = null;
+            StartCoroutine(EnterZone(zone, entrance, false, applyGlobal: false));
+        }
+
+        /// <summary>Back to how things were as you entered this organ: the clock, the cells, your spike, all of it.</summary>
+        public void RestartOrgan()
+        {
+            if (!CanRestartOrgan) return;
+            string entry = state.organEntry;
+            GameState back = GameState.FromJson(entry);
+            if (back == null) return;
+            state = back;
+            state.organEntry = entry;
+            StartCoroutine(EnterZone(state.zone, state.entrance, false, applyGlobal: true, reload: true));
+        }
+
+        public void QuitToTitle()
+        {
+            if (State != Mode.Playing) return;
+            SaveNow();
+            StartCoroutine(LeaveToTitle());
+        }
+
+        private IEnumerator LeaveToTitle()
+        {
+            State = Mode.Loading;
+            yield return FadeTo(1f);
+            player.SetActive(false);
+            if (swarm != null) swarm.Clear();
+            yield return UnloadZone();
+            if (clock != null) clock.enabled = false;
+            State = Mode.Title;
+        }
+
+        private IEnumerator EnterZone(string zone, string entrance, bool usePosition, bool applyGlobal, bool reload = false)
+        {
+            State = Mode.Loading;
+            yield return FadeTo(1f);
+            if (swarm != null) swarm.Clear();
+            if (target != null) target.Shed();
+
+            if (reload || loadedZone != zone)
+            {
+                yield return UnloadZone();
+                AsyncOperation load = SceneManager.LoadSceneAsync(zone, LoadSceneMode.Additive);
+                if (load == null)
+                {
+                    Debug.LogError($"[Lysogenic] Zone scene '{zone}' isn't in the build.");
+                    zone = firstZone;
+                    entrance = firstEntrance;
+                    usePosition = false;
+                    load = SceneManager.LoadSceneAsync(zone, LoadSceneMode.Additive);
+                }
+                yield return load;
+                loadedZone = zone;
+                state.zone = zone;
+            }
+            // Wait a frame so the zone's cells and entrances have registered themselves.
+            yield return null;
+
+            if (applyGlobal) ApplyGlobal();
+            ApplyZone();
+
+            player.SetActive(true);
+            Vector3 at = usePosition ? state.position : ArrivalPoint(entrance);
+            swimmer.Teleport(at);
+
+            Zone z = Zone.At(at);
+            if (z != null && z.IsOrgan && string.IsNullOrEmpty(state.organEntry))
+            {
+                Capture();
+                state.hasPosition = false;
+                state.entrance = entrance;
+                state.organEntry = null;
+                state.organEntry = state.ToJson();
+            }
+            if (clock != null) clock.enabled = true;
+            State = Mode.Playing;
+            SaveNow();
+            ZoneLoaded?.Invoke(zone);
+            yield return FadeTo(0f);
+        }
+
+        private IEnumerator UnloadZone()
+        {
+            if (string.IsNullOrEmpty(loadedZone)) yield break;
+            Scene s = SceneManager.GetSceneByName(loadedZone);
+            if (s.isLoaded) yield return SceneManager.UnloadSceneAsync(s);
+            loadedZone = null;
+        }
+
+        private Vector3 ArrivalPoint(string entrance)
+        {
+            ZoneEntrance e = ZoneEntrance.Find(entrance) ?? ZoneEntrance.Find(firstEntrance);
+            if (e != null) return e.transform.position;
+            foreach (Zone z in FindObjectsByType<Zone>(FindObjectsSortMode.None))
+                if (z.SpawnPoint != null) return z.SpawnPoint.position;
+            return Vector3.zero;
+        }
+
+        private IEnumerator FadeTo(float to)
+        {
+            float from = Fade;
+            for (float t = 0f; t < fadeTime; t += Time.unscaledDeltaTime)
+            {
+                Fade = Mathf.Lerp(from, to, t / fadeTime);
+                yield return null;
+            }
+            Fade = to;
+        }
+
+        // ---- Saving ----
+
+        private void OnEnteredCell(HostCell cell)
+        {
+            if (State == Mode.Playing) SaveNow();
+        }
+
+        public void SaveNow()
+        {
+            if (state == null || State != Mode.Playing) return;
+            Capture();
+            try
+            {
+                SaveStore.Write(state.ToJson());
+                LastSavedAt = Time.unscaledTime;
+            }
+            catch (Exception e)
+            {
+                Debug.LogError($"[Lysogenic] Couldn't save: {e.Message}");
+            }
+        }
+
+        /// <summary>Copy the live game into the state.</summary>
+        private void Capture()
+        {
+            if (state == null) return;
+            if (player != null && player.activeSelf)
+            {
+                HostCell back = docker != null ? docker.RespawnCell : null;
+                // Saved inside or beside a cell: come back at its door.
+                state.position = docker != null && docker.Cell != null ? docker.Cell.ExitPoint : player.transform.position;
+                state.hasPosition = true;
+                state.respawnCell = back != null ? GameState.CellKey(back.gameObject.scene.name, back.name) : state.respawnCell;
+            }
+            if (docker != null) state.spike = (int)docker.Spike;
+            if (clock != null)
+            {
+                state.day = clock.Day;
+                state.spikeMemory.Clear();
+                foreach (ReceptorShape s in (ReceptorShape[])Enum.GetValues(typeof(ReceptorShape)))
+                    state.spikeMemory.Add(new SpikeLevel { shape = (int)s, level = clock.Memory[s] });
+            }
+            state.notebook.Clear();
+            state.notebook.AddRange(Encyclopedia.KnownIdList);
+            foreach (HostCell c in HostCell.Cells)
+            {
+                string zone = c.gameObject.scene.name;
+                if (zone != loadedZone) continue;
+                if (c.State == HostCell.CellState.Healthy || c.State == HostCell.CellState.Shielded)
+                {
+                    // Untouched cells aren't stored (a shield wears off anyway), but one that was stored stays healthy.
+                    CellRecord r = state.FindCell(GameState.CellKey(zone, c.name));
+                    if (r != null) r.state = (int)HostCell.CellState.Healthy;
+                    continue;
+                }
+                state.SetCell(GameState.CellKey(zone, c.name), (int)c.State, (int)c.InfectedWith);
+            }
+        }
+
+        /// <summary>The body clock, its memory, your spike and the notebook.</summary>
+        private void ApplyGlobal()
+        {
+            if (clock != null)
+            {
+                clock.RestoreDay(state.day);
+                clock.Memory.Clear();
+                foreach (SpikeLevel l in state.spikeMemory) clock.Memory.Set((ReceptorShape)l.shape, l.level);
+            }
+            if (docker != null)
+            {
+                docker.ForceEnd();
+                docker.SetSpike(Enum.IsDefined(typeof(ReceptorShape), state.spike) ? (ReceptorShape)state.spike : ReceptorShape.Wedge);
+                docker.SetRespawn(null);
+            }
+            Encyclopedia.Restore(state.notebook);
+        }
+
+        /// <summary>The cells of the zone just loaded, and your respawn cell if it's here.</summary>
+        private void ApplyZone()
+        {
+            foreach (HostCell c in HostCell.Cells)
+            {
+                if (c.gameObject.scene.name != loadedZone) continue;
+                string key = GameState.CellKey(loadedZone, c.name);
+                CellRecord r = state.FindCell(key);
+                if (r != null && r.state != (int)HostCell.CellState.Healthy)
+                    c.Restore((HostCell.CellState)r.state, (ReceptorShape)r.infectedWith);
+                if (docker != null && key == state.respawnCell && !c.IsGone) docker.SetRespawn(c);
+            }
+        }
+    }
+}

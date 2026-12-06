@@ -86,6 +86,13 @@ namespace Lysogenic.Immune
             UpdateStage();
         }
 
+        /// <summary>Load a day without announcing the stage it lands on (saves, restarting an organ).</summary>
+        public void RestoreDay(float day)
+        {
+            Day = Mathf.Max(1f, day);
+            Stage = BodyCalendar.StageOn(Day, feverDay, antibodyDay, tCellDay);
+        }
+
         private void Update()
         {
             float dt = Time.deltaTime;

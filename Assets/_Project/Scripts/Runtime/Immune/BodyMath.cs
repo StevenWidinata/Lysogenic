@@ -43,6 +43,10 @@ namespace Lysogenic.Immune
 
         public bool IsLearned(ReceptorShape shape) => this[shape] >= LearnedAt;
 
+        public void Set(ReceptorShape shape, float value) => known[shape] = Mathf.Clamp01(value);
+
+        public void Clear() => known.Clear();
+
         /// <summary>A sudden lesson: an infection, a sighting.</summary>
         public void Expose(ReceptorShape shape, float amount) => known[shape] = Mathf.Clamp01(this[shape] + amount);
 

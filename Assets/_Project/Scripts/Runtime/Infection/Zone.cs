@@ -18,12 +18,17 @@ namespace Lysogenic.Infection
         [SerializeField] private Vector3 size = new(40f, 20f, 40f);
         [Tooltip("Where you come back if you're caught before infecting any cell here.")]
         [SerializeField] private Transform spawnPoint;
+        [Tooltip("An organ (not the bloodstream): entering it marks the point an organ restart goes back to.")]
+        [SerializeField] private bool isOrgan;
 
         private readonly AlertMeter alert = new();
         private bool seenThisFrame;
 
         public string DisplayName => displayName;
         public Transform SpawnPoint => spawnPoint;
+        public bool IsOrgan => isOrgan;
+
+        public void SetOrgan(bool organ) => isOrgan = organ;
         public float Alert => alert.Value;
         public AlertLevel AlertLevel => alert.Level;
 

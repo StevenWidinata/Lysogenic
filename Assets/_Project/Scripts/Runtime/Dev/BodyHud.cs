@@ -68,7 +68,8 @@ namespace Lysogenic.Dev
         private void Panel(BodyClock clock, DockingController docker)
         {
             int rows = docker.Spikes.Count;
-            var r = new Rect(Screen.width - 236f, Screen.height - 74f - (34f + rows * 18f), 220f, 28f + rows * 18f);
+            const float width = 300f; // wide enough that "Day 12: antibodies, next on day 14" fits on one line
+            var r = new Rect(Screen.width - width - 16f, Screen.height - 74f - (34f + rows * 18f), width, 28f + rows * 18f);
             Fill(r, new Color(0f, 0f, 0f, 0.55f));
             string next = clock.NextStageDay > 0f ? $", next on day {clock.NextStageDay:0}" : "";
             GUI.Label(new Rect(r.x, r.y + 4f, r.width, 20f), $"Day <b>{Mathf.FloorToInt(clock.Day)}</b>: {StageName(clock.Stage)}{next}", small);

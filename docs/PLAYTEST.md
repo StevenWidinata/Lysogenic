@@ -4,7 +4,8 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 
 ## Run it
 
-- **In Unity:** open `Assets/_Project/Scenes/Boot.unity` and press Play. (Opening `Sandbox` and pressing Play works too.)
+- **In Unity:** open `Assets/_Project/Scenes/Boot.unity` and press Play. It starts on the title screen and plays the two Phase 10 zones. Open `Sandbox` and press Play for the old test rooms (F2 to F6 work there).
+- **Save files:** in the browser the save lives in browser storage; in the editor and on desktop it's `save.json` in Unity's persistent data folder. Delete it to see the title screen with no save.
 - **In the browser:** Lysogenic → Build WebGL, then `python -m http.server 8000 --directory Builds/WebGL` and open http://localhost:8000.
 
 ## Controls
@@ -17,7 +18,7 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 | Spring off / let go (crawling) | Space / Left Ctrl | A / B |
 | Look | Mouse (click the game first) | Right stick |
 | Grab or let go of a red blood cell | E or left click | Right trigger |
-| Free the mouse | Esc | Start |
+| Pause menu (frees the mouse) | Esc | Start |
 | Hide the readout | F1 | |
 | Scan (hold, with the cell in the middle of the screen) | Right mouse | Left trigger |
 | Dock with a cell / hide (leave quietly) | E or left click | Right trigger |
@@ -35,6 +36,18 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 | Body rhythm panel (frees the mouse) | F5 | |
 
 You start in the infection room. **F2** is the Phase 3 vessel, **F3** the Phase 4 crawl course, **F4** the Phase 5 breathing room, **F6** brings you back.
+
+## Phase 10: what to try (about ten minutes)
+
+Boot now opens a **title screen** (Continue / New game). The game is split into two zones for now: a stretch of **bloodstream** and the **lungs** (the infection room, for now). See-through mint discs are **gates**: swim through one to fade into the other zone. Everything is grey-box; the real layouts come in Phases 11 and 12.
+
+1. Start a new game, infect a couple of cells, then swim through the gate into the other zone and back. The cells you took should still be yours.
+2. **Esc** opens the pause menu: Resume, Save, Restart this organ (only in the lungs) and Save and quit to title.
+3. Quit to the title (or close the tab), come back and press **Continue**. You should be where you were, on the same day, with the same spike and the same infected cells.
+4. In the lungs, infect a few cells, wait a day or two, then **Restart this organ**. The clock goes back to the day you came in and the cells go back to how they were.
+5. It also saves by itself as you go through a gate and when you slip into a cell ("Saved" flashes at the top right).
+
+The question: **did anything not come back the way you left it?**
 
 ## Phase 9: what to try (about fifteen minutes)
 

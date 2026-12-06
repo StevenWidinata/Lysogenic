@@ -19,6 +19,9 @@ namespace Lysogenic.EditorTools
         private const string ScenesDir = Root + "/Scenes";
         private const string BootScene = ScenesDir + "/Boot.unity";
         private const string SandboxScene = ScenesDir + "/Sandbox.unity";
+        public const string GameScene = ScenesDir + "/Game.unity";
+        public const string BloodstreamScene = ScenesDir + "/Zone_Bloodstream.unity";
+        public const string LungsScene = ScenesDir + "/Zone_Lungs.unity";
         private const string InputAsset = Root + "/Settings/Input/LysogenicInput.inputactions";
         private const string WebGLBuildDir = "Builds/WebGL";
 
@@ -45,7 +48,8 @@ namespace Lysogenic.EditorTools
         {
             var options = new BuildPlayerOptions
             {
-                scenes = new[] { BootScene, SandboxScene },
+                // The game: boot, the persistent Game scene and its zones. The Sandbox stays editor-only.
+                scenes = new[] { BootScene, GameScene, BloodstreamScene, LungsScene },
                 locationPathName = WebGLBuildDir,
                 target = BuildTarget.WebGL,
                 options = BuildOptions.None
@@ -55,6 +59,22 @@ namespace Lysogenic.EditorTools
             Debug.Log($"[Lysogenic] WebGL build {s.result}: {s.totalSize / (1024f * 1024f):0.0} MB, {s.totalErrors} errors, {s.totalTime.TotalSeconds:0}s");
             if (Application.isBatchMode && s.result != BuildResult.Succeeded)
                 EditorApplication.Exit(1);
+        }
+
+        /// <summary>A development build with stack traces, for chasing browser-only errors.</summary>
+        public static void BuildWebGLDev()
+        {
+            WebGLExceptionSupport was = PlayerSettings.WebGL.exceptionSupport;
+            PlayerSettings.WebGL.exceptionSupport = WebGLExceptionSupport.FullWithStacktrace;
+            BuildReport report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+            {
+                scenes = new[] { BootScene, GameScene, BloodstreamScene, LungsScene },
+                locationPathName = "Builds/WebGLDev",
+                target = BuildTarget.WebGL,
+                options = BuildOptions.Development
+            });
+            PlayerSettings.WebGL.exceptionSupport = was;
+            Debug.Log($"[Lysogenic] WebGL dev build {report.summary.result}");
         }
 
         public static void RunFromCommandLine()

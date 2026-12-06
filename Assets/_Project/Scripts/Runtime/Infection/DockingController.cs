@@ -54,6 +54,8 @@ namespace Lysogenic.Infection
         public IReadOnlyList<ReceptorShape> Spikes => spikes;
         /// <summary>You grew a different spike (inside an infected cell).</summary>
         public event System.Action<ReceptorShape> SpikeChanged;
+        /// <summary>You slipped inside a cell (a safe moment: the game autosaves).</summary>
+        public event System.Action<HostCell> EnteredCell;
         /// <summary>The cell you're docking with or inside.</summary>
         public HostCell Cell => cell;
         /// <summary>The nearest cell in reach while you're free, for prompts.</summary>
@@ -136,6 +138,21 @@ namespace Lysogenic.Infection
             return true;
         }
 
+        /// <summary>Wear a spike straight away (loading a save, a new game).</summary>
+        public void SetSpike(ReceptorShape shape)
+        {
+            if (shape == spike) return;
+            spike = shape;
+            SpikeChanged?.Invoke(spike);
+        }
+
+        /// <summary>Forget where you can respawn (new game), or make a loaded cell the place you come back to.</summary>
+        public void SetRespawn(HostCell c)
+        {
+            history.Clear();
+            if (c != null) history.Add(c);
+        }
+
         /// <summary>Wake every sleeping cell in your zone at once. Returns how many burst.</summary>
         public int WakeAll()
         {
@@ -185,7 +202,11 @@ namespace Lysogenic.Infection
                 case Phase.Entering:
                     entryT = Mathf.Min(1f, entryT + dt / entryTime);
                     carrier.position = Vector3.Lerp(cell.DockPoint.position, cell.transform.position, Mathf.SmoothStep(0f, 1f, entryT));
-                    if (entryT >= 1f) State = Phase.Inside;
+                    if (entryT >= 1f)
+                    {
+                        State = Phase.Inside;
+                        EnteredCell?.Invoke(cell);
+                    }
                     break;
                 case Phase.Inside:
                     carrier.position = cell.transform.position;

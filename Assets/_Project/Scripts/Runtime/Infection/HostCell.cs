@@ -179,6 +179,7 @@ namespace Lysogenic.Infection
             seed = UnityEngine.Random.value * 100f;
             idleAngle = UnityEngine.Random.Range(0f, 360f);
             Zone = GetComponentInParent<Zone>();
+            if (type != null) Encyclopedia.Register(type.entry);
             if (key != null) key.gameObject.SetActive(false);
             if (shield != null) shield.SetActive(false);
         }
@@ -342,6 +343,32 @@ namespace Lysogenic.Infection
             RaiseShield();
             NoiseEvents.Emit(transform.position, NoiseEvents.Rejected);
             StartCoroutine(Alarm(0.2f, 0, warnRadius, maxHops, false));
+        }
+
+        /// <summary>
+        /// Put a loaded cell back the way the save had it, with no sounds, alarms or events. A cell you were inside
+        /// comes back sleeping; a shield has worn off.
+        /// </summary>
+        public void Restore(CellState saved, ReceptorShape spike)
+        {
+            CancelWarning();
+            InfectedWith = spike;
+            switch (saved)
+            {
+                case CellState.Occupied:
+                case CellState.Sleeping:
+                    TakeOver(CellState.Sleeping);
+                    break;
+                case CellState.Burst:
+                case CellState.Cleared:
+                    State = saved;
+                    if (shield != null) shield.SetActive(false);
+                    if (body != null && burstBody != null) body.sharedMaterial = burstBody;
+                    if (socketRenderer != null) socketRenderer.enabled = false;
+                    break;
+            }
+            punch = 0f;
+            shock = 0f;
         }
 
         private void TakeOver(CellState newState)

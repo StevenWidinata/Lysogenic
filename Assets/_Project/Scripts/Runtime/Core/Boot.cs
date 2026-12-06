@@ -9,7 +9,7 @@ namespace Lysogenic.Core
     /// </summary>
     public sealed class Boot : MonoBehaviour
     {
-        [SerializeField] private string firstScene = "Sandbox";
+        [SerializeField] private string firstScene = "Game";
 
         private void Start()
         {

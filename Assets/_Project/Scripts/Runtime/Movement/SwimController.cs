@@ -25,7 +25,8 @@ namespace Lysogenic.Movement
         private float strokeTime;
 
         public SwimSettings Settings => settings;
-        public Vector3 Velocity => Riding != null ? Riding.Velocity : rb.linearVelocity;
+        /// <summary>Zero until Awake has run (the player starts switched off on the title screen).</summary>
+        public Vector3 Velocity => Riding != null ? Riding.Velocity : rb != null ? rb.linearVelocity : Vector3.zero;
         public Vector3 Flow { get; private set; }
         /// <summary>Steering direction in world space, length 0 to 1.</summary>
         public Vector3 Intent { get; private set; }

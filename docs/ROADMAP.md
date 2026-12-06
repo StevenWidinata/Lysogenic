@@ -80,7 +80,7 @@ Two or three people play the sandbox without guidance. Anything that isn't fun g
 
 Built to final quality. This is the part shown to the world.
 
-### Phase 10: Game framework
+### Phase 10: Game framework (built, waiting on a playtest)
 - **Goal:** the game holds together between scenes.
 - **Delivers:** zone loading with transitions, the game state (body clock, infection data, mutations, encyclopedia), save/load (browser storage and local files), the pause menu, and organ restart with the clock rolled back.
 - **Done when:** you can leave a zone, quit, reload and continue exactly where you were.

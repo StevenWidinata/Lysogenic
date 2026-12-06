@@ -65,6 +65,7 @@ namespace Lysogenic.Immune
 
         protected virtual void Awake()
         {
+            Encyclopedia.Register(entry);
             body = GetComponent<Rigidbody>();
             body.isKinematic = true;
             ownColliders = GetComponentsInChildren<Collider>();

@@ -1,0 +1,93 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Lysogenic.Game
+{
+    /// <summary>
+    /// Everything that's saved: where you are, the body's clock and memory, your spike, the notebook, and every
+    /// cell you've changed in every zone. Plain data, written as JSON.
+    /// </summary>
+    [Serializable]
+    public sealed class GameState
+    {
+        public const int CurrentVersion = 1;
+
+        public int version = CurrentVersion;
+        [Tooltip("Scene name of the zone you're in.")]
+        public string zone;
+        [Tooltip("Arrive at this entrance, unless a position is saved.")]
+        public string entrance;
+        public bool hasPosition;
+        public Vector3 position;
+        public float day = 1f;
+        public int spike = 3;
+        public List<SpikeLevel> spikeMemory = new();
+        public List<string> notebook = new();
+        public List<CellRecord> cells = new();
+        [Tooltip("The cell you respawn at: zone/name.")]
+        public string respawnCell;
+        [Tooltip("The whole state as you entered the current organ, for restarting it.")]
+        public string organEntry;
+
+        public static GameState NewGame(string zone, string entrance) => new() { zone = zone, entrance = entrance };
+
+        public string ToJson() => JsonUtility.ToJson(this);
+
+        /// <summary>Null if the text isn't a save this version can read.</summary>
+        public static GameState FromJson(string json)
+        {
+            if (string.IsNullOrEmpty(json)) return null;
+            try
+            {
+                var s = JsonUtility.FromJson<GameState>(json);
+                if (s == null || s.version < 1 || s.version > CurrentVersion || string.IsNullOrEmpty(s.zone)) return null;
+                s.spikeMemory ??= new List<SpikeLevel>();
+                s.notebook ??= new List<string>();
+                s.cells ??= new List<CellRecord>();
+                return s;
+            }
+            catch (ArgumentException)
+            {
+                return null;
+            }
+        }
+
+        public GameState Clone() => FromJson(ToJson());
+
+        public static string CellKey(string zone, string cellName) => zone + "/" + cellName;
+
+        public CellRecord FindCell(string key)
+        {
+            foreach (CellRecord c in cells) if (c.key == key) return c;
+            return null;
+        }
+
+        public void SetCell(string key, int state, int infectedWith)
+        {
+            CellRecord c = FindCell(key);
+            if (c == null)
+            {
+                c = new CellRecord { key = key };
+                cells.Add(c);
+            }
+            c.state = state;
+            c.infectedWith = infectedWith;
+        }
+    }
+
+    [Serializable]
+    public sealed class SpikeLevel
+    {
+        public int shape;
+        public float level;
+    }
+
+    [Serializable]
+    public sealed class CellRecord
+    {
+        public string key;
+        public int state;
+        public int infectedWith;
+    }
+}

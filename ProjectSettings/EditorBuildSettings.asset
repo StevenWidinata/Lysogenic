@@ -9,6 +9,15 @@ EditorBuildSettings:
     path: Assets/_Project/Scenes/Boot.unity
     guid: 9ce23e1678fb5ac4598df8ceae657aa3
   - enabled: 1
+    path: Assets/_Project/Scenes/Game.unity
+    guid: 21860327fba301f48bfe61b4bf3174fc
+  - enabled: 1
+    path: Assets/_Project/Scenes/Zone_Bloodstream.unity
+    guid: c018c207fab6fc54eaa3a7991a1a047d
+  - enabled: 1
+    path: Assets/_Project/Scenes/Zone_Lungs.unity
+    guid: 85fcb2c7bc774aa47ac0473ebc9c0d94
+  - enabled: 1
     path: Assets/_Project/Scenes/Sandbox.unity
     guid: 2bdac0b2ade83814c93acd6703ab6d6f
   m_configObjects:
