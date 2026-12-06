@@ -117,14 +117,12 @@ Built to final quality. This is the part shown to the world.
 - **Done when:** a fight with a neutrophil feels fair and readable, and a player can still finish the lungs without fighting.
 - **Design decided (2026-12-06, see GDD 6.10):** soft lock aiming; spike ram as the current virus's basic attack; 5 shell plates that regrow inside infected cells; a quick dash with a perfect dodge (slow motion); mash one key to break free (or hold, as an accessibility setting); the neutrophil lunges and stalls; checkpoints are resting cells you dock into once.
 - **Also decided:** each spike rams differently (Wedge pierces, Block shoves, Star spreads); popped immune cells come back after about a minute; dying calms the zone (alert drops, patrols resume); T cells get their own fight in this phase.
-- **Learning layer (decided 2026-12-06, GDD 6.13):** built in every phase from now on. Phase 14 builds the system first, then each fight part ships with its discovery cards, facts and tips.
-- **Built in seven parts:**
-  - 14.0 Learning cards: discovery cards (time pauses, one key closes), Real / Game twist tags, Go deeper, and bonus questions in the notebook. The 19 existing notebook pages get their tags, Go deeper text and questions, with every fact checked against trusted health sources.
-  - 14.1 Shell plates and resting cells: health, plates regrowing inside infected cells, dying (the zone calms down), resting-cell checkpoints placed in the lungs and the bloodstream, saving the last lit one, and the plates on the HUD. Ships with a card for the resting cell.
+- **Built in six parts:**
+  - 14.1 Shell plates and resting cells: health, plates regrowing inside infected cells, dying (the zone calms down), resting-cell checkpoints placed in the lungs and the bloodstream, saving the last lit one, and the plates on the HUD.
   - 14.2 Your moves: the soft lock (with target switching), the spike ram with its three spike variants, and the dash, plus the new input actions.
-  - 14.3 The neutrophil fight: the warning, the lunge, the stall with its nucleus exposed, the perfect dodge's slow motion, popping it, sending it off and its return after about a minute. Ships with the neutrophil's discovery card (sticky DNA nets as a Go deeper fact).
-  - 14.4 Swallowed: the macrophage swallow becomes the break-free struggle (mash or hold), with nearby copies helping, and heavy damage if you fail. Ships with the macrophage's discovery card ("big eater").
-  - 14.5 The T cell fight (design to be chosen first). Ships with the T cell's discovery card ("T is for thymus").
+  - 14.3 The neutrophil fight: the warning, the lunge, the stall with its nucleus exposed, the perfect dodge's slow motion, popping it, sending it off and its return after about a minute.
+  - 14.4 Swallowed: the macrophage swallow becomes the break-free struggle (mash or hold), with nearby copies helping, and heavy damage if you fail.
+  - 14.5 The T cell fight (design to be chosen first).
   - 14.6 Check: tests, the playtest notes, the browser build, and the "done when" test in the lungs.
 
 ### Phase 15: Exp, levels and food chests
@@ -146,12 +144,6 @@ Built to final quality. This is the part shown to the world.
 - **Goal:** infecting each organ has its own twist.
 - **Delivers:** the lungs minigame on top of normal docking (for example, docking timed to the breath), and rare "jackpot" cells that need it and pay a bonus. Normal docking and the flow stay as they are.
 - **Done when:** players try the jackpot cells on purpose.
-
-### Phase 18b: The host's habits
-Numbered 18b so the phases after it keep their numbers. Decided 2026-12-07 (GDD 6.13).
-- **Goal:** players feel why healthy habits work, because each one makes life harder for their germ.
-- **Delivers:** host-habit events on the host's daily schedule, the first ones fitting the slice (bloodstream and lungs): sleeping (immune cells get stronger at night), a vaccine (antibodies already know a spike when it arrives), eating well and drinking water, and being active. Each event ends with a tip card in the germ's grumpy voice, checked against trusted health sources. Hand-washing comes with the skin and hands zones later. The exact effects are designed (as a design page to choose from) at the start of this phase.
-- **Done when:** after playing, a player can name a real healthy habit and explain why it made the game harder for their germ.
 
 ### Phase 19: Art direction lock
 - **Goal:** prove the look before making everything.
@@ -241,3 +233,13 @@ Each organ is its own phase, built the same way: **layout and signature mechanic
 
 ### Phase 38: Launch
 - **Delivers:** the trailer, store pages, the press kit, release builds on every platform, and a plan for the first patch.
+
+## Milestone 7: Learning layer
+
+Decided 2026-12-06 and moved to the end on 2026-12-07: the game's flow and design come first, and the learning content is added after every other phase is done. The design is in GDD section 6.13.
+
+### Phase 39: Learn the immune system by playing it
+- **Goal:** players learn how the immune system really works, without the game turning into homework.
+- **Delivers:** discovery cards the first time you meet something (time pauses, one key closes), Real / Game twist tags, simple text with a Go deeper button, an optional bonus question on every notebook page, and cards for every cell, immune cell, structure and event in the game. Every fact is checked against trusted health sources (WHO, CDC, NHS).
+- **Also delivers:** the host's habits as game events (sleeping, a vaccine, eating well and drinking water, being active, and hand-washing in the skin zones), each followed by a tip card in the germ's grumpy voice. Tips stay general healthy habits, never medical advice. The exact effects are chosen on a design page at the start of this phase.
+- **Done when:** after playing, a player can explain a real fact about an immune cell they met, and name a healthy habit and why it made the game harder for their germ.

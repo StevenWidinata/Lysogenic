@@ -39,9 +39,10 @@ The bloodstream and the lungs are playable in grey box (plain shapes, no final a
 | 12 | The lungs: airway tutorial, bronchi with mucus and cilia, breathing air sacs, the cough finale | Built |
 | 13 | Progression: genetic material and a 12-mutation tree, mutations shown on the virus and its copies, the notebook (19 pages), the whole-body map | Built |
 | **14** | **Fighting, health and checkpoints** | **Next** |
-| 15–18b | Exp, levels and food chests; three playable species; the lungs boss; the lungs infection minigame; the host's healthy habits as game events | Planned |
+| 15–18 | Exp, levels and food chests; three playable species; the lungs boss; the lungs infection minigame | Planned |
 | 19–24 | Art, sound, final UI, performance, slice release | Planned |
 | 25–38 | The other six organs, story and endings, the whole human, more modes, desktop and mobile | Planned |
+| 39 | The learning layer: discovery cards, real-or-game tags, bonus questions and the host's healthy habits ([GDD 6.13](docs/GDD.md)) | Planned, last |
 
 **Nothing from Phase 3 on has been properly playtested yet.** Before building much more, play it ([docs/PLAYTEST.md](docs/PLAYTEST.md) has what to try for each phase) and fix what isn't fun.
 
@@ -104,7 +105,6 @@ To push changes you need write access to the GitHub repo: ask the owner to add y
 - **Ask before deciding design.** If the roadmap or design doc doesn't say how something should work, agree on it first, then write the answer into the docs.
 - **Keep the browser build working.** Build WebGL at the end of each phase and check it loads with no console errors.
 - **Add tests** for each new system (pure maths as edit-mode tests, flows in the real lungs as play-mode tests), and keep all of them passing.
-- **Teach as you build.** Every new enemy, mechanic or zone ships with its discovery card, Real / Game twist tags, Go deeper text and a bonus question ([docs/GDD.md](docs/GDD.md) section 6.13). Check every fact against trusted health sources (WHO, CDC, NHS) before it goes in, and keep health tips general, never medical advice.
 - **Update the docs with the code:** the phase's state in [docs/ROADMAP.md](docs/ROADMAP.md), a "what to try" section in [docs/PLAYTEST.md](docs/PLAYTEST.md), and [docs/GDD.md](docs/GDD.md) when the design changes.
 - **Commits** use only three prefixes, with a short lowercase summary: `feat: add ...` (new things, including design and docs), `fix: ...` and `refactor: ...`. Commit and push at the end of each phase. Never commit secrets.
 

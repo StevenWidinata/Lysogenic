@@ -159,7 +159,7 @@ You collect **genetic material** and spend it on mutations: new abilities, not r
 You start with the Wedge spike only. Block and Star spikes are bought. Spikes are swapped inside infected cells (they work as safe rooms), and a swap is your answer to antibodies that have learned your shape. Fighting mutations come with the species kits (Phase 16).
 
 ### 6.8 The notebook
-Styled as a notebook (the exact look is set in the art phase). Every entry has three short parts: *what it is*, *what it does in the body*, and *what it means for you*. Reading it is optional, but every entry gives one gameplay hint. It also holds a **catalogue page** for each species. Every page also carries **Real / Game twist tags**, a **Go deeper** part and a **bonus question** (section 6.13).
+Styled as a notebook (the exact look is set in the art phase). Every entry has three short parts: *what it is*, *what it does in the body*, and *what it means for you*. Reading it is optional, but every entry gives one gameplay hint. It also holds a **catalogue page** for each species. Later (Phase 39), every page also gets **Real / Game twist tags**, a **Go deeper** part and a **bonus question** (section 6.13).
 - **Pages are found three ways:** scanning (cells, immune cells and structures such as the airway walls, mucus and cilia), having something happen to you (antibodies, the interferon alarm, fever, the cough), or starting with it (your own page).
 - **Unfound pages show as blank slots** with a hint on how to find them, and a count of pages found. The slice has 19.
 - **Only cells and immune cells pay genetic material** when scanned, so a bigger notebook doesn't change the mutation budget.
@@ -200,15 +200,15 @@ Styled as a notebook (the exact look is set in the art phase). Every entry has t
 - **Jackpot cells:** rare cells in each organ that need the minigame to open, and pay a bonus (extra material, exp, later a cosmetic).
 
 ### 6.13 Learning layer: learn the immune system by playing it
-Decided 2026-12-06. Every enemy is a real part of the immune system, so the game teaches as you play, without turning into homework.
+Decided 2026-12-06; built last (Phase 39). Every enemy is a real part of the immune system, so the game teaches as you play, without turning into homework.
 - **Learn by playing.** Every mechanic is a real biology idea, and the game names it as it happens ("You just did the lytic cycle!"): a short card, then straight back to playing.
 - **Discovery cards.** The first time you meet something (a cell, an immune cell, a structure, an event), a card slides in with one real fact. Time pauses, one key closes it, and it's saved to its notebook page. Cards stay very short.
 - **Real / Game twist tags.** Every card and notebook page tags what's **Real** and what's a **Game twist** (for example: neutrophils are real first responders; lunging at you is a game twist). Science and fiction never blur.
 - **Simple, with "Go deeper".** Each card opens in simple words for ages 8 and up. A **Go deeper** button adds the real science terms (for example *phagocytosis*) for teens and curious adults.
 - **Bonus questions.** Each notebook page has one optional question. A right answer pays a little genetic material; a wrong one shows the answer, with no penalty. The amounts are balanced against the mutation budget (section 6.7).
-- **The host's habits are events.** You're the germ, so healthy habits are your enemies. The host's real life changes the game: they sleep (immune cells get stronger), wash their hands (a flood in the skin zones, later), get a vaccine (antibodies already know a spike), eat well, move, or stay away from smoke. After each event a **tip card** explains the real habit in the germ's grumpy voice ("Soap is my nightmare"). This builds on the host's existing schedule (section 4). Built in its own phase, 18b, once the slice's gameplay (Phases 14–18) is done.
+- **The host's habits are events.** You're the germ, so healthy habits are your enemies. The host's real life changes the game: they sleep (immune cells get stronger), wash their hands (a flood in the skin zones, later), get a vaccine (antibodies already know a spike), eat well, move, or stay away from smoke. After each event a **tip card** explains the real habit in the germ's grumpy voice ("Soap is my nightmare"). This builds on the host's existing schedule (section 4).
 - **Accuracy rules.** Every fact is checked against trusted health sources (such as the WHO, CDC and NHS) before it ships. Health tips stay general healthy habits (sleep, hand-washing, vaccines, varied food and water, daily activity, not smoking or vaping) and never replace a doctor: the game says "ask a doctor" for anything personal. Never scary or gross.
-- **Built in every phase from now on:** the card, tag, Go deeper and question system comes first, then every new enemy, mechanic or zone ships with its cards, facts and tips.
+- **Built last:** the game's flow and design come first. The learning layer (all of the above, host habits included) is built after every other phase is done, as Phase 39.
 
 ## 7. Zones
 
