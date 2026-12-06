@@ -128,6 +128,7 @@ Built to final quality. This is the part shown to the world.
 ### Phase 15: Exp, levels and food chests
 - **Goal:** fighting and exploring pay off.
 - **Delivers:** exp dropped by enemies and food chests; levels that raise your stats a little; food chests (sugar, iron, fat) hidden in side passages; a minimum level on every organ gate (you need it and the previous organ finished); new species unlocked by level. Genetic material stays separate and still buys mutations.
+- **Design decided (2026-12-07, see GDD 6.11):** a level raises a little of everything (speed, ram damage, plate regrowth) plus a shell plate every few levels (5 up to 8); exp bits drift to you from beaten enemies; each nutrient has a job (sugar = exp, iron = repairs plates, fat = genetic material); chests open by holding to absorb (about two seconds, can't move); sneaking pays a little exp (infecting a cell, slipping past an enemy unseen).
 - **Done when:** a player who fights and explores reaches the heart gate's level, and one who only sneaks can see what they're missing.
 
 ### Phase 16: Playable species

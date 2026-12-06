@@ -188,11 +188,15 @@ Styled as a notebook (the exact look is set in the art phase). Every entry has t
 - **Exact numbers** (damage, plates, timings, cooldowns) are set in playtests.
 
 ### 6.11 Exp, levels and food chests
-- **Exp** comes from beating enemies and opening food chests. Levelling up raises your stats a little.
+- **Exp** comes from beating enemies and opening food chests. **Sneaking pays a little too:** infecting a cell or slipping past an enemy unseen gives a small amount of exp, less than fighting, so both play styles move forward but fighting is faster.
+- **Picking it up:** a beaten enemy bursts into little glowing exp bits that **drift to you** once you swim close.
+- **A level raises a little of everything:** a little speed, ram damage and plate regrowth each level, plus one more shell plate every few levels (from 5 up to 8). Choices stay in the mutation tree; levels have no menu.
 - **Exp and genetic material are separate:** exp makes you stronger, material buys new abilities.
-- **Food chests** are pockets of nutrients (sugar, iron, fat) hidden in side passages and secret areas. They give health, exp, material, and later cosmetics.
+- **Food chests** are pockets of nutrients hidden in side passages and secret areas, and **each nutrient has a job:** **sugar** gives exp, **iron** repairs shell plates, **fat** gives genetic material (later, cosmetics too). You learn to spot them and choose when to open which.
+- **Opening a chest: hold to absorb.** Latch on and hold for about two seconds. You can't move while absorbing, so you pick a safe moment, like docking. The hold stays short so getting caught never feels unfair.
 - **Organ gates need two things:** the previous organ finished, and a **minimum level** for that organ.
 - **New species unlock** at set levels.
+- Decided 2026-12-07. Amounts (exp per enemy, chest and sneak, exp per level, gate levels, the highest level) are set in playtests.
 
 ### 6.12 Bosses and organ minigames
 - **A boss in every organ.** It guards the way to the organ's finale, and each species can beat it in its own way. The lungs boss guards the right air sacs and is beaten **before the cough**. The cough stays the finale.
