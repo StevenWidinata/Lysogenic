@@ -107,5 +107,16 @@ namespace Lysogenic.Tests
             Assert.That(old.material, Is.EqualTo(0));
             Assert.That(old.mutations, Is.Empty);
         }
+
+        [Test]
+        public void APartPopsInFromNothingOvershootsAndSettles()
+        {
+            Assert.That(MutationLook.Pop01(0f), Is.EqualTo(0f).Within(1e-4f));
+            Assert.That(MutationLook.Pop01(1f), Is.EqualTo(1f));
+            Assert.That(MutationLook.Pop01(2f), Is.EqualTo(1f));
+            float peak = 0f;
+            for (float t = 0f; t <= 1f; t += 0.01f) peak = Mathf.Max(peak, MutationLook.Pop01(t));
+            Assert.That(peak, Is.GreaterThan(1.05f).And.LessThan(1.2f), "a little past full size, not a big bounce");
+        }
     }
 }

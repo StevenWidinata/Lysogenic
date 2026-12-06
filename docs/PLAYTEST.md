@@ -40,6 +40,30 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 
 You start in the infection room. **F2** is the Phase 3 vessel, **F3** the Phase 4 crawl course, **F4** the Phase 5 breathing room, **F6** brings you back.
 
+## Phase 13.2: what to try (about five minutes)
+
+Every mutation now shows on the virus, so you can read a build at a glance. The parts are grey-box shapes until the art phase.
+
+| Mutation | What you see |
+|---|---|
+| Block spike / Star spike | A small bud on the shoulder with that shape on its tip |
+| Quick lock | A collar half way up the spike |
+| Crowd entry | Three nubs round the base of the spike |
+| Quiet burst | A padded band round the middle |
+| Slow alarm | Dark spots on the sides and back |
+| Slick coat | A glossy, slightly blue shell |
+| Faint | A paler shell that blends into the tissue |
+| Strong tail | Thicker, longer fibers |
+| Sure grip | A pad on the tip of each fiber |
+| Long spring | Two swept-back fins on the sides |
+| Against the current | A fin along the back |
+
+The mutation screen has a turning model of **your virus** beside the tree. Buy something and it pops in on the model. Your swarm copies wear the same mutations at their size (a copy grows a little tail for Strong tail, since it has no fibers).
+
+1. Get some material with **F11**, open the screen inside an infected cell (**G**), and buy a few. Did you see each one appear?
+2. Come out and look at the virus and the swarm. Can you tell what you've grown without opening the screen?
+3. Which part looks wrong, too small, or hard to see?
+
 ## Phase 13.1: what to try (about fifteen minutes)
 
 The virus now grows. You earn **genetic material** as you go: **1** for each cell you infect (or your copies do), **2** more when a cell bursts, and **1** for each new thing you scan. A small note at the top of the screen tells you each time.

@@ -58,6 +58,8 @@ namespace Lysogenic.Infection
         [SerializeField] private float sendRange = 40f;
 
         private readonly List<Copy> copies = new();
+        /// <summary>The player's mutation look, which every copy wears too.</summary>
+        private MutationLook look;
         private readonly List<Copy> stepping = new();
         private readonly RaycastHit[] hits = new RaycastHit[16];
         private InputAction send, recall;
@@ -86,6 +88,7 @@ namespace Lysogenic.Infection
             recall = InputSystem.actions.FindAction("Player/SwarmRecall", true);
             docker = GetComponent<DockingController>();
             ownBody = GetComponent<Rigidbody>();
+            look = GetComponentInChildren<MutationLook>(true);
             if (cameraTransform == null && Camera.main != null) cameraTransform = Camera.main.transform;
         }
 
@@ -445,6 +448,8 @@ namespace Lysogenic.Infection
             spike.transform.localPosition = new Vector3(0f, 0.22f, 0f);
             spike.transform.localScale = new Vector3(0.04f, 0.08f, 0.04f);
             if (spikeMaterial != null) spike.GetComponent<Renderer>().sharedMaterial = spikeMaterial;
+            // Copies are clones: they wear the same mutations, at their size (a copy's body is 0.4 of yours).
+            MutationLook.Dress(root, body.GetComponent<Renderer>(), look, spikeMaterial, 0.4f);
             return root.transform;
         }
     }

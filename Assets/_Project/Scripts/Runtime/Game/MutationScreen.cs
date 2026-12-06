@@ -10,7 +10,8 @@ namespace Lysogenic.Game
     /// <summary>
     /// Placeholder mutation screen (the notebook look comes with the art pass). Opens with G inside an infected cell,
     /// the safe room. Time stands still while it's open. Three branches of four, each needing the one before; buying is
-    /// permanent. Also shows a small note whenever you earn genetic material.
+    /// permanent. A small turning model of your virus sits beside the tree, and what you grow pops in on it. Also shows
+    /// a small note whenever you earn genetic material.
     /// </summary>
     public sealed class MutationScreen : MonoBehaviour
     {
@@ -30,13 +31,16 @@ namespace Lysogenic.Game
         private bool preview;
         private string toast;
         private float toastUntil;
-        private GUIStyle head, body, bodyRight, small, smallInkRight, card, cardOwned, cardLocked, buy;
+        private MutationPreview previewRig;
+        private GUIStyle head, body, bodyRight, small, smallInk, smallInkRight, card, cardOwned, cardLocked, buy;
 
         public static MutationScreen Current { get; private set; }
         public bool IsOpen { get; private set; }
         /// <summary>The pause key belongs to this screen right now (it's open, or just closed with that key).</summary>
         public bool HoldsPause => IsOpen || closedFrame == Time.frameCount;
         public string Selected => selected;
+        /// <summary>The preview model's look, once the screen has been opened.</summary>
+        public MutationLook PreviewLook => previewRig != null ? previewRig.Look : null;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics() => Current = null;
@@ -61,6 +65,11 @@ namespace Lysogenic.Game
             Genome.Earned -= OnEarned;
             if (IsOpen) Close();
             if (Current == this) Current = null;
+        }
+
+        private void OnDestroy()
+        {
+            if (previewRig != null) Destroy(previewRig.gameObject);
         }
 
         private void OnEarned(int amount, string why)
@@ -94,6 +103,9 @@ namespace Lysogenic.Game
                 if (a != mutate && a != pause) a.Disable();
             PointerGate.Hold();
             selected ??= FirstWorthShowing();
+            if (previewRig == null && docker != null)
+                previewRig = MutationPreview.Create(docker.GetComponentInChildren<MutationLook>(true), Faded);
+            if (previewRig != null) previewRig.Show(true);
         }
 
         /// <summary>Dev builds only: open it anywhere, to look at it.</summary>
@@ -110,6 +122,7 @@ namespace Lysogenic.Game
             preview = false;
             closedFrame = Time.frameCount;
             Time.timeScale = 1f;
+            if (previewRig != null) previewRig.Show(false);
             foreach (InputAction a in playerMap.actions) a.Enable();
             PointerGate.Release();
         }
@@ -144,7 +157,11 @@ namespace Lysogenic.Game
 
             GUI.depth = -10;
             Fill(new Rect(0f, 0f, Screen.width, Screen.height), new Color(0f, 0f, 0f, 0.55f));
-            float w = Mathf.Min(780f, Screen.width - 30f), h = Mathf.Min(420f, Screen.height - 30f);
+            float w = Mathf.Min(990f, Screen.width - 30f), h = Mathf.Min(420f, Screen.height - 30f);
+            // The preview needs room; on a narrow screen the tree gets the whole width.
+            bool showModel = previewRig != null && previewRig.Texture != null && w >= 760f;
+            const float modelW = 200f;
+            float treeW = w - 48f - (showModel ? modelW + 20f : 0f);
             var panel = new Rect((Screen.width - w) * 0.5f, (Screen.height - h) * 0.5f, w, h);
             Fill(panel, Paper);
 
@@ -152,8 +169,14 @@ namespace Lysogenic.Game
             GUI.Label(new Rect(panel.x + 24f, panel.y + 18f, w - 48f, 30f),
                 $"<b>{Genome.Material}</b> genetic material.   <b>G</b> or <b>Esc</b> to close", bodyRight);
 
-            float colW = (w - 48f - 24f) / 3f;
+            float colW = (treeW - 24f) / 3f;
             float top = panel.y + 64f;
+            if (showModel)
+            {
+                var model = new Rect(panel.xMax - 24f - modelW, top, modelW, modelW);
+                GUI.DrawTexture(model, previewRig.Texture, ScaleMode.ScaleToFit, false);
+                GUI.Label(new Rect(model.x, model.yMax + 4f, modelW, 20f), "Your virus", smallInk);
+            }
             foreach (Branch b in new[] { Branch.Entry, Branch.Stealth, Branch.Mobility })
             {
                 float x = panel.x + 24f + (int)b * (colW + 12f);
@@ -218,6 +241,8 @@ namespace Lysogenic.Game
             small.normal.textColor = Paper;
             smallInkRight = new GUIStyle(small) { alignment = TextAnchor.UpperRight };
             smallInkRight.normal.textColor = Ink;
+            smallInk = new GUIStyle(small);
+            smallInk.normal.textColor = Ink;
             card = Card(Ink, Paper);
             cardOwned = Card(Mint, Ink);
             cardLocked = Card(Faded, FadedInk);

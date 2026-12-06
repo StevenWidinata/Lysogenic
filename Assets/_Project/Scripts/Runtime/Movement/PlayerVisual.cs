@@ -55,6 +55,8 @@ namespace Lysogenic.Movement
             if (inside != hidden)
             {
                 hidden = inside;
+                // Mutation parts can be added after Awake, so look again each time.
+                renderers = GetComponentsInChildren<Renderer>(true);
                 foreach (Renderer r in renderers) r.enabled = !inside;
             }
 
