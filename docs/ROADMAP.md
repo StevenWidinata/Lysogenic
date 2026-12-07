@@ -134,6 +134,7 @@ Built to final quality. This is the part shown to the world.
 ### Phase 16: Playable species
 - **Goal:** three germs that play differently.
 - **Delivers:** a species system (design, stats, basic attack, skill, ultimate) and three species for the slice: the current virus, a second virus, and a bacterium that spreads by building colonies on the walls instead of getting inside cells. A species choice, and a catalogue page for each in the notebook.
+- **Design decided (2026-12-07, see GDD 3.3):** the second virus is the shape-shifter (inspired by flu: swaps spikes anywhere; skill Shift, ultimate New shape; fast, 4 plates); the bacterium's basic attack is a tail lash, its colonies are its safe rooms, its skill is a slime shield and its ultimate is bloom; the current virus's skill is decoys and its ultimate the lytic storm; species are switched at resting cells; level, exp and material are shared, Stealth and Mobility branches are shared, and each species has one mutation branch of its own.
 - **Done when:** players can say which species they prefer and why.
 
 ### Phase 17: The lungs boss

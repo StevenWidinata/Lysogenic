@@ -58,10 +58,22 @@ Each species is fictional, but its parts and powers borrow from real germs, and 
 | Species | Kind | How it spreads | Status |
 |---|---|---|---|
 | The current virus | Virus | Docks into cells, then hides or bursts (the flow already built) | Built: round capsid, swappable spikes, tail fibers that fold in to swim and spread out as legs to crawl |
-| A second virus | Virus | Docks into cells, with a different kit and stats | Design to be decided (section 13) |
-| A bacterium | Bacterium | Doesn't get inside cells. Sticks to walls and builds **colonies** (a biofilm) that grow, shield it and count towards the organ's control | Design to be decided (section 13) |
+| The shape-shifter (second virus) | Virus | Docks into cells, with a different kit and stats | Decided 2026-12-07 (below) |
+| A bacterium | Bacterium | Doesn't get inside cells. Sticks to walls and builds **colonies** (a biofilm) that grow, shield it and count towards the organ's control | Decided 2026-12-07 (below) |
 
 The current virus keeps everything it has: spikes are its surface proteins and the visible part of its build.
+
+### 3.3 The slice kits (decided 2026-12-07)
+| Species | Basic attack | Skill | Ultimate | Feel |
+|---|---|---|---|---|
+| **The current virus** | Spike ram (Wedge pierces, Block shoves, Star spreads) | **Decoys:** shed three decoy copies that swim off; immune cells chase them | **Lytic storm:** every infected cell near you bursts at once and the whole swarm attacks (loud: raises the zone alert a lot) | The all-rounder |
+| **The shape-shifter** (inspired by flu, which keeps changing its surface) | Its own quick jab (exact move set in playtests) | **Shift:** swap spikes anywhere in a flash, not only inside cells, and antibodies lose you for a few seconds | **New shape:** for a while every spike counts as fresh, so antibodies and T cells can't recognise you | Fast but fragile (4 plates) |
+| **The bacterium** | **Tail lash:** whips its flagellum in a wide arc, knocking enemies back (short reach) | **Slime shield:** a biofilm shield in front of you blocks hits for a moment | **Bloom:** every colony grows a step and throws out spores that start new colonies | Tough and spreading |
+
+- **The bacterium's colonies are its safe rooms.** It never gets inside cells; instead colonies work like the virus's infected cells: rest in one to regrow plates, spend genetic material there, and respawn at the last one. Colonies grow over time, slowly spread along the wall, count towards the organ's control, and can be scraped off by immune cells.
+- **Switching species:** at any resting cell (the Phase 14 checkpoints).
+- **What species share:** your level, exp and genetic material belong to you, the player, so trying a new species never sets you back. The Stealth and Mobility mutation branches are shared; each species has **one branch of its own** (the current virus keeps the Entry branch with its spikes).
+- Stats, cooldowns, recharge times and the unlock levels are set in playtests.
 
 ## 4. Story and tone
 
