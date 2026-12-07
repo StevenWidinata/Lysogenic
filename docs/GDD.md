@@ -221,6 +221,14 @@ Styled as a notebook (the exact look is set in the art phase). Every entry has t
   - Its health, damage, fight length and reward are set in playtests.
 - **An infection minigame in every organ,** on top of normal docking (for example, in the lungs, docking timed to the breath: receptors open wider on the inhale). Normal docking and the hide-or-burst flow stay as they are.
 - **Jackpot cells:** rare cells in each organ that need the minigame to open, and pay a bonus (extra material, exp, later a cosmetic).
+- **The lungs minigame: dock on the inhale (decided 2026-12-07).**
+  - On every breath in, each lung cell's receptor ring glows and opens wide; on the breath out it shrinks back. Docking while it's wide is easier, faster and quieter.
+  - **An optional bonus on normal cells:** every lung cell still docks the normal way. Only jackpot cells need the trick.
+  - **Jackpot cells: three rings, three breaths.** A golden jackpot cell has three rings around it; dock through one ring per inhale, three inhales in a row. Missing an inhale resets the rings.
+  - **Three jackpots, one in each part of the lungs:** an easy one in the opening airway to learn on, one in the bronchi, and one hidden in the air sacs.
+  - **Taught by showing it:** the rings glow and widen with the breath (size changes too, never colour alone), and the first jackpot has a one-line hint. No tutorial stop.
+  - **The bacterium plants on the inhale:** it never docks, so it plants colonies faster on the inhale, when the wall stretches. Its jackpots are golden patches of wall that take three inhales to plant on.
+  - How wide the rings open, how long an inhale lasts and the size of the bonus are set in playtests.
 
 ### 6.13 Learning layer: learn the immune system by playing it
 Decided 2026-12-06; built last (Phase 39). Every enemy is a real part of the immune system, so the game teaches as you play, without turning into homework.

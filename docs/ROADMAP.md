@@ -146,6 +146,7 @@ Built to final quality. This is the part shown to the world.
 ### Phase 18: The lungs infection minigame
 - **Goal:** infecting each organ has its own twist.
 - **Delivers:** the lungs minigame on top of normal docking (for example, docking timed to the breath), and rare "jackpot" cells that need it and pay a bonus. Normal docking and the flow stay as they are.
+- **Design decided (2026-12-07, see GDD 6.12):** dock on the inhale (receptor rings glow and open wide on each breath in); an optional bonus on normal cells (faster, quieter), needed only for jackpots; jackpots have three rings, one per inhale, three in a row; three jackpots, one each in the airway (easy), bronchi and air sacs (hidden); taught by the rings themselves plus a one-line hint; the bacterium plants colonies faster on the inhale and has golden wall patches as its jackpots.
 - **Done when:** players try the jackpot cells on purpose.
 
 ### Phase 19: Art direction lock
