@@ -212,6 +212,13 @@ Styled as a notebook (the exact look is set in the art phase). Every entry has t
 
 ### 6.12 Bosses and organ minigames
 - **A boss in every organ.** It guards the way to the organ's finale, and each species can beat it in its own way. The lungs boss guards the right air sacs and is beaten **before the cough**. The cough stays the finale.
+- **The lungs boss: the dust keeper (decided 2026-12-07).** A giant alveolar macrophage (real lungs have big macrophages living in the air sacs, eating dust and germs) that has grown huge and calls the right air sacs home.
+  - **Arena: a breathing air sac.** One big round air sac that grows on every inhale and shrinks on every exhale. On the exhale there's less room to dodge, so you time your moves to the breath.
+  - **Three stages.** Each time you knock off a third of its health it gets a new move and the arena gets harder (more mucus, faster breathing).
+  - **Hurting it:** after its big moves (a swallow lunge, a slam) it stalls and its nucleus glows: the same warn, dodge, weak-spot rule as every enemy, just bigger.
+  - **Something for each kit:** cells to infect line the arena walls, and the walls take colonies. The current virus infects them and sets off its lytic storm; the shape-shifter uses its new shape so the boss loses track of it; the bacterium grows colonies to rest in and blooms them.
+  - **A sneaky way also counts:** infecting the cells around the arena without being seen weakens the boss, so a sneaky player only fights a short last stage.
+  - Its health, damage, fight length and reward are set in playtests.
 - **An infection minigame in every organ,** on top of normal docking (for example, in the lungs, docking timed to the breath: receptors open wider on the inhale). Normal docking and the hide-or-burst flow stay as they are.
 - **Jackpot cells:** rare cells in each organ that need the minigame to open, and pay a bonus (extra material, exp, later a cosmetic).
 
@@ -281,7 +288,6 @@ The game autosaves on zone exit, at infected cells and at checkpoints. The brows
 ## 13. Open questions
 - The second virus: which real virus it's based on, its look, stats and kit
 - The bacterium: which real bacterium it's based on, its look, stats and kit, and how its colonies count towards control
-- The lungs boss: what it is and how it fights
 - The minimum level for each organ gate, and the levels that unlock each species
 - How much exp and material fights and chests give
 - Play order of zones 2 to 7

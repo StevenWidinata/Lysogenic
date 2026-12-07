@@ -140,6 +140,7 @@ Built to final quality. This is the part shown to the world.
 ### Phase 17: The lungs boss
 - **Goal:** the lungs end with a fight worth remembering.
 - **Delivers:** a boss guarding the right air sacs, beaten before the cough; the cough stays the finale.
+- **Design decided (2026-12-07, see GDD 6.12):** the dust keeper, a giant alveolar macrophage; the arena is a breathing air sac (less room on the exhale); three stages with a new move and a harder arena each; its weak spot opens after its big moves; the arena has infectable cells and colony walls so each species' kit has a job; infecting the arena's cells unseen weakens it, so sneaky players fight only a short last stage.
 - **Done when:** the boss can be beaten by each of the three species, in its own way.
 
 ### Phase 18: The lungs infection minigame
