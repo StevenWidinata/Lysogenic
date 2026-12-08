@@ -33,8 +33,10 @@ namespace Lysogenic.Game
         public List<string> mutations = new();
         [Tooltip("Tutorial hints you've already followed, so they don't come back.")]
         public List<string> hintsDone = new();
-        [Tooltip("The cell you respawn at: zone/name.")]
+        [Tooltip("The cell F7 takes you back to: zone/name.")]
         public string respawnCell;
+        [Tooltip("Resting cells you've lit (zone/name), the one you rested in most recently last: that's your checkpoint.")]
+        public List<string> restingCells = new();
         [Tooltip("The whole state as you entered the current organ, for restarting it.")]
         public string organEntry;
 
@@ -56,6 +58,7 @@ namespace Lysogenic.Game
                 s.finishedOrgans ??= new List<string>();
                 s.hintsDone ??= new List<string>();
                 s.mutations ??= new List<string>();
+                s.restingCells ??= new List<string>();
                 return s;
             }
             catch (ArgumentException)
@@ -76,6 +79,28 @@ namespace Lysogenic.Game
         }
 
         public static string CellKey(string zone, string cellName) => zone + "/" + cellName;
+
+        /// <summary>You rested in this resting cell: it's lit, and now the most recent one.</summary>
+        public void RestedIn(string key)
+        {
+            if (string.IsNullOrEmpty(key)) return;
+            restingCells.Remove(key);
+            restingCells.Add(key);
+        }
+
+        public bool IsRestingCellLit(string key) => restingCells.Contains(key);
+
+        /// <summary>The resting cell you rested in most recently, or null.</summary>
+        public string Checkpoint => restingCells.Count > 0 ? restingCells[restingCells.Count - 1] : null;
+
+        /// <summary>The resting cell in <paramref name="zone"/> you rested in most recently, or null.</summary>
+        public string LastRestingCellIn(string zone)
+        {
+            string prefix = zone + "/";
+            for (int i = restingCells.Count - 1; i >= 0; i--)
+                if (restingCells[i] != null && restingCells[i].StartsWith(prefix)) return restingCells[i];
+            return null;
+        }
 
         public CellRecord FindCell(string key)
         {

@@ -3,6 +3,7 @@ using Lysogenic.Audio;
 using Lysogenic.Cameras;
 using Lysogenic.Movement;
 using Lysogenic.Progression;
+using Lysogenic.World;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -16,6 +17,9 @@ namespace Lysogenic.Infection
     /// Inside: Dock hides (slip out quietly, the cell sleeps, the alarm is cancelled if it hasn't fired yet),
     /// Burst pops the cell into copies of you (loud). Outside: Burst on a sleeping cell wakes it; hold Burst to
     /// wake every sleeping cell in the zone. Cells that need several virions need copies following you.
+    ///
+    /// Resting cells (checkpoints) dock with the same key but need no fit: you slip straight in, rest (it lights up
+    /// and refills your plates), and leave with Dock again.
     /// </summary>
     [RequireComponent(typeof(SwimController))]
     public sealed class DockingController : MonoBehaviour
@@ -35,6 +39,8 @@ namespace Lysogenic.Infection
         [SerializeField] private float entryTime = 0.45f;
         [Tooltip("Hold Burst this long to wake every sleeping cell in the zone.")]
         [SerializeField] private float holdToWakeAll = 0.8f;
+        [Tooltip("Seconds to slip into a resting cell.")]
+        [SerializeField] private float restEntryTime = 0.35f;
         [SerializeField] private ThirdPersonCamera followCamera;
 
         private SwimController swimmer;
@@ -47,6 +53,8 @@ namespace Lysogenic.Infection
         private float keyAngle, keyVelocity, entryT;
         private float burstPressedAt = -1f;
         private bool burstUsed;
+        private RestingCell resting;
+        private float restT;
         private readonly List<HostCell> history = new();
         private readonly List<HostCell> sleeping = new();
 
@@ -57,6 +65,15 @@ namespace Lysogenic.Infection
         public event System.Action<ReceptorShape> SpikeChanged;
         /// <summary>You slipped inside a cell (a safe moment: the game autosaves).</summary>
         public event System.Action<HostCell> EnteredCell;
+        /// <summary>You slipped all the way into a resting cell: it lit up (if it wasn't) and refilled your plates.</summary>
+        public event System.Action<RestingCell> EnteredRestingCell;
+        /// <summary>The resting cell you're slipping into or resting in, or null.</summary>
+        public RestingCell RestingIn => resting;
+        public bool IsResting => resting != null;
+        /// <summary>All the way inside a resting cell (not still slipping in).</summary>
+        public bool IsRestingInside => resting != null && restT >= 1f;
+        /// <summary>The nearest resting cell in reach while you're free (when it's nearer than any host cell), for prompts.</summary>
+        public RestingCell RestingCandidate { get; private set; }
         /// <summary>The cell you're docking with or inside.</summary>
         public HostCell Cell => cell;
         /// <summary>The nearest cell in reach while you're free, for prompts.</summary>
@@ -107,11 +124,21 @@ namespace Lysogenic.Infection
         /// <summary>Called by <see cref="SwimController"/> when Dock is pressed. Returns true if docking used the press.</summary>
         public bool HandleDockPress()
         {
+            if (resting != null)
+            {
+                if (restT >= 1f) LeaveRest();
+                return true;
+            }
             switch (State)
             {
                 case Phase.Docking: BackOff(); return true;
                 case Phase.Entering: return true;
                 case Phase.Inside: HideAndLeave(); return true;
+            }
+            if (RestingCandidate != null)
+            {
+                BeginRest(RestingCandidate);
+                return true;
             }
             if (Candidate == null || WhyNot(Candidate) != null) return false;
             Begin(Candidate);
@@ -185,6 +212,12 @@ namespace Lysogenic.Infection
         /// <summary>Drop out of any docking state at once (teleports). If you were inside, you hide.</summary>
         public void ForceEnd()
         {
+            // (A resting cell unloaded with its zone still needs letting go of.)
+            if (!ReferenceEquals(resting, null))
+            {
+                resting = null;
+                swimmer.ReleaseHold(Vector3.zero);
+            }
             if (State == Phase.None) return;
             if (State == Phase.Docking && cell != null) cell.EndDock();
             if ((State == Phase.Entering || State == Phase.Inside) && cell != null) cell.Hide();
@@ -197,10 +230,24 @@ namespace Lysogenic.Infection
         private void Update()
         {
             float dt = Time.deltaTime;
+            if (!ReferenceEquals(resting, null) && resting == null) ForceEnd();
+            if (resting != null)
+            {
+                Rest(dt);
+                return;
+            }
             if (State == Phase.None)
             {
                 Candidate = HostCell.Nearest(transform.position, reach);
-                Prompt = Candidate == null ? "" : WhyNot(Candidate) ?? $"<b>E</b> dock with the {Candidate.ScanName.ToLowerInvariant()}";
+                RestingCandidate = RestingCell.Nearest(transform.position, reach, out float restDistance);
+                // Whichever door is nearer wins.
+                if (RestingCandidate != null && Candidate != null)
+                {
+                    if (restDistance <= Vector3.Distance(transform.position, Candidate.Receptor.position)) Candidate = null;
+                    else RestingCandidate = null;
+                }
+                Prompt = RestingCandidate != null ? RestPrompt(RestingCandidate)
+                    : Candidate == null ? "" : WhyNot(Candidate) ?? $"<b>E</b> dock with the {Candidate.ScanName.ToLowerInvariant()}";
                 WakeInput();
                 Keyboard k = Keyboard.current;
                 HostCell back = RespawnCell;
@@ -209,6 +256,7 @@ namespace Lysogenic.Infection
             }
             AimedSleeping = null;
             WakeAllProgress = 0f;
+            RestingCandidate = null;
             if (cell == null) { ForceEnd(); return; }
             Candidate = null;
             Prompt = "";
@@ -330,6 +378,53 @@ namespace Lysogenic.Infection
             if (have < c.VirionsNeeded)
                 return $"Needs {c.VirionsNeeded} virions at once. You have {have}: burst a cell for copies, or send them in (<b>Q</b>).";
             return null;
+        }
+
+        private static string RestPrompt(RestingCell c) => c.IsLit
+            ? $"<b>E</b> rest in the {c.DisplayName.ToLowerInvariant()}: refills your plates"
+            : $"<b>E</b> rest in the {c.DisplayName.ToLowerInvariant()}: it lights up as your checkpoint and refills your plates";
+
+        private void BeginRest(RestingCell c)
+        {
+            resting = c;
+            restT = 0f;
+            Candidate = null;
+            RestingCandidate = null;
+            Prompt = "";
+            carrier.position = c.Door.position;
+            Facing = -c.Door.forward;
+            swimmer.HoldAt(carrier);
+            PlaceholderSfx.Play(Sfx.Enter, 0.5f);
+        }
+
+        /// <summary>Slipping into a resting cell, then resting in it until Dock is pressed again.</summary>
+        private void Rest(float dt)
+        {
+            Candidate = null;
+            RestingCandidate = null;
+            Prompt = "";
+            AimedSleeping = null;
+            WakeAllProgress = 0f;
+            if (restT < 1f)
+            {
+                restT = Mathf.Min(1f, restT + dt / restEntryTime);
+                carrier.position = Vector3.Lerp(resting.Door.position, resting.transform.position, Mathf.SmoothStep(0f, 1f, restT));
+                if (restT >= 1f)
+                {
+                    resting.Rest();
+                    EnteredRestingCell?.Invoke(resting);
+                }
+                return;
+            }
+            carrier.position = resting.transform.position;
+        }
+
+        private void LeaveRest()
+        {
+            Vector3 exit = resting.ExitPoint;
+            Vector3 push = resting.Door.forward * 1.5f;
+            resting = null;
+            swimmer.ReleaseHold(push, exit);
         }
 
         private void Begin(HostCell c)

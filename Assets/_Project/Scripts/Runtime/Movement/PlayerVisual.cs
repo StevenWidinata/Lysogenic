@@ -50,8 +50,8 @@ namespace Lysogenic.Movement
         {
             if (swimmer == null) return;
             float dt = Time.deltaTime;
-            // Inside a cell there's nothing to see.
-            bool inside = docker != null && docker.IsInside;
+            // Inside a cell (or a resting cell) there's nothing to see.
+            bool inside = docker != null && (docker.IsInside || docker.IsRestingInside);
             if (inside != hidden)
             {
                 hidden = inside;

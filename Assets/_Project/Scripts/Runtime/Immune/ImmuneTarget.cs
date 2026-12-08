@@ -1,18 +1,23 @@
 using System;
 using Lysogenic.Body;
+using Lysogenic.Combat;
 using Lysogenic.Infection;
 using Lysogenic.Movement;
 using Lysogenic.Progression;
+using Lysogenic.World;
 using UnityEngine;
 
 namespace Lysogenic.Immune
 {
     /// <summary>
     /// The player as the immune system sees them: how visible they are (crawling on tissue is harder to spot,
-    /// inside a cell you're invisible) and what happens when they're caught: back to the last infected cell,
-    /// a moment of grace, and the zone calms down a little. Also lets the zone's alert speed up the host's heart.
+    /// inside a cell you're invisible) and what happens when they're caught. A swallow knocks shell plates off and
+    /// spits you out (until the break-free fight in 14.4); losing the last plate pops you: back to the last resting
+    /// cell you lit with every plate, nothing lost, and the zone calms right down. Also lets the zone's alert speed
+    /// up the host's heart.
     /// </summary>
     [RequireComponent(typeof(SwimController))]
+    [RequireComponent(typeof(ShellPlates))]
     public sealed class ImmuneTarget : MonoBehaviour
     {
         public static ImmuneTarget Current { get; private set; }
@@ -33,21 +38,33 @@ namespace Lysogenic.Immune
         [SerializeField] private float visibilityPerAntibody = 0.3f;
         [Tooltip("How much easier you are to spot while stuck in mucus.")]
         [SerializeField] private float mucusVisibility = 1.6f;
+        [Header("Being swallowed (until 14.4)")]
+        [Tooltip("Plates a swallow knocks off.")]
+        [SerializeField] private int swallowDamage = 2;
+        [Tooltip("How far from where you were caught you're spat out, m.")]
+        [SerializeField] private float spitDistance = 3f;
+        [SerializeField] private float spitSpeed = 6f;
+
+        private readonly RaycastHit[] spitHits = new RaycastHit[16];
+        private readonly System.Collections.Generic.List<ImmuneAgent> calming = new();
 
         private SwimController swimmer;
         private DockingController docker;
+        private ShellPlates plates;
+        private Rigidbody body;
         private Vector3 startPosition;
         private float safeUntil;
 
         public float Radius => radius;
         public DockingController Docker => docker;
+        public ShellPlates Plates => plates;
         /// <summary>How many antibodies are stuck to you right now.</summary>
         public int Stuck { get; private set; }
         /// <summary>Held in a blob of mucus: easier to spot, and you can't crawl to hide.</summary>
         public bool InMucus { get; set; }
         /// <summary>Everything stuck to you falls off (you swapped spikes, or were caught).</summary>
         public event Action ShedAntibodies;
-        public bool IsHidden => docker != null && (docker.State == DockingController.Phase.Inside || docker.State == DockingController.Phase.Entering);
+        public bool IsHidden => docker != null && (docker.State == DockingController.Phase.Inside || docker.State == DockingController.Phase.Entering || docker.IsResting);
         /// <summary>0 hidden, about 0.5 crawling, 1 swimming in the open.</summary>
         public float Visibility => IsHidden ? 0f
             : (swimmer.IsCrawling ? crawlVisibility : 1f) * (1f + visibilityPerAntibody * Genome.AntibodyEffect * Stuck)
@@ -55,9 +72,14 @@ namespace Lysogenic.Immune
         public bool CanBeCaught => !IsHidden && Time.time >= safeUntil;
         public string LastCaughtBy { get; private set; }
         public float LastCaughtAt { get; private set; } = -100f;
+        public float LastPoppedAt { get; private set; } = -100f;
+        /// <summary>How many times you've been popped.</summary>
+        public int Pops { get; private set; }
 
-        /// <summary>The player was caught and sent back.</summary>
+        /// <summary>The player was swallowed (and spat out, or popped).</summary>
         public event Action Caught;
+        /// <summary>The player was popped and is back at a resting cell.</summary>
+        public event Action Respawned;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics() => Current = null;
@@ -66,8 +88,13 @@ namespace Lysogenic.Immune
         {
             swimmer = GetComponent<SwimController>();
             docker = GetComponent<DockingController>();
+            plates = GetComponent<ShellPlates>();
+            // Scenes built before plates existed: grow them now.
+            if (plates == null) plates = gameObject.AddComponent<ShellPlates>();
+            body = GetComponent<Rigidbody>();
             startPosition = transform.position;
             if (docker != null) docker.SpikeChanged += _ => Shed();
+            plates.Popped += Respawn;
         }
 
         public void Stick() => Stuck++;
@@ -102,22 +129,77 @@ namespace Lysogenic.Immune
             swimmer.SpeedMultiplier = Mathf.Max(slowestSpeed, 1f - slowPerAntibody * Genome.AntibodyEffect * Stuck);
         }
 
-        /// <summary>Swallowed: back to the last infected cell (or the zone's start), with a moment of grace.</summary>
-        public void Catch(string caughtBy)
+        /// <summary>
+        /// Swallowed by the cell at <paramref name="from"/>: it costs plates and you're spat out the other way, with a
+        /// moment of grace. If that was your last plate you're popped instead (<see cref="Respawn"/>).
+        /// </summary>
+        public void Catch(string caughtBy, Vector3? from = null)
         {
             if (!CanBeCaught) return;
-            Zone z = Zone.At(transform.position);
-            HostCell back = docker != null ? docker.RespawnCell : null;
-            Vector3 to = back != null ? back.ExitPoint
-                : z != null && z.SpawnPoint != null ? z.SpawnPoint.position
-                : startPosition;
-            swimmer.Teleport(to);
-            Shed();
-            safeUntil = Time.time + grace;
-            if (z != null) z.CalmBy(0.5f);
             LastCaughtBy = caughtBy;
             LastCaughtAt = Time.time;
+            safeUntil = Time.time + grace;
+            Shed();
+            int popsBefore = Pops;
+            plates.TakeHit(swallowDamage, caughtBy);
             Caught?.Invoke();
+            if (Pops != popsBefore) return;
+            SpitOut(from ?? transform.position - transform.forward);
+        }
+
+        /// <summary>
+        /// Popped: back to the last resting cell you lit (else the zone's start), every plate back, nothing else
+        /// lost. The zone you were popped in calms down: its alert drops to nothing and its immune cells go back
+        /// to their patrols.
+        /// </summary>
+        public void Respawn()
+        {
+            Zone died = Zone.At(transform.position);
+            RestingCell rest = RestingCell.Last;
+            Vector3 to = rest != null ? rest.ExitPoint
+                : died != null && died.SpawnPoint != null ? died.SpawnPoint.position
+                : startPosition;
+            swimmer.Teleport(to);
+            plates.RefillAll();
+            Shed();
+            safeUntil = Time.time + grace;
+            Calm(died);
+            Zone arrived = Zone.At(to);
+            if (arrived != died) Calm(arrived);
+            Pops++;
+            LastPoppedAt = Time.time;
+            Respawned?.Invoke();
+        }
+
+        private void Calm(Zone z)
+        {
+            if (z == null) return;
+            z.CalmBy(0f);
+            calming.Clear();
+            calming.AddRange(ImmuneAgent.All);
+            foreach (ImmuneAgent a in calming)
+                if (a != null && (a.Zone == z || (a.Zone == null && z.Contains(a.transform.position)))) a.ReturnToPatrol();
+        }
+
+        /// <summary>Out of the cell that swallowed you, a short way, without going through a wall.</summary>
+        private void SpitOut(Vector3 from)
+        {
+            Vector3 at = transform.position;
+            Vector3 away = at - from;
+            if (away.sqrMagnitude < 1e-4f) away = -transform.forward;
+            away.Normalize();
+            float d = spitDistance;
+            int n = Physics.SphereCastNonAlloc(at, radius, away, spitHits, spitDistance, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+            {
+                RaycastHit h = spitHits[i];
+                if (h.distance <= 0f) continue;
+                if (body != null && h.rigidbody == body) continue;
+                if (h.collider.GetComponentInParent<ImmuneAgent>() != null) continue;
+                d = Mathf.Min(d, Mathf.Max(0f, h.distance - 0.05f));
+            }
+            swimmer.Teleport(at + away * d);
+            if (body != null && !body.isKinematic) body.linearVelocity = away * spitSpeed;
         }
     }
 }

@@ -78,6 +78,7 @@ namespace Lysogenic.Game
             ZoneGate.Entered += OnGate;
             ZoneGate.OrganFinished = IsOrganFinished;
             if (docker != null) docker.EnteredCell += OnEnteredCell;
+            if (docker != null) docker.EnteredRestingCell += OnRested;
             HostCell.Taken += OnCellTaken;
             HostCell.BurstOpen += OnCellBurst;
             Encyclopedia.Learned += OnLearned;
@@ -88,6 +89,7 @@ namespace Lysogenic.Game
             ZoneGate.Entered -= OnGate;
             ZoneGate.OrganFinished = null;
             if (docker != null) docker.EnteredCell -= OnEnteredCell;
+            if (docker != null) docker.EnteredRestingCell -= OnRested;
             HostCell.Taken -= OnCellTaken;
             HostCell.BurstOpen -= OnCellBurst;
             Encyclopedia.Learned -= OnLearned;
@@ -319,6 +321,14 @@ namespace Lysogenic.Game
             if (State == Mode.Playing) SaveNow();
         }
 
+        /// <summary>Rested in a resting cell: it's lit and your checkpoint now. Saves.</summary>
+        private void OnRested(RestingCell cell)
+        {
+            if (state == null || State != Mode.Playing) return;
+            state.RestedIn(GameState.CellKey(cell.gameObject.scene.name, cell.name));
+            SaveNow();
+        }
+
         public void SaveNow()
         {
             if (state == null || State != Mode.Playing) return;
@@ -341,8 +351,10 @@ namespace Lysogenic.Game
             if (player != null && player.activeSelf)
             {
                 HostCell back = docker != null ? docker.RespawnCell : null;
-                // Saved inside or beside a cell: come back at its door.
-                state.position = docker != null && docker.Cell != null ? docker.Cell.ExitPoint : player.transform.position;
+                // Saved inside or beside a cell (or a resting cell): come back at its door.
+                state.position = docker != null && docker.Cell != null ? docker.Cell.ExitPoint
+                    : docker != null && docker.RestingIn != null ? docker.RestingIn.ExitPoint
+                    : player.transform.position;
                 state.hasPosition = true;
                 state.respawnCell = back != null ? GameState.CellKey(back.gameObject.scene.name, back.name) : state.respawnCell;
             }
@@ -394,9 +406,19 @@ namespace Lysogenic.Game
             Encyclopedia.Restore(state.notebook);
         }
 
-        /// <summary>The cells of the zone just loaded, and your respawn cell if it's here.</summary>
+        /// <summary>The cells of the zone just loaded, your respawn cell if it's here, and which resting cells are lit.</summary>
         private void ApplyZone()
         {
+            // Popped here, you come back at the resting cell you rested in last in this zone (else its start).
+            string checkpoint = state.LastRestingCellIn(loadedZone);
+            RestingCell.Last = null;
+            foreach (RestingCell r in RestingCell.All)
+            {
+                if (r.gameObject.scene.name != loadedZone) continue;
+                string key = GameState.CellKey(loadedZone, r.name);
+                r.SetLit(state.IsRestingCellLit(key));
+                if (key == checkpoint) RestingCell.Last = r;
+            }
             foreach (HostCell c in HostCell.Cells)
             {
                 if (c.gameObject.scene.name != loadedZone) continue;

@@ -102,6 +102,13 @@ namespace Lysogenic.EditorTools
             var path = new TubePath(lane.ToArray(), laneR.ToArray(), 16);
             RedBloodCells(root, rideLane, path, 26, pal.Cell);
 
+            // ---- Resting cells (14.1): one by the start, one by the lungs gate ----
+            RestingLook restLook = LoadRestingLook(pal);
+            var resting = new GameObject("Resting Cells").transform;
+            resting.SetParent(root, false);
+            RestingCellOnChamber("Heart Junction", resting, HeartJunction, HeartJunctionRadius, new Vector3(0.1f, -1f, 0.3f), restLook);
+            RestingCellOnChamber("Lung Junction", resting, LungJunction, LungJunctionRadius, new Vector3(-0.7f, -0.6f, 0.3f), restLook);
+
             // ---- Where you arrive ----
             var start = new GameObject("Entrance: start").transform;
             start.SetParent(root, false);

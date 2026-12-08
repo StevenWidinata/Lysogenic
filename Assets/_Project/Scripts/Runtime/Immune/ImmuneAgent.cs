@@ -172,11 +172,20 @@ namespace Lysogenic.Immune
             ImmuneTarget player = ImmuneTarget.Current;
             if (player == null || !player.CanBeCaught) return false;
             if ((player.transform.position - transform.position).sqrMagnitude > Sq(bodyRadius + player.Radius + extraReach)) return false;
-            player.Catch(displayName);
+            int pops = player.Pops;
+            player.Catch(displayName, transform.position);
             PlaceholderSfx.Play(Sfx.Swallowed, 0.8f);
             Awareness = 0f;
-            OnCaughtPlayer();
+            // That popped you: the zone has calmed and this cell is already back on its patrol.
+            if (player.Pops == pops) OnCaughtPlayer();
             return true;
+        }
+
+        /// <summary>The zone calmed down (you were popped): forget you and go back to the patrol.</summary>
+        public void ReturnToPatrol()
+        {
+            Awareness = 0f;
+            SetMode(Mode.Patrol);
         }
 
         protected virtual void OnAteCopies() { }

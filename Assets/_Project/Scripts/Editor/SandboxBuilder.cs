@@ -1,5 +1,6 @@
 using Lysogenic.Body;
 using Lysogenic.Cameras;
+using Lysogenic.Combat;
 using Lysogenic.Dev;
 using Lysogenic.Immune;
 using Lysogenic.Infection;
@@ -223,6 +224,7 @@ namespace Lysogenic.EditorTools
             public DockingController Docker;
             public Scanner Scanner;
             public SwarmController Swarm;
+            public ShellPlates Plates;
             public ImmuneTarget Target;
         }
 
@@ -254,6 +256,7 @@ namespace Lysogenic.EditorTools
             rig.Scanner.Configure(camGo.transform);
             rig.Swarm = player.AddComponent<SwarmController>();
             rig.Swarm.Configure(camGo.transform, pal.Cells.Infected, pal.Dark);
+            rig.Plates = player.AddComponent<ShellPlates>();
             rig.Target = player.AddComponent<ImmuneTarget>();
 
             var visual = new GameObject("Visual");
@@ -302,6 +305,7 @@ namespace Lysogenic.EditorTools
             dev.AddComponent<RhythmPanel>();
             dev.AddComponent<InfectionHud>().Configure(rig.Scanner, rig.Docker, rig.Swarm);
             dev.AddComponent<ImmuneHud>().Configure(rig.Camera, rig.Target);
+            dev.AddComponent<PlatesHud>().Configure(rig.Plates);
             dev.AddComponent<BodyHud>();
             dev.AddComponent<MucusHud>();
             dev.AddComponent<HostVoiceHud>();
@@ -724,6 +728,60 @@ namespace Lysogenic.EditorTools
 
             cell.AddComponent<HostCell>().Configure(type, receptor, socket, key, dock, body.GetComponent<Renderer>(),
                 socket.GetComponent<Renderer>(), shield, mats.Infected, mats.Key, mats.Burst, spin, bob);
+        }
+
+        /// <summary>The resting cells' looks: dim pink until lit, then mint with a soft glow round it.</summary>
+        private sealed class RestingLook
+        {
+            public Material Unlit, Lit, Glow, Door;
+        }
+
+        private static RestingLook LoadRestingLook(Palette pal)
+        {
+            var look = new RestingLook
+            {
+                Unlit = GetMaterial("Greybox_RestingUnlit", new Color(0.66f, 0.46f, 0.55f), 0.5f),
+                Lit = GetMaterial("Greybox_RestingLit", new Color(0.55f, 0.95f, 0.78f), 0.6f),
+                Glow = GetMaterial("Greybox_RestingGlow", new Color(0.55f, 0.95f, 0.78f, 0.16f), 0.9f),
+                Door = pal.Dark,
+            };
+            look.Lit.EnableKeyword("_EMISSION");
+            look.Lit.SetColor("_EmissionColor", new Color(0.55f, 0.95f, 0.78f) * 0.7f);
+            look.Lit.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+            MakeTransparent(look.Glow);
+            return look;
+        }
+
+        /// <summary>
+        /// A resting cell (checkpoint) set into a wall: its centre at <paramref name="position"/>, its door facing
+        /// <paramref name="facing"/> (into the open). Bigger and rounder than host cells, with a hexagon door.
+        /// </summary>
+        private static RestingCell RestingCellObject(string name, Transform parent, Vector3 position, Vector3 facing, RestingLook look)
+        {
+            const float radius = 1.5f;
+            facing = facing.normalized;
+            var go = new GameObject($"Resting Cell: {name}");
+            go.transform.SetParent(parent, false);
+            Vector3 up = Mathf.Abs(Vector3.Dot(facing, Vector3.up)) > 0.95f ? Vector3.forward : Vector3.up;
+            go.transform.SetPositionAndRotation(position, Quaternion.LookRotation(facing, up));
+            GameObject body = Primitive(PrimitiveType.Sphere, "Body", go.transform, Vector3.zero, Vector3.one * radius * 2f, look.Unlit);
+            var door = new GameObject("Door").transform;
+            door.SetParent(go.transform, false);
+            door.localPosition = new Vector3(0f, 0f, radius);
+            Flat("Door Mark", door, GetPolygonMesh(6), 0.03f, 0.6f, look.Door);
+            GameObject glow = Primitive(PrimitiveType.Sphere, "Glow", go.transform, Vector3.zero, Vector3.one * radius * 2.7f, look.Glow);
+            Object.DestroyImmediate(glow.GetComponent<Collider>());
+            glow.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+            RestingCell cell = go.AddComponent<RestingCell>();
+            cell.Configure("Resting cell", door, body.GetComponent<Renderer>(), look.Unlit, look.Lit, glow);
+            return cell;
+        }
+
+        /// <summary>A resting cell half sunk into a round chamber's wall, in direction <paramref name="dir"/> from its centre.</summary>
+        private static RestingCell RestingCellOnChamber(string name, Transform parent, Vector3 centre, float chamberRadius, Vector3 dir, RestingLook look)
+        {
+            dir = dir.normalized;
+            return RestingCellObject(name, parent, centre + dir * (chamberRadius - 0.75f), -dir, look);
         }
 
         /// <summary>A flat polygon facing the parent's forward: the receptor socket and the spike key.</summary>

@@ -6,7 +6,7 @@ namespace Lysogenic.Dev
 {
     /// <summary>
     /// Prototype-only immune UI: "?" over a cell that's noticing you (filling as it gets sure), "!" when it gives
-    /// chase, the zone's alert meter, and a short note when you're swallowed. The real UI comes in Phase 17.
+    /// chase, the zone's alert meter, and a short note when you're swallowed or popped. The real UI comes in Phase 17.
     /// </summary>
     public sealed class ImmuneHud : MonoBehaviour
     {
@@ -31,13 +31,21 @@ namespace Lysogenic.Dev
             MakeStyles();
             foreach (ImmuneAgent a in ImmuneAgent.All) Indicator(a);
             DrawAlert();
-            if (Time.time - player.LastCaughtAt < 3.5f)
+            string note = null;
+            if (Time.time - player.LastPoppedAt < 4f)
+                note = "<b>Popped!</b> You're back at your resting cell with every plate. Things have calmed down.";
+            else if (Time.time - player.LastCaughtAt < 3f)
             {
                 string by = (player.LastCaughtBy ?? "an immune cell").ToLowerInvariant();
+                int lost = player.Plates != null ? player.Plates.LastHitPlates : 0;
+                note = $"Swallowed by a {by} and spat out. It cost you {lost} plate{(lost == 1 ? "" : "s")}.";
+            }
+            if (note != null)
+            {
                 float w = Mathf.Min(560f, Screen.width - 40f);
                 var r = new Rect((Screen.width - w) * 0.5f, Screen.height * 0.28f, w, 34f);
                 Fill(r, new Color(0f, 0f, 0f, 0.65f));
-                GUI.Label(r, $"Swallowed by a {by}. You're back at your last cell, and things have calmed down a little.", small);
+                GUI.Label(r, note, small);
             }
         }
 

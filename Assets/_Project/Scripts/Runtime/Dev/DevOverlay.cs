@@ -30,6 +30,8 @@ namespace Lysogenic.Dev
         private GUIStyle style;
 
         public void SetStartVisible(bool on) => startVisible = on;
+        /// <summary>The readout is showing (it covers the top left).</summary>
+        public bool Visible => visible;
 
         private void Awake() => visible = startVisible;
 

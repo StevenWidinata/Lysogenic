@@ -21,7 +21,7 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 | Pause menu (frees the mouse) | Esc | Start |
 | Hide the readout | F1 | |
 | Scan (hold, with the cell in the middle of the screen) | Right mouse | Left trigger |
-| Dock with a cell / hide (leave quietly) | E or left click | Right trigger |
+| Dock with a cell / hide (leave quietly) / rest in a resting cell | E or left click | Right trigger |
 | Burst the cell you're in / wake a sleeping cell you aim at | F | Y |
 | Wake every sleeping cell in the room | Hold F | Hold Y |
 | Send one copy where you aim / send all | Q / hold Q | Right bumper / hold |
@@ -40,6 +40,21 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 | Body rhythm panel (frees the mouse) | F5 | |
 
 You start in the infection room. **F2** is the Phase 3 vessel, **F3** the Phase 4 crawl course, **F4** the Phase 5 breathing room, **F6** brings you back.
+
+## Phase 14.1: what to try (about ten minutes)
+
+You now have **shell plates**: the five hexagons in the top left (they move down while the **F1** readout is showing).
+
+- **Resting cells** are the big round cells with a hexagon door, dim pink until you use one. There are three in the lungs (near the top of the trachea, in the carina where the bronchi split, and near the end of the right bronchus) and two in the bloodstream (in the heart junction near the start, and in the lung junction by the lungs gate).
+- Press **E** next to one to slip in. No receptor to fit. The first time it **lights up mint** and becomes your checkpoint. Every time, it **refills every plate** and hides you until you press **E** again.
+- **Being swallowed** (until the break-free fight in 14.4) knocks off **2 plates** and spits you out a few metres away. A lost plate flashes and stays cracked.
+- **Plates regrow** slowly (one every 6 seconds) while you're inside an infected cell. The plate growing back fills up from the bottom.
+- Lose the last plate and you're **popped**: back at the last resting cell you lit, with every plate, nothing else lost. The zone calms right down: the alert empties and the immune cells go back to their patrols.
+
+1. Get swallowed on purpose in the right air sacs. Is it clear how many plates it cost, and where you came out?
+2. Get popped. Do you come back where you expected? Does the calm zone feel like a fair restart?
+3. Are the resting cells easy to spot and to tell apart from host cells, lit and unlit?
+4. Does resting in an infected cell to regrow plates feel worth it, or too slow?
 
 ## Phase 13.4: what to try (about five minutes)
 
@@ -323,7 +338,7 @@ The body rhythm is on the **Body Rhythm** object: base heart and breathing rates
 
 Each cell type is an asset in `Assets/_Project/Data/Cells/` (Lining, Ciliated, Goblet, Basal): receptor shape, how far and fast the receptor swings, how hard it jolts on the beat, how close the fit must be, how long the lock takes, how long until the cell gets suspicious, how many virions must dock at once, and its notebook entry. The **Host Cell** component also has the burst settings (copies per burst, how long before the burst alarm, how much further it reaches). The swarm (speed, lifetime, how long copies take to dock) is on the player's **Swarm Controller**.
 
-The immune cells are under **Infection Room > Immune Cells**. Each **Macrophage** or **Neutrophil** component has its sight range and angle, how long it takes to notice you, speeds, dash and rest times, and (for neutrophils) its patrol route. How visible you are while crawling and the grace after being caught are on the player's **Immune Target**. How loud each kind of noise is lives in `NoiseEvents.cs`.
+The immune cells are under **Infection Room > Immune Cells**. Each **Macrophage** or **Neutrophil** component has its sight range and angle, how long it takes to notice you, speeds, dash and rest times, and (for neutrophils) its patrol route. How visible you are while crawling and the grace after being caught are on the player's **Immune Target**, with how many plates a swallow costs and how far and fast it spits you out. The plates themselves (how many, how fast they regrow inside an infected cell, the short moment after a hit when no other hit lands) are on the player's **Shell Plates**. How loud each kind of noise is lives in `NoiseEvents.cs`.
 
 The body clock (seconds per day, which days bring fever, antibodies and T cells, how much faster the fever makes immune cells, how quickly spikes are learned) is on the **Body Clock** component of the **Body Rhythm** object. How hard antibodies slow you and how much they make you stand out are on the player's **Immune Target**; how many antibodies there are and how fast they home in are on the room's **Antibody Cloud**. The T cell's speeds and how long it spends checking a cell are on **T Cell (template)** under the room's immune cells. The alarm timings (delay, radius, shield time) are on each cell's **Host Cell** component; change them on one, or select all twelve and change them together. Rebuilding the sandbox resets the cell-type numbers to the ones in `SandboxBuilder.cs`.
 

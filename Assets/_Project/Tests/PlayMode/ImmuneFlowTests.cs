@@ -53,7 +53,10 @@ namespace Lysogenic.Tests
             }
             Assert.That(chased, Is.True, "it noticed and gave chase");
             Assert.That(player.LastCaughtAt, Is.GreaterThan(0f), "it caught you");
-            Assert.That(Vector3.Distance(player.transform.position, spawnPoint.position), Is.LessThan(1f), "back to the zone's start");
+            Assert.That(player.Plates.Current, Is.EqualTo(player.Plates.Max - 2), "a swallow costs 2 plates");
+            Assert.That(player.Pops, Is.EqualTo(0), "not popped yet");
+            Assert.That(Vector3.Distance(player.transform.position, spawnPoint.position), Is.GreaterThan(10f), "spat out where it caught you, not sent back");
+            Assert.That(Vector3.Distance(player.transform.position, n.transform.position), Is.GreaterThan(1.5f), "out of it");
             Assert.That(zone.Alert, Is.GreaterThan(0f), "being seen raised the alert");
         }
 

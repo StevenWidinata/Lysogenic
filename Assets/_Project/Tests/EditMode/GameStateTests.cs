@@ -99,5 +99,34 @@ namespace Lysogenic.Tests
                 SaveStore.Slot = was;
             }
         }
+
+        [Test]
+        public void LitRestingCellsAreSavedWithTheLatestAsTheCheckpoint()
+        {
+            GameState s = GameState.NewGame("Zone_Lungs", "start");
+            Assert.That(s.Checkpoint, Is.Null);
+            s.RestedIn("Zone_Lungs/Resting Cell: Opening Airway");
+            s.RestedIn("Zone_Bloodstream/Resting Cell: Heart Junction");
+            s.RestedIn("Zone_Lungs/Resting Cell: Bronchi");
+            s.RestedIn("Zone_Lungs/Resting Cell: Opening Airway");
+
+            GameState back = GameState.FromJson(s.ToJson());
+            Assert.That(back.restingCells.Count, Is.EqualTo(3), "resting again doesn't add it twice");
+            Assert.That(back.Checkpoint, Is.EqualTo("Zone_Lungs/Resting Cell: Opening Airway"), "the latest one you rested in");
+            Assert.That(back.IsRestingCellLit("Zone_Lungs/Resting Cell: Bronchi"), Is.True);
+            Assert.That(back.IsRestingCellLit("Zone_Lungs/Resting Cell: Before the Right Air Sacs"), Is.False);
+            Assert.That(back.LastRestingCellIn("Zone_Bloodstream"), Is.EqualTo("Zone_Bloodstream/Resting Cell: Heart Junction"));
+            Assert.That(back.LastRestingCellIn("Zone_Heart"), Is.Null);
+        }
+
+        [Test]
+        public void ASaveFromBeforeRestingCellsStillLoads()
+        {
+            GameState old = GameState.FromJson("{\"version\":1,\"zone\":\"Zone_Lungs\",\"entrance\":\"start\"}");
+            Assert.That(old, Is.Not.Null);
+            Assert.That(old.restingCells, Is.Not.Null);
+            Assert.That(old.Checkpoint, Is.Null);
+            Assert.That(old.LastRestingCellIn("Zone_Lungs"), Is.Null);
+        }
     }
 }

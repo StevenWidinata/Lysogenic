@@ -144,6 +144,22 @@ namespace Lysogenic.EditorTools
             OnChamber("Club Cell 2", club, LeftSacs, LeftSacsRadius, new Vector3(0.1f, 0.3f, -0.95f));
             OnChamber("Ciliated Cell 4", ciliated, LeftSacs, LeftSacsRadius, new Vector3(-0.6f, 0f, 0.8f));
 
+            // ---- Resting cells (14.1): checkpoints at the opening airway, where the bronchi split, and just before
+            // the right air sacs. Angles keep them off the cells, cilia and mucus on those walls. ----
+            RestingLook restLook = LoadRestingLook(pal);
+            var resting = new GameObject("Resting Cells").transform;
+            resting.SetParent(r, false);
+            void RestOnTube(string name, ProceduralTube tube, float along, float angle)
+            {
+                TubePath.Sample s = tube.Path.Evaluate(along);
+                float a = angle * Mathf.Deg2Rad;
+                Vector3 dir = s.Normal * Mathf.Cos(a) + s.Binormal * Mathf.Sin(a);
+                RestingCellObject(name, resting, s.Position + dir * (s.Radius - 0.75f), -dir, restLook);
+            }
+            RestOnTube("Opening Airway", tracheaTube, 10f, 0f);
+            RestingCellOnChamber("Bronchi", resting, Carina, CarinaRadius, new Vector3(0f, -0.35f, 1f), restLook);
+            RestOnTube("Before the Right Air Sacs", rightTube, rightTube.Path.Length * 0.88f, 140f);
+
             // ---- Bronchi: cilia and mucus (12.2) ----
             BuildBronchusHazards(r, rightTube, leftTube);
 
