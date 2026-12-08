@@ -129,7 +129,7 @@ namespace Lysogenic.Immune
         private static bool BeingChased()
         {
             foreach (ImmuneAgent a in ImmuneAgent.All)
-                if (a.State == ImmuneAgent.Mode.Chase && a.SeesPlayer) return true;
+                if (a.IsHunting && a.SeesPlayer) return true;
             return false;
         }
     }

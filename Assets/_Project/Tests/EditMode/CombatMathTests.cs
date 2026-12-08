@@ -64,6 +64,22 @@ namespace Lysogenic.Tests
         }
 
         [Test]
+        public void TheWarningLineFollowsYouThenIsSet()
+        {
+            Assert.That(CombatMath.AimLocked(0.2f, 0.8f, 0.55f), Is.False);
+            Assert.That(CombatMath.AimLocked(0.5f, 0.8f, 0.55f), Is.True);
+        }
+
+        [Test]
+        public void OnlyTheEndOfTheWarningIsAPerfectDodge()
+        {
+            Assert.That(CombatMath.InPerfectWindow(0.2f, 0.8f, 0.35f), Is.False, "too early");
+            Assert.That(CombatMath.InPerfectWindow(0.6f, 0.8f, 0.35f), Is.True);
+            Assert.That(CombatMath.InPerfectWindow(0.8f, 0.8f, 0.35f), Is.True, "right as it goes");
+            Assert.That(CombatMath.InPerfectWindow(0.9f, 0.8f, 0.35f), Is.False, "the warning is over");
+        }
+
+        [Test]
         public void ARamGoesAtTheTargetOrStraightAhead()
         {
             Vector3 at = CombatMath.RamDirection(Vector3.zero, new Vector3(3f, 0f, 4f), Vector3.forward);

@@ -16,7 +16,8 @@ namespace Lysogenic.Immune
     [RequireComponent(typeof(Rigidbody))]
     public abstract class ImmuneAgent : MonoBehaviour, IScannable
     {
-        public enum Mode { Patrol, Suspicious, Investigate, Chase, Search, Digest, Rest, Inspect }
+        /// <summary>Windup, Lunge and Stall are the neutrophil's attack: the warning, the strike, the opening.</summary>
+        public enum Mode { Patrol, Suspicious, Investigate, Chase, Search, Digest, Rest, Inspect, Windup, Lunge, Stall }
 
         public static readonly List<ImmuneAgent> All = new();
 
@@ -72,10 +73,21 @@ namespace Lysogenic.Immune
         public bool IsPopped { get; private set; }
         public float PoppedAt { get; private set; } = -100f;
         public float LastHitAt { get; private set; } = -100f;
+        /// <summary>The last ram landed on the open weak spot.</summary>
+        public bool LastHitWeakSpot { get; private set; }
         public float ReturnTime => returnTime;
         /// <summary>Somewhere you can aim at and ram.</summary>
         public bool CanBeHit => isActiveAndEnabled && !IsPopped;
         protected virtual int DefaultToughness => 3;
+        /// <summary>After you, or attacking you right now.</summary>
+        public bool IsHunting => State == Mode.Chase || State == Mode.Windup || State == Mode.Lunge;
+        /// <summary>Its weak spot is showing: rams do <see cref="WeakSpotMultiplier"/> times the damage.</summary>
+        public virtual bool WeakSpotOpen => false;
+        public virtual int WeakSpotMultiplier => 2;
+        /// <summary>
+        /// One of its attacks is about to land on someone at <paramref name="at"/>: a dash now is a perfect dodge.
+        /// </summary>
+        public virtual bool ThreatensPerfectDodge(Vector3 at) => false;
 
         /// <summary>A cell was rammed: the cell, the damage.</summary>
         public static event System.Action<ImmuneAgent, int> AnyHit;
@@ -171,6 +183,8 @@ namespace Lysogenic.Immune
         public void TakeRam(int damage, Vector3 from, float knockback, float stun)
         {
             if (!CanBeHit) return;
+            if (WeakSpotOpen) damage *= WeakSpotMultiplier;
+            LastHitWeakSpot = WeakSpotOpen;
             Health = Mathf.Max(0, Health - Mathf.Max(0, damage));
             LastHitAt = Time.time;
             Vector3 away = transform.position - from;
@@ -292,7 +306,8 @@ namespace Lysogenic.Immune
 
         private void OnNoise(Noise noise)
         {
-            if (State == Mode.Chase || State == Mode.Digest || IsPopped || IsStunned) return;
+            if (State == Mode.Chase || State == Mode.Digest || State == Mode.Windup || State == Mode.Lunge || State == Mode.Stall) return;
+            if (IsPopped || IsStunned) return;
             if ((noise.Position - transform.position).sqrMagnitude > Sq(noise.Radius * hearing * Boost)) return;
             Interest = noise.Position;
             Awareness = Mathf.Max(Awareness, 0.35f);
@@ -353,6 +368,14 @@ namespace Lysogenic.Immune
             Quaternion want = Quaternion.LookRotation(direction.normalized, Vector3.up);
             float k = sharpness > 0f ? sharpness : turnSharpness;
             transform.rotation = Quaternion.Slerp(transform.rotation, want, 1f - Mathf.Exp(-k * dt));
+        }
+
+        /// <summary>Move by <paramref name="delta"/> without passing through walls. Returns how far it really went.</summary>
+        protected float SlideBy(Vector3 delta)
+        {
+            Vector3 was = transform.position;
+            Slide(delta);
+            return Vector3.Distance(was, transform.position);
         }
 
         private void Slide(Vector3 delta)

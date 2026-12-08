@@ -37,27 +37,42 @@ namespace Lysogenic.Tests
         }
 
         [UnityTest]
-        public IEnumerator ANeutrophilSpotsYouInTheOpenAndSwallowsYou()
+        public IEnumerator ANeutrophilSpotsYouInTheOpenWarnsAndLungesAtYou()
         {
             ImmuneTarget player = Player(new Vector3(0f, 0f, 7f));
             yield return new WaitForSeconds(2.7f); // past the arrival grace
             Neutrophil n = Agent<Neutrophil>(Vector3.zero, Vector3.forward);
 
             float t = 0f;
-            bool chased = false;
-            while (player.LastCaughtAt < 0f && t < 6f)
+            bool warned = false, warnedBeforeHit = false;
+            while (player.LastStruckAt < 0f && t < 6f)
             {
-                chased |= n.State == ImmuneAgent.Mode.Chase;
+                warned |= n.State == ImmuneAgent.Mode.Windup;
                 t += Time.deltaTime;
                 yield return null;
             }
-            Assert.That(chased, Is.True, "it noticed and gave chase");
-            Assert.That(player.LastCaughtAt, Is.GreaterThan(0f), "it caught you");
-            Assert.That(player.Plates.Current, Is.EqualTo(player.Plates.Max - 2), "a swallow costs 2 plates");
+            warnedBeforeHit = warned;
+            Assert.That(warnedBeforeHit, Is.True, "it warned before it lunged");
+            Assert.That(player.LastStruckAt, Is.GreaterThan(0f), "the lunge hit you");
+            Assert.That(player.Plates.Current, Is.EqualTo(player.Plates.Max - 1), "a lunge costs a plate");
+            Assert.That(player.LastCaughtAt, Is.LessThan(0f), "a hit, not a swallow");
             Assert.That(player.Pops, Is.EqualTo(0), "not popped yet");
-            Assert.That(Vector3.Distance(player.transform.position, spawnPoint.position), Is.GreaterThan(10f), "spat out where it caught you, not sent back");
-            Assert.That(Vector3.Distance(player.transform.position, n.transform.position), Is.GreaterThan(1.5f), "out of it");
             Assert.That(zone.Alert, Is.GreaterThan(0f), "being seen raised the alert");
+        }
+
+        [UnityTest]
+        public IEnumerator ANeutrophilStillSwallowsYouIfYouSwimIntoIt()
+        {
+            ImmuneTarget player = Player(new Vector3(0f, 0f, 30f));
+            yield return new WaitForSeconds(2.7f);
+            Neutrophil n = Agent<Neutrophil>(Vector3.zero, Vector3.back); // looking away
+            yield return null;
+            player.GetComponent<Lysogenic.Movement.SwimController>().Teleport(new Vector3(0f, 0f, 1f));
+            float t = 0f;
+            while (player.LastCaughtAt < 0f && t < 1f) { t += Time.deltaTime; yield return null; }
+            Assert.That(player.LastCaughtAt, Is.GreaterThan(0f), "touching it gets you swallowed");
+            Assert.That(player.Plates.Current, Is.EqualTo(player.Plates.Max - 2));
+            Assert.That(Vector3.Distance(player.transform.position, n.transform.position), Is.GreaterThan(1.5f), "spat out");
         }
 
         [UnityTest]

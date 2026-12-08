@@ -34,6 +34,10 @@ namespace Lysogenic.Audio
         Pop,
         /// <summary>You dashed.</summary>
         Dash,
+        /// <summary>An immune cell is about to attack (the yellow warning).</summary>
+        Warn,
+        /// <summary>A perfect dodge: time slows.</summary>
+        Perfect,
     }
 
     public static class PlaceholderSfx
@@ -90,6 +94,8 @@ namespace Lysogenic.Audio
                 Sfx.Hit => Make("Hit", 0.2f, (t, n) => (Mathf.Clamp(Sine(t, 150f) * 2.5f, -1f, 1f) * Decay(t, 0.05f) + 0.4f * Noise(n) * Decay(t, 0.015f)) * Attack(t) * 0.55f),
                 Sfx.Pop => Make("Pop", 0.3f, (t, n) => (Sweep(t, 900f, 220f, 0.3f) * Decay(t, 0.07f) + 0.5f * Noise(n) * Decay(t, 0.02f)) * Attack(t) * 0.55f),
                 Sfx.Dash => Make("Dash", 0.2f, (t, n) => Noise(n) * Decay(t, 0.06f) * Mathf.Clamp01(t / 0.03f) * 0.3f),
+                Sfx.Warn => Make("Warn", 0.5f, (t, n) => Sweep(t, 300f, 700f, 0.5f) * (0.6f + 0.4f * Sine(t, 24f)) * Mathf.Clamp01(t / 0.3f) * Decay(t, 0.4f) * 0.4f),
+                Sfx.Perfect => Make("Perfect", 0.6f, (t, n) => (Sine(t, 1320f) + 0.5f * Sine(t, 1980f)) * Decay(t, 0.2f) * Attack(t) * 0.3f),
                 _ => Make("Silence", 0.01f, (t, n) => 0f),
             };
             Clips[sfx] = clip;

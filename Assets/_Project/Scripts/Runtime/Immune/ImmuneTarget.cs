@@ -76,6 +76,11 @@ namespace Lysogenic.Immune
         /// <summary>How many times you've been popped.</summary>
         public int Pops { get; private set; }
 
+        public string LastStruckBy { get; private set; }
+        public float LastStruckAt { get; private set; } = -100f;
+
+        /// <summary>An attack knocked plates off you (not a swallow).</summary>
+        public event Action Struck;
         /// <summary>The player was swallowed (and spat out, or popped).</summary>
         public event Action Caught;
         /// <summary>The player was popped and is back at a resting cell.</summary>
@@ -152,6 +157,27 @@ namespace Lysogenic.Immune
             Caught?.Invoke();
             if (Pops != popsBefore) return;
             SpitOut(from ?? transform.position - transform.forward);
+        }
+
+        /// <summary>
+        /// Struck by an attack from <paramref name="from"/> (a neutrophil's lunge): knocks off <paramref name="damage"/>
+        /// plates and shoves you away at <paramref name="push"/> m/s. Misses while you're hidden, dashing or just hit.
+        /// Returns true if it landed.
+        /// </summary>
+        public bool Strike(int damage, string by, Vector3 from, float push)
+        {
+            if (!CanBeCaught) return false;
+            int popsBefore = Pops;
+            if (!plates.TakeHit(damage, by)) return false;
+            LastStruckBy = by;
+            LastStruckAt = Time.time;
+            safeUntil = Time.time + 0.8f;
+            Struck?.Invoke();
+            if (Pops != popsBefore) return true;
+            Vector3 away = transform.position - from;
+            if (away.sqrMagnitude < 1e-4f) away = -transform.forward;
+            swimmer.Burst(away.normalized * push, 0.15f);
+            return true;
         }
 
         /// <summary>

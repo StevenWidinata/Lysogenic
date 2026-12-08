@@ -82,6 +82,16 @@ namespace Lysogenic.Combat
             return leftmost >= 0 ? leftmost : current;
         }
 
+        /// <summary>
+        /// The warning's line follows you for the first <paramref name="aimShare"/> of it, then it's set: that's when
+        /// stepping aside works.
+        /// </summary>
+        public static bool AimLocked(float warnElapsed, float warnTime, float aimShare) => warnElapsed >= warnTime * aimShare;
+
+        /// <summary>A dash in the last <paramref name="window"/> seconds of a warning is a perfect dodge.</summary>
+        public static bool InPerfectWindow(float warnElapsed, float warnTime, float window) =>
+            warnElapsed >= warnTime - window && warnElapsed <= warnTime;
+
         /// <summary>Where a ram (or dash) goes: at the target if there is one, else straight ahead.</summary>
         public static Vector3 RamDirection(Vector3 from, Vector3? target, Vector3 fallback)
         {

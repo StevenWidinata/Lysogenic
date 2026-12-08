@@ -6,7 +6,8 @@ namespace Lysogenic.Dev
 {
     /// <summary>
     /// Prototype-only fight UI: corner brackets on the soft-locked immune cell (with its health pips, and "dizzy"
-    /// while stunned), a short note when one pops, and when the ram and the dash are ready. The real UI comes later.
+    /// while stunned, "weak spot!" while it's open), a short note when one pops or you pull off a perfect dodge, and
+    /// when the ram and the dash are ready. The real UI comes later.
     /// </summary>
     public sealed class CombatHud : MonoBehaviour
     {
@@ -51,6 +52,11 @@ namespace Lysogenic.Dev
             ImmuneAgent t = softLock.Target;
             if (t != null && t.CanBeHit) Brackets(t);
 
+            if (dash != null && Time.time - dash.LastPerfectAt < 0.6f && Time.unscaledTime - toastAt > 0.5f)
+            {
+                toast = "<b>Perfect dodge!</b> Time slows: hit back while it's open.";
+                toastAt = Time.unscaledTime;
+            }
             if (toast != null && Time.unscaledTime - toastAt < ToastTime)
             {
                 float w = Mathf.Min(520f, Screen.width - 40f);
@@ -73,7 +79,7 @@ namespace Lysogenic.Dev
             Vector3 edge = viewCamera.WorldToScreenPoint(a.transform.position + viewCamera.transform.right * a.BodyRadius * 1.25f);
             float half = Mathf.Clamp(Mathf.Abs(edge.x - c.x), 14f, 160f);
             float x = c.x, y = Screen.height - c.y;
-            Color col = softLock.IsPicked ? Picked : Mint;
+            Color col = a.WeakSpotOpen ? new Color(1f, 0.94f, 0.55f) : softLock.IsPicked ? Picked : Mint;
             bool hit = Time.time - a.LastHitAt < 0.15f;
             if (hit) col = Color.white;
             float len = Mathf.Max(6f, half * 0.4f), th = 2f;
@@ -91,7 +97,10 @@ namespace Lysogenic.Dev
             float w = max * pip + (max - 1) * gap;
             float px = x - w * 0.5f, py = y + half + 6f;
             for (int i = 0; i < max; i++) Fill(new Rect(px + i * (pip + gap), py, pip, pip), i < a.Health ? col : Spent);
-            if (a.IsStunned) GUI.Label(new Rect(x - 60f, y - half - 24f, 120f, 20f), "<b>dizzy</b>", centred);
+            if (a.WeakSpotOpen) GUI.Label(new Rect(x - 80f, y - half - 24f, 160f, 20f), "<b><color=#FFF08C>weak spot! x2</color></b>", centred);
+            else if (a.IsStunned) GUI.Label(new Rect(x - 60f, y - half - 24f, 120f, 20f), "<b>dizzy</b>", centred);
+            if (Time.time - a.LastHitAt < 0.6f && a.LastHitWeakSpot)
+                GUI.Label(new Rect(x - 80f, y - half - 44f, 160f, 20f), "<b>critical!</b>", centred);
         }
 
         private static float ReadyShare(float readyAt, float span) =>

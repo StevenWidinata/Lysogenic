@@ -624,7 +624,7 @@ namespace Lysogenic.EditorTools
                 id = "neutrophil", title = "Neutrophil",
                 whatItIs = "The most common white blood cell, and usually the first to arrive.",
                 whatItDoes = "It patrols, rushes toward trouble and swallows germs. More arrive when the alarm goes up.",
-                whatItMeansForYou = "It follows a fixed route, so learn it. It dashes faster than you swim, but only for a moment: break its line of sight while it gets its breath back. Crawling on tissue makes you harder to spot.",
+                whatItMeansForYou = "It follows a fixed route, so learn it. When it's sure of you it glows yellow and shakes, a line shows where it will lunge, then it shoots along it: get off the line, or dash right before it goes for a perfect dodge. After a lunge it stalls, dizzy, with its lobed nucleus showing: ram it then for double damage. Crawling on tissue makes you harder to spot.",
             };
 
             Macrophage macro = ImmuneCellObject<Macrophage>("Macrophage", group, at.Macrophage, Vector3.back, 1.3f,
@@ -708,6 +708,17 @@ namespace Lysogenic.EditorTools
             mr.sharedMaterial = mats.Cone;
             mr.shadowCastingMode = ShadowCastingMode.Off;
             mr.receiveShadows = false;
+
+            if (typeof(T) == typeof(Neutrophil))
+            {
+                // The line its lunge will take, shown during the warning (Phase 14.3).
+                var line = Primitive(PrimitiveType.Cube, "Lunge Line", go.transform, Vector3.zero, Vector3.one * 0.1f, mats.Cone);
+                Object.DestroyImmediate(line.GetComponent<Collider>());
+                var lineMr = line.GetComponent<MeshRenderer>();
+                lineMr.shadowCastingMode = ShadowCastingMode.Off;
+                lineMr.receiveShadows = false;
+                lineMr.enabled = false;
+            }
 
             T agent = go.AddComponent<T>();
             go.AddComponent<AgentLook>().Configure(agent, bodyGo.GetComponent<Renderer>(), filter, calm);

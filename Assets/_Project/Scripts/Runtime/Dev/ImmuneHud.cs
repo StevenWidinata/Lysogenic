@@ -34,6 +34,12 @@ namespace Lysogenic.Dev
             string note = null;
             if (Time.time - player.LastPoppedAt < 4f)
                 note = "<b>Popped!</b> You're back at your resting cell with every plate. Things have calmed down.";
+            else if (Time.time - player.LastStruckAt < 2.5f && player.LastStruckAt > player.LastCaughtAt)
+            {
+                string by = (player.LastStruckBy ?? "an immune cell").ToLowerInvariant();
+                int lost = player.Plates != null ? player.Plates.LastHitPlates : 0;
+                note = $"Hit by the {by}'s lunge: {lost} plate{(lost == 1 ? "" : "s")} off. Get off its line, or dash just before it goes.";
+            }
             else if (Time.time - player.LastCaughtAt < 3f)
             {
                 string by = (player.LastCaughtBy ?? "an immune cell").ToLowerInvariant();
