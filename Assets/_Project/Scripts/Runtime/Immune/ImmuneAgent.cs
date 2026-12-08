@@ -10,6 +10,8 @@ namespace Lysogenic.Immune
     /// an awareness meter that fills before it gives chase (the "?" moment), swallowing on contact, and
     /// sliding movement that doesn't pass through walls. The zone's alert makes it quicker and sharper-eyed.
     /// Each kind decides what to do with all that in <see cref="Think"/>.
+    /// Your spike ram knocks it back and leaves it dizzy for a moment; enough hits pop it, and a new one swims in at
+    /// its post about a minute later.
     /// </summary>
     [RequireComponent(typeof(Rigidbody))]
     public abstract class ImmuneAgent : MonoBehaviour, IScannable
@@ -32,11 +34,22 @@ namespace Lysogenic.Immune
         [SerializeField] protected float turnSharpness = 4f;
         [Tooltip("At full zone alert, speeds and sight range are this much bigger.")]
         [SerializeField] protected float alertBoost = 0.35f;
+        [Header("Fighting")]
+        [Tooltip("Ram hits it takes to pop. 0 uses the kind's own number (neutrophil 3, T cell 4, macrophage 6).")]
+        [SerializeField] protected int toughness;
+        [Tooltip("Seconds after it pops before a new one swims in at its post.")]
+        [SerializeField] protected float returnTime = 60f;
 
         private readonly RaycastHit[] hits = new RaycastHit[16];
         private Rigidbody body;
         private Collider[] ownColliders;
         private Vector3 velocity;
+        private Vector3 knock;
+        private Vector3 home;
+        private Quaternion homeRotation;
+        private float stunnedUntil = -1f;
+        private Renderer[] renderers;
+        private Collider[] colliders;
 
         public string ScanName => displayName;
         public EncyclopediaEntry Entry => entry;
@@ -49,12 +62,35 @@ namespace Lysogenic.Immune
         public float ModeTime { get; private set; }
         public float SightRange => sightRange * Boost;
         public float SightHalfAngle => sightHalfAngle;
+        public float BodyRadius => bodyRadius;
+        /// <summary>Ram hits it takes to pop.</summary>
+        public int MaxHealth => toughness > 0 ? toughness : DefaultToughness;
+        public int Health { get; private set; }
+        /// <summary>Dizzy from a ram: it can't see, move by itself or swallow.</summary>
+        public bool IsStunned => Time.time < stunnedUntil;
+        /// <summary>Popped and gone until a new one swims in.</summary>
+        public bool IsPopped { get; private set; }
+        public float PoppedAt { get; private set; } = -100f;
+        public float LastHitAt { get; private set; } = -100f;
+        public float ReturnTime => returnTime;
+        /// <summary>Somewhere you can aim at and ram.</summary>
+        public bool CanBeHit => isActiveAndEnabled && !IsPopped;
+        protected virtual int DefaultToughness => 3;
+
+        /// <summary>A cell was rammed: the cell, the damage.</summary>
+        public static event System.Action<ImmuneAgent, int> AnyHit;
+        public static event System.Action<ImmuneAgent> AnyPopped;
         protected float Boost => (1f + alertBoost * (Zone != null ? Zone.Alert : 0f)) * (BodyClock.Current != null ? BodyClock.Current.AgentBoost : 1f);
         protected Vector3 Forward => transform.forward;
         protected Vector3 Velocity => velocity;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics() => All.Clear();
+        private static void ResetStatics()
+        {
+            All.Clear();
+            AnyHit = null;
+            AnyPopped = null;
+        }
 
         public void ConfigureBase(string scanName, EncyclopediaEntry notebook, float radius)
         {
@@ -63,15 +99,31 @@ namespace Lysogenic.Immune
             bodyRadius = radius;
         }
 
+        /// <summary>Tuning and tests: how many ram hits it takes to pop, and how long until a new one swims in.</summary>
+        public void ConfigureFight(int hitsToPop, float returnSeconds)
+        {
+            toughness = Mathf.Max(1, hitsToPop);
+            returnTime = Mathf.Max(0f, returnSeconds);
+            Health = MaxHealth;
+        }
+
         protected virtual void Awake()
         {
             Encyclopedia.Register(entry);
             body = GetComponent<Rigidbody>();
             body.isKinematic = true;
             ownColliders = GetComponentsInChildren<Collider>();
+            colliders = ownColliders;
+            renderers = GetComponentsInChildren<Renderer>();
+            Health = MaxHealth;
         }
 
-        protected virtual void Start() => Zone = Zone.At(transform.position);
+        protected virtual void Start()
+        {
+            Zone = Zone.At(transform.position);
+            home = transform.position;
+            homeRotation = transform.rotation;
+        }
 
         protected virtual void OnEnable()
         {
@@ -89,9 +141,96 @@ namespace Lysogenic.Immune
         {
             float dt = Time.deltaTime;
             if (Zone == null) Zone = Zone.At(transform.position);
+            if (IsPopped)
+            {
+                if (Time.time - PoppedAt >= returnTime) Return();
+                return;
+            }
+            if (knock.sqrMagnitude > 0.01f)
+            {
+                Slide(knock * dt);
+                knock = Vector3.Lerp(knock, Vector3.zero, 1f - Mathf.Exp(-5f * dt));
+            }
+            if (IsStunned)
+            {
+                // Dizzy: a slow spin, eyes off you.
+                transform.Rotate(0f, 240f * dt, 0f, Space.World);
+                SeesPlayer = false;
+                return;
+            }
+            if (stunnedUntil > 0f) WakeFromStun();
             ModeTime += dt;
             Perceive(dt);
             Think(dt);
+        }
+
+        /// <summary>
+        /// Rammed by the player from <paramref name="from"/>: loses <paramref name="damage"/> health, is knocked away at
+        /// <paramref name="knockback"/> m/s and is dizzy for <paramref name="stun"/> seconds. At no health it pops.
+        /// </summary>
+        public void TakeRam(int damage, Vector3 from, float knockback, float stun)
+        {
+            if (!CanBeHit) return;
+            Health = Mathf.Max(0, Health - Mathf.Max(0, damage));
+            LastHitAt = Time.time;
+            Vector3 away = transform.position - from;
+            if (away.sqrMagnitude < 1e-4f) away = -Forward;
+            knock = away.normalized * knockback;
+            velocity = Vector3.zero;
+            stunnedUntil = Mathf.Max(stunnedUntil, Time.time + stun);
+            Interest = from;
+            AnyHit?.Invoke(this, damage);
+            if (Health <= 0) Pop();
+        }
+
+        /// <summary>Out of the fight: it bursts like a bubble and drifts off. A new one swims in later.</summary>
+        public void Pop()
+        {
+            if (IsPopped) return;
+            IsPopped = true;
+            PoppedAt = Time.time;
+            Health = 0;
+            stunnedUntil = -1f;
+            knock = velocity = Vector3.zero;
+            Awareness = 0f;
+            SeesPlayer = false;
+            SetMode(Mode.Patrol);
+            SetShown(false);
+            PlaceholderSfx.PlayNear(Sfx.Pop, transform.position, 0.7f, 35f);
+            NoiseEvents.Emit(transform.position, NoiseEvents.Popped);
+            AnyPopped?.Invoke(this);
+        }
+
+        /// <summary>A new one arrives at the post the popped one held, calm and at full health.</summary>
+        public void Return()
+        {
+            IsPopped = false;
+            Health = MaxHealth;
+            transform.SetPositionAndRotation(home, homeRotation);
+            Awareness = 0f;
+            SetMode(Mode.Patrol);
+            RestartMode();
+            SetShown(true);
+        }
+
+        private void WakeFromStun()
+        {
+            stunnedUntil = -1f;
+            // It knows exactly who did that.
+            ImmuneTarget player = ImmuneTarget.Current;
+            if (player != null && player.Visibility > 0f)
+            {
+                Awareness = 1f;
+                Interest = player.transform.position;
+                SetMode(Mode.Chase);
+            }
+            else SetMode(Mode.Search);
+        }
+
+        private void SetShown(bool shown)
+        {
+            if (renderers != null) foreach (Renderer r in renderers) if (r != null) r.enabled = shown;
+            if (colliders != null) foreach (Collider c in colliders) if (c != null) c.enabled = shown;
         }
 
         /// <summary>Decide and move. Called every frame after the senses update.</summary>
@@ -153,7 +292,7 @@ namespace Lysogenic.Immune
 
         private void OnNoise(Noise noise)
         {
-            if (State == Mode.Chase || State == Mode.Digest) return;
+            if (State == Mode.Chase || State == Mode.Digest || IsPopped || IsStunned) return;
             if ((noise.Position - transform.position).sqrMagnitude > Sq(noise.Radius * hearing * Boost)) return;
             Interest = noise.Position;
             Awareness = Mathf.Max(Awareness, 0.35f);
@@ -184,6 +323,9 @@ namespace Lysogenic.Immune
         /// <summary>The zone calmed down (you were popped): forget you and go back to the patrol.</summary>
         public void ReturnToPatrol()
         {
+            if (IsPopped) return;
+            stunnedUntil = -1f;
+            knock = Vector3.zero;
             Awareness = 0f;
             SetMode(Mode.Patrol);
         }
@@ -242,7 +384,7 @@ namespace Lysogenic.Immune
         public void Place(Vector3 position, Vector3 facing)
         {
             transform.SetPositionAndRotation(position, Quaternion.LookRotation(facing, Vector3.up));
-            velocity = Vector3.zero;
+            velocity = knock = Vector3.zero;
         }
 
         private bool IsOwn(Collider c)

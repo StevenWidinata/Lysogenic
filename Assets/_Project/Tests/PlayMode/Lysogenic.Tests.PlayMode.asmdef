@@ -3,6 +3,7 @@
     "rootNamespace": "Lysogenic.Tests",
     "references": [
         "Lysogenic.Runtime",
+        "Unity.InputSystem",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

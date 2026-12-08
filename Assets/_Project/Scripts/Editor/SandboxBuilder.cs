@@ -226,6 +226,9 @@ namespace Lysogenic.EditorTools
             public SwarmController Swarm;
             public ShellPlates Plates;
             public ImmuneTarget Target;
+            public SoftLock Lock;
+            public SpikeRam Ram;
+            public Dash Dash;
         }
 
         /// <summary>The camera and the player: sphere collider body, a visual with eyes, legs and spike, and every ability.</summary>
@@ -258,6 +261,13 @@ namespace Lysogenic.EditorTools
             rig.Swarm.Configure(camGo.transform, pal.Cells.Infected, pal.Dark);
             rig.Plates = player.AddComponent<ShellPlates>();
             rig.Target = player.AddComponent<ImmuneTarget>();
+            // Phase 14.2: your moves.
+            rig.Lock = player.AddComponent<SoftLock>();
+            rig.Lock.Configure(camGo.transform);
+            rig.Ram = player.AddComponent<SpikeRam>();
+            rig.Ram.Configure(camGo.transform);
+            rig.Dash = player.AddComponent<Dash>();
+            rig.Dash.Configure(camGo.transform);
 
             var visual = new GameObject("Visual");
             visual.transform.SetParent(player.transform, false);
@@ -306,6 +316,7 @@ namespace Lysogenic.EditorTools
             dev.AddComponent<InfectionHud>().Configure(rig.Scanner, rig.Docker, rig.Swarm);
             dev.AddComponent<ImmuneHud>().Configure(rig.Camera, rig.Target);
             dev.AddComponent<PlatesHud>().Configure(rig.Plates);
+            dev.AddComponent<CombatHud>().Configure(rig.Camera, rig.Lock, rig.Ram, rig.Dash);
             dev.AddComponent<BodyHud>();
             dev.AddComponent<MucusHud>();
             dev.AddComponent<HostVoiceHud>();

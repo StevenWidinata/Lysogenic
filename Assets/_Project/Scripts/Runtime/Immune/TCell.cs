@@ -22,6 +22,8 @@ namespace Lysogenic.Immune
         private HostCell target;
         private float unseenFor;
 
+        protected override int DefaultToughness => 4;
+
         /// <summary>The infected cell it's heading for or checking.</summary>
         public HostCell Target => target;
         /// <summary>0..1 while it checks a cell.</summary>

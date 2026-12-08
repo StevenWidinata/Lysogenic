@@ -92,8 +92,8 @@ namespace Lysogenic.Dev
             string controls = crawling
                 ? "<b>WASD</b> crawl   <b>Space</b> spring off   <b>Ctrl</b> let go"
                 : "<b>WASD</b> swim   <b>Space</b>/<b>Ctrl</b> up/down   steer into a wall to grab on";
-            string ride = swimmer.Riding != null ? "<b>E</b> or click to let go of the cell."
-                : swimmer.NearbyRide != null ? "<b>E</b> or click to grab the red blood cell."
+            string ride = swimmer.Riding != null ? "<b>E</b> to let go of the cell."
+                : swimmer.NearbyRide != null ? "<b>E</b> to grab the red blood cell."
                 : "";
             Lysogenic.Game.GameSession session = Lysogenic.Game.GameSession.Current;
             LungsCough c = LungsCough.Current;

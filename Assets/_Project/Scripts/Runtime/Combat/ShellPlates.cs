@@ -81,6 +81,9 @@ namespace Lysogenic.Combat
             return true;
         }
 
+        /// <summary>No hit lands for the next <paramref name="seconds"/>.</summary>
+        public void SafeFor(float seconds) => safeUntil = Mathf.Max(safeUntil, Time.time + seconds);
+
         public void RefillAll()
         {
             RegrowProgress = 0f;

@@ -97,6 +97,13 @@ namespace Lysogenic.Immune
             plates.Popped += Respawn;
         }
 
+        /// <summary>Nothing can catch you for the next <paramref name="seconds"/> (a dash, the bounce off a ram).</summary>
+        public void SafeFor(float seconds)
+        {
+            safeUntil = Mathf.Max(safeUntil, Time.time + seconds);
+            plates.SafeFor(seconds);
+        }
+
         public void Stick() => Stuck++;
 
         public void Unstick() => Stuck = Mathf.Max(0, Stuck - 1);

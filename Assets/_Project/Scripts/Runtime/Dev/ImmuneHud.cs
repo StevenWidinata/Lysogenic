@@ -51,6 +51,7 @@ namespace Lysogenic.Dev
 
         private void Indicator(ImmuneAgent a)
         {
+            if (a.IsPopped) return;
             bool chase = a.State == ImmuneAgent.Mode.Chase;
             float inspect = a is TCell t ? t.InspectProgress : 0f;
             if (!chase && a.Awareness < 0.05f && inspect <= 0f) return;

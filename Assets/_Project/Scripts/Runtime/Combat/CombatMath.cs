@@ -1,0 +1,96 @@
+using Lysogenic.Infection;
+using UnityEngine;
+
+namespace Lysogenic.Combat
+{
+    /// <summary>What one spike ram does to what it hits. Each spike rams differently (GDD 6.10).</summary>
+    public readonly struct RamStats
+    {
+        /// <summary>Hit points knocked off the cell you hit.</summary>
+        public readonly int Damage;
+        /// <summary>Speed the cell is knocked back at, m/s.</summary>
+        public readonly float Knockback;
+        /// <summary>Seconds the cell is dizzy.</summary>
+        public readonly float Stun;
+        /// <summary>Other cells within this many metres of the one you hit are hit too (0 = none).</summary>
+        public readonly float Spread;
+
+        public RamStats(int damage, float knockback, float stun, float spread)
+        {
+            Damage = damage;
+            Knockback = knockback;
+            Stun = stun;
+            Spread = spread;
+        }
+    }
+
+    /// <summary>Pure maths for the soft lock and the spike ram, unit-tested.</summary>
+    public static class CombatMath
+    {
+        /// <summary>
+        /// The Wedge pierces (more damage), the Block shoves (a big knockback and a longer daze), the Star spreads
+        /// (it also hits cells beside the one you rammed). Starting numbers, tuned in playtests.
+        /// </summary>
+        public static RamStats Ram(ReceptorShape spike) => spike switch
+        {
+            ReceptorShape.Block => new RamStats(1, 9f, 1.4f, 0f),
+            ReceptorShape.Star => new RamStats(1, 4f, 0.8f, 3.5f),
+            _ => new RamStats(2, 3f, 0.8f, 0f),
+        };
+
+        /// <summary>
+        /// How good a lock target is: lower is better, -1 if it can't be locked (out of range or outside the cone).
+        /// Being near the middle of the view counts more than being close.
+        /// </summary>
+        public static float LockScore(Vector3 eye, Vector3 forward, Vector3 at, float range, float halfAngle)
+        {
+            Vector3 to = at - eye;
+            float d = to.magnitude;
+            if (d > range) return -1f;
+            if (d < 1e-4f) return 0f;
+            float angle = Vector3.Angle(forward, to);
+            if (angle > halfAngle) return -1f;
+            return 0.6f * angle / Mathf.Max(1e-3f, halfAngle) + 0.4f * d / Mathf.Max(1e-3f, range);
+        }
+
+        /// <summary>
+        /// Left (negative) to right (positive) angle of <paramref name="at"/> around the view, in degrees, so
+        /// switching targets moves across the screen in a predictable order.
+        /// </summary>
+        public static float SideAngle(Vector3 eye, Vector3 forward, Vector3 right, Vector3 at)
+        {
+            Vector3 to = at - eye;
+            return Mathf.Atan2(Vector3.Dot(to, right), Vector3.Dot(to, forward)) * Mathf.Rad2Deg;
+        }
+
+        /// <summary>
+        /// The next target to the right of <paramref name="current"/> (wrapping round to the leftmost), from each
+        /// candidate's <see cref="SideAngle"/>. -1 when there are none; with no current target, the leftmost.
+        /// </summary>
+        public static int NextToTheRight(float[] sideAngles, int count, int current)
+        {
+            if (count <= 0) return -1;
+            float from = current >= 0 && current < count ? sideAngles[current] : float.NegativeInfinity;
+            int best = -1, leftmost = -1;
+            for (int i = 0; i < count; i++)
+            {
+                if (i == current) continue;
+                if (leftmost < 0 || sideAngles[i] < sideAngles[leftmost]) leftmost = i;
+                if (sideAngles[i] > from && (best < 0 || sideAngles[i] < sideAngles[best])) best = i;
+            }
+            if (best >= 0) return best;
+            return leftmost >= 0 ? leftmost : current;
+        }
+
+        /// <summary>Where a ram (or dash) goes: at the target if there is one, else straight ahead.</summary>
+        public static Vector3 RamDirection(Vector3 from, Vector3? target, Vector3 fallback)
+        {
+            if (target.HasValue)
+            {
+                Vector3 to = target.Value - from;
+                if (to.sqrMagnitude > 1e-4f) return to.normalized;
+            }
+            return fallback.sqrMagnitude > 1e-6f ? fallback.normalized : Vector3.forward;
+        }
+    }
+}

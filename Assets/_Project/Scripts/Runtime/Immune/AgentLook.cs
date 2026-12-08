@@ -18,6 +18,7 @@ namespace Lysogenic.Immune
         [SerializeField] private Color calm = new(0.85f, 0.86f, 0.8f);
         [SerializeField] private Color noticing = new(0.95f, 0.78f, 0.42f);
         [SerializeField] private Color chasing = new(0.92f, 0.36f, 0.32f);
+        [SerializeField] private Color dazed = new(0.75f, 0.8f, 1f);
         [SerializeField] private Color coneCalm = new(1f, 1f, 0.9f, 0.05f);
         [SerializeField] private Color coneChasing = new(1f, 0.4f, 0.35f, 0.1f);
 
@@ -42,16 +43,22 @@ namespace Lysogenic.Immune
 
         private void LateUpdate()
         {
-            if (agent == null) return;
+            if (agent == null || agent.IsPopped) return;
             bool chase = agent.State == ImmuneAgent.Mode.Chase;
             float a = chase ? 1f : agent.Awareness;
             Color c = chase ? chasing : Color.Lerp(calm, noticing, Mathf.Clamp01(a * 1.5f));
+            // Rammed: a white flash, then a pale daze.
+            float sinceHit = Time.time - agent.LastHitAt;
+            if (sinceHit < 0.12f) c = Color.white;
+            else if (agent.IsStunned) c = Color.Lerp(c, dazed, 0.6f);
 
             if (body != null)
             {
                 block.SetColor(BaseColor, c);
                 body.SetPropertyBlock(block);
-                float swell = agent.State == ImmuneAgent.Mode.Digest ? 1.18f + 0.05f * Mathf.Sin(Time.time * 5f) : 1f;
+                float swell = agent.State == ImmuneAgent.Mode.Digest ? 1.18f + 0.05f * Mathf.Sin(Time.time * 5f)
+                    : sinceHit < 0.25f ? 0.85f
+                    : agent.IsStunned ? 1f + 0.06f * Mathf.Sin(Time.time * 14f) : 1f;
                 body.transform.localScale = Vector3.Lerp(body.transform.localScale, baseScale * swell, 1f - Mathf.Exp(-6f * Time.deltaTime));
             }
 
@@ -60,7 +67,7 @@ namespace Lysogenic.Immune
                 float r = agent.SightRange;
                 float w = Mathf.Tan(agent.SightHalfAngle * Mathf.Deg2Rad) * r;
                 cone.transform.localScale = new Vector3(w, w, r);
-                bool show = agent.State != ImmuneAgent.Mode.Digest;
+                bool show = agent.State != ImmuneAgent.Mode.Digest && !agent.IsStunned;
                 coneRenderer.enabled = show;
                 block.SetColor(BaseColor, chase ? coneChasing : Color.Lerp(coneCalm, coneChasing, a * 0.6f));
                 coneRenderer.SetPropertyBlock(block);

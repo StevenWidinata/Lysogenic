@@ -29,6 +29,9 @@ namespace Lysogenic.Immune
         public static readonly (float radius, float alert) Burst = (28f, 0.3f);
         public static readonly (float radius, float alert) CellAlarm = (14f, 0.06f);
         public static readonly (float radius, float alert) Rejected = (16f, 0.12f);
+        // A fight is noisy: a ram that lands is heard nearby, a popped immune cell further off.
+        public static readonly (float radius, float alert) Rammed = (10f, 0.04f);
+        public static readonly (float radius, float alert) Popped = (16f, 0.08f);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics() => Heard = null;

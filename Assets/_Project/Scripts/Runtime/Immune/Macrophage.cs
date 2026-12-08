@@ -22,6 +22,8 @@ namespace Lysogenic.Immune
         [SerializeField] private float searchTime = 4f;
 
         private Vector3 home, wanderTo;
+
+        protected override int DefaultToughness => 6;
         private float unseenFor;
         private bool huntingCopy;
 

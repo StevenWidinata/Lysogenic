@@ -1,0 +1,142 @@
+using System;
+using Lysogenic.Audio;
+using Lysogenic.Immune;
+using Lysogenic.Infection;
+using Lysogenic.Movement;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace Lysogenic.Combat
+{
+    /// <summary>
+    /// The current virus's basic attack: a short dash that hits with your spike, at the soft-locked cell (or straight
+    /// ahead). The first cell it meets is knocked back and left dizzy, and you bounce off. How it hits depends on the
+    /// spike you're wearing (<see cref="CombatMath.Ram"/>): the Wedge pierces, the Block shoves, the Star spreads.
+    /// </summary>
+    [RequireComponent(typeof(SwimController))]
+    public sealed class SpikeRam : MonoBehaviour
+    {
+        [SerializeField] private Transform cameraTransform;
+        [Tooltip("How fast the ram carries you, m/s.")]
+        [SerializeField] private float speed = 14f;
+        [Tooltip("How long the ram lasts if it hits nothing, s.")]
+        [SerializeField] private float duration = 0.25f;
+        [Tooltip("Seconds after a ram before the next.")]
+        [SerializeField] private float cooldown = 0.45f;
+        [Tooltip("How far past touching your spike reaches, m.")]
+        [SerializeField] private float reach = 0.4f;
+        [Tooltip("How fast you bounce back off what you hit, m/s.")]
+        [SerializeField] private float bounce = 4f;
+        [Tooltip("Seconds nothing can catch you after a ram lands.")]
+        [SerializeField] private float landedGrace = 0.5f;
+
+        private SwimController swimmer;
+        private DockingController docker;
+        private ImmuneTarget target;
+        private SoftLock softLock;
+        private InputAction ram;
+        private Vector3 direction;
+        private float endsAt = -1f;
+        private float readyAt;
+
+        public bool IsRamming => Time.time < endsAt;
+        public bool IsReady => Time.time >= readyAt && !IsRamming;
+        public float ReadyAt => readyAt;
+        public float Cooldown => cooldown;
+        public float LastRamAt { get; private set; } = -100f;
+        /// <summary>The cell your last ram hit first, and when.</summary>
+        public ImmuneAgent LastHit { get; private set; }
+        public float LastHitAt { get; private set; } = -100f;
+        /// <summary>A ram landed: the cell it hit first, how it hit, and how many cells it hit in all.</summary>
+        public event Action<ImmuneAgent, RamStats, int> Landed;
+
+        public void Configure(Transform cam) => cameraTransform = cam;
+
+        private void Awake()
+        {
+            swimmer = GetComponent<SwimController>();
+            docker = GetComponent<DockingController>();
+            target = GetComponent<ImmuneTarget>();
+            softLock = GetComponent<SoftLock>();
+            ram = InputSystem.actions.FindAction("Player/Ram", false);
+            if (cameraTransform == null && Camera.main != null) cameraTransform = Camera.main.transform;
+        }
+
+        private void Update()
+        {
+            if (ram != null && ram.WasPressedThisFrame()) TryRam();
+        }
+
+        private void FixedUpdate()
+        {
+            if (!IsRamming) return;
+            ImmuneAgent first = FirstInReach();
+            if (first != null) Land(first);
+        }
+
+        /// <summary>Start a ram if you can (free, swimming or crawling, not on cooldown). Returns true if it started.</summary>
+        public bool TryRam()
+        {
+            if (!IsReady || Busy) return false;
+            Transform cam = cameraTransform != null ? cameraTransform : transform;
+            if (softLock != null) softLock.Refresh();
+            ImmuneAgent locked = softLock != null ? softLock.Target : null;
+            direction = CombatMath.RamDirection(transform.position, locked != null ? (Vector3?)locked.transform.position : null, cam.forward);
+            if (swimmer.IsBursting || !swimmer.Burst(direction * speed, duration)) return false;
+            endsAt = Time.time + duration;
+            readyAt = endsAt + cooldown;
+            LastRamAt = Time.time;
+            PlaceholderSfx.Play(Sfx.Ram, 0.5f);
+            return true;
+        }
+
+        private bool Busy => swimmer.IsHeld || swimmer.Riding != null
+            || (docker != null && (docker.State != DockingController.Phase.None || docker.IsResting));
+
+        private ImmuneAgent FirstInReach()
+        {
+            float me = target != null ? target.Radius : 0.45f;
+            ImmuneAgent best = null;
+            float bestD = float.MaxValue;
+            foreach (ImmuneAgent a in ImmuneAgent.All)
+            {
+                if (a == null || !a.CanBeHit) continue;
+                float d = Vector3.Distance(transform.position, a.transform.position);
+                if (d > a.BodyRadius + me + reach || d >= bestD) continue;
+                best = a;
+                bestD = d;
+            }
+            return best;
+        }
+
+        private void Land(ImmuneAgent first)
+        {
+            ReceptorShape spike = docker != null ? docker.Spike : ReceptorShape.Wedge;
+            RamStats stats = CombatMath.Ram(spike);
+            Vector3 from = transform.position;
+            Vector3 at = first.transform.position;
+            first.TakeRam(stats.Damage, from, stats.Knockback, stats.Stun);
+            int hitCount = 1;
+            if (stats.Spread > 0f)
+            {
+                // The Star's points catch the cells beside it too, a little more gently.
+                var others = new System.Collections.Generic.List<ImmuneAgent>(ImmuneAgent.All);
+                foreach (ImmuneAgent a in others)
+                {
+                    if (a == null || a == first || !a.CanBeHit) continue;
+                    if ((a.transform.position - at).sqrMagnitude > stats.Spread * stats.Spread) continue;
+                    a.TakeRam(stats.Damage, from, stats.Knockback * 0.75f, stats.Stun);
+                    hitCount++;
+                }
+            }
+            endsAt = -1f;
+            swimmer.EndBurst(-direction * bounce);
+            if (target != null) target.SafeFor(landedGrace);
+            LastHit = first;
+            LastHitAt = Time.time;
+            PlaceholderSfx.Play(Sfx.Hit, 0.7f);
+            NoiseEvents.Emit(at, NoiseEvents.Rammed);
+            Landed?.Invoke(first, stats, hitCount);
+        }
+    }
+}

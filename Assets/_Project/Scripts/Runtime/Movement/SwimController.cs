@@ -24,6 +24,8 @@ namespace Lysogenic.Movement
         private DockingController docker;
         private InputAction move, vertical, dock;
         private float strokeTime;
+        private Vector3 burstVelocity;
+        private float burstUntil = -1f;
 
         public SwimSettings Settings => settings;
         /// <summary>Zero until Awake has run (the player starts switched off on the title screen).</summary>
@@ -41,6 +43,8 @@ namespace Lysogenic.Movement
         public bool IsHeld => HeldBy != null;
         /// <summary>Scales top swimming and crawling speed (antibodies stuck to you slow you down).</summary>
         public float SpeedMultiplier { get; set; } = 1f;
+        /// <summary>A ram or a dash is carrying you: steering and the current wait until it's over.</summary>
+        public bool IsBursting => Time.time < burstUntil;
 
         public void Configure(SwimSettings swimSettings, Transform cam)
         {
@@ -104,6 +108,11 @@ namespace Lysogenic.Movement
             }
 
             Flow = FlowField.Sample(rb.position);
+            if (IsBursting)
+            {
+                rb.linearVelocity = burstVelocity;
+                return;
+            }
             if (IsCrawling) return; // gripping tissue: the current can't push you
             float effort = Intent.magnitude;
             // Each stroke surges forward a little, which is what makes swimming feel alive rather than gliding.
@@ -113,6 +122,27 @@ namespace Lysogenic.Movement
             float rate = effort > 0.05f ? settings.acceleration : settings.coastDrag;
             Vector3 change = (target - rb.linearVelocity) * (1f - Mathf.Exp(-rate * dt));
             rb.AddForce(change, ForceMode.VelocityChange);
+        }
+
+        /// <summary>
+        /// Shoot off at <paramref name="velocity"/> for <paramref name="seconds"/> (a ram or a dash), letting go of the
+        /// surface you're crawling on. Refused while docking, held or riding. Afterwards you ease back to swimming.
+        /// </summary>
+        public bool Burst(Vector3 velocity, float seconds)
+        {
+            if (rb == null || IsHeld || Riding != null || rb.isKinematic) return false;
+            if (crawler != null && crawler.IsCrawling) crawler.ForceSwim();
+            burstVelocity = velocity;
+            burstUntil = Time.time + seconds;
+            rb.linearVelocity = velocity;
+            return true;
+        }
+
+        /// <summary>Stop a burst early, leaving you moving at <paramref name="velocity"/>.</summary>
+        public void EndBurst(Vector3 velocity)
+        {
+            burstUntil = -1f;
+            if (rb != null && !rb.isKinematic) rb.linearVelocity = velocity;
         }
 
         /// <summary>Dev and checkpoint use: drop whatever you're holding and appear somewhere else, standing still.</summary>
@@ -127,6 +157,7 @@ namespace Lysogenic.Movement
                 rb.isKinematic = false;
             }
             if (crawler != null) crawler.ForceSwim();
+            burstUntil = -1f;
             rb.position = position;
             transform.position = position;
             rb.linearVelocity = Vector3.zero;
@@ -141,6 +172,7 @@ namespace Lysogenic.Movement
                 Riding = null;
             }
             if (crawler != null) crawler.ForceSwim();
+            burstUntil = -1f;
             HeldBy = anchor;
             rb.isKinematic = true;
         }

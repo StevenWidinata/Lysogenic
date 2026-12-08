@@ -26,6 +26,14 @@ namespace Lysogenic.Audio
         Spotted,
         /// <summary>You (or a copy) got swallowed.</summary>
         Swallowed,
+        /// <summary>You shot off in a spike ram.</summary>
+        Ram,
+        /// <summary>Your ram hit an immune cell.</summary>
+        Hit,
+        /// <summary>An immune cell popped.</summary>
+        Pop,
+        /// <summary>You dashed.</summary>
+        Dash,
     }
 
     public static class PlaceholderSfx
@@ -78,6 +86,10 @@ namespace Lysogenic.Audio
                 Sfx.Notice => Make("Notice", 0.22f, (t, n) => Sweep(t, 330f, 440f, 0.22f) * Decay(t, 0.08f) * Attack(t) * 0.4f),
                 Sfx.Spotted => Make("Spotted", 0.35f, (t, n) => (Sine(t, 220f) + 0.6f * Sine(t, 233f)) * Decay(t, 0.12f) * Attack(t) * 0.45f),
                 Sfx.Swallowed => Make("Swallowed", 0.5f, (t, n) => (Sweep(t, 260f, 70f, 0.5f) + 0.25f * Noise(n) * Decay(t, 0.05f)) * Decay(t, 0.18f) * Attack(t) * 0.6f),
+                Sfx.Ram => Make("Ram", 0.16f, (t, n) => (Sweep(t, 300f, 620f, 0.16f) * 0.6f + 0.3f * Noise(n)) * Decay(t, 0.05f) * Attack(t) * 0.4f),
+                Sfx.Hit => Make("Hit", 0.2f, (t, n) => (Mathf.Clamp(Sine(t, 150f) * 2.5f, -1f, 1f) * Decay(t, 0.05f) + 0.4f * Noise(n) * Decay(t, 0.015f)) * Attack(t) * 0.55f),
+                Sfx.Pop => Make("Pop", 0.3f, (t, n) => (Sweep(t, 900f, 220f, 0.3f) * Decay(t, 0.07f) + 0.5f * Noise(n) * Decay(t, 0.02f)) * Attack(t) * 0.55f),
+                Sfx.Dash => Make("Dash", 0.2f, (t, n) => Noise(n) * Decay(t, 0.06f) * Mathf.Clamp01(t / 0.03f) * 0.3f),
                 _ => Make("Silence", 0.01f, (t, n) => 0f),
             };
             Clips[sfx] = clip;

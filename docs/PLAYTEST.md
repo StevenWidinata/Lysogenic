@@ -17,11 +17,14 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 | Grab a surface | Steer into it while swimming | Steer into it |
 | Spring off / let go (crawling) | Space / Left Ctrl | A / B |
 | Look | Mouse (click the game first) | Right stick |
-| Grab or let go of a red blood cell | E or left click | Right trigger |
+| Grab or let go of a red blood cell | E | Right trigger |
 | Pause menu (frees the mouse) | Esc | Start |
 | Hide the readout | F1 | |
 | Scan (hold, with the cell in the middle of the screen) | Right mouse | Left trigger |
-| Dock with a cell / hide (leave quietly) / rest in a resting cell | E or left click | Right trigger |
+| Dock with a cell / hide (leave quietly) / rest in a resting cell | E | Right trigger |
+| Spike ram (at the locked immune cell, or straight ahead) | Left click | X |
+| Dash (where you're steering, or straight ahead) | Left Shift | Left stick press |
+| Switch the lock to the next immune cell to the right | X or middle mouse | Right stick press |
 | Burst the cell you're in / wake a sleeping cell you aim at | F | Y |
 | Wake every sleeping cell in the room | Hold F | Hold Y |
 | Send one copy where you aim / send all | Q / hold Q | Right bumper / hold |
@@ -40,6 +43,24 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 | Body rhythm panel (frees the mouse) | F5 | |
 
 You start in the infection room. **F2** is the Phase 3 vessel, **F3** the Phase 4 crawl course, **F4** the Phase 5 breathing room, **F6** brings you back.
+
+## Phase 14.2: what to try (about ten minutes)
+
+You can fight back now. **Left click is the spike ram** (docking is **E** only).
+
+- **Soft lock:** corner brackets sit on the immune cell your attacks will go at: the one nearest the middle of your view, then the closest (within 14 m, not behind a wall). **X** (or middle mouse) moves the lock to the next cell to the right; a cell you picked turns the brackets gold and stays locked while you can see it.
+- **Spike ram (left click):** a short dash at the locked cell. The first cell it meets flashes, gets knocked back and is **dizzy** for a moment (it spins, can't see you and can't swallow you), and you bounce off. When it comes round it knows exactly who did that and comes for you. Each spike rams differently:
+  - **Wedge** pierces: 2 damage.
+  - **Block** shoves: 1 damage, a big knockback and a longer daze.
+  - **Star** spreads: 1 damage, and it also hits every cell within a few metres of the one you rammed.
+- **Health pips** under the brackets: a neutrophil takes 3 damage, a T cell 4, a macrophage 6. At none it **pops** and a new one swims in at its post about a minute later. Fights are noisy: rams and pops draw nearby cells and raise the alert a little.
+- **Dash (Left Shift):** a quick burst where you're steering, untouchable for a split second (nothing can swallow or hit you), then a short cooldown. It also lets go of the surface you're crawling on. The perfect dodge (slow motion) comes with the neutrophil fight in 14.3.
+- The two bars at the bottom left fill up when the ram and the dash are ready again.
+
+1. Is it clear which cell you're locked on, and does switching go where you expect?
+2. Do the three spikes feel different enough to be worth swapping in a fight?
+3. Is the daze long enough to get away, or to hit again?
+4. Does the dash get you out of a macrophage's reach in time?
 
 ## Phase 14.1: what to try (about ten minutes)
 
@@ -338,7 +359,7 @@ The body rhythm is on the **Body Rhythm** object: base heart and breathing rates
 
 Each cell type is an asset in `Assets/_Project/Data/Cells/` (Lining, Ciliated, Goblet, Basal): receptor shape, how far and fast the receptor swings, how hard it jolts on the beat, how close the fit must be, how long the lock takes, how long until the cell gets suspicious, how many virions must dock at once, and its notebook entry. The **Host Cell** component also has the burst settings (copies per burst, how long before the burst alarm, how much further it reaches). The swarm (speed, lifetime, how long copies take to dock) is on the player's **Swarm Controller**.
 
-The immune cells are under **Infection Room > Immune Cells**. Each **Macrophage** or **Neutrophil** component has its sight range and angle, how long it takes to notice you, speeds, dash and rest times, and (for neutrophils) its patrol route. How visible you are while crawling and the grace after being caught are on the player's **Immune Target**, with how many plates a swallow costs and how far and fast it spits you out. The plates themselves (how many, how fast they regrow inside an infected cell, the short moment after a hit when no other hit lands) are on the player's **Shell Plates**. How loud each kind of noise is lives in `NoiseEvents.cs`.
+The immune cells are under **Infection Room > Immune Cells**. Each **Macrophage** or **Neutrophil** component has its sight range and angle, how long it takes to notice you, speeds, dash and rest times, and (for neutrophils) its patrol route. How visible you are while crawling and the grace after being caught are on the player's **Immune Target**, with how many plates a swallow costs and how far and fast it spits you out. The plates themselves (how many, how fast they regrow inside an infected cell, the short moment after a hit when no other hit lands) are on the player's **Shell Plates**. Your moves are on the player too: **Soft Lock** (range, how wide the lock looks, how hard it holds on), **Spike Ram** (speed, length, cooldown, reach, bounce) and **Dash** (speed, length, how long you're untouchable, cooldown). What each spike's ram does (damage, knockback, daze, spread) is in `CombatMath.Ram`. How many hits each immune cell takes and how long until a new one swims in are under **Fighting** on its Macrophage, Neutrophil or T cell component (0 hits means its kind's own number). How loud each kind of noise is lives in `NoiseEvents.cs`.
 
 The body clock (seconds per day, which days bring fever, antibodies and T cells, how much faster the fever makes immune cells, how quickly spikes are learned) is on the **Body Clock** component of the **Body Rhythm** object. How hard antibodies slow you and how much they make you stand out are on the player's **Immune Target**; how many antibodies there are and how fast they home in are on the room's **Antibody Cloud**. The T cell's speeds and how long it spends checking a cell are on **T Cell (template)** under the room's immune cells. The alarm timings (delay, radius, shield time) are on each cell's **Host Cell** component; change them on one, or select all twelve and change them together. Rebuilding the sandbox resets the cell-type numbers to the ones in `SandboxBuilder.cs`.
 

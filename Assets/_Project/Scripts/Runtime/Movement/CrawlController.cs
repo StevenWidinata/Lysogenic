@@ -97,7 +97,7 @@ namespace Lysogenic.Movement
 
         private void TryGrab()
         {
-            if (Time.time < regrabAt) return;
+            if (Time.time < regrabAt || swimmer.IsBursting) return;
             Vector3 intent = swimmer.Intent;
             if (intent.sqrMagnitude < 0.04f) return;
             float reach = bodyRadius - probeRadius + settings.grabReach;
