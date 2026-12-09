@@ -52,6 +52,9 @@ namespace Lysogenic.Dev
                 case DockingController.Phase.None when docker.IsAbsorbing:
                     AbsorbReadout();
                     break;
+                case DockingController.Phase.None when docker.IsRestingInside:
+                    RestingReadout();
+                    break;
                 case DockingController.Phase.None:
                     Reticle(cx, cy);
                     ScanReadout(cx, cy);
@@ -184,6 +187,23 @@ namespace Lysogenic.Dev
             $"<b>What it does.</b> {e.whatItDoes}",
             $"<b>What it means for you.</b> {e.whatItMeansForYou}",
         };
+
+        /// <summary>Resting: how to leave, and the species you can switch to.</summary>
+        private void RestingReadout()
+        {
+            var parts = new System.Collections.Generic.List<string>();
+            foreach (SpeciesInfo s in SpeciesCatalog.All)
+            {
+                string name = s.Name.Substring(4); // "The virus" -> "virus"
+                if (s.Id == PlayerSpecies.CurrentId) parts.Add($"<b>{name}</b> (you)");
+                else if (!SpeciesCatalog.IsUnlocked(s.Id, Experience.Level)) parts.Add($"{name}: level {s.UnlockLevel}");
+                else if (!s.Built) parts.Add($"{name}: not in this version yet");
+                else parts.Add(name);
+            }
+            bool canSwitch = SpeciesCatalog.Next(PlayerSpecies.CurrentId, Experience.Level) != PlayerSpecies.CurrentId;
+            Banner($"Resting. <b>E</b> leave{(canSwitch ? "   <b>T</b> switch species" : "")}", Screen.height - 124f);
+            Banner(string.Join("   ·   ", parts), Screen.height - 88f);
+        }
 
         /// <summary>Latched onto a food chest: how far through, and to keep holding.</summary>
         private void AbsorbReadout()

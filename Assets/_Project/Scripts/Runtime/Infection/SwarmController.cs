@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Lysogenic.Audio;
+using Lysogenic.Immune;
 using Lysogenic.Progression;
 using Lysogenic.World;
 using UnityEngine;
@@ -31,7 +32,8 @@ namespace Lysogenic.Infection
     /// </summary>
     public sealed class SwarmController : MonoBehaviour
     {
-        public enum CopyState { Following, Travelling, Docking, Waiting }
+        /// <summary>Attacking: the lytic storm sent it at an immune cell, which it rams and is spent on.</summary>
+        public enum CopyState { Following, Travelling, Docking, Waiting, Attacking }
 
         private sealed class Copy
         {
@@ -42,6 +44,12 @@ namespace Lysogenic.Infection
             public Vector3 Point;
             public float Born, DockTimer;
             public int Slot;
+            /// <summary>Seconds it lasts (decoys from the skill don't last long).</summary>
+            public float Life;
+            /// <summary>Shed by the decoys skill: it only waits to be chased, never follows you or docks.</summary>
+            public bool Decoy;
+            public ImmuneAgent Target;
+            public float AttackUntil;
         }
 
         [SerializeField] private Transform cameraTransform;
@@ -56,6 +64,11 @@ namespace Lysogenic.Infection
         [SerializeField] private float copyDockTime = 1.5f;
         [SerializeField] private float holdToSendAll = 0.35f;
         [SerializeField] private float sendRange = 40f;
+        [Header("Skill and ultimate")]
+        [Tooltip("Seconds a decoy from the skill lasts.")]
+        [SerializeField] private float decoyLife = 15f;
+        [Tooltip("How fast copies rush at immune cells in the lytic storm, times their usual speed.")]
+        [SerializeField] private float attackSpeed = 1.8f;
 
         private readonly List<Copy> copies = new();
         /// <summary>The player's mutation look, which every copy wears too.</summary>
@@ -74,6 +87,17 @@ namespace Lysogenic.Infection
         public int FollowingCount => CountState(CopyState.Following);
         public int WaitingCount => CountState(CopyState.Waiting);
         public int BusyCount => CountState(CopyState.Travelling) + CountState(CopyState.Docking);
+        public int AttackingCount => CountState(CopyState.Attacking);
+        /// <summary>Decoys from the skill still out there.</summary>
+        public int DecoyCount
+        {
+            get
+            {
+                int n = 0;
+                foreach (Copy c in copies) if (c.Decoy) n++;
+                return n;
+            }
+        }
 
         public void Configure(Transform cam, Material body, Material spike)
         {
@@ -123,10 +147,75 @@ namespace Lysogenic.Infection
                     State = CopyState.Following,
                     Born = Time.time,
                     Slot = FreeSlot(),
+                    Life = lifetime,
                 };
                 copy.Body.position = position;
                 copies.Add(copy);
             }
+        }
+
+        /// <summary>
+        /// The virus's skill: shed <paramref name="count"/> short-lived decoys at <paramref name="from"/> that swim off
+        /// about <paramref name="distance"/> in different directions and wait there for immune cells to chase. They
+        /// don't follow you or get into cells, and don't count against your copies. Returns how many.
+        /// </summary>
+        public int ShedDecoys(Vector3 from, int count, float distance)
+        {
+            float turn = Random.value * 360f;
+            for (int i = 0; i < count; i++)
+            {
+                Vector3 dir = Quaternion.Euler(Random.Range(-25f, 25f), turn + i * 360f / count, 0f) * Vector3.forward;
+                Vector3 to = from + dir * distance;
+                if (Physics.Linecast(from, to, out RaycastHit hit, ~0, QueryTriggerInteraction.Ignore) && hit.rigidbody != ownBody)
+                    to = hit.point + hit.normal * 0.6f;
+                var copy = new Copy
+                {
+                    Body = MakeBody(),
+                    Velocity = dir * speed,
+                    State = CopyState.Travelling,
+                    Point = to,
+                    Born = Time.time,
+                    Slot = FreeSlot(),
+                    Life = decoyLife,
+                    Decoy = true,
+                };
+                copy.Body.position = from;
+                copies.Add(copy);
+            }
+            return count;
+        }
+
+        /// <summary>
+        /// The lytic storm: every copy rushes the nearest immune cell within <paramref name="range"/> and rams it
+        /// (1 damage each), spent as it hits. Copies with nothing to attack carry on. Returns how many went.
+        /// </summary>
+        public int Storm(float range, float seconds)
+        {
+            int n = 0;
+            foreach (Copy c in copies)
+            {
+                ImmuneAgent t = NearestAgent(c.Body.position, range);
+                if (t == null) continue;
+                c.State = CopyState.Attacking;
+                c.Target = t;
+                c.Cell = null;
+                c.AttackUntil = Time.time + seconds;
+                n++;
+            }
+            return n;
+        }
+
+        private static ImmuneAgent NearestAgent(Vector3 from, float range)
+        {
+            ImmuneAgent best = null;
+            float bd = range * range;
+            foreach (ImmuneAgent a in ImmuneAgent.All)
+            {
+                if (a == null || !a.CanBeHit) continue;
+                float d = (a.transform.position - from).sqrMagnitude;
+                if (d < bd) { bd = d; best = a; }
+            }
+            return best;
         }
 
         /// <summary>Send up to <paramref name="count"/> following copies at a cell. Returns how many went.</summary>
@@ -167,8 +256,10 @@ namespace Lysogenic.Infection
         {
             foreach (Copy c in copies)
             {
+                if (c.Decoy) continue;
                 c.State = CopyState.Following;
                 c.Cell = null;
+                c.Target = null;
                 c.DockTimer = 0f;
             }
         }
@@ -231,13 +322,15 @@ namespace Lysogenic.Infection
             return best < float.MaxValue;
         }
 
-        /// <summary>An immune cell swallows every copy within <paramref name="radius"/>. Returns how many.</summary>
+        /// <summary>An immune cell swallows every copy within <paramref name="radius"/> (not ones attacking it). Returns how many.</summary>
         public int EatWithin(Vector3 at, float radius)
         {
             int n = 0;
             float r2 = radius * radius;
             for (int i = copies.Count - 1; i >= 0; i--)
             {
+                // Copies charging in the lytic storm hit before they can be eaten.
+                if (copies[i].State == CopyState.Attacking) continue;
                 if ((copies[i].Body.position - at).sqrMagnitude > r2) continue;
                 Remove(copies[i]);
                 n++;
@@ -263,10 +356,10 @@ namespace Lysogenic.Infection
             {
                 if (!copies.Contains(c)) continue;
                 float age = Time.time - c.Born;
-                if (age > lifetime) { Remove(c); continue; }
+                if (age > c.Life) { Remove(c); continue; }
                 if (!Step(c, dt)) continue;
                 // Shrink away over the last few seconds of life.
-                float fade = Mathf.Clamp01((lifetime - age) / 4f);
+                float fade = Mathf.Clamp01((c.Life - age) / 4f);
                 c.Body.localScale = Vector3.one * Mathf.Lerp(0.15f, 1f, fade);
             }
         }
@@ -349,12 +442,30 @@ namespace Lysogenic.Infection
                     c.DockTimer += dt;
                     if (c.DockTimer >= copyDockTime * Genome.CopyDockTime && TryEnter(c)) return false;
                     break;
+                case CopyState.Attacking:
+                    if (c.Target == null || !c.Target.CanBeHit) c.Target = NearestAgent(c.Body.position, 25f);
+                    if (c.Target == null || Time.time > c.AttackUntil)
+                    {
+                        c.State = CopyState.Following;
+                        c.Target = null;
+                        return true;
+                    }
+                    target = c.Target.transform.position;
+                    if ((target - c.Body.position).sqrMagnitude <= Sq(c.Target.BodyRadius + 0.6f))
+                    {
+                        c.Target.TakeRam(1, c.Body.position, 4f, 0.8f);
+                        PlaceholderSfx.PlayNear(Sfx.Hit, c.Body.position, 0.3f);
+                        Remove(c);
+                        return false;
+                    }
+                    break;
                 default:
                     target = c.Point;
                     break;
             }
 
-            Vector3 want = Vector3.ClampMagnitude((target - c.Body.position) * 3f, speed);
+            float top = c.State == CopyState.Attacking ? speed * attackSpeed : speed;
+            Vector3 want = Vector3.ClampMagnitude((target - c.Body.position) * 3f, top);
             c.Velocity = Vector3.Lerp(c.Velocity, want, 1f - Mathf.Exp(-steerSharpness * dt));
             Move(c, c.Velocity * dt);
             if (c.Velocity.sqrMagnitude > 0.05f) c.Body.rotation = Quaternion.LookRotation(c.Velocity);
@@ -409,6 +520,8 @@ namespace Lysogenic.Infection
             pool.Sort((a, b) => (a.Body.position - position).sqrMagnitude.CompareTo((b.Body.position - position).sqrMagnitude));
             for (int i = 0; i < pool.Count && i < count; i++) yield return pool[i];
         }
+
+        private static float Sq(float x) => x * x;
 
         private int CountState(CopyState state)
         {

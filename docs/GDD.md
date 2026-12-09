@@ -74,6 +74,8 @@ The current virus keeps everything it has: spikes are its surface proteins and t
 - **Switching species:** at any resting cell (the Phase 14 checkpoints).
 - **What species share:** your level, exp and genetic material belong to you, the player, so trying a new species never sets you back. The Stealth and Mobility mutation branches are shared; each species has **one branch of its own** (the current virus keeps the Entry branch with its spikes).
 - Stats, cooldowns, recharge times and the unlock levels are set in playtests.
+- **Decided 2026-12-09:** ultimates **charge by playing**: infecting cells, popping immune cells and slipping past them fill a meter, and a full meter fires it, so it can't be waited out somewhere safe. The bacterium is based on ***Pseudomonas aeruginosa***, a real lung germ that swims with a whip-like flagellum (the tail lash) and builds slimy biofilms (the slime shield and its colonies).
+- **Starting numbers (2026-12-10):** plates and speed: virus 5 and normal, shape-shifter 4 and 25% faster, bacterium 6 and 15% slower. Skill cooldowns: Decoys 12 s, Shift 8 s, Slime shield 10 s. The ultimate fills 10% per cell taken, 25% per immune cell popped, 15% per immune cell slipped past.
 
 ## 4. Story and tone
 

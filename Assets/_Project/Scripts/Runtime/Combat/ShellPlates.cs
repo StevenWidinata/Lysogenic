@@ -25,7 +25,7 @@ namespace Lysogenic.Combat
         private float safeUntil = -1f;
         private int lastMax;
 
-        public int Max => maxPlates + Experience.ExtraPlates;
+        public int Max => Mathf.Max(1, maxPlates + PlayerSpecies.PlateBonus + Experience.ExtraPlates);
         public int Current { get; private set; }
         /// <summary>How much of the next plate has grown back (0..1).</summary>
         public float RegrowProgress { get; private set; }
@@ -49,15 +49,17 @@ namespace Lysogenic.Combat
             Current = lastMax = Max;
             if (docker != null) docker.EnteredRestingCell += OnRested;
             Experience.Changed += OnLevel;
+            PlayerSpecies.Changed += OnLevel;
         }
 
         private void OnDestroy()
         {
             if (docker != null) docker.EnteredRestingCell -= OnRested;
             Experience.Changed -= OnLevel;
+            PlayerSpecies.Changed -= OnLevel;
         }
 
-        /// <summary>A level added a plate (it arrives whole), or a save with fewer was loaded.</summary>
+        /// <summary>A level added a plate (it arrives whole), you switched to a species with more or fewer, or a save was loaded.</summary>
         private void OnLevel()
         {
             int max = Max;

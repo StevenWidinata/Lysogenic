@@ -1,6 +1,7 @@
 using Lysogenic.Combat;
 using Lysogenic.Immune;
 using Lysogenic.Progression;
+using Lysogenic.Species;
 using Lysogenic.World;
 using UnityEngine;
 
@@ -9,7 +10,7 @@ namespace Lysogenic.Dev
     /// <summary>
     /// Prototype-only health UI: a row of hexagon shell plates in the top left. A plate that's knocked off flashes
     /// and stays cracked; the one growing back fills up from the bottom. Under them, your level and a bar towards the
-    /// next, with the exp you just picked up. Also a short note when a resting cell lights up, when you level up, and
+    /// next, with the exp you just picked up, then your species' skill (and its cooldown) and ultimate (and its charge). Also a short note when a resting cell lights up, when you level up, and
     /// when a popped cell has no exp left to give, when you slip past one unseen, and what a food chest gave you. The real UI comes in Phase 22.
     /// </summary>
     public sealed class PlatesHud : MonoBehaviour
@@ -23,13 +24,15 @@ namespace Lysogenic.Dev
         [SerializeField] private ShellPlates plates;
 
         private Texture2D hex;
-        private GUIStyle small, centred;
+        private GUIStyle small, centred, tiny;
         private DevOverlay dev;
         private string toast;
         private float toastAt = -100f;
         private Color toastColor = Mint;
         private int gained;
         private float gainedAt = -100f;
+        private SpeciesAbilities abilities;
+        private bool wasReady;
 
         public void Configure(ShellPlates shellPlates) => plates = shellPlates;
 
@@ -41,6 +44,7 @@ namespace Lysogenic.Dev
             ExpDrops.Rewarded += OnRewarded;
             SneakExp.SlippedPast += OnSlippedPast;
             FoodChest.Absorbed += OnAbsorbed;
+            SpeciesAbilities.Switched += OnSwitched;
         }
 
         private void OnDisable()
@@ -51,6 +55,7 @@ namespace Lysogenic.Dev
             ExpDrops.Rewarded -= OnRewarded;
             SneakExp.SlippedPast -= OnSlippedPast;
             FoodChest.Absorbed -= OnAbsorbed;
+            SpeciesAbilities.Switched -= OnSwitched;
         }
 
         private void OnLit(RestingCell c) => Toast($"{c.DisplayName} lit. If you're popped, you come back here.", Mint);
@@ -78,6 +83,9 @@ namespace Lysogenic.Dev
 
         private void OnSlippedPast(ImmuneAgent cell, int exp) =>
             Toast($"Slipped past a {Lower(cell.ScanName)} unseen.", Mint);
+
+        private void OnSwitched(SpeciesInfo s) =>
+            Toast($"You're {Lower(s.Name)} now: {s.Feel}, {s.Plates} plates. <b>C</b> {s.Skill}, <b>V</b> {s.Ultimate}.", Mint);
 
         private void OnAbsorbed(FoodChest c)
         {
@@ -136,6 +144,21 @@ namespace Lysogenic.Dev
             Fill(new Rect(bar.x, bar.y, bar.width * Experience.Progress, bar.height), Gold);
             if (Time.unscaledTime - gainedAt < 2f)
                 GUI.Label(new Rect(bar.xMax + 6f, row.y, 56f, row.height), $"<color=#FFDB6B>+{gained}</color>", small);
+
+            // Species, skill and ultimate, under the exp.
+            if (abilities == null) abilities = plates.GetComponent<SpeciesAbilities>();
+            SpeciesInfo s = PlayerSpecies.Current;
+            var kit = new Rect(x, row.yMax, panel.width, 22f);
+            Fill(kit, new Color(0f, 0f, 0f, 0.45f));
+            string skill = abilities == null || abilities.SkillReady ? "ready" : $"{Mathf.CeilToInt(abilities.SkillCooldownLeft)} s";
+            GUI.Label(new Rect(kit.x + 8f, kit.y, kit.width * 0.52f - 8f, kit.height), $"<b>C</b> {s.Skill} <color=#FFFFFFAA>{skill}</color>", tiny);
+            float right = kit.x + kit.width * 0.52f;
+            GUI.Label(new Rect(right, kit.y, 92f, kit.height), $"<b>V</b> {s.Ultimate}", tiny);
+            var charge = new Rect(right + 92f, kit.y + 8f, kit.xMax - right - 102f, 6f);
+            Fill(charge, new Color(1f, 1f, 1f, 0.14f));
+            Fill(new Rect(charge.x, charge.y, charge.width * PlayerSpecies.Charge, charge.height), PlayerSpecies.UltimateReady ? Gold : Mint);
+            if (PlayerSpecies.UltimateReady && !wasReady) Toast($"{s.Ultimate} is ready: <b>V</b>.", Gold);
+            wasReady = PlayerSpecies.UltimateReady;
 
             if (toast != null && Time.unscaledTime - toastAt < ToastTime)
             {
@@ -206,6 +229,7 @@ namespace Lysogenic.Dev
             small = new GUIStyle(GUI.skin.label) { fontSize = 13, richText = true, alignment = TextAnchor.MiddleLeft };
             small.normal.textColor = Color.white;
             centred = new GUIStyle(small) { alignment = TextAnchor.MiddleCenter };
+            tiny = new GUIStyle(small) { fontSize = 11 };
         }
 
         private static void Fill(Rect r, Color c)

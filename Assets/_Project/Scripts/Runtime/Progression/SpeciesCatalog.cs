@@ -2,18 +2,28 @@ using System.Collections.Generic;
 
 namespace Lysogenic.Progression
 {
-    /// <summary>One playable germ and the level that unlocks it.</summary>
+    /// <summary>One playable germ: the level that unlocks it, its stats and its two abilities (GDD 3.3).</summary>
     public sealed class SpeciesInfo
     {
         public string Id;
         public string Name;
         public int UnlockLevel;
+        /// <summary>Shell plates before any from levels.</summary>
+        public int Plates;
+        /// <summary>Swim and crawl speed, times the virus's.</summary>
+        public float Speed;
+        public string Skill;
+        /// <summary>Seconds before the skill can be used again.</summary>
+        public float SkillCooldown;
+        public string Ultimate;
+        /// <summary>Playable in this version (the others arrive during Phase 16).</summary>
+        public bool Built;
+        public string Feel;
     }
 
     /// <summary>
-    /// The slice's playable species and the level each unlocks at (GDD 3.3 and 6.11). Your level belongs to you, not
-    /// the species, so an unlock never goes away. Only the current virus is playable until Phase 16 adds the others
-    /// and the choice at resting cells; until then this just holds the numbers. Starting values, tuned in playtests.
+    /// The slice's playable species, the level each unlocks at and their stats (GDD 3.3 and 6.11). Your level
+    /// belongs to you, not the species, so an unlock never goes away. Starting values, tuned in playtests.
     /// </summary>
     public static class SpeciesCatalog
     {
@@ -21,10 +31,23 @@ namespace Lysogenic.Progression
 
         private static readonly List<SpeciesInfo> Species = new()
         {
-            new SpeciesInfo { Id = Virus, Name = "The virus", UnlockLevel = 1 },
-            // Decided 2026-12-09: both are reachable in the slice (the heart gate itself needs level 5).
-            new SpeciesInfo { Id = ShapeShifter, Name = "The shape-shifter", UnlockLevel = 3 },
-            new SpeciesInfo { Id = Bacterium, Name = "The bacterium", UnlockLevel = 5 },
+            new SpeciesInfo
+            {
+                Id = Virus, Name = "The virus", UnlockLevel = 1, Plates = 5, Speed = 1f,
+                Skill = "Decoys", SkillCooldown = 12f, Ultimate = "Lytic storm", Built = true, Feel = "the all-rounder",
+            },
+            // Unlock levels decided 2026-12-09: both are reachable in the slice (the heart gate itself needs level 5).
+            new SpeciesInfo
+            {
+                Id = ShapeShifter, Name = "The shape-shifter", UnlockLevel = 3, Plates = 4, Speed = 1.25f,
+                Skill = "Shift", SkillCooldown = 8f, Ultimate = "New shape", Feel = "fast but fragile",
+            },
+            // Based on Pseudomonas aeruginosa (decided 2026-12-09): a whip-like flagellum and slimy biofilms.
+            new SpeciesInfo
+            {
+                Id = Bacterium, Name = "The bacterium", UnlockLevel = 5, Plates = 6, Speed = 0.85f,
+                Skill = "Slime shield", SkillCooldown = 10f, Ultimate = "Bloom", Feel = "tough and spreading",
+            },
         };
 
         public static IReadOnlyList<SpeciesInfo> All => Species;
@@ -39,6 +62,21 @@ namespace Lysogenic.Progression
         {
             SpeciesInfo s = Find(id);
             return s != null && level >= s.UnlockLevel;
+        }
+
+        /// <summary>Unlocked at <paramref name="level"/> and playable in this version.</summary>
+        public static bool CanPlay(string id, int level) => IsUnlocked(id, level) && Find(id).Built;
+
+        /// <summary>The next species after <paramref name="id"/> you can play at <paramref name="level"/>, wrapping round (itself if none).</summary>
+        public static string Next(string id, int level)
+        {
+            int at = Species.FindIndex(s => s.Id == id);
+            for (int k = 1; k <= Species.Count; k++)
+            {
+                SpeciesInfo s = Species[(at + k + Species.Count) % Species.Count];
+                if (CanPlay(s.Id, level)) return s.Id;
+            }
+            return id;
         }
 
         /// <summary>Species that unlock exactly at <paramref name="level"/> (for a note on levelling up, later).</summary>

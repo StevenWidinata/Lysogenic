@@ -31,6 +31,10 @@ namespace Lysogenic.Game
         public int material;
         [Tooltip("Exp earned in all (your level follows from it).")]
         public int exp;
+        [Tooltip("The species you're playing (an id from the species catalogue). Empty: the virus.")]
+        public string species;
+        [Tooltip("0..1: how full your ultimate is.")]
+        public float ultimateCharge;
         [Tooltip("Mutations bought (ids from the mutation tree).")]
         public List<string> mutations = new();
         [Tooltip("Tutorial hints you've already followed, so they don't come back.")]

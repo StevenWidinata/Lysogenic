@@ -382,6 +382,8 @@ namespace Lysogenic.Game
             state.notebook.AddRange(Encyclopedia.KnownIdList);
             state.material = Genome.Material;
             state.exp = Experience.Exp;
+            state.species = PlayerSpecies.CurrentId;
+            state.ultimateCharge = PlayerSpecies.Charge;
             state.mutations.Clear();
             state.mutations.AddRange(Genome.OwnedIds);
             foreach (HostCell c in HostCell.Cells)
@@ -410,6 +412,7 @@ namespace Lysogenic.Game
             }
             Genome.Restore(state.material, state.mutations);
             Experience.Restore(state.exp);
+            PlayerSpecies.Restore(state.species, state.ultimateCharge);
             if (docker != null)
             {
                 docker.ForceEnd();

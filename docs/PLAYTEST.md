@@ -23,6 +23,9 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 | Scan (hold, with the cell in the middle of the screen) | Right mouse | Left trigger |
 | Dock with a cell / hide (leave quietly) / rest in a resting cell | E | Right trigger |
 | Absorb a food chest | Hold E | Hold right trigger |
+| Skill (the virus: Decoys) | C | D-pad left |
+| Ultimate, once charged (the virus: Lytic storm) | V | D-pad right |
+| Switch species, while resting in a resting cell | T | D-pad up |
 | Spike ram (at the locked immune cell, or straight ahead) | Left click | X |
 | Dash (where you're steering, or straight ahead) | Left Shift | Left stick press |
 | Break out of a macrophage that swallowed you (mash; or hold, with the pause-menu setting) | Left click | X |
@@ -46,6 +49,18 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 | Body rhythm panel (frees the mouse) | F5 | |
 
 You start in the infection room. **F2** is the Phase 3 vessel, **F3** the Phase 4 crawl course, **F4** the Phase 5 breathing room, **F6** brings you back.
+
+## Phase 16.1: what to try (about ten minutes)
+
+You have a **skill** and an **ultimate** now, shown under the exp bar.
+
+- **Decoys (C):** three copies swim off and wait for about 15 seconds. Immune cells go after them instead of you. It needs 12 seconds to come back.
+- **Lytic storm (V):** the bar next to it fills as you play: a tenth for each cell taken, a quarter for each immune cell popped, a bit for slipping past one. When it's full, V bursts every sleeping cell of yours nearby and sends all your copies at the nearest immune cells. It's loud: the zone's alert jumps.
+- **Species:** rest in a resting cell to see the species. Only the virus is playable yet; the note says when the others unlock.
+
+1. In the right air sacs, did Decoys get a neutrophil off you? Did you use it to sneak, or to set up a fight?
+2. How long did the Lytic storm take to charge? Did it feel like a reward when it was ready?
+3. Did the storm feel too strong, too weak or about right? (Four copies pop a neutrophil.)
 
 ## Phase 15 check: the "done when" test (about seventy minutes)
 

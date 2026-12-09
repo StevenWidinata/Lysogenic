@@ -273,6 +273,8 @@ namespace Lysogenic.EditorTools
             player.AddComponent<ExpDrops>().Configure(expLook);
             // Phase 15.2: slipping past an immune cell unseen pays a little.
             player.AddComponent<SneakExp>();
+            // Phase 16.1: your species' skill and ultimate, and switching species at resting cells.
+            player.AddComponent<Lysogenic.Species.SpeciesAbilities>();
 
             var visual = new GameObject("Visual");
             visual.transform.SetParent(player.transform, false);

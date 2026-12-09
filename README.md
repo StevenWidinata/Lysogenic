@@ -40,7 +40,8 @@ The bloodstream and the lungs are playable in grey box (plain shapes, no final a
 | 13 | Progression: genetic material and a 12-mutation tree, mutations shown on the virus and its copies, the notebook (19 pages), the whole-body map | Built |
 | **14** | **Fighting, health and checkpoints**: shell plates and resting-cell checkpoints, soft lock, spike ram and dash, the neutrophil fight, breaking out of a macrophage, the T cell fight | **Built, waiting on its playtest** |
 | **15** | **Exp, levels and food chests**: exp and levels, exp bits from fights, a little exp for sneaking, six food chests, the heart gate's level | **Built, waiting on its playtest** |
-| 16–18 | Three playable species; the lungs boss; the lungs infection minigame | Planned |
+| **16** | **Playable species** (built: 16.1 the species system, the skill and ultimate keys, the virus's Decoys and Lytic storm) | **In progress** |
+| 17–18 | The lungs boss; the lungs infection minigame | Planned |
 | 19–24 | Art, sound, final UI, performance, slice release | Planned |
 | 25–38 | The other six organs, story and endings, the whole human, more modes, desktop and mobile | Planned |
 | 39 | The learning layer: discovery cards, real-or-game tags, bonus questions and the host's healthy habits ([GDD 6.13](docs/GDD.md)) | Planned, last |
@@ -51,7 +52,7 @@ The bloodstream and the lungs are playable in grey box (plain shapes, no final a
 
 **Play the Phase 14 check.** All of Phase 14 (fighting, health and checkpoints) is built, the tests pass and the browser build runs. What's left is its "done when" test, which needs people: a fight with a neutrophil feels fair and readable, and a player can still finish the lungs without fighting. The script is the "Phase 14 check" section of [docs/PLAYTEST.md](docs/PLAYTEST.md), with a table to write the results in.
 
-**Then play the Phase 15 check.** All of Phase 15 (exp, levels and food chests) is built, the tests pass and the browser build runs. Its "done when" test needs people: a player who fights and explores reaches the heart gate's level (5), and one who only sneaks can see what they're missing. On paper it's tight (142 exp for a full fighting run against 140 needed), so the script asks for levels at set moments. It's the "Phase 15 check" section of [docs/PLAYTEST.md](docs/PLAYTEST.md), with a results table. Next is **Phase 16: playable species**.
+**Then play the Phase 15 check.** All of Phase 15 (exp, levels and food chests) is built, the tests pass and the browser build runs. Its "done when" test needs people: a player who fights and explores reaches the heart gate's level (5), and one who only sneaks can see what they're missing. On paper it's tight (142 exp for a full fighting run against 140 needed), so the script asks for levels at set moments. It's the "Phase 15 check" section of [docs/PLAYTEST.md](docs/PLAYTEST.md), with a results table. **Phase 16: playable species** is under way: 16.1 (the species system, switching at resting cells, the skill and ultimate keys, the virus's Decoys and Lytic storm) is built; next is 16.2, the shape-shifter. The parts are listed in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 These are still open and need deciding before or during Phases 15–16 (see section 13 of the design doc):
 - The minimum level for each organ gate after the heart (the heart gate needs level 5), and the levels that unlock each species
