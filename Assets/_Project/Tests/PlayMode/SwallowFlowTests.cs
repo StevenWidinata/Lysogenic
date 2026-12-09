@@ -175,6 +175,11 @@ namespace Lysogenic.Tests
         [UnityTest]
         public IEnumerator NeutrophilsAndTCellsKnockYouAwayInsteadOfSwallowing()
         {
+            var c = new GameObject("Test Clock");
+            spawned.Add(c);
+            BodyClock clock = c.AddComponent<BodyClock>();
+            clock.Configure(600f, 3f, 5f, 7f);
+            clock.Memory.Expose(ReceptorShape.Wedge, 0.6f); // a T cell only bothers with a learned spike
             ImmuneTarget player = Player(new Vector3(0f, 0f, 30f));
             yield return new WaitForSeconds(Grace);
             TCell tc = Agent<TCell>(new Vector3(-10f, 0f, 0f), Vector3.back);

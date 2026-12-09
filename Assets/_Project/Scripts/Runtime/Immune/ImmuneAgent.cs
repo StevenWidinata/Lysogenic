@@ -18,8 +18,8 @@ namespace Lysogenic.Immune
     public abstract class ImmuneAgent : MonoBehaviour, IScannable
     {
         /// <summary>
-        /// Windup, Lunge and Stall are the neutrophil's attack: the warning, the strike, the opening. Hold is a
-        /// macrophage with you inside it, while you struggle to break out.
+        /// Windup, Lunge and Stall are a line attack (the neutrophil's lunge, the T cell's jab): the warning, the
+        /// strike, the opening. Hold is a macrophage with you inside it, while you struggle to break out.
         /// </summary>
         public enum Mode { Patrol, Suspicious, Investigate, Chase, Search, Digest, Rest, Inspect, Windup, Lunge, Stall, Hold }
 
@@ -100,12 +100,30 @@ namespace Lysogenic.Immune
         /// One of its attacks is about to land on someone at <paramref name="at"/>: a dash now is a perfect dodge.
         /// </summary>
         public virtual bool ThreatensPerfectDodge(Vector3 at) => false;
+        /// <summary>Warning that a line attack is coming: the yellow glow, the shake and the aiming line.</summary>
+        public bool IsWarning => State == Mode.Windup;
+        /// <summary>Going through with the attack, along the line.</summary>
+        public bool IsStriking => State == Mode.Lunge;
+        /// <summary>Getting over the attack, open to a hit.</summary>
+        public bool IsRecovering => State == Mode.Stall;
+        /// <summary>0..1 through the warning.</summary>
+        public virtual float WarnProgress => 0f;
+        /// <summary>The aiming line no longer follows you: it's set where the attack will go.</summary>
+        public virtual bool AimLocked => false;
+        /// <summary>Where the line attack will go (and is going).</summary>
+        public virtual Vector3 AttackDirection => Forward;
+        /// <summary>How far the line attack reaches, m.</summary>
+        public virtual float AttackLength => 0f;
+        /// <summary>How thick its aiming line is drawn, m (thicker once set).</summary>
+        public virtual float AimLineWidth => AimLocked ? 0.22f : 0.1f;
 
         /// <summary>A cell was rammed: the cell, the damage.</summary>
         public static event System.Action<ImmuneAgent, int> AnyHit;
         public static event System.Action<ImmuneAgent> AnyPopped;
         protected float Boost => (1f + alertBoost * (Zone != null ? Zone.Alert : 0f)) * (BodyClock.Current != null ? BodyClock.Current.AgentBoost : 1f);
         protected Vector3 Forward => transform.forward;
+        /// <summary>Whether it bothers with you at all: noticing you, chasing you, catching you on contact.</summary>
+        protected virtual bool CaresAboutPlayer => true;
         protected Vector3 Velocity => velocity;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -206,8 +224,12 @@ namespace Lysogenic.Immune
             stunnedUntil = Mathf.Max(stunnedUntil, Time.time + stun);
             Interest = from;
             AnyHit?.Invoke(this, damage);
+            OnRammed();
             if (Health <= 0) Pop();
         }
+
+        /// <summary>A ram just landed on it (it's already dizzy).</summary>
+        protected virtual void OnRammed() { }
 
         /// <summary>Out of the fight: it bursts like a bubble and drifts off. A new one swims in later.</summary>
         public void Pop()
@@ -278,7 +300,7 @@ namespace Lysogenic.Immune
         {
             ImmuneTarget player = ImmuneTarget.Current;
             SeesPlayer = player != null && CanSee(player);
-            if (SeesPlayer)
+            if (SeesPlayer && CaresAboutPlayer)
             {
                 float d = Vector3.Distance(transform.position, player.transform.position);
                 Awareness = Mathf.Min(1f, Awareness + Perception.NoticeRate(d, SightRange, noticeTime / Boost, player.Visibility) * dt);
@@ -340,7 +362,7 @@ namespace Lysogenic.Immune
                 OnAteCopies();
             }
             ImmuneTarget player = ImmuneTarget.Current;
-            if (player == null || !player.CanBeCaught) return false;
+            if (player == null || !player.CanBeCaught || !CaresAboutPlayer) return false;
             if ((player.transform.position - transform.position).sqrMagnitude > Sq(bodyRadius + player.Radius + extraReach)) return false;
             if (SwallowsWhole)
             {

@@ -47,16 +47,16 @@ namespace Lysogenic.Immune
         private bool struck;
 
         public Vector3[] Route => route;
-        public bool IsWarning => State == Mode.Windup;
-        public bool IsLunging => State == Mode.Lunge;
-        public bool IsStalled => State == Mode.Stall;
+        public bool IsLunging => IsStriking;
+        public bool IsStalled => IsRecovering;
         /// <summary>Where the lunge will go (and is going).</summary>
         public Vector3 LungeDirection => aim;
         public float LungeDistance => lungeDistance;
-        /// <summary>0..1 through the warning.</summary>
-        public float WarnProgress => IsWarning ? Mathf.Clamp01(ModeTime / warnTime) : 0f;
+        public override Vector3 AttackDirection => aim;
+        public override float AttackLength => lungeDistance;
+        public override float WarnProgress => IsWarning ? Mathf.Clamp01(ModeTime / warnTime) : 0f;
         /// <summary>The line no longer follows you: it's set where the lunge will go.</summary>
-        public bool AimLocked => IsWarning && CombatMath.AimLocked(ModeTime, warnTime, aimShare);
+        public override bool AimLocked => IsWarning && CombatMath.AimLocked(ModeTime, warnTime, aimShare);
         public float WarnTime => warnTime;
         public override bool WeakSpotOpen => IsStalled && !IsPopped;
 
@@ -83,13 +83,8 @@ namespace Lysogenic.Immune
         }
 
         /// <summary>Close enough to the lunge's line, ahead of it, to be hit.</summary>
-        private bool OnTheLine(Vector3 at, float slack)
-        {
-            Vector3 to = at - transform.position;
-            float along = Vector3.Dot(to, aim);
-            if (along < -bodyRadius || along > lungeDistance + bodyRadius) return false;
-            return (to - aim * along).magnitude <= bodyRadius + slack;
-        }
+        private bool OnTheLine(Vector3 at, float slack) =>
+            CombatMath.OnLine(transform.position, aim, lungeDistance, bodyRadius, at, slack);
 
         protected override void Think(float dt)
         {

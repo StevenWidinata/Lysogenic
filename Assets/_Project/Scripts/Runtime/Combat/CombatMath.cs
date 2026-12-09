@@ -92,6 +92,19 @@ namespace Lysogenic.Combat
         public static bool InPerfectWindow(float warnElapsed, float warnTime, float window) =>
             warnElapsed >= warnTime - window && warnElapsed <= warnTime;
 
+        /// <summary>
+        /// Whether <paramref name="at"/> is in the way of a line attack from <paramref name="origin"/> along
+        /// <paramref name="direction"/> (unit length) for <paramref name="length"/> m, by a body of
+        /// <paramref name="bodyRadius"/>, with <paramref name="slack"/> m to spare either side.
+        /// </summary>
+        public static bool OnLine(Vector3 origin, Vector3 direction, float length, float bodyRadius, Vector3 at, float slack)
+        {
+            Vector3 to = at - origin;
+            float along = Vector3.Dot(to, direction);
+            if (along < -bodyRadius || along > length + bodyRadius) return false;
+            return (to - direction * along).magnitude <= bodyRadius + slack;
+        }
+
         /// <summary>Where a ram (or dash) goes: at the target if there is one, else straight ahead.</summary>
         public static Vector3 RamDirection(Vector3 from, Vector3? target, Vector3 fallback)
         {

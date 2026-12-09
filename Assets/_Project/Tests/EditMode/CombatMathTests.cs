@@ -71,6 +71,17 @@ namespace Lysogenic.Tests
         }
 
         [Test]
+        public void OnlyWhatsInTheWayOfALineAttackIsOnTheLine()
+        {
+            Vector3 o = Vector3.zero, dir = Vector3.forward;
+            Assert.That(CombatMath.OnLine(o, dir, 7f, 0.75f, new Vector3(0f, 0f, 5f), 0.5f), Is.True, "straight ahead");
+            Assert.That(CombatMath.OnLine(o, dir, 7f, 0.75f, new Vector3(1f, 0f, 5f), 0.5f), Is.True, "within its width and the slack");
+            Assert.That(CombatMath.OnLine(o, dir, 7f, 0.75f, new Vector3(4f, 0f, 5f), 0.5f), Is.False, "stepped aside");
+            Assert.That(CombatMath.OnLine(o, dir, 7f, 0.75f, new Vector3(0f, 0f, 9f), 0.5f), Is.False, "past its reach");
+            Assert.That(CombatMath.OnLine(o, dir, 7f, 0.75f, new Vector3(0f, 0f, -3f), 0.5f), Is.False, "behind it");
+        }
+
+        [Test]
         public void OnlyTheEndOfTheWarningIsAPerfectDodge()
         {
             Assert.That(CombatMath.InPerfectWindow(0.2f, 0.8f, 0.35f), Is.False, "too early");

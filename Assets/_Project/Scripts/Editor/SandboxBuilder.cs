@@ -661,7 +661,7 @@ namespace Lysogenic.EditorTools
                 id = "killer-t-cell", title = "Killer T cell",
                 whatItIs = "A white blood cell trained to recognise one particular invader.",
                 whatItDoes = "It checks the body's cells and destroys any that are infected with something it has learned to recognise.",
-                whatItMeansForYou = "It destroys cells you've infected, sleeping ones too, but only ones opened by a spike the body has learned. Cells taken with a fresh spike are safe from it.",
+                whatItMeansForYou = "It destroys cells you've infected, sleeping ones too, but only ones opened by a spike the body has learned, and it only fights you while you wear a learned spike. Watch for its thin aiming line and step aside. Its weak spot is open while it checks one of your cells: hit it then to save the cell.",
             };
             TCell tCell = ImmuneCellObject<TCell>("T Cell (template)", group, at.Entrance, Vector3.forward, 0.75f,
                 new Color(0.7f, 0.82f, 0.95f), mats, lobes: 1);
@@ -709,9 +709,9 @@ namespace Lysogenic.EditorTools
             mr.shadowCastingMode = ShadowCastingMode.Off;
             mr.receiveShadows = false;
 
-            if (typeof(T) == typeof(Neutrophil))
+            if (typeof(T) == typeof(Neutrophil) || typeof(T) == typeof(TCell))
             {
-                // The line its lunge will take, shown during the warning (Phase 14.3).
+                // The line its lunge (14.3) or jab (14.5) will take, shown during the warning.
                 var line = Primitive(PrimitiveType.Cube, "Lunge Line", go.transform, Vector3.zero, Vector3.one * 0.1f, mats.Cone);
                 Object.DestroyImmediate(line.GetComponent<Collider>());
                 var lineMr = line.GetComponent<MeshRenderer>();

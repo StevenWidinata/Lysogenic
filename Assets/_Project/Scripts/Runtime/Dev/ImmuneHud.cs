@@ -41,6 +41,8 @@ namespace Lysogenic.Dev
             string note = null;
             if (Time.time - player.LastPoppedAt < 4f)
                 note = "<b>Popped!</b> You're back at your resting cell with every plate. Things have calmed down.";
+            else if (SavedACellJustNow())
+                note = "<b>Cell saved!</b> You stopped the T cell's check. Now it's after you, whatever spike you wear.";
             else if (Time.time - player.LastBrokeFreeAt < 2.5f)
                 note = "<b>You burst out.</b> It's dizzy for a moment: ram it, or get away.";
             else if (Time.time - player.LastSpatOutAt < 3f)
@@ -52,8 +54,9 @@ namespace Lysogenic.Dev
             {
                 string by = (player.LastStruckBy ?? "an immune cell").ToLowerInvariant();
                 int lost = player.Plates != null ? player.Plates.LastHitPlates : 0;
-                string tip = by == "neutrophil" ? " Get off its line, or dash just before it lunges." : "";
-                note = $"Hit by the {by}: {lost} plate{(lost == 1 ? "" : "s")} off.{tip}";
+                string tip = by == "neutrophil" ? " Get off its line, or dash just before it lunges."
+                    : by.Contains("t cell") ? " Step off its thin line once it's set, or dash just before it jabs." : "";
+                note = $"Hit by the {by.Replace("t cell", "T cell")}: {lost} plate{(lost == 1 ? "" : "s")} off.{tip}";
             }
             if (note != null)
             {
@@ -90,6 +93,13 @@ namespace Lysogenic.Dev
             }
             mark.normal.textColor = chase ? Alarmed : Color.white;
             GUI.Label(r, chase ? "!" : "?", mark);
+        }
+
+        private static bool SavedACellJustNow()
+        {
+            foreach (ImmuneAgent a in ImmuneAgent.All)
+                if (a is TCell t && Time.time - t.SavedCellAt < 2.5f) return true;
+            return false;
         }
 
         /// <summary>Swallowed: how close you are to breaking out, and how long you have left.</summary>

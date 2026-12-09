@@ -5,8 +5,9 @@ namespace Lysogenic.Immune
     /// <summary>
     /// How an immune cell shows what it's thinking: its body warms from calm to alarmed as it notices you,
     /// it swells while it digests, and a faint cone shows where it's looking, so its route can be read and dodged.
-    /// A neutrophil's attack reads in three beats: a yellow glow and a shake with a line showing where it will lunge,
-    /// the lunge, then the stall with its nucleus swelling and glowing (the weak spot).
+    /// A line attack (the neutrophil's lunge, the T cell's jab) reads in three beats: a yellow glow and a shake with a
+    /// line showing where it will go, the strike, then the stall. Whenever its weak spot is open (the stall, or a T
+    /// cell checking one of your cells) its nucleus swells and glows.
     /// </summary>
     public sealed class AgentLook : MonoBehaviour
     {
@@ -23,7 +24,7 @@ namespace Lysogenic.Immune
         [SerializeField] private Color dazed = new(0.75f, 0.8f, 1f);
         [SerializeField] private Color warning = new(1f, 0.86f, 0.25f);
         [SerializeField] private Color weakSpot = new(1f, 0.95f, 0.55f);
-        [Tooltip("The line a neutrophil's lunge will take (shown during its warning). Found by name if not set.")]
+        [Tooltip("The line its attack will take (shown during its warning). Found by name if not set.")]
         [SerializeField] private Transform lungeLine;
         [SerializeField] private Color coneCalm = new(1f, 1f, 0.9f, 0.05f);
         [SerializeField] private Color coneChasing = new(1f, 0.4f, 0.35f, 0.1f);
@@ -35,7 +36,6 @@ namespace Lysogenic.Immune
         private Transform[] nucleus = new Transform[0];
         private Vector3[] nucleusScale = new Vector3[0];
         private Renderer[] nucleusRenderers = new Renderer[0];
-        private Neutrophil neutrophil;
 
         public void Configure(ImmuneAgent owner, Renderer bodyRenderer, MeshFilter coneFilter, Color calmColor)
         {
@@ -65,7 +65,6 @@ namespace Lysogenic.Immune
                 }
             }
             if (cone != null) cone.sharedMesh = ConeMesh();
-            neutrophil = agent as Neutrophil;
             if (lungeLine == null && agent != null) lungeLine = agent.transform.Find("Lunge Line");
             if (lungeLine != null)
             {
@@ -88,8 +87,9 @@ namespace Lysogenic.Immune
             float sinceHit = Time.time - agent.LastHitAt;
             if (sinceHit < 0.12f) c = Color.white;
             else if (agent.IsStunned) c = Color.Lerp(c, dazed, 0.6f);
-            bool warn = neutrophil != null && neutrophil.IsWarning;
-            bool stall = neutrophil != null && neutrophil.IsStalled;
+            bool warn = agent.IsWarning;
+            bool stall = agent.IsRecovering;
+            bool open = agent.WeakSpotOpen;
             if (warn) c = Color.Lerp(chasing, warning, 0.5f + 0.5f * Mathf.Sin(Time.time * 30f));
             else if (stall && sinceHit >= 0.12f) c = Color.Lerp(c, dazed, 0.5f);
 
@@ -106,19 +106,19 @@ namespace Lysogenic.Immune
                     : agent.IsStunned ? 1f + 0.06f * Mathf.Sin(Time.time * 14f) : 1f;
                 body.transform.localScale = Vector3.Lerp(body.transform.localScale, baseScale * swell, 1f - Mathf.Exp(-6f * Time.deltaTime));
                 // The warning shakes it, harder as the lunge gets closer.
-                float shake = warn ? 0.04f + 0.08f * neutrophil.WarnProgress : 0f;
+                float shake = warn ? 0.04f + 0.08f * agent.WarnProgress : 0f;
                 body.transform.localPosition = bodyHome + (shake > 0f ? Random.insideUnitSphere * shake : Vector3.zero);
             }
 
-            // The stall shows the weak spot: the nucleus swells and glows.
+            // An open weak spot shows: the nucleus swells and glows.
             for (int i = 0; i < nucleus.Length; i++)
             {
-                float k = stall ? 1.45f + 0.1f * Mathf.Sin(Time.time * 8f) : 1f;
+                float k = open ? 1.45f + 0.1f * Mathf.Sin(Time.time * 8f) : 1f;
                 nucleus[i].localScale = Vector3.Lerp(nucleus[i].localScale, nucleusScale[i] * k, 1f - Mathf.Exp(-10f * Time.deltaTime));
                 if (nucleusRenderers[i] == null) continue;
-                if (stall) block.SetColor(BaseColor, weakSpot);
+                if (open) block.SetColor(BaseColor, weakSpot);
                 else nucleusRenderers[i].SetPropertyBlock(null);
-                if (stall) nucleusRenderers[i].SetPropertyBlock(block);
+                if (open) nucleusRenderers[i].SetPropertyBlock(block);
             }
 
             if (lineRenderer != null)
@@ -126,13 +126,13 @@ namespace Lysogenic.Immune
                 lineRenderer.enabled = warn;
                 if (warn)
                 {
-                    Vector3 dir = neutrophil.LungeDirection;
-                    float len = neutrophil.LungeDistance;
-                    float w = neutrophil.AimLocked ? 0.22f : 0.1f;
+                    Vector3 dir = agent.AttackDirection;
+                    float len = agent.AttackLength;
+                    float w = agent.AimLineWidth;
                     lungeLine.SetPositionAndRotation(agent.transform.position + dir * (len * 0.5f), Quaternion.LookRotation(dir, Vector3.up));
                     Vector3 s = lungeLine.parent != null ? lungeLine.parent.lossyScale : Vector3.one;
                     lungeLine.localScale = new Vector3(w / Mathf.Max(1e-3f, s.x), w / Mathf.Max(1e-3f, s.y), len / Mathf.Max(1e-3f, s.z));
-                    block.SetColor(BaseColor, new Color(warning.r, warning.g, warning.b, neutrophil.AimLocked ? 0.55f : 0.25f));
+                    block.SetColor(BaseColor, new Color(warning.r, warning.g, warning.b, agent.AimLocked ? 0.55f : 0.25f));
                     lineRenderer.SetPropertyBlock(block);
                 }
             }
