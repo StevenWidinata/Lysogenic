@@ -1,20 +1,24 @@
 using System;
 using Lysogenic.Body;
+using Lysogenic.Audio;
 using Lysogenic.Combat;
+using Lysogenic.Core;
 using Lysogenic.Infection;
 using Lysogenic.Movement;
 using Lysogenic.Progression;
 using Lysogenic.World;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace Lysogenic.Immune
 {
     /// <summary>
     /// The player as the immune system sees them: how visible they are (crawling on tissue is harder to spot,
-    /// inside a cell you're invisible) and what happens when they're caught. A swallow knocks shell plates off and
-    /// spits you out (until the break-free fight in 14.4); losing the last plate pops you: back to the last resting
-    /// cell you lit with every plate, nothing lost, and the zone calms right down. Also lets the zone's alert speed
-    /// up the host's heart.
+    /// inside a cell you're invisible) and what happens when they're caught. A macrophage that swallows you holds you
+    /// inside while you mash the ram key (or hold it, with the accessibility setting) to break out, with nearby copies
+    /// pushing from outside: get out in time and it's left dizzy, run out of time and it spits you out three plates
+    /// lighter. Losing the last plate pops you: back to the last resting cell you lit with every plate, nothing
+    /// lost, and the zone calms right down. Also lets the zone's alert speed up the host's heart.
     /// </summary>
     [RequireComponent(typeof(SwimController))]
     [RequireComponent(typeof(ShellPlates))]
@@ -38,11 +42,21 @@ namespace Lysogenic.Immune
         [SerializeField] private float visibilityPerAntibody = 0.3f;
         [Tooltip("How much easier you are to spot while stuck in mucus.")]
         [SerializeField] private float mucusVisibility = 1.6f;
-        [Header("Being swallowed (until 14.4)")]
-        [Tooltip("Plates a swallow knocks off.")]
-        [SerializeField] private int swallowDamage = 2;
-        [Tooltip("How far from where you were caught you're spat out, m.")]
-        [SerializeField] private float spitDistance = 3f;
+        [Header("Swallowed: breaking free")]
+        [Tooltip("Fresh presses of the ram key it takes to break out on your own.")]
+        [SerializeField] private int pressesToBreakFree = BreakFreeMeter.DefaultPresses;
+        [Tooltip("Seconds you have to break out before it spits you out.")]
+        [SerializeField] private float struggleTime = BreakFreeMeter.DefaultTimeLimit;
+        [Tooltip("Plates lost if you don't break out in time.")]
+        [SerializeField] private int failDamage = 3;
+        [Tooltip("Copies following you within this distance of the macrophage push from outside, m.")]
+        [SerializeField] private float copyHelpRadius = 6f;
+        [Tooltip("Seconds the macrophage is dizzy after you break out.")]
+        [SerializeField] private float brokeOutStun = 2f;
+        [Tooltip("Seconds nothing can catch you after you break out.")]
+        [SerializeField] private float brokeOutGrace = 1.5f;
+        [Tooltip("How far past its edge you come out, m.")]
+        [SerializeField] private float spitDistance = 0.8f;
         [SerializeField] private float spitSpeed = 6f;
 
         private readonly RaycastHit[] spitHits = new RaycastHit[16];
@@ -54,6 +68,9 @@ namespace Lysogenic.Immune
         private Rigidbody body;
         private Vector3 startPosition;
         private float safeUntil;
+        private InputAction ram;
+        private ImmuneAgent swallower;
+        private BreakFreeMeter struggle;
 
         public float Radius => radius;
         public DockingController Docker => docker;
@@ -66,10 +83,22 @@ namespace Lysogenic.Immune
         public event Action ShedAntibodies;
         public bool IsHidden => docker != null && (docker.State == DockingController.Phase.Inside || docker.State == DockingController.Phase.Entering || docker.IsResting);
         /// <summary>0 hidden, about 0.5 crawling, 1 swimming in the open.</summary>
-        public float Visibility => IsHidden ? 0f
+        public float Visibility => IsHidden || IsSwallowed ? 0f
             : (swimmer.IsCrawling ? crawlVisibility : 1f) * (1f + visibilityPerAntibody * Genome.AntibodyEffect * Stuck)
               * (InMucus ? mucusVisibility : 1f) * Genome.Visibility;
-        public bool CanBeCaught => !IsHidden && Time.time >= safeUntil;
+        public bool CanBeCaught => !IsHidden && !IsSwallowed && Time.time >= safeUntil;
+        /// <summary>Inside a macrophage, struggling to get out.</summary>
+        public bool IsSwallowed => !ReferenceEquals(swallower, null);
+        /// <summary>The cell you're inside right now, if any.</summary>
+        public ImmuneAgent SwallowedBy => swallower;
+        /// <summary>The struggle you're in (or the last one).</summary>
+        public BreakFreeMeter Struggle => struggle;
+        /// <summary>Copies pushing from outside right now (up to <see cref="BreakFreeMeter.MaxHelpers"/>).</summary>
+        public int StruggleHelpers { get; private set; }
+        public float LastBrokeFreeAt { get; private set; } = -100f;
+        public float LastSpatOutAt { get; private set; } = -100f;
+        /// <summary>The ram key, or a dash, went off on the frame you broke out: ignore it.</summary>
+        public bool JustBrokeFree => Time.time - LastBrokeFreeAt < 0.2f;
         public string LastCaughtBy { get; private set; }
         public float LastCaughtAt { get; private set; } = -100f;
         public float LastPoppedAt { get; private set; } = -100f;
@@ -81,8 +110,12 @@ namespace Lysogenic.Immune
 
         /// <summary>An attack knocked plates off you (not a swallow).</summary>
         public event Action Struck;
-        /// <summary>The player was swallowed (and spat out, or popped).</summary>
+        /// <summary>A macrophage swallowed the player: the struggle starts.</summary>
         public event Action Caught;
+        /// <summary>The player broke out of the macrophage in time.</summary>
+        public event Action BrokeFree;
+        /// <summary>The player didn't break out in time and was spat out (or popped).</summary>
+        public event Action SpatOut;
         /// <summary>The player was popped and is back at a resting cell.</summary>
         public event Action Respawned;
 
@@ -97,6 +130,7 @@ namespace Lysogenic.Immune
             // Scenes built before plates existed: grow them now.
             if (plates == null) plates = gameObject.AddComponent<ShellPlates>();
             body = GetComponent<Rigidbody>();
+            ram = InputSystem.actions != null ? InputSystem.actions.FindAction("Player/Ram", false) : null;
             startPosition = transform.position;
             if (docker != null) docker.SpikeChanged += _ => Shed();
             plates.Popped += Respawn;
@@ -128,12 +162,14 @@ namespace Lysogenic.Immune
 
         private void OnDisable()
         {
+            if (IsSwallowed) CancelStruggle();
             if (Current == this) Current = null;
             if (BodyRhythm.Current != null) BodyRhythm.Current.ClearModifier(this);
         }
 
         private void Update()
         {
+            if (IsSwallowed) StruggleStep(Time.deltaTime);
             Zone z = Zone.At(transform.position);
             float a = z != null ? z.Alert : 0f;
             if (BodyRhythm.Current != null)
@@ -142,21 +178,105 @@ namespace Lysogenic.Immune
         }
 
         /// <summary>
-        /// Swallowed by the cell at <paramref name="from"/>: it costs plates and you're spat out the other way, with a
-        /// moment of grace. If that was your last plate you're popped instead (<see cref="Respawn"/>).
+        /// Swallowed whole by <paramref name="by"/> (a macrophage): you're held inside it and the struggle starts.
+        /// Antibodies stuck to you are digested off. Returns false if you can't be caught right now.
         /// </summary>
-        public void Catch(string caughtBy, Vector3? from = null)
+        public bool Swallow(ImmuneAgent by)
         {
-            if (!CanBeCaught) return;
-            LastCaughtBy = caughtBy;
+            if (by == null || !CanBeCaught) return false;
+            LastCaughtBy = by.ScanName;
             LastCaughtAt = Time.time;
-            safeUntil = Time.time + grace;
             Shed();
-            int popsBefore = Pops;
-            plates.TakeHit(swallowDamage, caughtBy);
+            swallower = by;
+            struggle = new BreakFreeMeter(pressesToBreakFree, struggleTime);
+            StruggleHelpers = 0;
+            swimmer.HoldAt(by.transform);
             Caught?.Invoke();
+            return true;
+        }
+
+        /// <summary>One press of the ram key while swallowed (also how tests push it along).</summary>
+        public void PushOut()
+        {
+            if (!IsSwallowed) return;
+            struggle.Press();
+            Resolve();
+        }
+
+        private void StruggleStep(float dt)
+        {
+            // Something else took you (a teleport, the cell popping or unloading): it's over, no harm done.
+            if (swallower == null || !swallower.isActiveAndEnabled || swallower.IsPopped || swimmer.HeldBy != swallower.transform)
+            {
+                CancelStruggle();
+                return;
+            }
+            SwarmController swarm = SwarmController.Current;
+            StruggleHelpers = swarm != null
+                ? Mathf.Min(BreakFreeMeter.MaxHelpers, swarm.CountFollowingNear(swallower.transform.position, copyHelpRadius))
+                : 0;
+            bool pressed = ram != null && ram.WasPressedThisFrame();
+            bool held = ram != null && ram.IsPressed();
+            bool holdMode = GameSettings.HoldToBreakFree;
+            struggle.Feed(pressed, held, holdMode, dt, StruggleHelpers);
+            if (pressed && !holdMode) PlaceholderSfx.Play(Sfx.Hit, 0.25f);
+            Resolve();
+        }
+
+        private void Resolve()
+        {
+            if (struggle.Free) BreakOut();
+            else if (struggle.Lost) Fail();
+        }
+
+        /// <summary>Out in time: you burst out the way the camera looks, it reels away dizzy, and you lose nothing.</summary>
+        private void BreakOut()
+        {
+            ImmuneAgent by = swallower;
+            swallower = null;
+            Vector3 dir = OutwardFrom(by, true);
+            LastBrokeFreeAt = Time.time;
+            SafeFor(brokeOutGrace);
+            by.BrokenOutOf(dir, brokeOutStun);
+            swimmer.ReleaseHold(dir * spitSpeed * 1.4f, ClearPoint(by, dir));
+            PlaceholderSfx.Play(Sfx.Burst, 0.6f);
+            BrokeFree?.Invoke();
+        }
+
+        /// <summary>Time ran out: it spits you out with <see cref="failDamage"/> plates knocked off, or pops you.</summary>
+        private void Fail()
+        {
+            ImmuneAgent by = swallower;
+            swallower = null;
+            Vector3 dir = OutwardFrom(by, false);
+            by.SpatOut();
+            LastSpatOutAt = Time.time;
+            int popsBefore = Pops;
+            plates.TakeHit(failDamage, by.ScanName);
+            safeUntil = Time.time + grace;
+            SpatOut?.Invoke();
+            // Popped: you're already back at a resting cell.
             if (Pops != popsBefore) return;
-            SpitOut(from ?? transform.position - transform.forward);
+            swimmer.ReleaseHold(dir * spitSpeed, ClearPoint(by, dir));
+        }
+
+        private void CancelStruggle()
+        {
+            ImmuneAgent by = swallower;
+            swallower = null;
+            StruggleHelpers = 0;
+            if (by != null) by.LostHold();
+            // Still pinned to a cell that's gone: let go where you are.
+            if (swimmer != null && swimmer.IsHeld && (by == null || swimmer.HeldBy == by.transform)) swimmer.ReleaseHold(Vector3.zero);
+            else if (swimmer != null && !swimmer.IsHeld && body != null && body.isKinematic && swimmer.Riding == null) swimmer.ReleaseHold(Vector3.zero);
+        }
+
+        /// <summary>Breaking out goes the way the camera looks; being spat out goes the way the cell faces.</summary>
+        private Vector3 OutwardFrom(ImmuneAgent by, bool breakingOut)
+        {
+            Vector3 dir = breakingOut && Camera.main != null ? Camera.main.transform.forward : by.transform.forward;
+            if (dir.sqrMagnitude < 1e-4f) dir = Vector3.forward;
+            return dir.normalized;
         }
 
         /// <summary>
@@ -214,15 +334,15 @@ namespace Lysogenic.Immune
                 if (a != null && (a.Zone == z || (a.Zone == null && z.Contains(a.transform.position)))) a.ReturnToPatrol();
         }
 
-        /// <summary>Out of the cell that swallowed you, a short way, without going through a wall.</summary>
-        private void SpitOut(Vector3 from)
+        /// <summary>
+        /// Just outside <paramref name="by"/> in <paramref name="dir"/>, stopping short of any wall on the way out.
+        /// </summary>
+        private Vector3 ClearPoint(ImmuneAgent by, Vector3 dir)
         {
-            Vector3 at = transform.position;
-            Vector3 away = at - from;
-            if (away.sqrMagnitude < 1e-4f) away = -transform.forward;
-            away.Normalize();
-            float d = spitDistance;
-            int n = Physics.SphereCastNonAlloc(at, radius, away, spitHits, spitDistance, ~0, QueryTriggerInteraction.Ignore);
+            Vector3 at = by.transform.position;
+            float want = by.BodyRadius + radius + spitDistance;
+            float d = want;
+            int n = Physics.SphereCastNonAlloc(at, radius, dir, spitHits, want, ~0, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < n; i++)
             {
                 RaycastHit h = spitHits[i];
@@ -231,8 +351,7 @@ namespace Lysogenic.Immune
                 if (h.collider.GetComponentInParent<ImmuneAgent>() != null) continue;
                 d = Mathf.Min(d, Mathf.Max(0f, h.distance - 0.05f));
             }
-            swimmer.Teleport(at + away * d);
-            if (body != null && !body.isKinematic) body.linearVelocity = away * spitSpeed;
+            return at + dir * d;
         }
     }
 }

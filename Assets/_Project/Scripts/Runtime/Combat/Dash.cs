@@ -67,6 +67,7 @@ namespace Lysogenic.Combat
         public bool TryDash(Vector3? direction = null)
         {
             if (!IsReady || swimmer.IsBursting || swimmer.IsHeld || swimmer.Riding != null) return false;
+            if (target != null && (target.IsSwallowed || target.JustBrokeFree)) return false;
             if (docker != null && (docker.State != DockingController.Phase.None || docker.IsResting)) return false;
             Transform cam = cameraTransform != null ? cameraTransform : transform;
             Vector3 dir = direction ?? (swimmer.Intent.sqrMagnitude > 0.01f ? swimmer.Intent : cam.forward);

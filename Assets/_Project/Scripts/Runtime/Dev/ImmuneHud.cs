@@ -1,3 +1,4 @@
+using Lysogenic.Core;
 using Lysogenic.Immune;
 using Lysogenic.Infection;
 using UnityEngine;
@@ -6,7 +7,8 @@ namespace Lysogenic.Dev
 {
     /// <summary>
     /// Prototype-only immune UI: "?" over a cell that's noticing you (filling as it gets sure), "!" when it gives
-    /// chase, the zone's alert meter, and a short note when you're swallowed or popped. The real UI comes in Phase 17.
+    /// chase, the zone's alert meter, the break-free meter while a macrophage has you, and a short note when you're
+    /// hit, break out, are spat out or popped. The real UI comes in Phase 22.
     /// </summary>
     public sealed class ImmuneHud : MonoBehaviour
     {
@@ -31,20 +33,27 @@ namespace Lysogenic.Dev
             MakeStyles();
             foreach (ImmuneAgent a in ImmuneAgent.All) Indicator(a);
             DrawAlert();
+            if (player.IsSwallowed)
+            {
+                DrawStruggle();
+                return;
+            }
             string note = null;
             if (Time.time - player.LastPoppedAt < 4f)
                 note = "<b>Popped!</b> You're back at your resting cell with every plate. Things have calmed down.";
-            else if (Time.time - player.LastStruckAt < 2.5f && player.LastStruckAt > player.LastCaughtAt)
+            else if (Time.time - player.LastBrokeFreeAt < 2.5f)
+                note = "<b>You burst out.</b> It's dizzy for a moment: ram it, or get away.";
+            else if (Time.time - player.LastSpatOutAt < 3f)
+            {
+                int lost = player.Plates != null ? player.Plates.LastHitPlates : 0;
+                note = $"Too slow: the {(player.LastCaughtBy ?? "macrophage").ToLowerInvariant()} spat you out {lost} plate{(lost == 1 ? "" : "s")} lighter.";
+            }
+            else if (Time.time - player.LastStruckAt < 2.5f)
             {
                 string by = (player.LastStruckBy ?? "an immune cell").ToLowerInvariant();
                 int lost = player.Plates != null ? player.Plates.LastHitPlates : 0;
-                note = $"Hit by the {by}'s lunge: {lost} plate{(lost == 1 ? "" : "s")} off. Get off its line, or dash just before it goes.";
-            }
-            else if (Time.time - player.LastCaughtAt < 3f)
-            {
-                string by = (player.LastCaughtBy ?? "an immune cell").ToLowerInvariant();
-                int lost = player.Plates != null ? player.Plates.LastHitPlates : 0;
-                note = $"Swallowed by a {by} and spat out. It cost you {lost} plate{(lost == 1 ? "" : "s")}.";
+                string tip = by == "neutrophil" ? " Get off its line, or dash just before it lunges." : "";
+                note = $"Hit by the {by}: {lost} plate{(lost == 1 ? "" : "s")} off.{tip}";
             }
             if (note != null)
             {
@@ -81,6 +90,28 @@ namespace Lysogenic.Dev
             }
             mark.normal.textColor = chase ? Alarmed : Color.white;
             GUI.Label(r, chase ? "!" : "?", mark);
+        }
+
+        /// <summary>Swallowed: how close you are to breaking out, and how long you have left.</summary>
+        private void DrawStruggle()
+        {
+            var m = player.Struggle;
+            if (m == null) return;
+            float w = Mathf.Min(480f, Screen.width - 40f);
+            var r = new Rect((Screen.width - w) * 0.5f, Screen.height * 0.6f, w, 84f);
+            Fill(r, new Color(0f, 0f, 0f, 0.7f));
+            string how = GameSettings.HoldToBreakFree ? "<b>Hold</b> ram (click)" : "<b>Mash</b> ram (click)";
+            string help = player.StruggleHelpers > 0
+                ? $"  ·  {player.StruggleHelpers} cop{(player.StruggleHelpers == 1 ? "y" : "ies")} pushing" : "";
+            GUI.Label(new Rect(r.x, r.y + 6f, r.width, 24f), $"Swallowed! {how} to break out{help}", small);
+            var bar = new Rect(r.x + 10f, r.y + 34f, r.width - 20f, 16f);
+            Fill(bar, new Color(1f, 1f, 1f, 0.12f));
+            Fill(new Rect(bar.x, bar.y, bar.width * m.Progress, bar.height), Calm);
+            // Time left drains from full to nothing; it turns red near the end.
+            float left = m.TimeLeft / m.TimeLimit;
+            var time = new Rect(r.x + 10f, r.y + 60f, r.width - 20f, 6f);
+            Fill(time, new Color(1f, 1f, 1f, 0.12f));
+            Fill(new Rect(time.x, time.y, time.width * left, time.height), left < 0.3f ? Alarmed : Wary);
         }
 
         private void DrawAlert()

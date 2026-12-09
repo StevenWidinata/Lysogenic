@@ -97,7 +97,11 @@ namespace Lysogenic.Immune
             {
                 block.SetColor(BaseColor, c);
                 body.SetPropertyBlock(block);
-                float swell = agent.State == ImmuneAgent.Mode.Digest ? 1.18f + 0.05f * Mathf.Sin(Time.time * 5f)
+                // With you inside: bloated, and bulging harder the closer you are to breaking out.
+                ImmuneTarget inside = agent.IsHolding ? ImmuneTarget.Current : null;
+                float push = inside != null && inside.Struggle != null ? inside.Struggle.Progress : 0f;
+                float swell = agent.IsHolding ? 1.22f + (0.04f + 0.08f * push) * Mathf.Sin(Time.time * (9f + 10f * push))
+                    : agent.State == ImmuneAgent.Mode.Digest ? 1.18f + 0.05f * Mathf.Sin(Time.time * 5f)
                     : sinceHit < 0.25f ? 0.85f
                     : agent.IsStunned ? 1f + 0.06f * Mathf.Sin(Time.time * 14f) : 1f;
                 body.transform.localScale = Vector3.Lerp(body.transform.localScale, baseScale * swell, 1f - Mathf.Exp(-6f * Time.deltaTime));
@@ -138,7 +142,7 @@ namespace Lysogenic.Immune
                 float r = agent.SightRange;
                 float w = Mathf.Tan(agent.SightHalfAngle * Mathf.Deg2Rad) * r;
                 cone.transform.localScale = new Vector3(w, w, r);
-                bool show = agent.State != ImmuneAgent.Mode.Digest && !agent.IsStunned && !stall;
+                bool show = agent.State != ImmuneAgent.Mode.Digest && !agent.IsHolding && !agent.IsStunned && !stall;
                 coneRenderer.enabled = show;
                 block.SetColor(BaseColor, chase ? coneChasing : Color.Lerp(coneCalm, coneChasing, a * 0.6f));
                 coneRenderer.SetPropertyBlock(block);

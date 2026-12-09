@@ -7,8 +7,9 @@ namespace Lysogenic.Immune
 {
     /// <summary>
     /// What every immune cell shares: eyes (a sight cone that needs a clear line), ears (noise within earshot),
-    /// an awareness meter that fills before it gives chase (the "?" moment), swallowing on contact, and
-    /// sliding movement that doesn't pass through walls. The zone's alert makes it quicker and sharper-eyed.
+    /// an awareness meter that fills before it gives chase (the "?" moment), catching you on contact (a macrophage
+    /// swallows you whole and you have to break out; the others knock a plate off and shove you away), and sliding
+    /// movement that doesn't pass through walls. The zone's alert makes it quicker and sharper-eyed.
     /// Each kind decides what to do with all that in <see cref="Think"/>.
     /// Your spike ram knocks it back and leaves it dizzy for a moment; enough hits pop it, and a new one swims in at
     /// its post about a minute later.
@@ -16,8 +17,11 @@ namespace Lysogenic.Immune
     [RequireComponent(typeof(Rigidbody))]
     public abstract class ImmuneAgent : MonoBehaviour, IScannable
     {
-        /// <summary>Windup, Lunge and Stall are the neutrophil's attack: the warning, the strike, the opening.</summary>
-        public enum Mode { Patrol, Suspicious, Investigate, Chase, Search, Digest, Rest, Inspect, Windup, Lunge, Stall }
+        /// <summary>
+        /// Windup, Lunge and Stall are the neutrophil's attack: the warning, the strike, the opening. Hold is a
+        /// macrophage with you inside it, while you struggle to break out.
+        /// </summary>
+        public enum Mode { Patrol, Suspicious, Investigate, Chase, Search, Digest, Rest, Inspect, Windup, Lunge, Stall, Hold }
 
         public static readonly List<ImmuneAgent> All = new();
 
@@ -40,6 +44,10 @@ namespace Lysogenic.Immune
         [SerializeField] protected int toughness;
         [Tooltip("Seconds after it pops before a new one swims in at its post.")]
         [SerializeField] protected float returnTime = 60f;
+        [Tooltip("Plates knocked off when you touch it (cells that don't swallow you whole).")]
+        [SerializeField] protected int contactDamage = 1;
+        [Tooltip("How hard touching it shoves you away, m/s.")]
+        [SerializeField] protected float contactPush = 7f;
 
         private readonly RaycastHit[] hits = new RaycastHit[16];
         private Rigidbody body;
@@ -79,6 +87,10 @@ namespace Lysogenic.Immune
         /// <summary>Somewhere you can aim at and ram.</summary>
         public bool CanBeHit => isActiveAndEnabled && !IsPopped;
         protected virtual int DefaultToughness => 3;
+        /// <summary>Touching it gets you swallowed whole (and you have to break out), not just knocked away.</summary>
+        public virtual bool SwallowsWhole => false;
+        /// <summary>You're inside it, struggling.</summary>
+        public bool IsHolding => State == Mode.Hold;
         /// <summary>After you, or attacking you right now.</summary>
         public bool IsHunting => State == Mode.Chase || State == Mode.Windup || State == Mode.Lunge;
         /// <summary>Its weak spot is showing: rams do <see cref="WeakSpotMultiplier"/> times the damage.</summary>
@@ -306,7 +318,7 @@ namespace Lysogenic.Immune
 
         private void OnNoise(Noise noise)
         {
-            if (State == Mode.Chase || State == Mode.Digest || State == Mode.Windup || State == Mode.Lunge || State == Mode.Stall) return;
+            if (State == Mode.Chase || State == Mode.Digest || State == Mode.Windup || State == Mode.Lunge || State == Mode.Stall || State == Mode.Hold) return;
             if (IsPopped || IsStunned) return;
             if ((noise.Position - transform.position).sqrMagnitude > Sq(noise.Radius * hearing * Boost)) return;
             Interest = noise.Position;
@@ -314,8 +326,12 @@ namespace Lysogenic.Immune
             SetMode(Mode.Investigate);
         }
 
-        /// <summary>Swallow the player if they're touching, and any copies in reach. Returns true if the player was caught.</summary>
-        protected bool TrySwallow(float extraReach = 0.2f)
+        /// <summary>
+        /// Swallow any copies in reach, and catch the player if they're touching: a cell that <see cref="SwallowsWhole"/>
+        /// takes you inside and holds you while you struggle; any other knocks <see cref="contactDamage"/> plates off
+        /// and shoves you away. Returns true if the player was caught.
+        /// </summary>
+        protected bool TryCatch(float extraReach = 0.2f)
         {
             SwarmController swarm = SwarmController.Current;
             if (swarm != null && swarm.EatWithin(transform.position, bodyRadius + 0.2f + extraReach) > 0)
@@ -326,13 +342,46 @@ namespace Lysogenic.Immune
             ImmuneTarget player = ImmuneTarget.Current;
             if (player == null || !player.CanBeCaught) return false;
             if ((player.transform.position - transform.position).sqrMagnitude > Sq(bodyRadius + player.Radius + extraReach)) return false;
+            if (SwallowsWhole)
+            {
+                if (!player.Swallow(this)) return false;
+                PlaceholderSfx.Play(Sfx.Swallowed, 0.8f);
+                Awareness = 0f;
+                velocity = knock = Vector3.zero;
+                SetMode(Mode.Hold);
+                return true;
+            }
             int pops = player.Pops;
-            player.Catch(displayName, transform.position);
-            PlaceholderSfx.Play(Sfx.Swallowed, 0.8f);
+            if (!player.Strike(contactDamage, displayName, transform.position, contactPush)) return false;
+            PlaceholderSfx.Play(Sfx.Hit, 0.6f);
             Awareness = 0f;
             // That popped you: the zone has calmed and this cell is already back on its patrol.
             if (player.Pops == pops) OnCaughtPlayer();
             return true;
+        }
+
+        /// <summary>
+        /// You burst out of it in <paramref name="outward"/>: it reels the other way, dizzy for <paramref name="stun"/>
+        /// seconds, like after a ram (but it loses no health).
+        /// </summary>
+        public void BrokenOutOf(Vector3 outward, float stun)
+        {
+            if (State == Mode.Hold) SetMode(Mode.Search);
+            velocity = Vector3.zero;
+            knock = -outward.normalized * 3f;
+            stunnedUntil = Mathf.Max(stunnedUntil, Time.time + stun);
+        }
+
+        /// <summary>You didn't get out in time: it spits you out and settles down for a moment.</summary>
+        public void SpatOut()
+        {
+            if (State == Mode.Hold) OnCaughtPlayer();
+        }
+
+        /// <summary>You left it some other way (a teleport, being popped): it stops holding and looks around.</summary>
+        public void LostHold()
+        {
+            if (State == Mode.Hold) SetMode(Mode.Search);
         }
 
         /// <summary>The zone calmed down (you were popped): forget you and go back to the patrol.</summary>

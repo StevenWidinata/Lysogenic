@@ -6,7 +6,8 @@ namespace Lysogenic.Immune
     /// <summary>
     /// The big eater. Slow and steady: it drifts about its patch, goes to look at noise, and swallows whatever
     /// it touches. It's greedy for copies: one nearby pulls it off your trail, and eating takes it a few seconds.
-    /// It's slower than you, so it's beaten by keeping your distance, not by speed alone.
+    /// It's slower than you, so it's beaten by keeping your distance, not by speed alone. If it swallows you it
+    /// stops and holds you while you struggle: break out and it's left dizzy, fail and it spits you out.
     /// </summary>
     public sealed class Macrophage : ImmuneAgent
     {
@@ -24,6 +25,7 @@ namespace Lysogenic.Immune
         private Vector3 home, wanderTo;
 
         protected override int DefaultToughness => 6;
+        public override bool SwallowsWhole => true;
         private float unseenFor;
         private bool huntingCopy;
 
@@ -44,6 +46,14 @@ namespace Lysogenic.Immune
 
         protected override void Think(float dt)
         {
+            if (State == Mode.Hold)
+            {
+                // Still, with you inside. The struggle (on the player) decides how it ends.
+                Stop(dt);
+                ImmuneTarget player = ImmuneTarget.Current;
+                if (player == null || player.SwallowedBy != this) SetMode(Mode.Search);
+                return;
+            }
             if (State == Mode.Digest || State == Mode.Rest)
             {
                 Stop(dt);
@@ -60,7 +70,7 @@ namespace Lysogenic.Immune
                 huntingCopy = true;
                 Interest = copy;
                 MoveToward(copy, State == Mode.Chase ? chaseSpeed : chaseSpeed * 0.8f, dt, 0.3f);
-                TrySwallow();
+                TryCatch();
                 return;
             }
             if (huntingCopy)
@@ -76,7 +86,7 @@ namespace Lysogenic.Immune
                 case Mode.Chase:
                     unseenFor = SeesPlayer ? 0f : unseenFor + Time.deltaTime;
                     MoveToward(Interest, chaseSpeed, dt, 0.3f);
-                    if (TrySwallow()) return;
+                    if (TryCatch()) return;
                     if (unseenFor > loseTime || (!SeesPlayer && (Interest - transform.position).sqrMagnitude < 1f))
                     {
                         Awareness = 0.5f;
@@ -86,14 +96,14 @@ namespace Lysogenic.Immune
 
                 case Mode.Investigate:
                     MoveToward(Interest, wanderSpeed * 1.6f, dt);
-                    TrySwallow();
+                    TryCatch();
                     if ((Interest - transform.position).sqrMagnitude < Sq(2f + bodyRadius) || ModeTime > 12f) SetMode(Mode.Search);
                     break;
 
                 case Mode.Search:
                     Stop(dt);
                     Face(Quaternion.Euler(0f, 70f * dt, 0f) * Forward, dt, 20f);
-                    TrySwallow();
+                    TryCatch();
                     if (SeesPlayer && Awareness > 0.15f) SetMode(Mode.Suspicious);
                     else if (ModeTime > searchTime) SetMode(Mode.Patrol);
                     break;
@@ -101,14 +111,14 @@ namespace Lysogenic.Immune
                 case Mode.Suspicious:
                     Stop(dt);
                     Face(Interest - transform.position, dt);
-                    TrySwallow();
+                    TryCatch();
                     if (Awareness <= 0f) SetMode(Mode.Patrol);
                     break;
 
                 default:
                     if (SeesPlayer && Awareness > 0.15f) { SetMode(Mode.Suspicious); break; }
                     MoveToward(wanderTo, wanderSpeed, dt, 2f);
-                    TrySwallow();
+                    TryCatch();
                     if ((wanderTo - transform.position).sqrMagnitude < 2f || ModeTime > 15f) { PickWander(); RestartMode(); }
                     break;
             }

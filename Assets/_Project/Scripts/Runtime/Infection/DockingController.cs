@@ -135,6 +135,9 @@ namespace Lysogenic.Infection
                 case Phase.Entering: return true;
                 case Phase.Inside: HideAndLeave(); return true;
             }
+            // Inside a macrophage, the only way out is breaking free.
+            Immune.ImmuneTarget caught = Immune.ImmuneTarget.Current;
+            if (caught != null && caught.gameObject == gameObject && caught.IsSwallowed) return false;
             if (RestingCandidate != null)
             {
                 BeginRest(RestingCandidate);

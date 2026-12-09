@@ -61,7 +61,7 @@ namespace Lysogenic.Tests
         }
 
         [UnityTest]
-        public IEnumerator ANeutrophilStillSwallowsYouIfYouSwimIntoIt()
+        public IEnumerator ANeutrophilKnocksYouAwayIfYouSwimIntoIt()
         {
             ImmuneTarget player = Player(new Vector3(0f, 0f, 30f));
             yield return new WaitForSeconds(2.7f);
@@ -69,10 +69,12 @@ namespace Lysogenic.Tests
             yield return null;
             player.GetComponent<Lysogenic.Movement.SwimController>().Teleport(new Vector3(0f, 0f, 1f));
             float t = 0f;
-            while (player.LastCaughtAt < 0f && t < 1f) { t += Time.deltaTime; yield return null; }
-            Assert.That(player.LastCaughtAt, Is.GreaterThan(0f), "touching it gets you swallowed");
-            Assert.That(player.Plates.Current, Is.EqualTo(player.Plates.Max - 2));
-            Assert.That(Vector3.Distance(player.transform.position, n.transform.position), Is.GreaterThan(1.5f), "spat out");
+            while (player.LastStruckAt < 0f && t < 1f) { t += Time.deltaTime; yield return null; }
+            Assert.That(player.LastStruckAt, Is.GreaterThan(0f), "touching it knocks you");
+            Assert.That(player.LastCaughtAt, Is.LessThan(0f), "only a macrophage swallows you whole");
+            Assert.That(player.Plates.Current, Is.EqualTo(player.Plates.Max - 1));
+            yield return new WaitForSeconds(0.4f);
+            Assert.That(Vector3.Distance(player.transform.position, n.transform.position), Is.GreaterThan(1.5f), "shoved away");
         }
 
         [UnityTest]

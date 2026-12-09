@@ -44,7 +44,7 @@ namespace Lysogenic.Immune
             {
                 unseenFor = SeesPlayer ? 0f : unseenFor + dt;
                 MoveToward(Interest, chaseSpeed, dt, 0.3f);
-                if (TrySwallow()) return;
+                if (TryCatch()) return;
                 if (unseenFor > loseTime)
                 {
                     Awareness = 0.4f;
@@ -61,7 +61,7 @@ namespace Lysogenic.Immune
                     Stop(dt);
                     if (target == null) { SetMode(Mode.Patrol); break; }
                     Face(target.transform.position - transform.position, dt);
-                    TrySwallow();
+                    TryCatch();
                     if (ModeTime >= inspectTime)
                     {
                         if (target.ClearOut()) PlaceholderSfx.PlayNear(Sfx.Swallowed, target.transform.position, 0.4f);
@@ -75,7 +75,7 @@ namespace Lysogenic.Immune
                     // Noise: go and look, but a known infected cell is the real job.
                     if (target != null) { SetMode(Mode.Patrol); break; }
                     MoveToward(Interest, walkSpeed * 1.3f, dt);
-                    TrySwallow();
+                    TryCatch();
                     if ((Interest - transform.position).sqrMagnitude < Sq(2f + bodyRadius) || ModeTime > 10f) SetMode(Mode.Patrol);
                     break;
 
@@ -85,12 +85,12 @@ namespace Lysogenic.Immune
                         // Nothing to do: hold still and look around slowly.
                         Stop(dt);
                         Face(Quaternion.Euler(0f, 25f * dt, 0f) * Forward, dt, 20f);
-                        TrySwallow();
+                        TryCatch();
                         break;
                     }
                     Vector3 at = target.ExitPoint;
                     MoveToward(at, walkSpeed, dt, 1f);
-                    TrySwallow();
+                    TryCatch();
                     if ((at - transform.position).sqrMagnitude < Sq(1.2f + bodyRadius)) SetMode(Mode.Inspect);
                     break;
             }

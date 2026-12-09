@@ -140,7 +140,7 @@ namespace Lysogenic.Game
         private void PauseMenu()
         {
             Fill(new Rect(0f, 0f, Screen.width, Screen.height), new Color(0f, 0f, 0f, 0.5f));
-            float w = 340f, h = session.CanRestartOrgan ? 318f : 266f;
+            float w = 340f, h = session.CanRestartOrgan ? 370f : 318f;
             var r = new Rect((Screen.width - w) * 0.5f, (Screen.height - h) * 0.5f, w, h);
             Fill(r, Paper);
             var t = new GUIStyle(title) { fontSize = 22 };
@@ -157,6 +157,10 @@ namespace Lysogenic.Game
                 y += 52f;
             }
             if (GUI.Button(new Rect(bx, y, bw, 40f), "Save and quit to title", button)) { SetPaused(false); session.QuitToTitle(); }
+            y += 52f;
+            // Accessibility: breaking out of a macrophage by holding the ram key instead of mashing it.
+            string breakFree = GameSettings.HoldToBreakFree ? "Break free: hold the key" : "Break free: mash the key";
+            if (GUI.Button(new Rect(bx, y, bw, 40f), breakFree, button)) GameSettings.HoldToBreakFree = !GameSettings.HoldToBreakFree;
             y += 52f;
             var note = new GUIStyle(small) { alignment = TextAnchor.UpperCenter, wordWrap = true, fontSize = 12 };
             note.normal.textColor = Ink;

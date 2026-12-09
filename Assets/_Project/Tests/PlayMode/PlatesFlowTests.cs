@@ -41,7 +41,7 @@ namespace Lysogenic.Tests
         }
 
         [UnityTest]
-        public IEnumerator TwoSwallowsSpitYouOutAndTheThirdPopsYouBackToTheRestingCell()
+        public IEnumerator TwoHitsKnockPlatesOffAndTheThirdPopsYouBackToTheRestingCell()
         {
             ImmuneTarget player = Player(Vector3.zero);
             RestingCell rest = Resting(new Vector3(15f, 0f, 0f), Vector3.left);
@@ -50,16 +50,15 @@ namespace Lysogenic.Tests
             yield return new WaitForSeconds(Grace);
 
             Vector3 from = player.transform.position + Vector3.back;
-            player.Catch("Neutrophil", from);
-            Assert.That(player.Plates.Current, Is.EqualTo(3), "a swallow costs 2 plates");
-            Assert.That(player.transform.position.z, Is.GreaterThan(2f), "spat out away from the cell that caught you");
+            Assert.That(player.Strike(2, "Neutrophil", from, 6f), Is.True);
+            Assert.That(player.Plates.Current, Is.EqualTo(3), "a 2-plate hit");
             Assert.That(player.Pops, Is.EqualTo(0));
 
-            player.Catch("Neutrophil", player.transform.position);
-            Assert.That(player.Plates.Current, Is.EqualTo(3), "can't be swallowed again straight away");
+            Assert.That(player.Strike(2, "Neutrophil", player.transform.position, 6f), Is.False);
+            Assert.That(player.Plates.Current, Is.EqualTo(3), "can't be hit again straight away");
 
             yield return new WaitForSeconds(Grace);
-            player.Catch("Neutrophil", player.transform.position + Vector3.back);
+            player.Strike(2, "Neutrophil", player.transform.position + Vector3.back, 6f);
             Assert.That(player.Plates.Current, Is.EqualTo(1));
 
             yield return new WaitForSeconds(Grace);
@@ -67,7 +66,7 @@ namespace Lysogenic.Tests
             zone.RaiseAlert(0.8f);
             Assert.That(n.State, Is.EqualTo(ImmuneAgent.Mode.Investigate), "it heard something");
 
-            player.Catch("Neutrophil", player.transform.position + Vector3.back);
+            player.Strike(2, "Neutrophil", player.transform.position + Vector3.back, 6f);
             Assert.That(player.Pops, Is.EqualTo(1), "the last plate popped you");
             Assert.That(player.Plates.Current, Is.EqualTo(player.Plates.Max), "every plate back");
             Assert.That(Vector3.Distance(player.transform.position, rest.ExitPoint), Is.LessThan(0.5f), "back at the lit resting cell");

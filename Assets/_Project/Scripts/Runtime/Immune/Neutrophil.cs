@@ -126,7 +126,7 @@ namespace Lysogenic.Immune
                         break;
                     }
                     MoveToward(Interest, chaseSpeed, dt, 0.2f);
-                    if (TrySwallow()) return;
+                    if (TryCatch()) return;
                     if (unseenFor > loseTime || (!SeesPlayer && (Interest - transform.position).sqrMagnitude < 1.5f))
                     {
                         Awareness = 0.5f;
@@ -136,14 +136,14 @@ namespace Lysogenic.Immune
 
                 case Mode.Investigate:
                     MoveToward(Interest, patrolSpeed * 1.5f, dt, 0.5f);
-                    TrySwallow();
+                    TryCatch();
                     if ((Interest - transform.position).sqrMagnitude < Sq(1f + bodyRadius) || ModeTime > 10f) SetMode(Mode.Search);
                     break;
 
                 case Mode.Search:
                     Stop(dt);
                     Face(Quaternion.Euler(0f, 120f * dt, 0f) * Forward, dt, 20f);
-                    TrySwallow();
+                    TryCatch();
                     if (SeesPlayer && Awareness > 0.15f) SetMode(Mode.Suspicious);
                     else if (ModeTime > searchTime) { SetMode(Mode.Patrol); leg = NearestLeg(); }
                     break;
@@ -151,16 +151,16 @@ namespace Lysogenic.Immune
                 case Mode.Suspicious:
                     Stop(dt);
                     Face(Interest - transform.position, dt, 8f);
-                    TrySwallow();
+                    TryCatch();
                     if (Awareness <= 0f) SetMode(Mode.Patrol);
                     break;
 
                 default:
                     if (SeesPlayer && Awareness > 0.15f) { SetMode(Mode.Suspicious); break; }
-                    if (route == null || route.Length == 0) { Stop(dt); TrySwallow(); break; }
+                    if (route == null || route.Length == 0) { Stop(dt); TryCatch(); break; }
                     Vector3 to = route[leg];
                     MoveToward(to, patrolSpeed, dt, 0.5f);
-                    TrySwallow();
+                    TryCatch();
                     if ((to - transform.position).sqrMagnitude < 0.8f) leg = (leg + 1) % route.Length;
                     break;
             }

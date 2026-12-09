@@ -24,6 +24,7 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 | Dock with a cell / hide (leave quietly) / rest in a resting cell | E | Right trigger |
 | Spike ram (at the locked immune cell, or straight ahead) | Left click | X |
 | Dash (where you're steering, or straight ahead) | Left Shift | Left stick press |
+| Break out of a macrophage that swallowed you (mash; or hold, with the pause-menu setting) | Left click | X |
 | Switch the lock to the next immune cell to the right | X or middle mouse | Right stick press |
 | Burst the cell you're in / wake a sleeping cell you aim at | F | Y |
 | Wake every sleeping cell in the room | Hold F | Hold Y |
@@ -44,12 +45,30 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 
 You start in the infection room. **F2** is the Phase 3 vessel, **F3** the Phase 4 crawl course, **F4** the Phase 5 breathing room, **F6** brings you back.
 
+## Phase 14.4: what to try (about ten minutes)
+
+Being **swallowed by a macrophage** is a fight now, not just a toll. Only the macrophage swallows you whole: a neutrophil or T cell you bump into knocks off **1 plate** and shoves you away instead.
+
+- **Swallowed:** touch a macrophage and you're pulled inside. It stops, swells and shudders, and a meter appears: **mash left click** to fill it. Eight presses gets you out; you have **4 seconds** (the thin bar under the meter drains, red near the end). Nothing else can see or catch you while you're in there.
+- **Break out in time:** you burst out the way the camera looks, lose nothing, and the macrophage is **dizzy for 2 seconds**: ram it, or get away. Nothing can catch you for a moment after.
+- **Too slow:** it spits you out **3 plates lighter**. With 3 plates or fewer left, that pops you back to your resting cell (you lose nothing else, and the zone calms down).
+- **Copies help:** up to three copies following you near the macrophage push from outside, so fewer presses are needed. They can't get you out on their own, and it doesn't eat them while it holds you.
+- **Hold instead of mash:** in the pause menu (Esc), **Break free: mash the key** switches to **hold the key**: hold left click and the meter fills in 2.5 seconds.
+
+The macrophage is in the right air sacs.
+
+1. Get swallowed on purpose. Is it clear what to press, and how much time is left?
+2. Is 8 presses in 4 seconds about right? Too easy means being swallowed doesn't matter; too hard means mashing hurts.
+3. Burst a cell first and get swallowed with copies following. Can you feel them helping?
+4. Try the hold setting. Is it still a little tense, or free?
+5. After breaking out, do you go for the ram or swim away?
+
 ## Phase 14.3: what to try (about ten minutes)
 
 The **neutrophil fights back** now, in three beats you can read:
 
 - **The warning:** once it's sure of you and within about 7 m, it stops, **glows yellow and shakes**, and a **yellow line** shows where it will lunge. The line follows you for the first half of the warning, then it thickens and is set.
-- **The lunge:** it shoots along the line, fast. In its way, you lose **1 plate** and get shoved aside (with a note saying how to avoid it). Off the line, it misses. Swimming into it still gets you swallowed.
+- **The lunge:** it shoots along the line, fast. In its way, you lose **1 plate** and get shoved aside (with a note saying how to avoid it). Off the line, it misses. Swimming into it also knocks a plate off (since 14.4; before, it swallowed you).
 - **The stall:** after the lunge it stops, dizzy, and its **lobed nucleus swells and glows**: the weak spot. The brackets turn yellow with **"weak spot! x2"**, and a ram then does double damage ("critical!"). It takes 3 damage to pop, so one Wedge ram on the weak spot (2 x 2) pops it.
 - **Perfect dodge:** press **Shift** in the last moment of the warning (or as the lunge is about to reach you): **time slows** for a second and you stay untouchable a little longer. Plenty of time to turn and ram it as it stalls.
 - Ramming it **during the warning** dazes it and cancels the lunge.
@@ -374,7 +393,7 @@ The body rhythm is on the **Body Rhythm** object: base heart and breathing rates
 
 Each cell type is an asset in `Assets/_Project/Data/Cells/` (Lining, Ciliated, Goblet, Basal): receptor shape, how far and fast the receptor swings, how hard it jolts on the beat, how close the fit must be, how long the lock takes, how long until the cell gets suspicious, how many virions must dock at once, and its notebook entry. The **Host Cell** component also has the burst settings (copies per burst, how long before the burst alarm, how much further it reaches). The swarm (speed, lifetime, how long copies take to dock) is on the player's **Swarm Controller**.
 
-The immune cells are under **Infection Room > Immune Cells**. Each **Macrophage** or **Neutrophil** component has its sight range and angle, how long it takes to notice you, speeds, and (for neutrophils) its patrol route. How visible you are while crawling and the grace after being caught are on the player's **Immune Target**, with how many plates a swallow costs and how far and fast it spits you out. The plates themselves (how many, how fast they regrow inside an infected cell, the short moment after a hit when no other hit lands) are on the player's **Shell Plates**. Your moves are on the player too: **Soft Lock** (range, how wide the lock looks, how hard it holds on), **Spike Ram** (speed, length, cooldown, reach, bounce) and **Dash** (speed, length, how long you're untouchable, cooldown). What each spike's ram does (damage, knockback, daze, spread) is in `CombatMath.Ram`. The perfect dodge (how slow, for how long, the longer untouchable time) is under **Perfect dodge** on **Dash**. The neutrophil's attack (how close it starts, the warning time and how much of it follows you, lunge speed, distance, damage and shove, the stall time, the perfect-dodge window) is under **Lunge** on each Neutrophil component. How many hits each immune cell takes and how long until a new one swims in are under **Fighting** on its Macrophage, Neutrophil or T cell component (0 hits means its kind's own number). How loud each kind of noise is lives in `NoiseEvents.cs`.
+The immune cells are under **Infection Room > Immune Cells**. Each **Macrophage** or **Neutrophil** component has its sight range and angle, how long it takes to notice you, speeds, and (for neutrophils) its patrol route. How visible you are while crawling and the grace after being caught are on the player's **Immune Target**, with the break-free struggle under **Swallowed: breaking free** (presses needed, seconds you have, plates lost if you fail, how near copies must be to help, how long the macrophage stays dizzy, how far and fast you come out). How fast the hold setting fills the meter and how much each copy pushes are in `BreakFreeMeter.cs`. The plates themselves (how many, how fast they regrow inside an infected cell, the short moment after a hit when no other hit lands) are on the player's **Shell Plates**. Your moves are on the player too: **Soft Lock** (range, how wide the lock looks, how hard it holds on), **Spike Ram** (speed, length, cooldown, reach, bounce) and **Dash** (speed, length, how long you're untouchable, cooldown). What each spike's ram does (damage, knockback, daze, spread) is in `CombatMath.Ram`. The perfect dodge (how slow, for how long, the longer untouchable time) is under **Perfect dodge** on **Dash**. The neutrophil's attack (how close it starts, the warning time and how much of it follows you, lunge speed, distance, damage and shove, the stall time, the perfect-dodge window) is under **Lunge** on each Neutrophil component. How many hits each immune cell takes, how long until a new one swims in, and what bumping into a neutrophil or T cell costs you (plates and shove) are under **Fighting** on its Macrophage, Neutrophil or T cell component (0 hits means its kind's own number). How loud each kind of noise is lives in `NoiseEvents.cs`.
 
 The body clock (seconds per day, which days bring fever, antibodies and T cells, how much faster the fever makes immune cells, how quickly spikes are learned) is on the **Body Clock** component of the **Body Rhythm** object. How hard antibodies slow you and how much they make you stand out are on the player's **Immune Target**; how many antibodies there are and how fast they home in are on the room's **Antibody Cloud**. The T cell's speeds and how long it spends checking a cell are on **T Cell (template)** under the room's immune cells. The alarm timings (delay, radius, shield time) are on each cell's **Host Cell** component; change them on one, or select all twelve and change them together. Rebuilding the sandbox resets the cell-type numbers to the ones in `SandboxBuilder.cs`.
 
