@@ -82,6 +82,7 @@ namespace Lysogenic.Game
             HostCell.Taken += OnCellTaken;
             HostCell.BurstOpen += OnCellBurst;
             Encyclopedia.Learned += OnLearned;
+            FoodChest.Absorbed += OnChestAbsorbed;
         }
 
         private void OnDisable()
@@ -93,6 +94,7 @@ namespace Lysogenic.Game
             HostCell.Taken -= OnCellTaken;
             HostCell.BurstOpen -= OnCellBurst;
             Encyclopedia.Learned -= OnLearned;
+            FoodChest.Absorbed -= OnChestAbsorbed;
             if (Current == this) Current = null;
         }
 
@@ -331,6 +333,14 @@ namespace Lysogenic.Game
             SaveNow();
         }
 
+        /// <summary>A food chest absorbed: it stays empty. Saves.</summary>
+        private void OnChestAbsorbed(FoodChest chest)
+        {
+            if (state == null || State != Mode.Playing) return;
+            state.EmptyChest(GameState.CellKey(chest.gameObject.scene.name, chest.name));
+            SaveNow();
+        }
+
         public void SaveNow()
         {
             if (state == null || State != Mode.Playing) return;
@@ -410,9 +420,14 @@ namespace Lysogenic.Game
             Encyclopedia.Restore(state.notebook);
         }
 
-        /// <summary>The cells of the zone just loaded, your respawn cell if it's here, and which resting cells are lit.</summary>
+        /// <summary>
+        /// The cells of the zone just loaded, your respawn cell if it's here, which resting cells are lit and which
+        /// food chests are empty.
+        /// </summary>
         private void ApplyZone()
         {
+            foreach (FoodChest f in FoodChest.All)
+                if (f.gameObject.scene.name == loadedZone) f.SetEmpty(state.IsChestEmpty(GameState.CellKey(loadedZone, f.name)));
             // Popped here, you come back at the resting cell you rested in last in this zone (else its start).
             string checkpoint = state.LastRestingCellIn(loadedZone);
             RestingCell.Last = null;

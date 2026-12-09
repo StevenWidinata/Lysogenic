@@ -10,7 +10,7 @@ namespace Lysogenic.Dev
     /// Prototype-only health UI: a row of hexagon shell plates in the top left. A plate that's knocked off flashes
     /// and stays cracked; the one growing back fills up from the bottom. Under them, your level and a bar towards the
     /// next, with the exp you just picked up. Also a short note when a resting cell lights up, when you level up, and
-    /// when a popped cell has no exp left to give, and when you slip past one unseen. The real UI comes in Phase 22.
+    /// when a popped cell has no exp left to give, when you slip past one unseen, and what a food chest gave you. The real UI comes in Phase 22.
     /// </summary>
     public sealed class PlatesHud : MonoBehaviour
     {
@@ -40,6 +40,7 @@ namespace Lysogenic.Dev
             Experience.LevelledUp += OnLevelledUp;
             ExpDrops.Rewarded += OnRewarded;
             SneakExp.SlippedPast += OnSlippedPast;
+            FoodChest.Absorbed += OnAbsorbed;
         }
 
         private void OnDisable()
@@ -49,6 +50,7 @@ namespace Lysogenic.Dev
             Experience.LevelledUp -= OnLevelledUp;
             ExpDrops.Rewarded -= OnRewarded;
             SneakExp.SlippedPast -= OnSlippedPast;
+            FoodChest.Absorbed -= OnAbsorbed;
         }
 
         private void OnLit(RestingCell c) => Toast($"{c.DisplayName} lit. If you're popped, you come back here.", Mint);
@@ -74,6 +76,17 @@ namespace Lysogenic.Dev
 
         private void OnSlippedPast(ImmuneAgent cell, int exp) =>
             Toast($"Slipped past a {Lower(cell.ScanName)} unseen.", Mint);
+
+        private void OnAbsorbed(FoodChest c)
+        {
+            string what = c.Kind switch
+            {
+                FoodChest.Nutrient.Sugar => $"Sugar: +{FoodChest.SugarExp} exp.",
+                FoodChest.Nutrient.Iron => "Iron: every cracked shell plate mended.",
+                _ => $"Fat: +{FoodChest.FatMaterial} genetic material.",
+            };
+            Toast(what, Gold);
+        }
 
         /// <summary>"Killer T cell" to "killer T cell": lower-case the first letter only.</summary>
         private static string Lower(string name) =>

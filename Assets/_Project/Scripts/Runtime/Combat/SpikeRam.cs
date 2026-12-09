@@ -93,7 +93,7 @@ namespace Lysogenic.Combat
 
         private bool Busy => swimmer.IsHeld || swimmer.Riding != null
             || (target != null && (target.IsSwallowed || target.JustBrokeFree))
-            || (docker != null && (docker.State != DockingController.Phase.None || docker.IsResting));
+            || (docker != null && docker.IsBusy);
 
         private ImmuneAgent FirstInReach()
         {

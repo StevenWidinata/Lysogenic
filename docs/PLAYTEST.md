@@ -22,6 +22,7 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 | Hide the readout | F1 | |
 | Scan (hold, with the cell in the middle of the screen) | Right mouse | Left trigger |
 | Dock with a cell / hide (leave quietly) / rest in a resting cell | E | Right trigger |
+| Absorb a food chest | Hold E | Hold right trigger |
 | Spike ram (at the locked immune cell, or straight ahead) | Left click | X |
 | Dash (where you're steering, or straight ahead) | Left Shift | Left stick press |
 | Break out of a macrophage that swallowed you (mash; or hold, with the pause-menu setting) | Left click | X |
@@ -45,6 +46,18 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 | Body rhythm panel (frees the mouse) | F5 | |
 
 You start in the infection room. **F2** is the Phase 3 vessel, **F3** the Phase 4 crawl course, **F4** the Phase 5 breathing room, **F6** brings you back.
+
+## Phase 15.3: what to try (about fifteen minutes)
+
+There are **food chests** now: a pocket of one nutrient at the end of a narrow side passage. Six in all: four in the lungs, two in the bloodstream.
+
+- **Find them:** each passage leaves a round chamber (the carina, the air sacs, the bloodstream's two junctions) and ends in a small room with the chest in its far wall. The nutrient glints a little.
+- **Open one:** swim up until the prompt says **Hold E absorb**, then hold E for two seconds. You can't move while you absorb. Let go early, or get hit, and you start over.
+- **What's inside:** **sugar** (white crystals) gives 15 exp, **iron** (rust-red lumps) mends every cracked shell plate, **fat** (yellow droplets) gives 4 genetic material. An emptied chest stays empty, even after you quit and continue.
+
+1. How many of the six did you find without being told where they are? Which passage did you miss?
+2. Did you save the iron chest for when you were hurt, or open it straight away?
+3. Did absorbing next to the right air sacs ever get you hit? Did two seconds feel too long, too short or fair?
 
 ## Phase 15.2: what to try (about ten minutes)
 

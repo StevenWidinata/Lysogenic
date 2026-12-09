@@ -56,12 +56,16 @@ namespace Lysogenic.EditorTools
             BreathesWithLungs(Junction("Carina", r, Carina, CarinaRadius, airwayMat,
                 Port(CarinaUp, TracheaRadius, JunctionChamber.PortFlow.In),
                 Port(CarinaRight, BronchusRadius, JunctionChamber.PortFlow.Out),
-                Port(CarinaLeft, BronchusRadius, JunctionChamber.PortFlow.Out)).gameObject);
+                Port(CarinaLeft, BronchusRadius, JunctionChamber.PortFlow.Out),
+                PocketPort(CarinaPocketDir)).gameObject);
             BreathesWithLungs(Junction("Right Air Sacs", r, RightSacs, RightSacsRadius, sacMat,
                 Port(rightIn, BronchusRadius, JunctionChamber.PortFlow.In),
-                Port(ExitDir, StubRadius, JunctionChamber.PortFlow.None)).gameObject);
+                Port(ExitDir, StubRadius, JunctionChamber.PortFlow.None),
+                PocketPort(RightSacsNearPocketDir),
+                PocketPort(RightSacsFarPocketDir)).gameObject);
             BreathesWithLungs(Junction("Left Air Sacs", r, LeftSacs, LeftSacsRadius, sacMat,
-                Port(leftIn, BronchusRadius, JunctionChamber.PortFlow.In)).gameObject);
+                Port(leftIn, BronchusRadius, JunctionChamber.PortFlow.In),
+                PocketPort(LeftSacsPocketDir)).gameObject);
 
             // ---- Airways ----
             // The trachea: a long, gentle drop with a slight wander, the tutorial's corridor.
@@ -159,6 +163,16 @@ namespace Lysogenic.EditorTools
             RestOnTube("Opening Airway", tracheaTube, 10f, 0f);
             RestingCellOnChamber("Bronchi", resting, Carina, CarinaRadius, new Vector3(0f, -0.35f, 1f), restLook);
             RestOnTube("Before the Right Air Sacs", rightTube, rightTube.Path.Length * 0.88f, 140f);
+
+            // ---- Food chests (15.3), each in its own side pocket: sugar off the carina (the first one you'll find),
+            // iron on the near side of the right air sacs, sugar on the far side by the macrophage, fat in the left. ----
+            FoodLook food = LoadFoodLook();
+            var pockets = new GameObject("Side Pockets").transform;
+            pockets.SetParent(r, false);
+            FoodPocket("Carina", pockets, Carina, CarinaRadius, CarinaPocketDir, FoodChest.Nutrient.Sugar, airwayMat, food);
+            FoodPocket("Right Air Sacs, Near", pockets, RightSacs, RightSacsRadius, RightSacsNearPocketDir, FoodChest.Nutrient.Iron, sacMat, food);
+            FoodPocket("Right Air Sacs, Far", pockets, RightSacs, RightSacsRadius, RightSacsFarPocketDir, FoodChest.Nutrient.Sugar, sacMat, food);
+            FoodPocket("Left Air Sacs", pockets, LeftSacs, LeftSacsRadius, LeftSacsPocketDir, FoodChest.Nutrient.Fat, sacMat, food);
 
             // ---- Bronchi: cilia and mucus (12.2) ----
             BuildBronchusHazards(r, rightTube, leftTube);

@@ -6,8 +6,8 @@ using UnityEngine.InputSystem;
 namespace Lysogenic.Dev
 {
     /// <summary>
-    /// Prototype-only infection UI: the aiming dot, scan progress, the two docking meters, the encyclopedia card
-    /// after each scan. The notebook itself is the game's <c>NotebookScreen</c> (Tab).
+    /// Prototype-only infection UI: the aiming dot, scan progress, the two docking meters, absorbing a food chest,
+    /// the encyclopedia card after each scan. The notebook itself is the game's <c>NotebookScreen</c> (Tab).
     /// </summary>
     public sealed class InfectionHud : MonoBehaviour
     {
@@ -49,6 +49,9 @@ namespace Lysogenic.Dev
 
             switch (docker.State)
             {
+                case DockingController.Phase.None when docker.IsAbsorbing:
+                    AbsorbReadout();
+                    break;
                 case DockingController.Phase.None:
                     Reticle(cx, cy);
                     ScanReadout(cx, cy);
@@ -181,6 +184,17 @@ namespace Lysogenic.Dev
             $"<b>What it does.</b> {e.whatItDoes}",
             $"<b>What it means for you.</b> {e.whatItMeansForYou}",
         };
+
+        /// <summary>Latched onto a food chest: how far through, and to keep holding.</summary>
+        private void AbsorbReadout()
+        {
+            var c = docker.Absorbing;
+            if (c == null) return;
+            float y = Screen.height - 90f;
+            Banner($"Absorbing the {c.DisplayName.ToLowerInvariant()}. Keep holding <b>E</b>.", y);
+            float w = Mathf.Min(720f, Screen.width - 40f);
+            Bar(new Rect((Screen.width - w) * 0.5f, y + 36f, w, 6f), docker.AbsorbProgress, Mint);
+        }
 
         private void Banner(string message, float y)
         {

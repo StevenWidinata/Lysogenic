@@ -39,6 +39,8 @@ namespace Lysogenic.Game
         public string respawnCell;
         [Tooltip("Resting cells you've lit (zone/name), the one you rested in most recently last: that's your checkpoint.")]
         public List<string> restingCells = new();
+        [Tooltip("Food chests you've absorbed (zone/name): they stay empty.")]
+        public List<string> emptyChests = new();
         [Tooltip("The whole state as you entered the current organ, for restarting it.")]
         public string organEntry;
 
@@ -61,6 +63,7 @@ namespace Lysogenic.Game
                 s.hintsDone ??= new List<string>();
                 s.mutations ??= new List<string>();
                 s.restingCells ??= new List<string>();
+                s.emptyChests ??= new List<string>();
                 return s;
             }
             catch (ArgumentException)
@@ -102,6 +105,13 @@ namespace Lysogenic.Game
             for (int i = restingCells.Count - 1; i >= 0; i--)
                 if (restingCells[i] != null && restingCells[i].StartsWith(prefix)) return restingCells[i];
             return null;
+        }
+
+        public bool IsChestEmpty(string key) => emptyChests.Contains(key);
+
+        public void EmptyChest(string key)
+        {
+            if (!string.IsNullOrEmpty(key) && !emptyChests.Contains(key)) emptyChests.Add(key);
         }
 
         public CellRecord FindCell(string key)

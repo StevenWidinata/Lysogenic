@@ -20,6 +20,9 @@ namespace Lysogenic.Infection
     ///
     /// Resting cells (checkpoints) dock with the same key but need no fit: you slip straight in, rest (it lights up
     /// and refills your plates), and leave with Dock again.
+    ///
+    /// Food chests too: hold Dock by one and you latch on, held still, while it drains into you. Let go, get hit or
+    /// get swallowed before it's done and you lose the progress; hold on long enough and it's yours.
     /// </summary>
     [RequireComponent(typeof(SwimController))]
     public sealed class DockingController : MonoBehaviour
@@ -41,12 +44,18 @@ namespace Lysogenic.Infection
         [SerializeField] private float holdToWakeAll = 0.8f;
         [Tooltip("Seconds to slip into a resting cell.")]
         [SerializeField] private float restEntryTime = 0.35f;
+        [Tooltip("Seconds of holding Dock to absorb a food chest.")]
+        [SerializeField] private float absorbTime = 2f;
         [SerializeField] private ThirdPersonCamera followCamera;
 
         private SwimController swimmer;
         private SwarmController swarm;
         private Scanner scanner;
-        private InputAction move, burst, swap;
+        private InputAction move, burst, swap, dockKey;
+        private Combat.ShellPlates plates;
+        private Immune.ImmuneTarget target;
+        private FoodChest chest;
+        private float absorbT, absorbStartedAt;
         private Transform carrier;
         private HostCell cell;
         private DockingMeter meter;
@@ -74,6 +83,20 @@ namespace Lysogenic.Infection
         public bool IsRestingInside => resting != null && restT >= 1f;
         /// <summary>The nearest resting cell in reach while you're free (when it's nearer than any host cell), for prompts.</summary>
         public RestingCell RestingCandidate { get; private set; }
+        /// <summary>The nearest full food chest in reach while you're free (when it's nearer than any cell), for prompts.</summary>
+        public FoodChest ChestCandidate { get; private set; }
+        /// <summary>The food chest you're latched onto, or null.</summary>
+        public FoodChest Absorbing => chest;
+        public bool IsAbsorbing => !ReferenceEquals(chest, null);
+        /// <summary>0..1 through absorbing the chest you're latched onto.</summary>
+        public float AbsorbProgress => absorbT;
+        public float AbsorbTime => absorbTime;
+        /// <summary>Tests and dev tools: absorbing carries on as if Dock were held.</summary>
+        public bool KeepAbsorbing { get; set; }
+        /// <summary>You absorbed a whole food chest.</summary>
+        public event System.Action<FoodChest> AbsorbedChest;
+        /// <summary>Docking, in a cell, resting or absorbing: not free to ram or dash.</summary>
+        public bool IsBusy => State != Phase.None || IsResting || IsAbsorbing;
         /// <summary>The cell you're docking with or inside.</summary>
         public HostCell Cell => cell;
         /// <summary>The nearest cell in reach while you're free, for prompts.</summary>
@@ -112,6 +135,9 @@ namespace Lysogenic.Infection
             move = InputSystem.actions.FindAction("Player/Move", true);
             burst = InputSystem.actions.FindAction("Player/Burst", true);
             swap = InputSystem.actions.FindAction("Player/SwapSpike", true);
+            dockKey = InputSystem.actions.FindAction("Player/Dock", true);
+            plates = GetComponent<Combat.ShellPlates>();
+            target = GetComponent<Immune.ImmuneTarget>();
             carrier = new GameObject("Dock Carrier").transform;
             if (followCamera == null && Camera.main != null) followCamera = Camera.main.GetComponent<ThirdPersonCamera>();
         }
@@ -124,6 +150,7 @@ namespace Lysogenic.Infection
         /// <summary>Called by <see cref="SwimController"/> when Dock is pressed. Returns true if docking used the press.</summary>
         public bool HandleDockPress()
         {
+            if (IsAbsorbing) return true;
             if (resting != null)
             {
                 if (restT >= 1f) LeaveRest();
@@ -138,6 +165,11 @@ namespace Lysogenic.Infection
             // Inside a macrophage, the only way out is breaking free.
             Immune.ImmuneTarget caught = Immune.ImmuneTarget.Current;
             if (caught != null && caught.gameObject == gameObject && caught.IsSwallowed) return false;
+            if (ChestCandidate != null)
+            {
+                BeginAbsorb(ChestCandidate);
+                return true;
+            }
             if (RestingCandidate != null)
             {
                 BeginRest(RestingCandidate);
@@ -215,6 +247,7 @@ namespace Lysogenic.Infection
         /// <summary>Drop out of any docking state at once (teleports). If you were inside, you hide.</summary>
         public void ForceEnd()
         {
+            if (IsAbsorbing) StopAbsorbing(Vector3.zero);
             // (A resting cell unloaded with its zone still needs letting go of.)
             if (!ReferenceEquals(resting, null))
             {
@@ -239,17 +272,31 @@ namespace Lysogenic.Infection
                 Rest(dt);
                 return;
             }
+            if (IsAbsorbing)
+            {
+                Absorb(dt);
+                return;
+            }
             if (State == Phase.None)
             {
                 Candidate = HostCell.Nearest(transform.position, reach);
                 RestingCandidate = RestingCell.Nearest(transform.position, reach, out float restDistance);
-                // Whichever door is nearer wins.
+                ChestCandidate = FoodChest.Nearest(transform.position, reach, out float chestDistance);
+                // Whichever is nearer wins.
                 if (RestingCandidate != null && Candidate != null)
                 {
                     if (restDistance <= Vector3.Distance(transform.position, Candidate.Receptor.position)) Candidate = null;
                     else RestingCandidate = null;
                 }
-                Prompt = RestingCandidate != null ? RestPrompt(RestingCandidate)
+                if (ChestCandidate != null)
+                {
+                    float other = Candidate != null ? Vector3.Distance(transform.position, Candidate.Receptor.position)
+                        : RestingCandidate != null ? restDistance : float.MaxValue;
+                    if (chestDistance <= other) { Candidate = null; RestingCandidate = null; }
+                    else ChestCandidate = null;
+                }
+                Prompt = ChestCandidate != null ? $"Hold <b>E</b> absorb the {ChestCandidate.DisplayName.ToLowerInvariant()}: {ChestCandidate.Effect}. You can't move while you do."
+                    : RestingCandidate != null ? RestPrompt(RestingCandidate)
                     : Candidate == null ? "" : WhyNot(Candidate) ?? $"<b>E</b> dock with the {Candidate.ScanName.ToLowerInvariant()}";
                 WakeInput();
                 Keyboard k = Keyboard.current;
@@ -260,6 +307,7 @@ namespace Lysogenic.Infection
             AimedSleeping = null;
             WakeAllProgress = 0f;
             RestingCandidate = null;
+            ChestCandidate = null;
             if (cell == null) { ForceEnd(); return; }
             Candidate = null;
             Prompt = "";
@@ -420,6 +468,67 @@ namespace Lysogenic.Infection
                 return;
             }
             carrier.position = resting.transform.position;
+        }
+
+        private void BeginAbsorb(FoodChest c)
+        {
+            chest = c;
+            absorbT = 0f;
+            absorbStartedAt = Time.time;
+            Candidate = null;
+            RestingCandidate = null;
+            ChestCandidate = null;
+            Prompt = "";
+            carrier.position = c.LatchPoint;
+            Facing = -c.Mouth.forward;
+            swimmer.HoldAt(carrier);
+            PlaceholderSfx.Play(Sfx.Fit, 0.4f);
+        }
+
+        /// <summary>Latched onto a chest: it drains into you while Dock is held.</summary>
+        private void Absorb(float dt)
+        {
+            Candidate = null;
+            RestingCandidate = null;
+            ChestCandidate = null;
+            Prompt = "";
+            AimedSleeping = null;
+            WakeAllProgress = 0f;
+            FoodChest c = chest;
+            // Knocked off: something hit you, swallowed you or moved you, or the chest went away.
+            bool held = swimmer.HeldBy == carrier;
+            if (c == null || c.IsEmpty || !held
+                || (target != null && (target.LastStruckAt >= absorbStartedAt || target.IsSwallowed)))
+            {
+                StopAbsorbing(Vector3.zero, release: held);
+                return;
+            }
+            if (!KeepAbsorbing && !dockKey.IsPressed())
+            {
+                StopAbsorbing(c.Mouth.forward * 1.5f);
+                return;
+            }
+            carrier.position = c.LatchPoint;
+            absorbT = Mathf.Min(1f, absorbT + dt / Mathf.Max(0.01f, absorbTime));
+            c.ShowDrain(absorbT);
+            if (absorbT < 1f) return;
+
+            chest = null;
+            absorbT = 0f;
+            swimmer.ReleaseHold(c.Mouth.forward * 1.5f);
+            c.Absorb(plates);
+            PlaceholderSfx.Play(Sfx.Enter, 0.6f);
+            AbsorbedChest?.Invoke(c);
+        }
+
+        /// <summary>Let go of the chest before it's done: the progress is lost.</summary>
+        private void StopAbsorbing(Vector3 push, bool release = true)
+        {
+            FoodChest c = chest;
+            chest = null;
+            absorbT = 0f;
+            if (c != null) c.ShowDrain(0f);
+            if (release) swimmer.ReleaseHold(push);
         }
 
         private void LeaveRest()

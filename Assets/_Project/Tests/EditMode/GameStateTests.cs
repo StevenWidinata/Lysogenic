@@ -36,6 +36,28 @@ namespace Lysogenic.Tests
         }
 
         [Test]
+        public void EmptiedFoodChestsAreSavedOnce()
+        {
+            GameState s = GameState.NewGame("Zone_Lungs", "start");
+            string key = GameState.CellKey("Zone_Lungs", "Food Chest: Carina");
+            Assert.That(s.IsChestEmpty(key), Is.False);
+            s.EmptyChest(key);
+            s.EmptyChest(key);
+            Assert.That(s.emptyChests.Count, Is.EqualTo(1));
+            GameState back = GameState.FromJson(s.ToJson());
+            Assert.That(back.IsChestEmpty(key), Is.True);
+            Assert.That(back.IsChestEmpty(GameState.CellKey("Zone_Lungs", "Food Chest: Left Air Sacs")), Is.False);
+        }
+
+        [Test]
+        public void AnOldSaveWithoutChestsHasThemAllFull()
+        {
+            GameState back = GameState.FromJson("{\"version\":1,\"zone\":\"Zone_Lungs\"}");
+            Assert.That(back, Is.Not.Null);
+            Assert.That(back.emptyChests, Is.Empty);
+        }
+
+        [Test]
         public void AnOldSaveWithoutExpStartsAtNone()
         {
             GameState back = GameState.FromJson("{\"version\":1,\"zone\":\"Zone_Lungs\",\"material\":4}");

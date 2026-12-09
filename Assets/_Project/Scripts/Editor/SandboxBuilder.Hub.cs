@@ -48,11 +48,13 @@ namespace Lysogenic.EditorTools
             Junction("Heart Junction", root, HeartJunction, HeartJunctionRadius, junctionMat,
                 Port(HeartArteryOut, ArteryRadius, JunctionChamber.PortFlow.Out),
                 Port(HeartVeinIn, VeinRadius, JunctionChamber.PortFlow.In),
-                Port(HeartGateDir, StubRadius, JunctionChamber.PortFlow.None));
+                Port(HeartGateDir, StubRadius, JunctionChamber.PortFlow.None),
+                PocketPort(HeartPocketDir));
             Junction("Lung Junction", root, LungJunction, LungJunctionRadius, junctionMat,
                 Port(LungArteryIn, ArteryRadius, JunctionChamber.PortFlow.In),
                 Port(LungVeinOut, VeinRadius, JunctionChamber.PortFlow.Out),
-                Port(LungGateDir, StubRadius, JunctionChamber.PortFlow.None));
+                Port(LungGateDir, StubRadius, JunctionChamber.PortFlow.None),
+                PocketPort(LungJunctionPocketDir));
 
             // ---- Vessels ----
             // The artery climbs and swings left: one long, steady fast lane.
@@ -108,6 +110,13 @@ namespace Lysogenic.EditorTools
             resting.SetParent(root, false);
             RestingCellOnChamber("Heart Junction", resting, HeartJunction, HeartJunctionRadius, new Vector3(0.1f, -1f, 0.3f), restLook);
             RestingCellOnChamber("Lung Junction", resting, LungJunction, LungJunctionRadius, new Vector3(-0.7f, -0.6f, 0.3f), restLook);
+
+            // ---- Food chests (15.3): iron off the heart junction, sugar off the lung junction ----
+            FoodLook food = LoadFoodLook();
+            var pockets = new GameObject("Side Pockets").transform;
+            pockets.SetParent(root, false);
+            FoodPocket("Heart Junction", pockets, HeartJunction, HeartJunctionRadius, HeartPocketDir, FoodChest.Nutrient.Iron, junctionMat, food);
+            FoodPocket("Lung Junction", pockets, LungJunction, LungJunctionRadius, LungJunctionPocketDir, FoodChest.Nutrient.Sugar, junctionMat, food);
 
             // ---- Where you arrive ----
             var start = new GameObject("Entrance: start").transform;
