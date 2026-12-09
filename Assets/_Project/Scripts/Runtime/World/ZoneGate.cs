@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Lysogenic.Progression;
 using UnityEngine;
 
 namespace Lysogenic.World
@@ -7,7 +8,8 @@ namespace Lysogenic.World
     /// <summary>
     /// A way into another zone. Swim into it and the game takes you there (the session listens to
     /// <see cref="Entered"/>; in the sandbox nothing does, so gates there do nothing).
-    /// A gate can need an organ finished first: until then a solid barrier closes it and it shows its locked look.
+    /// A gate can need an organ finished first, and a minimum level (GDD 6.11): until both are met a solid barrier
+    /// closes it and it shows its locked look.
     /// </summary>
     [RequireComponent(typeof(Collider))]
     public sealed class ZoneGate : MonoBehaviour
@@ -21,6 +23,8 @@ namespace Lysogenic.World
         [SerializeField] private string label;
         [Tooltip("Organ that must be finished before this opens, e.g. \"Lungs\". Empty: always open.")]
         [SerializeField] private string requiresOrgan;
+        [Tooltip("Level you must have reached before this opens. 1 or less: any level.")]
+        [SerializeField] private int requiresLevel;
         [Tooltip("Solid collider that blocks the way while locked.")]
         [SerializeField] private Collider barrier;
         [SerializeField] private Renderer membrane;
@@ -33,11 +37,27 @@ namespace Lysogenic.World
         public string TargetEntrance => targetEntrance;
         public string Label => label;
         public string RequiresOrgan => requiresOrgan;
+        public int RequiresLevel => requiresLevel;
 
         /// <summary>Answers "is this organ finished?". The game session sets it; with none (the sandbox), nothing is.</summary>
         public static Func<string, bool> OrganFinished;
 
-        public bool IsOpen => string.IsNullOrEmpty(requiresOrgan) || (OrganFinished != null && OrganFinished(requiresOrgan));
+        public bool IsOpen => GateRule.IsOpen(OrganDone, requiresLevel, Experience.Exp);
+
+        private bool OrganDone => string.IsNullOrEmpty(requiresOrgan) || (OrganFinished != null && OrganFinished(requiresOrgan));
+
+        /// <summary>
+        /// Why it's shut, as a sentence for the prompt ("Closed. Take over the lungs and reach level 5 (...) to open
+        /// the way to the heart."), or null if it's open.
+        /// </summary>
+        public string LockedReason
+        {
+            get
+            {
+                string missing = GateRule.Missing(requiresOrgan?.ToLowerInvariant(), OrganDone, requiresLevel, Experience.Exp);
+                return missing == null ? null : $"Closed. {GateRule.Capitalised(missing)} to open the way to {label}.";
+            }
+        }
 
         /// <summary>The zone it leads to is in the build (later organs aren't, yet).</summary>
         public bool LeadsSomewhere => !string.IsNullOrEmpty(targetZone) && Application.CanStreamedLevelBeLoaded(targetZone);
@@ -60,9 +80,10 @@ namespace Lysogenic.World
             label = where;
         }
 
-        public void ConfigureLock(string organ, Collider block, Renderer look, Material open, Material locked)
+        public void ConfigureLock(string organ, int level, Collider block, Renderer look, Material open, Material locked)
         {
             requiresOrgan = organ;
+            requiresLevel = level;
             barrier = block;
             membrane = look;
             openLook = open;

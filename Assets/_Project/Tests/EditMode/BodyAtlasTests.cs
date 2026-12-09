@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Lysogenic.Game;
+using Lysogenic.Progression;
 using NUnit.Framework;
 
 namespace Lysogenic.Tests
@@ -9,8 +10,11 @@ namespace Lysogenic.Tests
     {
         private static readonly HashSet<string> None = new();
 
-        private static BodyPartState State(string id, HashSet<string> finished, int taken = 0) =>
-            BodyAtlas.StateOf(BodyAtlas.Find(id), finished.Contains, taken);
+        /// <summary>Exp enough for the heart gate's level.</summary>
+        private static readonly int Strong = LevelMath.TotalFor(LevelMath.HeartGateLevel);
+
+        private static BodyPartState State(string id, HashSet<string> finished, int taken = 0, int exp = int.MaxValue / 2) =>
+            BodyAtlas.StateOf(BodyAtlas.Find(id), finished.Contains, taken, exp);
 
         [Test]
         public void TheWholePersonIsOnTheMapInsideTheFigure()
@@ -53,10 +57,17 @@ namespace Lysogenic.Tests
         public void TheHeartOpensWhenTheLungsAreTakenAndSaysWhatItNeeds()
         {
             BodyPart heart = BodyAtlas.Find(BodyAtlas.Heart);
-            Assert.That(State(BodyAtlas.Heart, None), Is.EqualTo(BodyPartState.Locked));
-            Assert.That(BodyAtlas.StatusLine(heart, BodyPartState.Locked), Is.EqualTo("Locked. Finish the lungs to open its gate."));
-            Assert.That(State(BodyAtlas.Heart, new HashSet<string> { "Lungs" }), Is.EqualTo(BodyPartState.Open));
-            Assert.That(BodyAtlas.StatusLine(heart, BodyPartState.Open), Does.Contain("isn't in this version yet"));
+            var lungs = new HashSet<string> { "Lungs" };
+            Assert.That(heart.RequiresLevel, Is.EqualTo(5));
+            Assert.That(State(BodyAtlas.Heart, None, exp: Strong), Is.EqualTo(BodyPartState.Locked));
+            Assert.That(BodyAtlas.StatusLine(heart, BodyPartState.Locked, None.Contains, Strong), Is.EqualTo("Locked. Take over the lungs to open its gate."));
+            Assert.That(State(BodyAtlas.Heart, lungs, exp: 30), Is.EqualTo(BodyPartState.Locked), "the lungs alone aren't enough");
+            Assert.That(BodyAtlas.StatusLine(heart, BodyPartState.Locked, lungs.Contains, 30),
+                Is.EqualTo("Locked. Reach level 5 (you're level 2, 110 exp to go) to open its gate."));
+            Assert.That(BodyAtlas.StatusLine(heart, BodyPartState.Locked, None.Contains, 0),
+                Is.EqualTo("Locked. Take over the lungs and reach level 5 (you're level 1, 140 exp to go) to open its gate."));
+            Assert.That(State(BodyAtlas.Heart, lungs, exp: Strong), Is.EqualTo(BodyPartState.Open));
+            Assert.That(BodyAtlas.StatusLine(heart, BodyPartState.Open, lungs.Contains, Strong), Does.Contain("isn't in this version yet"));
         }
 
         [Test]

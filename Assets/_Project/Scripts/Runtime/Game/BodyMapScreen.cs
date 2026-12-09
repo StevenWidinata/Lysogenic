@@ -108,9 +108,10 @@ namespace Lysogenic.Game
 
         public static BodyPartState StateOf(BodyPart part)
         {
-            GameSession s = GameSession.Current;
-            return BodyAtlas.StateOf(part, organ => s != null && s.IsOrganFinished(organ), Taken(part));
+            return BodyAtlas.StateOf(part, Finished, Taken(part), Progression.Experience.Exp);
         }
+
+        private static bool Finished(string organ) => GameSession.Current != null && GameSession.Current.IsOrganFinished(organ);
 
         private static int Taken(BodyPart part) => part.Built && GameSession.Current != null ? GameSession.Current.TakenCells(part.Zone) : 0;
 
@@ -235,7 +236,7 @@ namespace Lysogenic.Game
             float y = r.y;
             GUI.Label(new Rect(r.x, y, r.width, 32f), p.Name, title);
             y += 36f;
-            string status = BodyAtlas.StatusLine(p, st);
+            string status = BodyAtlas.StatusLine(p, st, Finished, Progression.Experience.Exp);
             float sh = body.CalcHeight(new GUIContent($"<b>{status}</b>"), r.width);
             GUI.Label(new Rect(r.x, y, r.width, sh), $"<b>{status}</b>", body);
             y += sh + 6f;

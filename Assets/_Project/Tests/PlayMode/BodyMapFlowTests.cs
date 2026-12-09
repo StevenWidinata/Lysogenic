@@ -34,6 +34,7 @@ namespace Lysogenic.Tests
             SaveStore.Slot = slotWas;
             Time.timeScale = 1f;
             Genome.Restore(0, null);
+            Experience.Restore(0);
             yield return SceneReset.ToEmpty();
         }
 
@@ -73,6 +74,8 @@ namespace Lysogenic.Tests
 
             session.SetOrganFinished(BodyAtlas.Lungs, true);
             Assert.That(BodyMapScreen.StateOf(lungs), Is.EqualTo(BodyPartState.Taken));
+            Assert.That(BodyMapScreen.StateOf(heart), Is.EqualTo(BodyPartState.Locked), "it needs level 5 as well");
+            Experience.Gain(LevelMath.TotalFor(LevelMath.HeartGateLevel), "test");
             Assert.That(BodyMapScreen.StateOf(heart), Is.EqualTo(BodyPartState.Open), "the heart's gate opens");
 
             // What's saved is what the map reads for a zone you're not in.

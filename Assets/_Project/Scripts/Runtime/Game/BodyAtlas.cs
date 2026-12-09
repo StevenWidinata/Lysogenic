@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using Lysogenic.Progression;
+using Lysogenic.World;
 using UnityEngine;
 
 namespace Lysogenic.Game
@@ -19,6 +21,8 @@ namespace Lysogenic.Game
         public string Zone;
         /// <summary>The organ that must be finished before this one's gate opens.</summary>
         public string Requires;
+        /// <summary>The level its gate needs (GDD 6.11). 0 or 1: any.</summary>
+        public int RequiresLevel;
         /// <summary>Cells in it, for its progress when it isn't loaded.</summary>
         public int TotalCells;
         public string Blurb;
@@ -62,7 +66,7 @@ namespace Lysogenic.Game
             },
             new BodyPart
             {
-                Id = Heart, Name = "Heart", Kind = BodyPartKind.Organ, Requires = Lungs,
+                Id = Heart, Name = "Heart", Kind = BodyPartKind.Organ, Requires = Lungs, RequiresLevel = LevelMath.HeartGateLevel,
                 Blurb = "A muscle about the size of a fist that pumps blood round the body, roughly once a second.",
                 Shapes = new[] { E(107f, 162f, 10f, 11f) },
             },
@@ -90,25 +94,31 @@ namespace Lysogenic.Game
             return null;
         }
 
-        public static BodyPartState StateOf(BodyPart part, Func<string, bool> finished, int taken)
+        /// <summary>How <paramref name="part"/> shows, with <paramref name="exp"/> exp earned (for its gate's level).</summary>
+        public static BodyPartState StateOf(BodyPart part, Func<string, bool> finished, int taken, int exp)
         {
             if (part.Kind == BodyPartKind.Later) return BodyPartState.Later;
             if (part.Kind == BodyPartKind.Hub) return BodyPartState.Open;
             if (finished(part.Id)) return BodyPartState.Taken;
-            if (!string.IsNullOrEmpty(part.Requires) && !finished(part.Requires)) return BodyPartState.Locked;
+            if (!string.IsNullOrEmpty(part.Requires) && !GateRule.IsOpen(finished(part.Requires), part.RequiresLevel, exp)) return BodyPartState.Locked;
             if (!part.Built && string.IsNullOrEmpty(part.Requires)) return BodyPartState.Locked;
             return taken > 0 ? BodyPartState.Infecting : BodyPartState.Open;
         }
 
         /// <summary>The line under the name: where it stands and, if it's shut, what opens it.</summary>
-        public static string StatusLine(BodyPart part, BodyPartState state)
+        public static string StatusLine(BodyPart part, BodyPartState state, Func<string, bool> finished, int exp)
         {
             switch (state)
             {
                 case BodyPartState.Later: return "Later: after the eight organs.";
                 case BodyPartState.Taken: return "Taken over.";
                 case BodyPartState.Locked:
-                    if (!string.IsNullOrEmpty(part.Requires)) return $"Locked. Finish the {Find(part.Requires)?.Name.ToLowerInvariant() ?? part.Requires} to open its gate.";
+                    if (!string.IsNullOrEmpty(part.Requires))
+                    {
+                        string organ = Find(part.Requires)?.Name.ToLowerInvariant() ?? part.Requires.ToLowerInvariant();
+                        string missing = GateRule.Missing(organ, finished(part.Requires), part.RequiresLevel, exp);
+                        if (missing != null) return $"Locked. {GateRule.Capitalised(missing)} to open its gate.";
+                    }
                     return "Locked. It opens later in the journey.";
                 case BodyPartState.Infecting: return "Being infected.";
                 default:

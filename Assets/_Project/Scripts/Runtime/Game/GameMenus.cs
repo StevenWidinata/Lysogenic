@@ -172,11 +172,13 @@ namespace Lysogenic.Game
             if (playerTransform == null) return;
             ZoneGate g = ZoneGate.Nearest(playerTransform.position, 9f);
             if (g == null) return;
-            string text = !g.IsOpen ? $"Closed. Take over the {g.RequiresOrgan.ToLowerInvariant()} first to open the way to {g.Label}."
+            string text = !g.IsOpen ? g.LockedReason
                 : !g.LeadsSomewhere ? $"Open, but {g.Label} isn't built yet."
                 : $"Swim through to go to {g.Label}";
-            float w = Mathf.Min(520f, Screen.width - 40f);
-            var r = new Rect((Screen.width - w) * 0.5f, Screen.height * 0.18f, w, 30f);
+            // Wide enough for a locked gate's full reason; wraps on narrow screens.
+            float w = Mathf.Min(760f, Screen.width - 40f);
+            float h = Mathf.Max(30f, prompt.CalcHeight(new GUIContent(text), w) + 10f);
+            var r = new Rect((Screen.width - w) * 0.5f, Screen.height * 0.18f, w, h);
             Fill(r, new Color(0f, 0f, 0f, 0.6f));
             Fill(new Rect(r.x, r.y, 3f, r.height), g.IsOpen ? Mint : Coral);
             GUI.Label(r, text, prompt);
@@ -197,7 +199,7 @@ namespace Lysogenic.Game
             button.active.textColor = Ink;
             small = new GUIStyle(GUI.skin.label) { fontSize = 13, alignment = TextAnchor.MiddleCenter };
             small.normal.textColor = Paper;
-            prompt = new GUIStyle(GUI.skin.label) { fontSize = 14, alignment = TextAnchor.MiddleCenter, richText = true };
+            prompt = new GUIStyle(GUI.skin.label) { fontSize = 14, alignment = TextAnchor.MiddleCenter, richText = true, wordWrap = true, padding = new RectOffset(12, 12, 0, 0) };
             prompt.normal.textColor = Color.white;
         }
 

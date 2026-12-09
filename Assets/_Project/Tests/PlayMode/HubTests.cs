@@ -2,6 +2,7 @@ using System.Collections;
 using Lysogenic.Core;
 using Lysogenic.Game;
 using Lysogenic.Movement;
+using Lysogenic.Progression;
 using Lysogenic.World;
 using NUnit.Framework;
 using UnityEngine;
@@ -32,6 +33,7 @@ namespace Lysogenic.Tests
             SaveStore.Delete();
             SaveStore.Slot = slotWas;
             Time.timeScale = 1f;
+            Experience.Restore(0);
             yield return SceneReset.ToEmpty();
         }
 
@@ -54,7 +56,15 @@ namespace Lysogenic.Tests
 
             session.SetOrganFinished("Lungs", true);
             yield return null;
+            Assert.That(heart.IsOpen, Is.False, "the lungs alone aren't enough: it needs level 5 too");
+            Assert.That(Barrier(heart).enabled, Is.True);
+            Assert.That(heart.LockedReason, Is.EqualTo("Closed. Reach level 5 (you're level 1, 140 exp to go) to open the way to the heart."));
+
+            Experience.Gain(LevelMath.TotalFor(LevelMath.HeartGateLevel), "test");
+            session.SaveNow();
+            yield return null;
             Assert.That(heart.IsOpen, Is.True);
+            Assert.That(heart.LockedReason, Is.Null);
             Assert.That(Barrier(heart).enabled, Is.False);
             Assert.That(heart.LeadsSomewhere, Is.False, "the heart isn't built yet, so the open gate still goes nowhere");
 

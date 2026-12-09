@@ -65,8 +65,10 @@ namespace Lysogenic.Dev
         private void OnLevelledUp(int level)
         {
             bool plate = System.Array.IndexOf(LevelMath.PlateLevels, level) >= 0;
-            Toast(plate ? $"<b>Level {level}!</b> A little faster and stronger, and a new shell plate."
-                : $"<b>Level {level}!</b> A little faster and stronger.", Gold);
+            string text = plate ? $"<b>Level {level}!</b> A little faster and stronger, and a new shell plate."
+                : $"<b>Level {level}!</b> A little faster and stronger.";
+            if (level == LevelMath.HeartGateLevel) text += " Strong enough for the heart gate.";
+            Toast(text, Gold);
         }
 
         private void OnRewarded(ImmuneAgent cell, int exp)

@@ -47,6 +47,16 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 
 You start in the infection room. **F2** is the Phase 3 vessel, **F3** the Phase 4 crawl course, **F4** the Phase 5 breathing room, **F6** brings you back.
 
+## Phase 15.4: what to try (about five minutes)
+
+The heart gate (in the bloodstream, off the heart junction) now needs **level 5** as well as the lungs taken over.
+
+- **Swim up to it** early on: the note over the gate says what's still missing, e.g. "Take over the lungs and reach level 5 (you're level 1, 140 exp to go)". The body map (M) says the same when you pick the heart.
+- **Shift+F11** gives 25 exp, to watch the note count down. At level 5 the level-up note says you're strong enough for the heart gate.
+
+1. Before reading this, did you know what the heart gate wanted from you?
+2. By the time the lungs were taken over, what level were you? Short of 5, or past it?
+
 ## Phase 15.3: what to try (about fifteen minutes)
 
 There are **food chests** now: a pocket of one nutrient at the end of a narrow side passage. Six in all: four in the lungs, two in the bloodstream.

@@ -88,7 +88,7 @@ namespace Lysogenic.EditorTools
             ZoneGate lungsGate = GateStub("Lungs", root, LungJunction, LungJunctionRadius, LungGateDir, pal, gateMat, lockedMat,
                 LungsZone, "from-bloodstream", "the lungs", requires: null);
             ZoneGate heartGate = GateStub("Heart", root, HeartJunction, HeartJunctionRadius, HeartGateDir, pal, gateMat, lockedMat,
-                "Zone_Heart", "from-bloodstream", "the heart", requires: "Lungs");
+                "Zone_Heart", "from-bloodstream", "the heart", requires: "Lungs", level: Progression.LevelMath.HeartGateLevel);
 
             // ---- The fast lane: red blood cells riding the whole loop ----
             var lane = new List<Vector3>();
@@ -134,7 +134,7 @@ namespace Lysogenic.EditorTools
             zoneGo.AddComponent<Zone>().Configure("Bloodstream", new Vector3(170f, 90f, 250f), start);
 
             EditorSceneManager.SaveScene(scene, ProjectSetup.BloodstreamScene);
-            Debug.Log($"[Lysogenic] Bloodstream hub: loop {path.Length:0} m, gates: {lungsGate.Label}, {heartGate.Label} (needs the lungs).");
+            Debug.Log($"[Lysogenic] Bloodstream hub: loop {path.Length:0} m, gates: {lungsGate.Label}, {heartGate.Label} (needs the lungs and level {heartGate.RequiresLevel}).");
         }
 
         private static JunctionChamber.Port Port(Vector3 dir, float vesselRadius, JunctionChamber.PortFlow flow) =>
@@ -188,7 +188,7 @@ namespace Lysogenic.EditorTools
         /// that needs an organ gets a solid barrier and the locked look until that organ is taken.
         /// </summary>
         private static ZoneGate GateStub(string name, Transform parent, Vector3 centre, float chamberRadius, Vector3 dir,
-            Palette pal, Material openMat, Material lockedMat, string zone, string entrance, string label, string requires)
+            Palette pal, Material openMat, Material lockedMat, string zone, string entrance, string label, string requires, int level = 0)
         {
             Vector3 mouth = Mouth(centre, chamberRadius, dir, StubRadius);
             Vector3 end = centre + dir * (chamberRadius + 14f);
@@ -218,7 +218,7 @@ namespace Lysogenic.EditorTools
             look.shadowCastingMode = ShadowCastingMode.Off;
 
             Collider barrier = null;
-            if (!string.IsNullOrEmpty(requires))
+            if (!string.IsNullOrEmpty(requires) || level > 1)
             {
                 // Just in front of the trigger, so a locked gate stops you before you touch it.
                 var block = new GameObject("Barrier (while locked)");
@@ -228,7 +228,7 @@ namespace Lysogenic.EditorTools
                 bc.size = new Vector3(diameter, diameter, 0.4f);
                 barrier = bc;
             }
-            gate.ConfigureLock(requires, barrier, look, openMat, lockedMat);
+            gate.ConfigureLock(requires, level, barrier, look, openMat, lockedMat);
             return gate;
         }
 
