@@ -1,0 +1,12 @@
+<!--
+  Keeps engine classes the browser build would otherwise strip out. Grey-box parts made in code with
+  GameObject.CreatePrimitive (your copies' spikes, antibodies, the shape-shifter's coat, mutation parts) come with a
+  collider, and nothing in the scenes uses capsule or box colliders, so without this the build throws
+  "Can't add component because class 'CapsuleCollider' doesn't exist!" every time one is made.
+-->
+<linker>
+  <assembly fullname="UnityEngine.PhysicsModule">
+    <type fullname="UnityEngine.CapsuleCollider" preserve="all" />
+    <type fullname="UnityEngine.BoxCollider" preserve="all" />
+  </assembly>
+</linker>
