@@ -279,8 +279,8 @@ namespace Lysogenic.EditorTools
             var visual = new GameObject("Visual");
             visual.transform.SetParent(player.transform, false);
             GameObject bodyMesh = Primitive(PrimitiveType.Sphere, "Body", visual.transform, Vector3.zero, Vector3.one * 0.9f, pal.Player);
-            Primitive(PrimitiveType.Sphere, "Eye L", visual.transform, new Vector3(-0.17f, 0.1f, 0.38f), Vector3.one * 0.16f, pal.Dark);
-            Primitive(PrimitiveType.Sphere, "Eye R", visual.transform, new Vector3(0.17f, 0.1f, 0.38f), Vector3.one * 0.16f, pal.Dark);
+            GameObject eyeL = Primitive(PrimitiveType.Sphere, "Eye L", visual.transform, new Vector3(-0.17f, 0.1f, 0.38f), Vector3.one * 0.16f, pal.Dark);
+            GameObject eyeR = Primitive(PrimitiveType.Sphere, "Eye R", visual.transform, new Vector3(0.17f, 0.1f, 0.38f), Vector3.one * 0.16f, pal.Dark);
             Primitive(PrimitiveType.Cylinder, "Spike", visual.transform, new Vector3(0f, 0.55f, 0f), new Vector3(0.06f, 0.15f, 0.06f), pal.Dark);
             var legs = new Transform[4];
             var fibers = new Transform[4];
@@ -306,6 +306,10 @@ namespace Lysogenic.EditorTools
             visual.AddComponent<SpikeLook>().Configure(rig.Docker, tipFilter, GetPolygonMesh(3), GetPolygonMesh(4), GetPolygonMesh(5));
             // Every mutation you grow shows on the body (Phase 13.2).
             visual.AddComponent<MutationLook>().Configure(bodyMesh.GetComponent<Renderer>(), fibers, pal.Dark, pal.MarkerOn, GetPolygonMesh(4), GetPolygonMesh(5));
+            // Phase 16.2: the shape-shifter is a longer apricot bean with a coat of short nubs (flu's dense spikes).
+            Material shifterLook = GetMaterial("Greybox_ShapeShifter", new Color(0.96f, 0.66f, 0.47f), 0.35f);
+            visual.AddComponent<Lysogenic.Species.SpeciesLook>().Configure(bodyMesh.GetComponent<Renderer>(), pal.Player, shifterLook,
+                new[] { eyeL.transform, eyeR.transform }, pal.Dark, pal.MarkerOn);
 
             var follow = camGo.AddComponent<ThirdPersonCamera>();
             follow.Configure(player.transform, body);

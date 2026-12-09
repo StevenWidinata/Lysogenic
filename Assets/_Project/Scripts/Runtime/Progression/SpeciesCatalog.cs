@@ -2,12 +2,31 @@ using System.Collections.Generic;
 
 namespace Lysogenic.Progression
 {
+    /// <summary>A species' basic attack (left click).</summary>
+    public enum BasicAttack
+    {
+        /// <summary>The virus: a short dash that hits with your spike, each spike its own way.</summary>
+        SpikeRam,
+        /// <summary>The shape-shifter: a faster, shorter dash for a point of damage, the same with every spike.</summary>
+        QuickJab,
+        /// <summary>The bacterium: a wide whip of its flagellum (Phase 16.3).</summary>
+        TailLash,
+    }
+
     /// <summary>One playable germ: the level that unlocks it, its stats and its two abilities (GDD 3.3).</summary>
     public sealed class SpeciesInfo
     {
         public string Id;
         public string Name;
         public int UnlockLevel;
+        public BasicAttack Attack;
+        /// <summary>The basic attack's name, for the HUD.</summary>
+        public string AttackName => Attack switch
+        {
+            BasicAttack.QuickJab => "Quick jab",
+            BasicAttack.TailLash => "Tail lash",
+            _ => "Spike ram",
+        };
         /// <summary>Shell plates before any from levels.</summary>
         public int Plates;
         /// <summary>Swim and crawl speed, times the virus's.</summary>
@@ -39,13 +58,13 @@ namespace Lysogenic.Progression
             // Unlock levels decided 2026-12-09: both are reachable in the slice (the heart gate itself needs level 5).
             new SpeciesInfo
             {
-                Id = ShapeShifter, Name = "The shape-shifter", UnlockLevel = 3, Plates = 4, Speed = 1.25f,
-                Skill = "Shift", SkillCooldown = 8f, Ultimate = "New shape", Feel = "fast but fragile",
+                Id = ShapeShifter, Name = "The shape-shifter", UnlockLevel = 3, Plates = 4, Speed = 1.25f, Attack = BasicAttack.QuickJab,
+                Skill = "Shift", SkillCooldown = 8f, Ultimate = "New shape", Built = true, Feel = "fast but fragile",
             },
             // Based on Pseudomonas aeruginosa (decided 2026-12-09): a whip-like flagellum and slimy biofilms.
             new SpeciesInfo
             {
-                Id = Bacterium, Name = "The bacterium", UnlockLevel = 5, Plates = 6, Speed = 0.85f,
+                Id = Bacterium, Name = "The bacterium", UnlockLevel = 5, Plates = 6, Speed = 0.85f, Attack = BasicAttack.TailLash,
                 Skill = "Slime shield", SkillCooldown = 10f, Ultimate = "Bloom", Feel = "tough and spreading",
             },
         };

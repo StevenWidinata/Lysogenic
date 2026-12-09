@@ -13,6 +13,8 @@ namespace Lysogenic.Combat
     /// The current virus's basic attack: a short dash that hits with your spike, at the soft-locked cell (or straight
     /// ahead). The first cell it meets is knocked back and left dizzy, and you bounce off. How it hits depends on the
     /// spike you're wearing (<see cref="CombatMath.Ram"/>): the Wedge pierces, the Block shoves, the Star spreads.
+    /// The shape-shifter does a <b>quick jab</b> instead: faster, shorter and quicker to repeat, for a point of
+    /// damage with any spike (<see cref="CombatMath.Jab"/>).
     /// </summary>
     [RequireComponent(typeof(SwimController))]
     public sealed class SpikeRam : MonoBehaviour
@@ -30,6 +32,11 @@ namespace Lysogenic.Combat
         [SerializeField] private float bounce = 4f;
         [Tooltip("Seconds nothing can catch you after a ram lands.")]
         [SerializeField] private float landedGrace = 0.5f;
+        [Header("Quick jab (the shape-shifter)")]
+        [Tooltip("Faster and shorter than the ram: about 2.8 m against 3.5 m.")]
+        [SerializeField] private float jabSpeed = 20f;
+        [SerializeField] private float jabDuration = 0.14f;
+        [SerializeField] private float jabCooldown = 0.25f;
 
         private SwimController swimmer;
         private DockingController docker;
@@ -43,7 +50,9 @@ namespace Lysogenic.Combat
         public bool IsRamming => Time.time < endsAt;
         public bool IsReady => Time.time >= readyAt && !IsRamming;
         public float ReadyAt => readyAt;
-        public float Cooldown => cooldown;
+        public float Cooldown => QuickJab ? jabCooldown : cooldown;
+        /// <summary>You're the shape-shifter: your basic attack is the quick jab.</summary>
+        public static bool QuickJab => PlayerSpecies.Current.Attack == BasicAttack.QuickJab;
         public float LastRamAt { get; private set; } = -100f;
         /// <summary>The cell your last ram hit first, and when.</summary>
         public ImmuneAgent LastHit { get; private set; }
@@ -83,11 +92,13 @@ namespace Lysogenic.Combat
             if (softLock != null) softLock.Refresh();
             ImmuneAgent locked = softLock != null ? softLock.Target : null;
             direction = CombatMath.RamDirection(transform.position, locked != null ? (Vector3?)locked.transform.position : null, cam.forward);
-            if (swimmer.IsBursting || !swimmer.Burst(direction * speed, duration)) return false;
-            endsAt = Time.time + duration;
-            readyAt = endsAt + cooldown;
+            bool jab = QuickJab;
+            float howFast = jab ? jabSpeed : speed, howLong = jab ? jabDuration : duration;
+            if (swimmer.IsBursting || !swimmer.Burst(direction * howFast, howLong)) return false;
+            endsAt = Time.time + howLong;
+            readyAt = endsAt + (jab ? jabCooldown : cooldown);
             LastRamAt = Time.time;
-            PlaceholderSfx.Play(Sfx.Ram, 0.5f);
+            PlaceholderSfx.Play(Sfx.Ram, jab ? 0.35f : 0.5f);
             return true;
         }
 
@@ -114,7 +125,7 @@ namespace Lysogenic.Combat
         private void Land(ImmuneAgent first)
         {
             ReceptorShape spike = docker != null ? docker.Spike : ReceptorShape.Wedge;
-            RamStats stats = LevelMath.Ram(CombatMath.Ram(spike), Experience.Level);
+            RamStats stats = LevelMath.Ram(CombatMath.Hit(spike, QuickJab), Experience.Level);
             Vector3 from = transform.position;
             Vector3 at = first.transform.position;
             first.TakeRam(stats.Damage, from, stats.Knockback, stats.Stun);

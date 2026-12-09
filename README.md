@@ -40,7 +40,7 @@ The bloodstream and the lungs are playable in grey box (plain shapes, no final a
 | 13 | Progression: genetic material and a 12-mutation tree, mutations shown on the virus and its copies, the notebook (19 pages), the whole-body map | Built |
 | **14** | **Fighting, health and checkpoints**: shell plates and resting-cell checkpoints, soft lock, spike ram and dash, the neutrophil fight, breaking out of a macrophage, the T cell fight | **Built, waiting on its playtest** |
 | **15** | **Exp, levels and food chests**: exp and levels, exp bits from fights, a little exp for sneaking, six food chests, the heart gate's level | **Built, waiting on its playtest** |
-| **16** | **Playable species** (built: 16.1 the species system, the skill and ultimate keys, the virus's Decoys and Lytic storm) | **In progress** |
+| **16** | **Playable species** (built: 16.1 the species system, the skill and ultimate keys, the virus's Decoys and Lytic storm; 16.2 the shape-shifter) | **In progress** |
 | 17–18 | The lungs boss; the lungs infection minigame | Planned |
 | 19–24 | Art, sound, final UI, performance, slice release | Planned |
 | 25–38 | The other six organs, story and endings, the whole human, more modes, desktop and mobile | Planned |
@@ -55,8 +55,8 @@ The bloodstream and the lungs are playable in grey box (plain shapes, no final a
 | Part | What it is | State |
 |---|---|---|
 | 16.1 | The species system: stats, switching at resting cells (T), the skill (C) and ultimate (V) keys with the charge meter, and the virus's Decoys and Lytic storm | **Built** |
-| 16.2 | The shape-shifter (based on flu): its own look; a quick jab (a faster, shorter ram for 1 damage); **Shift** (skill: swap to your next grown spike anywhere, and antibodies lose you for a few seconds); **New shape** (ultimate: every spike counts as fresh for about 20 seconds, so antibodies and T cells don't recognise you); playable from level 3, 4 plates, 25% faster | **Next** |
-| 16.3 | The bacterium (based on *Pseudomonas aeruginosa*): its look, the **tail lash**, the **slime shield**, and planting colonies on walls as its safe rooms (it never gets inside cells); playable from level 5, 6 plates, 15% slower | Planned |
+| 16.2 | The shape-shifter (based on flu): its own look; a quick jab (a faster, shorter ram for 1 damage); **Shift** (skill: swap to your next grown spike anywhere, and antibodies lose you for 4 seconds); **New shape** (ultimate: every spike counts as fresh for 20 seconds, so antibodies and T cells don't recognise you or your cells); playable from level 3, 4 plates, 25% faster | **Built** |
+| 16.3 | The bacterium (based on *Pseudomonas aeruginosa*): its look, the **tail lash**, the **slime shield**, and planting colonies on walls as its safe rooms (it never gets inside cells); playable from level 5, 6 plates, 15% slower | **Next** |
 | 16.4 | Colonies that grow and spread, count towards taking an organ over and can be scraped off by immune cells; the **Bloom** ultimate | Planned |
 | 16.5 | Each species' own mutation branch (the virus keeps Entry), and a notebook page for each species | Planned |
 | 16.6 | Check: tests, the playtest notes, the browser build, and the "done when" test (players can say which species they prefer and why) | Planned |
@@ -73,13 +73,14 @@ Already decided and in the docs: the heart gate's level (5), the species unlock 
 
 ### Picking up later (with Claude or anyone else)
 
-Everything needed to carry on is in this repo: this page for the state, [docs/ROADMAP.md](docs/ROADMAP.md) for every part's plan and what was built (the **Built** notes record the exact numbers), [docs/GDD.md](docs/GDD.md) for the design and every decision with its date, and [docs/PLAYTEST.md](docs/PLAYTEST.md) for controls and what to try. To continue with Claude Code, open it in the project folder and say **"continue with Phase 16.2"**; it should read those docs first.
+Everything needed to carry on is in this repo: this page for the state, [docs/ROADMAP.md](docs/ROADMAP.md) for every part's plan and what was built (the **Built** notes record the exact numbers), [docs/GDD.md](docs/GDD.md) for the design and every decision with its date, and [docs/PLAYTEST.md](docs/PLAYTEST.md) for controls and what to try. To continue with Claude Code, open it in the project folder and say **"continue with Phase 16.3"**; it should read those docs first.
 
 Things worth knowing before you build:
 - **Unity can run headless** with the editor closed (commands below). A full rebuild of the scenes plus the browser build is `-executeMethod Lysogenic.EditorTools.SandboxBuilder.BuildAndExport` and takes 4 to 7 minutes.
 - **A rebuild sometimes rewrites `Greybox_Sac.mat` or `Greybox_GateLocked.mat`** with tiny number changes. They mean nothing: put them back with `git checkout` before committing.
 - **Play-mode tests that build their own test room must not call `SceneReset.ToEmpty()` in their teardown.** If such a test runs first in a filtered run, it unloads the test runner's own scene and Unity hangs with no error. Only reset after tests that load the real `Game` scene (see `VirusKitTests`).
 - **A Unity run that was killed can leave `Assets/InitTestScene*.unity` files behind.** Delete them, don't commit them.
+- **The browser build strips engine classes nothing in the scenes uses.** `GameObject.CreatePrimitive` adds a collider, so a new primitive made in code (a cylinder, capsule or cube) needs its collider class kept in `Assets/link.xml`, or the browser console fills with "class doesn't exist" errors. Check the console after a new game, not only on the title screen.
 
 Ideas that aren't decided yet live in [docs/IDEAS.md](docs/IDEAS.md).
 
@@ -89,7 +90,7 @@ Ideas that aren't decided yet live in [docs/IDEAS.md](docs/IDEAS.md).
 
 1. Follow [docs/SETUP.md](docs/SETUP.md): Unity Hub, **Unity 6.6 (6000.6.12f1)** with Web Build Support, then `git lfs install` and clone.
 2. Open the project, open `Assets/_Project/Scenes/Boot.unity` and press **Play**. New game starts in the lungs.
-3. Controls and dev keys are in [docs/PLAYTEST.md](docs/PLAYTEST.md). The main ones: **WASD** swim, **E** dock / rest / hold to absorb a food chest, **F** burst, **left click** ram, **Left Shift** dash, **C** skill, **V** ultimate, **T** swap spike (inside a cell) or switch species (resting). Dev keys: **F1** dev readout, **F7** back to your last infected cell, **F8** immune cells on/off, **F9** skip a body stage, **F10** start the cough, **F11** +10 genetic material, **Shift+F11** +25 exp.
+3. Controls and dev keys are in [docs/PLAYTEST.md](docs/PLAYTEST.md). The main ones: **WASD** swim, **E** dock / rest / hold to absorb a food chest, **F** burst, **left click** ram, **Left Shift** dash, **C** skill, **V** ultimate (the shape-shifter: left click is a quick jab, C is Shift, V is New shape), **T** swap spike (inside a cell) or switch species (resting). Dev keys: **F1** dev readout, **F7** back to your last infected cell, **F8** immune cells on/off, **F9** skip a body stage, **F10** start the cough, **F11** +10 genetic material, **Shift+F11** +25 exp.
 4. To play in a browser: **Lysogenic → Build WebGL**, then `python -m http.server 8000 --directory Builds/WebGL` and open http://localhost:8000.
 
 To push changes you need write access to the GitHub repo: ask the owner to add you as a collaborator.
@@ -111,7 +112,7 @@ To push changes you need write access to the GitHub repo: ask the owner to add y
   - `Dev`: prototype HUDs and dev keys.
 - **Scenes are generated by code.** `Assets/_Project/Scripts/Editor/SandboxBuilder*.cs` builds every scene (`Game`, `Zone_Lungs`, `Zone_Bloodstream`, `Sandbox`). To change a level, change the builder and run **Lysogenic → Rebuild Game Scenes**. Don't hand-edit those scenes: the next rebuild overwrites them.
 - **Tuning data:** `Assets/_Project/Data` (swim and crawl feel, cell types). [docs/PLAYTEST.md](docs/PLAYTEST.md) lists what each number does.
-- **Tests:** `Assets/_Project/Tests` (131 edit-mode, 89 play-mode, all passing). Run them in **Window → General → Test Runner**, or headless with Unity closed:
+- **Tests:** `Assets/_Project/Tests` (135 edit-mode, 94 play-mode, all passing). Run them in **Window → General → Test Runner**, or headless with Unity closed:
   ```
   "C:\Program Files\Unity\Hub\Editor\6000.6.12f1\Editor\Unity.exe" -batchmode -projectPath . -runTests -testPlatform EditMode -testResults edit.xml
   "C:\Program Files\Unity\Hub\Editor\6000.6.12f1\Editor\Unity.exe" -batchmode -projectPath . -runTests -testPlatform PlayMode -testResults play.xml

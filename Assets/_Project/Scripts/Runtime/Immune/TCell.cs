@@ -249,7 +249,7 @@ namespace Lysogenic.Immune
             ImmuneTarget player = ImmuneTarget.Current;
             if (clock == null || player == null) return false;
             ReceptorShape spike = player.Docker != null ? player.Docker.Spike : ReceptorShape.Wedge;
-            return clock.Memory.IsLearned(spike);
+            return Disguise.Recognises(clock.Memory, spike);
         }
 
         private bool Recognises(HostCell c)
@@ -257,7 +257,8 @@ namespace Lysogenic.Immune
             if (c.State != HostCell.CellState.Occupied && c.State != HostCell.CellState.Sleeping) return false;
             if (Zone != null && c.Zone != Zone) return false;
             BodyClock clock = BodyClock.Current;
-            return clock != null && clock.Memory.IsLearned(c.InfectedWith);
+            // While New shape is on, the cells you opened don't look like yours either.
+            return clock != null && Disguise.Recognises(clock.Memory, c.InfectedWith);
         }
 
         private HostCell FindTarget()

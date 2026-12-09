@@ -32,7 +32,7 @@ namespace Lysogenic.Dev
         private int gained;
         private float gainedAt = -100f;
         private SpeciesAbilities abilities;
-        private bool wasReady;
+        private bool wasReady, wasFresh;
 
         public void Configure(ShellPlates shellPlates) => plates = shellPlates;
 
@@ -45,6 +45,7 @@ namespace Lysogenic.Dev
             SneakExp.SlippedPast += OnSlippedPast;
             FoodChest.Absorbed += OnAbsorbed;
             SpeciesAbilities.Switched += OnSwitched;
+            SpeciesAbilities.Used += OnUsed;
         }
 
         private void OnDisable()
@@ -56,6 +57,25 @@ namespace Lysogenic.Dev
             SneakExp.SlippedPast -= OnSlippedPast;
             FoodChest.Absorbed -= OnAbsorbed;
             SpeciesAbilities.Switched -= OnSwitched;
+            SpeciesAbilities.Used -= OnUsed;
+        }
+
+        /// <summary>The shape-shifter's tricks say what they did; the virus's speak for themselves.</summary>
+        private void OnUsed(string ability)
+        {
+            SpeciesInfo shifter = SpeciesCatalog.Find(SpeciesCatalog.ShapeShifter);
+            if (abilities == null && plates != null) abilities = plates.GetComponent<SpeciesAbilities>();
+            if (ability == shifter.Skill)
+            {
+                var to = abilities != null ? abilities.LastShiftedTo : null;
+                Toast(to.HasValue ? $"Shifted to the {to.Value}. The antibodies lost you for a moment."
+                    : "Shifted. The antibodies lost you for a moment. Grow the Block or the Star to change spikes too.", Mint);
+            }
+            else if (ability == shifter.Ultimate)
+            {
+                float secs = abilities != null ? abilities.NewShapeSeconds : 20f;
+                Toast($"New shape: for {secs:0} s antibodies and T cells don't know you or your cells.", Gold);
+            }
         }
 
         private void OnLit(RestingCell c) => Toast($"{c.DisplayName} lit. If you're popped, you come back here.", Mint);
@@ -155,8 +175,18 @@ namespace Lysogenic.Dev
             float right = kit.x + kit.width * 0.52f;
             GUI.Label(new Rect(right, kit.y, 92f, kit.height), $"<b>V</b> {s.Ultimate}", tiny);
             var charge = new Rect(right + 92f, kit.y + 8f, kit.xMax - right - 102f, 6f);
-            Fill(charge, new Color(1f, 1f, 1f, 0.14f));
-            Fill(new Rect(charge.x, charge.y, charge.width * PlayerSpecies.Charge, charge.height), PlayerSpecies.UltimateReady ? Gold : Mint);
+            if (Disguise.AllFresh)
+            {
+                // New shape is on: how long it has left, instead of the charge.
+                GUI.Label(new Rect(charge.x, kit.y, charge.width + 10f, kit.height), $"<color=#FFDB6B>on, {Mathf.CeilToInt(Disguise.FreshLeft)} s</color>", tiny);
+            }
+            else
+            {
+                Fill(charge, new Color(1f, 1f, 1f, 0.14f));
+                Fill(new Rect(charge.x, charge.y, charge.width * PlayerSpecies.Charge, charge.height), PlayerSpecies.UltimateReady ? Gold : Mint);
+            }
+            if (wasFresh && !Disguise.AllFresh) Toast("New shape wore off. The body knows your spikes again.", Coral);
+            wasFresh = Disguise.AllFresh;
             if (PlayerSpecies.UltimateReady && !wasReady) Toast($"{s.Ultimate} is ready: <b>V</b>.", Gold);
             wasReady = PlayerSpecies.UltimateReady;
 

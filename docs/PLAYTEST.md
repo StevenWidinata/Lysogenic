@@ -23,10 +23,10 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 | Scan (hold, with the cell in the middle of the screen) | Right mouse | Left trigger |
 | Dock with a cell / hide (leave quietly) / rest in a resting cell | E | Right trigger |
 | Absorb a food chest | Hold E | Hold right trigger |
-| Skill (the virus: Decoys) | C | D-pad left |
-| Ultimate, once charged (the virus: Lytic storm) | V | D-pad right |
+| Skill (the virus: Decoys; the shape-shifter: Shift) | C | D-pad left |
+| Ultimate, once charged (the virus: Lytic storm; the shape-shifter: New shape) | V | D-pad right |
 | Switch species, while resting in a resting cell | T | D-pad up |
-| Spike ram (at the locked immune cell, or straight ahead) | Left click | X |
+| Spike ram, or the shape-shifter's quick jab (at the locked immune cell, or straight ahead) | Left click | X |
 | Dash (where you're steering, or straight ahead) | Left Shift | Left stick press |
 | Break out of a macrophage that swallowed you (mash; or hold, with the pause-menu setting) | Left click | X |
 | Switch the lock to the next immune cell to the right | X or middle mouse | Right stick press |
@@ -50,13 +50,27 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 
 You start in the infection room. **F2** is the Phase 3 vessel, **F3** the Phase 4 crawl course, **F4** the Phase 5 breathing room, **F6** brings you back.
 
+## Phase 16.2: what to try (about fifteen minutes)
+
+The **shape-shifter** is playable from **level 3** (Shift+F11 gives 25 exp if you want to get there fast). Rest in a resting cell and press **T** to switch; T again switches back. It's a longer apricot bean covered in short nubs, with 4 plates (plus any from levels) and 25% more speed.
+
+- **Quick jab (left click):** faster and shorter than the virus's ram, ready again sooner, a point of damage with any spike.
+- **Shift (C, 8 s):** grows your next spike right where you are, no cell needed, and the antibodies fall off and lose you for 4 seconds. With only the Wedge grown it still shakes them off; buy the Block or the Star (G inside a cell) to change spikes too.
+- **New shape (V, charged like the virus's ultimate):** for 20 seconds every spike counts as fresh. Antibodies don't stick, T cells leave you and your cells alone, and the body learns nothing about your spike. The nubs light up and turn while it's on, and the HUD counts it down. To try it against antibodies and T cells, press F9 until the body stage reaches T cells (bottom right).
+
+1. Does the shape-shifter feel faster and more fragile than the virus? Did 4 plates feel too few?
+2. Did the quick jab feel snappy, or just weak? Could you beat a neutrophil with it?
+3. Did you use Shift to get antibodies off you? Did 4 seconds feel long enough to matter?
+4. When New shape was on, could you tell? Did you use it to slip past a T cell or save a cell it was checking?
+5. Which species do you prefer so far, and why?
+
 ## Phase 16.1: what to try (about ten minutes)
 
 You have a **skill** and an **ultimate** now, shown under the exp bar.
 
 - **Decoys (C):** three copies swim off and wait for about 15 seconds. Immune cells go after them instead of you. It needs 12 seconds to come back.
 - **Lytic storm (V):** the bar next to it fills as you play: a tenth for each cell taken, a quarter for each immune cell popped, a bit for slipping past one. When it's full, V bursts every sleeping cell of yours nearby and sends all your copies at the nearest immune cells. It's loud: the zone's alert jumps.
-- **Species:** rest in a resting cell to see the species. Only the virus is playable yet; the note says when the others unlock.
+- **Species:** rest in a resting cell to see the species. The note says when each unlocks (16.2 made the shape-shifter playable at level 3).
 
 1. In the right air sacs, did Decoys get a neutrophil off you? Did you use it to sneak, or to set up a fight?
 2. How long did the Lytic storm take to charge? Did it feel like a reward when it was ready?

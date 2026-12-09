@@ -39,6 +39,15 @@ namespace Lysogenic.Combat
         };
 
         /// <summary>
+        /// The shape-shifter's quick jab: a point of damage, a light shove and a short daze, whatever spike it wears
+        /// (decided 2026-12-10: its spikes are for hiding, not fighting). Starting numbers, tuned in playtests.
+        /// </summary>
+        public static readonly RamStats Jab = new(1, 3f, 0.5f, 0f);
+
+        /// <summary>What your basic attack does: the quick jab, or the spike ram for <paramref name="spike"/>.</summary>
+        public static RamStats Hit(ReceptorShape spike, bool quickJab) => quickJab ? Jab : Ram(spike);
+
+        /// <summary>
         /// How good a lock target is: lower is better, -1 if it can't be locked (out of range or outside the cone).
         /// Being near the middle of the view counts more than being close.
         /// </summary>

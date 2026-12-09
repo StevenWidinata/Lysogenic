@@ -16,6 +16,11 @@ namespace Lysogenic.Species
     /// The virus: <b>Decoys</b> sheds three short-lived copies that swim off and wait, and immune cells go after them;
     /// <b>Lytic storm</b> bursts every sleeping cell of yours nearby and sends every copy at the nearest immune cells,
     /// loudly.
+    ///
+    /// The shape-shifter: <b>Shift</b> grows your next spike anywhere, out in the open too, and antibodies drop off
+    /// and lose you for a few seconds (even with only the Wedge grown, decided 2026-12-10); <b>New shape</b> makes
+    /// every spike count as fresh for a while, so antibodies and T cells don't know you or your cells
+    /// (<see cref="Disguise"/>).
     /// </summary>
     public sealed class SpeciesAbilities : MonoBehaviour
     {
@@ -31,6 +36,12 @@ namespace Lysogenic.Species
         [SerializeField] private float stormSeconds = 8f;
         [Tooltip("How much the storm raises the zone's alert (0..1).")]
         [SerializeField] private float stormAlert = 0.6f;
+        [Header("Shift (the shape-shifter's skill)")]
+        [Tooltip("Seconds antibodies lose you after a Shift.")]
+        [SerializeField] private float shiftLostSeconds = 4f;
+        [Header("New shape (the shape-shifter's ultimate)")]
+        [Tooltip("Seconds every spike counts as fresh.")]
+        [SerializeField] private float newShapeSeconds = 20f;
 
         private InputAction skill, ultimate, swap;
         private DockingController docker;
@@ -113,6 +124,7 @@ namespace Lysogenic.Species
             bool used = s.Id switch
             {
                 SpeciesCatalog.Virus => Decoys(),
+                SpeciesCatalog.ShapeShifter => Shift(),
                 _ => false,
             };
             if (!used) return false;
@@ -129,6 +141,7 @@ namespace Lysogenic.Species
             bool used = s.Id switch
             {
                 SpeciesCatalog.Virus => LyticStorm(),
+                SpeciesCatalog.ShapeShifter => NewShape(),
                 _ => false,
             };
             if (!used) return false;
@@ -161,6 +174,30 @@ namespace Lysogenic.Species
             if (z != null) z.RaiseAlert(stormAlert);
             NoiseEvents.Emit(at, NoiseEvents.Burst);
             PlaceholderSfx.Play(Sfx.Burst, 0.9f);
+            return true;
+        }
+
+        // ---- The shape-shifter ----
+
+        /// <summary>The spike the last Shift grew, or null if it had nothing to swap to.</summary>
+        public ReceptorShape? LastShiftedTo { get; private set; }
+        public float NewShapeSeconds => newShapeSeconds;
+
+        private bool Shift()
+        {
+            // Growing a new spike sheds the antibodies stuck to the old one (ImmuneTarget listens).
+            LastShiftedTo = docker != null && docker.ShiftSpike() ? docker.Spike : null;
+            if (target != null) target.Shed();
+            Disguise.LoseAntibodies(shiftLostSeconds);
+            PlaceholderSfx.Play(Sfx.Fit, 0.7f);
+            return true;
+        }
+
+        private bool NewShape()
+        {
+            Disguise.WearNewShape(newShapeSeconds);
+            if (target != null) target.Shed();
+            PlaceholderSfx.Play(Sfx.Fit, 0.9f);
             return true;
         }
     }

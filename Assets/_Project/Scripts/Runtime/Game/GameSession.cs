@@ -413,6 +413,8 @@ namespace Lysogenic.Game
             Genome.Restore(state.material, state.mutations);
             Experience.Restore(state.exp);
             PlayerSpecies.Restore(state.species, state.ultimateCharge);
+            // The shape-shifter's disguises are short and never saved.
+            Lysogenic.Immune.Disguise.Clear();
             if (docker != null)
             {
                 docker.ForceEnd();

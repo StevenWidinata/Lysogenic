@@ -75,7 +75,11 @@ namespace Lysogenic.Immune
             if (BodyRhythm.Current != null) BodyRhythm.Current.ClearModifier(this);
         }
 
-        private void OnTaken(HostCell cell, ReceptorShape spike) => Memory.Expose(spike, perInfection);
+        /// <summary>A cell taken teaches the body its spike, unless New shape is on.</summary>
+        private void OnTaken(HostCell cell, ReceptorShape spike)
+        {
+            if (!Disguise.AllFresh) Memory.Expose(spike, perInfection);
+        }
 
         /// <summary>Jump to the next stage's day (dev key, tests).</summary>
         public void SkipToNextStage()
@@ -107,8 +111,10 @@ namespace Lysogenic.Immune
             if (player != null && player.Docker != null)
             {
                 ReceptorShape spike = player.Docker.Spike;
-                Memory.Step(dt, spike, !player.IsHidden, Stage >= BodyStage.Antibodies ? 1f : earlyLearning);
-                if (BeingChased()) Memory.Expose(spike, whileChased * dt);
+                // While New shape is on, the body can't learn the shape it can't see.
+                bool fresh = Disguise.AllFresh;
+                Memory.Step(dt, spike, !player.IsHidden && !fresh, Stage >= BodyStage.Antibodies ? 1f : earlyLearning);
+                if (!fresh && BeingChased()) Memory.Expose(spike, whileChased * dt);
             }
 
             if (BodyRhythm.Current != null)

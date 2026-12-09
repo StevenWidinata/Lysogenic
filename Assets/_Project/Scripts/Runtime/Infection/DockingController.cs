@@ -193,8 +193,22 @@ namespace Lysogenic.Infection
         /// <summary>Grow the next spike in the list. Only inside an infected cell, which works as a safe room.</summary>
         public bool SwapSpike()
         {
-            if (State != Phase.Inside || spikes == null || spikes.Length < 2) return false;
-            // The next spike you've grown (Block and Star are mutations).
+            if (State != Phase.Inside) return false;
+            if (!GrowNextSpike()) return false;
+            PlaceholderSfx.Play(Sfx.Fit, 0.5f);
+            return true;
+        }
+
+        /// <summary>
+        /// The shape-shifter's Shift: grow the next spike you've grown anywhere, out in the open too (GDD 3.3).
+        /// False if you've only grown one spike.
+        /// </summary>
+        public bool ShiftSpike() => GrowNextSpike();
+
+        /// <summary>The next spike in the list you've grown (Block and Star are mutations), if there is one.</summary>
+        private bool GrowNextSpike()
+        {
+            if (spikes == null || spikes.Length < 2) return false;
             int i = System.Array.IndexOf(spikes, spike);
             ReceptorShape next = spike;
             for (int k = 1; k < spikes.Length; k++)
@@ -204,7 +218,6 @@ namespace Lysogenic.Infection
             }
             if (next == spike) return false;
             spike = next;
-            PlaceholderSfx.Play(Sfx.Fit, 0.5f);
             SpikeChanged?.Invoke(spike);
             return true;
         }

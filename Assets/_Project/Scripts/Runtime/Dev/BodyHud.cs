@@ -78,7 +78,10 @@ namespace Lysogenic.Dev
                 ReceptorShape s = docker.Spikes[i];
                 float y = r.y + 26f + i * 18f;
                 bool mine = s == docker.Spike;
-                GUI.Label(new Rect(r.x, y - 3f, 90f, 18f), mine ? $"<b>{s}</b> (you)" : s.ToString(), small);
+                // New shape: every spike counts as fresh (gold), whatever the bars say.
+                string label = mine ? $"<b>{s}</b> (you)" : s.ToString();
+                if (Disguise.AllFresh) label = $"<color=#FFDB6B>{label}</color>";
+                GUI.Label(new Rect(r.x, y - 3f, 90f, 18f), label, small);
                 var bar = new Rect(r.x + 92f, y + 4f, r.width - 102f, 6f);
                 float v = clock.Memory[s];
                 Fill(bar, new Color(1f, 1f, 1f, 0.12f));

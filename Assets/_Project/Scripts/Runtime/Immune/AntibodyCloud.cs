@@ -83,7 +83,8 @@ namespace Lysogenic.Immune
             {
                 ReceptorShape spike = player.Docker.Spike;
                 known = clock.Memory[spike];
-                grips = clock.Memory.IsLearned(spike) && player.CanBeCaught;
+                // The shape-shifter's Shift and New shape throw them off for a while.
+                grips = Disguise.Recognises(clock.Memory, spike) && player.CanBeCaught && !Disguise.AntibodiesLost;
             }
 
             float dt = Time.deltaTime;

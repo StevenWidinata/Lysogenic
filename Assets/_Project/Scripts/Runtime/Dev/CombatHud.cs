@@ -68,7 +68,7 @@ namespace Lysogenic.Dev
 
             // Ready lights, bottom left.
             float y = Screen.height - 34f;
-            Ready(new Rect(16f, y, 120f, 22f), "Ram (click)", ram != null ? ReadyShare(ram.ReadyAt, ram.Cooldown + 0.25f) : 1f);
+            Ready(new Rect(16f, y, 120f, 22f), $"{Lysogenic.Progression.PlayerSpecies.Current.AttackName} (click)", ram != null ? ReadyShare(ram.ReadyAt, ram.Cooldown + 0.25f) : 1f);
             Ready(new Rect(142f, y, 120f, 22f), "Dash (Shift)", dash != null ? ReadyShare(dash.ReadyAt, dash.Cooldown + 0.18f) : 1f);
         }
 
