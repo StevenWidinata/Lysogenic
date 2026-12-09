@@ -281,7 +281,7 @@ namespace Lysogenic.EditorTools
             GameObject bodyMesh = Primitive(PrimitiveType.Sphere, "Body", visual.transform, Vector3.zero, Vector3.one * 0.9f, pal.Player);
             GameObject eyeL = Primitive(PrimitiveType.Sphere, "Eye L", visual.transform, new Vector3(-0.17f, 0.1f, 0.38f), Vector3.one * 0.16f, pal.Dark);
             GameObject eyeR = Primitive(PrimitiveType.Sphere, "Eye R", visual.transform, new Vector3(0.17f, 0.1f, 0.38f), Vector3.one * 0.16f, pal.Dark);
-            Primitive(PrimitiveType.Cylinder, "Spike", visual.transform, new Vector3(0f, 0.55f, 0f), new Vector3(0.06f, 0.15f, 0.06f), pal.Dark);
+            GameObject spikeStalk = Primitive(PrimitiveType.Cylinder, "Spike", visual.transform, new Vector3(0f, 0.55f, 0f), new Vector3(0.06f, 0.15f, 0.06f), pal.Dark);
             var legs = new Transform[4];
             var fibers = new Transform[4];
             Vector3[] hips = { new(0.18f, -0.2f, -0.25f), new(-0.18f, -0.2f, -0.25f), new(0.18f, 0.12f, -0.3f), new(-0.18f, 0.12f, -0.3f) };
@@ -308,8 +308,16 @@ namespace Lysogenic.EditorTools
             visual.AddComponent<MutationLook>().Configure(bodyMesh.GetComponent<Renderer>(), fibers, pal.Dark, pal.MarkerOn, GetPolygonMesh(4), GetPolygonMesh(5));
             // Phase 16.2: the shape-shifter is a longer apricot bean with a coat of short nubs (flu's dense spikes).
             Material shifterLook = GetMaterial("Greybox_ShapeShifter", new Color(0.96f, 0.66f, 0.47f), 0.35f);
-            visual.AddComponent<Lysogenic.Species.SpeciesLook>().Configure(bodyMesh.GetComponent<Renderer>(), pal.Player, shifterLook,
-                new[] { eyeL.transform, eyeR.transform }, pal.Dark, pal.MarkerOn);
+            // Phase 16.3: the bacterium is a blue-green rod (Pseudomonas aeruginosa's colour) with one long flagellum
+            // and no spike or legs; its slime shield and its colonies are biofilm.
+            Material bacteriumLook = GetMaterial("Greybox_Bacterium", new Color(0.24f, 0.6f, 0.62f), 0.45f);
+            Material slimeLook = GetMaterial("Greybox_Slime", new Color(0.62f, 0.84f, 0.66f), 0.9f);
+            Material colonyLook = GetMaterial("Greybox_Colony", new Color(0.32f, 0.55f, 0.5f), 0.85f);
+            var virusOnly = new System.Collections.Generic.List<GameObject> { spikeStalk, tip };
+            foreach (Transform leg in legs) virusOnly.Add(leg.gameObject);
+            visual.AddComponent<Lysogenic.Species.SpeciesLook>().Configure(bodyMesh.GetComponent<Renderer>(), pal.Player, shifterLook, bacteriumLook,
+                new[] { eyeL.transform, eyeR.transform }, virusOnly.ToArray(), pal.Dark, pal.MarkerOn, slimeLook);
+            rig.Docker.ConfigureColonies(colonyLook);
 
             var follow = camGo.AddComponent<ThirdPersonCamera>();
             follow.Configure(player.transform, body);

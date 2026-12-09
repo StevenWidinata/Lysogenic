@@ -8,6 +8,11 @@ namespace Lysogenic.Infection
     /// </summary>
     public enum ReceptorShape
     {
+        /// <summary>
+        /// Not a receptor or a spike: the bacterium's own coat, one shape it can't change. The body learns it like a
+        /// spike, so antibodies stick to it (decided 2026-12-10). No cell has it.
+        /// </summary>
+        Coat = 1,
         Wedge = 3,
         Block = 4,
         Star = 5,

@@ -147,7 +147,7 @@ namespace Lysogenic.Tests
             spawned.Add(virusLook);
             spawned.Add(shifterLook);
             SpeciesLook look = visual.AddComponent<SpeciesLook>();
-            look.Configure(bodyGo.GetComponent<Renderer>(), virusLook, shifterLook, new Transform[0], virusLook, shifterLook);
+            look.Configure(bodyGo.GetComponent<Renderer>(), virusLook, shifterLook, virusLook, new Transform[0], new GameObject[0], virusLook, shifterLook, virusLook);
             look.Show();
             yield return null;
             Assert.That(look.ShownId, Is.EqualTo(SpeciesCatalog.ShapeShifter));

@@ -46,6 +46,8 @@ namespace Lysogenic.Dev
             FoodChest.Absorbed += OnAbsorbed;
             SpeciesAbilities.Switched += OnSwitched;
             SpeciesAbilities.Used += OnUsed;
+            Colony.Planted += OnPlanted;
+            if (plates != null && plates.TryGetComponent(out ImmuneTarget t)) { target = t; target.Blocked += OnBlocked; }
         }
 
         private void OnDisable()
@@ -58,7 +60,17 @@ namespace Lysogenic.Dev
             FoodChest.Absorbed -= OnAbsorbed;
             SpeciesAbilities.Switched -= OnSwitched;
             SpeciesAbilities.Used -= OnUsed;
+            Colony.Planted -= OnPlanted;
+            if (target != null) target.Blocked -= OnBlocked;
+            target = null;
         }
+
+        private ImmuneTarget target;
+
+        private void OnPlanted(Colony c) =>
+            Toast("Colony planted. <b>E</b> beside it to slip in: hide, regrow plates and mutate. You come back at the last one you rested in.", Mint);
+
+        private void OnBlocked(string by) => Toast($"The slime shield stopped the {Lower(by)}.", Mint);
 
         /// <summary>The shape-shifter's tricks say what they did; the virus's speak for themselves.</summary>
         private void OnUsed(string ability)
@@ -170,12 +182,17 @@ namespace Lysogenic.Dev
             SpeciesInfo s = PlayerSpecies.Current;
             var kit = new Rect(x, row.yMax, panel.width, 22f);
             Fill(kit, new Color(0f, 0f, 0f, 0.45f));
-            string skill = abilities == null || abilities.SkillReady ? "ready" : $"{Mathf.CeilToInt(abilities.SkillCooldownLeft)} s";
+            string skill = target != null && target.ShieldUp ? "<color=#8CF2C7>up</color>"
+                : abilities == null || abilities.SkillReady ? "ready" : $"{Mathf.CeilToInt(abilities.SkillCooldownLeft)} s";
             GUI.Label(new Rect(kit.x + 8f, kit.y, kit.width * 0.52f - 8f, kit.height), $"<b>C</b> {s.Skill} <color=#FFFFFFAA>{skill}</color>", tiny);
             float right = kit.x + kit.width * 0.52f;
             GUI.Label(new Rect(right, kit.y, 92f, kit.height), $"<b>V</b> {s.Ultimate}", tiny);
             var charge = new Rect(right + 92f, kit.y + 8f, kit.xMax - right - 102f, 6f);
-            if (Disguise.AllFresh)
+            if (!SpeciesAbilities.UltimateBuilt)
+            {
+                GUI.Label(new Rect(charge.x, kit.y, charge.width + 10f, kit.height), "<color=#FFFFFFAA>comes in 16.4</color>", tiny);
+            }
+            else if (Disguise.AllFresh)
             {
                 // New shape is on: how long it has left, instead of the charge.
                 GUI.Label(new Rect(charge.x, kit.y, charge.width + 10f, kit.height), $"<color=#FFDB6B>on, {Mathf.CeilToInt(Disguise.FreshLeft)} s</color>", tiny);
@@ -187,7 +204,7 @@ namespace Lysogenic.Dev
             }
             if (wasFresh && !Disguise.AllFresh) Toast("New shape wore off. The body knows your spikes again.", Coral);
             wasFresh = Disguise.AllFresh;
-            if (PlayerSpecies.UltimateReady && !wasReady) Toast($"{s.Ultimate} is ready: <b>V</b>.", Gold);
+            if (PlayerSpecies.UltimateReady && !wasReady && SpeciesAbilities.UltimateBuilt) Toast($"{s.Ultimate} is ready: <b>V</b>.", Gold);
             wasReady = PlayerSpecies.UltimateReady;
 
             if (toast != null && Time.unscaledTime - toastAt < ToastTime)

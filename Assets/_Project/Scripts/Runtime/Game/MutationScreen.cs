@@ -78,17 +78,19 @@ namespace Lysogenic.Game
             toastUntil = Time.unscaledTime + 2.5f;
         }
 
-        /// <summary>Only in the safe room: inside an infected cell, while playing.</summary>
+        /// <summary>Only in the safe room: inside an infected cell (or the bacterium's colony), while playing.</summary>
         public bool CanOpen =>
-            docker != null && docker.State == DockingController.Phase.Inside
+            InSafeRoom
             && GameSession.Current != null && GameSession.Current.State == GameSession.Mode.Playing && Time.timeScale > 0f;
+
+        private bool InSafeRoom => docker != null && (docker.State == DockingController.Phase.Inside || docker.IsInColonyInside);
 
         private void Update()
         {
             if (IsOpen)
             {
                 if (mutate.WasPressedThisFrame() || pause.WasPressedThisFrame()) Close();
-                else if (!preview && (docker == null || docker.State != DockingController.Phase.Inside)) Close();
+                else if (!preview && !InSafeRoom) Close();
                 return;
             }
             if (mutate.WasPressedThisFrame() && CanOpen) Open();

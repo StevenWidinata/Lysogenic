@@ -66,14 +66,19 @@ namespace Lysogenic.Immune
         {
             Current = this;
             HostCell.Taken += OnTaken;
+            World.Colony.Planted += OnColony;
         }
 
         private void OnDisable()
         {
             if (Current == this) Current = null;
             HostCell.Taken -= OnTaken;
+            World.Colony.Planted -= OnColony;
             if (BodyRhythm.Current != null) BodyRhythm.Current.ClearModifier(this);
         }
+
+        /// <summary>A colony planted teaches the body the bacterium's coat, as a cell taken teaches it a spike.</summary>
+        private void OnColony(World.Colony colony) => Memory.Expose(ReceptorShape.Coat, perInfection);
 
         /// <summary>A cell taken teaches the body its spike, unless New shape is on.</summary>
         private void OnTaken(HostCell cell, ReceptorShape spike)
@@ -110,7 +115,7 @@ namespace Lysogenic.Immune
             ImmuneTarget player = ImmuneTarget.Current;
             if (player != null && player.Docker != null)
             {
-                ReceptorShape spike = player.Docker.Spike;
+                ReceptorShape spike = player.ShownShape;
                 // While New shape is on, the body can't learn the shape it can't see.
                 bool fresh = Disguise.AllFresh;
                 Memory.Step(dt, spike, !player.IsHidden && !fresh, Stage >= BodyStage.Antibodies ? 1f : earlyLearning);

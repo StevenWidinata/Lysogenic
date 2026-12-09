@@ -75,13 +75,31 @@ namespace Lysogenic.Immune
         public float Radius => radius;
         public DockingController Docker => docker;
         public ShellPlates Plates => plates;
+        /// <summary>
+        /// The shape the body sees on you and learns: the spike you wear, or the bacterium's coat, which never changes
+        /// (decided 2026-12-10).
+        /// </summary>
+        public ReceptorShape ShownShape => PlayerSpecies.BuildsColonies ? ReceptorShape.Coat
+            : docker != null ? docker.Spike : ReceptorShape.Wedge;
+
+        // ---- The bacterium's slime shield ----
+        private float shieldUntil = -1f;
+        private Transform shieldFacing;
+        /// <summary>The slime shield is up: hits and swallows from in front of you are stopped.</summary>
+        public bool ShieldUp => Time.time < shieldUntil;
+        public float ShieldLeft => Mathf.Max(0f, shieldUntil - Time.time);
+        /// <summary>Which way the shield faces: where your body faces.</summary>
+        public Vector3 ShieldDirection => shieldFacing != null ? shieldFacing.forward : transform.forward;
+        public float LastBlockedAt { get; private set; } = -100f;
+        /// <summary>The slime shield stopped a hit or a swallow: who from.</summary>
+        public event Action<string> Blocked;
         /// <summary>How many antibodies are stuck to you right now.</summary>
         public int Stuck { get; private set; }
         /// <summary>Held in a blob of mucus: easier to spot, and you can't crawl to hide.</summary>
         public bool InMucus { get; set; }
         /// <summary>Everything stuck to you falls off (you swapped spikes, or were caught).</summary>
         public event Action ShedAntibodies;
-        public bool IsHidden => docker != null && (docker.State == DockingController.Phase.Inside || docker.State == DockingController.Phase.Entering || docker.IsResting);
+        public bool IsHidden => docker != null && (docker.State == DockingController.Phase.Inside || docker.State == DockingController.Phase.Entering || docker.IsResting || docker.IsInColony);
         /// <summary>0 hidden, about 0.5 crawling, 1 swimming in the open.</summary>
         public float Visibility => IsHidden || IsSwallowed ? 0f
             : (swimmer.IsCrawling ? crawlVisibility : 1f) * (1f + visibilityPerAntibody * Genome.AntibodyEffect * Stuck)
@@ -143,6 +161,28 @@ namespace Lysogenic.Immune
             plates.SafeFor(seconds);
         }
 
+        /// <summary>
+        /// Raise the slime shield for <paramref name="seconds"/>, facing the way <paramref name="facing"/> (your body)
+        /// faces, or this transform's forward if null.
+        /// </summary>
+        public void RaiseShield(float seconds, Transform facing)
+        {
+            shieldFacing = facing;
+            shieldUntil = Time.time + Mathf.Max(0f, seconds);
+        }
+
+        public void DropShield() => shieldUntil = -1f;
+
+        /// <summary>True (and counted) if the shield is up and the attack comes from in front of you.</summary>
+        private bool ShieldStops(Vector3 from, string by)
+        {
+            if (!ShieldUp || !CombatMath.ShieldBlocks(ShieldDirection, transform.position, from)) return false;
+            LastBlockedAt = Time.time;
+            PlaceholderSfx.Play(Sfx.Reject, 0.5f);
+            Blocked?.Invoke(by);
+            return true;
+        }
+
         public void Stick() => Stuck++;
 
         public void Unstick() => Stuck = Mathf.Max(0, Stuck - 1);
@@ -184,6 +224,7 @@ namespace Lysogenic.Immune
         public bool Swallow(ImmuneAgent by)
         {
             if (by == null || !CanBeCaught) return false;
+            if (ShieldStops(by.transform.position, by.ScanName)) return false;
             LastCaughtBy = by.ScanName;
             LastCaughtAt = Time.time;
             Shed();
@@ -287,6 +328,7 @@ namespace Lysogenic.Immune
         public bool Strike(int damage, string by, Vector3 from, float push)
         {
             if (!CanBeCaught) return false;
+            if (ShieldStops(from, by)) return false;
             int popsBefore = Pops;
             if (!plates.TakeHit(damage, by)) return false;
             LastStruckBy = by;
@@ -309,12 +351,16 @@ namespace Lysogenic.Immune
         {
             Zone died = Zone.At(transform.position);
             RestingCell rest = RestingCell.Last;
-            Vector3 to = rest != null ? rest.ExitPoint
+            // The bacterium comes back at the last colony it rested in, if it still has one (decided 2026-12-10).
+            Colony home = PlayerSpecies.BuildsColonies ? Colony.Last : null;
+            Vector3 to = home != null ? home.ExitPoint
+                : rest != null ? rest.ExitPoint
                 : died != null && died.SpawnPoint != null ? died.SpawnPoint.position
                 : startPosition;
             swimmer.Teleport(to);
             plates.RefillAll();
             Shed();
+            DropShield();
             safeUntil = Time.time + grace;
             Calm(died);
             Zone arrived = Zone.At(to);

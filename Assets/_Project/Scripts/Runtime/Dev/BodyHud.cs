@@ -53,21 +53,25 @@ namespace Lysogenic.Dev
             }
 
             Panel(clock, player.Docker);
-            if (Time.time < noteUntil) StageNote(clock, player.Docker.Spike);
+            if (Time.time < noteUntil) StageNote(clock, player.ShownShape);
             if (player.Stuck > 0)
             {
                 float w = Mathf.Min(560f, Screen.width - 40f);
                 var r = new Rect((Screen.width - w) * 0.5f, Screen.height * 0.28f + 44f, w, 42f);
                 Fill(r, new Color(0f, 0f, 0f, 0.6f));
                 GUI.Label(r, $"<b>{player.Stuck}</b> antibod{(player.Stuck == 1 ? "y" : "ies")} stuck to you: you're slower and easier to spot. " +
-                             "Swap spikes inside an infected cell (<b>T</b>) and they fall off.", small);
+                             (Lysogenic.Progression.PlayerSpecies.BuildsColonies
+                                 ? "Your coat can't change, so you can't shake them off: they drop off after a while."
+                                 : "Swap spikes inside an infected cell (<b>T</b>) and they fall off."), small);
             }
         }
 
         /// <summary>Bottom right, above the alert meter: the day, the stage and the three spike bars.</summary>
         private void Panel(BodyClock clock, DockingController docker)
         {
-            int rows = docker.Spikes.Count;
+            // The bacterium has no spikes: the body learns its coat, one shape.
+            bool coat = Lysogenic.Progression.PlayerSpecies.BuildsColonies;
+            int rows = coat ? 1 : docker.Spikes.Count;
             const float width = 300f; // wide enough that "Day 12: antibodies, next on day 14" fits on one line
             var r = new Rect(Screen.width - width - 16f, Screen.height - 74f - (34f + rows * 18f), width, 28f + rows * 18f);
             Fill(r, new Color(0f, 0f, 0f, 0.55f));
@@ -75,9 +79,9 @@ namespace Lysogenic.Dev
             GUI.Label(new Rect(r.x, r.y + 4f, r.width, 20f), $"Day <b>{Mathf.FloorToInt(clock.Day)}</b>: {StageName(clock.Stage)}{next}", small);
             for (int i = 0; i < rows; i++)
             {
-                ReceptorShape s = docker.Spikes[i];
+                ReceptorShape s = coat ? ReceptorShape.Coat : docker.Spikes[i];
                 float y = r.y + 26f + i * 18f;
-                bool mine = s == docker.Spike;
+                bool mine = coat || s == docker.Spike;
                 // New shape: every spike counts as fresh (gold), whatever the bars say.
                 string label = mine ? $"<b>{s}</b> (you)" : s.ToString();
                 if (Disguise.AllFresh) label = $"<color=#FFDB6B>{label}</color>";

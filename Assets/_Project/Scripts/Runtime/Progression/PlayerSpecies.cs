@@ -22,6 +22,11 @@ namespace Lysogenic.Progression
         /// <summary>Plates the species has on top of (or below) the virus's 5.</summary>
         public static int PlateBonus => Current.Plates - SpeciesCatalog.Find(SpeciesCatalog.Virus).Plates;
         public static float SpeedFactor => Current.Speed;
+        /// <summary>
+        /// You're the bacterium: you never get inside cells, you plant colonies on walls instead, and you have no spikes
+        /// (the body learns your coat).
+        /// </summary>
+        public static bool BuildsColonies => CurrentId == SpeciesCatalog.Bacterium;
 
         /// <summary>You switched species, or a save was loaded.</summary>
         public static event Action Changed;

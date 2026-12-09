@@ -59,7 +59,7 @@ Each species is fictional, but its parts and powers borrow from real germs, and 
 |---|---|---|---|
 | The current virus | Virus | Docks into cells, then hides or bursts (the flow already built) | Built: round capsid, swappable spikes, tail fibers that fold in to swim and spread out as legs to crawl |
 | The shape-shifter (second virus) | Virus | Docks into cells, with a different kit and stats | Built (grey box): a longer bean with a coat of short nubs |
-| A bacterium | Bacterium | Doesn't get inside cells. Sticks to walls and builds **colonies** (a biofilm) that grow, shield it and count towards the organ's control | Decided 2026-12-07 (below) |
+| A bacterium | Bacterium | Doesn't get inside cells. Sticks to walls and builds **colonies** (a biofilm) that grow, shield it and count towards the organ's control | Built (grey box): a blue-green rod with one flagellum; planting and resting in colonies built, growing and control in 16.4 |
 
 The current virus keeps everything it has: spikes are its surface proteins and the visible part of its build.
 
@@ -76,6 +76,7 @@ The current virus keeps everything it has: spikes are its surface proteins and t
 - Stats, cooldowns, recharge times and the unlock levels are set in playtests.
 - **Decided 2026-12-09:** ultimates **charge by playing**: infecting cells, popping immune cells and slipping past them fill a meter, and a full meter fires it, so it can't be waited out somewhere safe. The bacterium is based on ***Pseudomonas aeruginosa***, a real lung germ that swims with a whip-like flagellum (the tail lash) and builds slimy biofilms (the slime shield and its colonies).
 - **Decided 2026-12-10 (the shape-shifter):** its quick jab is the same with every spike (1 damage, a light shove), since its spikes are for hiding, not fighting. Shift still shakes off the antibodies when you've only grown the Wedge (the swap needs a second spike). New shape protects you and your cells: T cells skip the cells you opened while it's on, and the body learns nothing about your spike meanwhile. Starting numbers: Shift loses the antibodies for 4 s, New shape lasts 20 s.
+- **Decided 2026-12-10 (the bacterium):** it plants a colony by holding E for about 2 s while crawling on any wall, free, at least 6 m from another; planting pays like taking a cell (2 exp, 1 genetic material, 10% ultimate charge). Its coat is one shape it can't change: the body learns it and antibodies stick to it, but T cells leave it alone, since they hunt infected cells and it has none. The tail lash does 1 damage and a big shove to every immune cell in its arc (about 140 degrees, 2.5 m). The slime shield stops everything from the front for about 2 s, swallows too; hits from behind land. Popped, it comes back at the last colony it rested in (else the last resting cell).
 - **Starting numbers (2026-12-10):** plates and speed: virus 5 and normal, shape-shifter 4 and 25% faster, bacterium 6 and 15% slower. Skill cooldowns: Decoys 12 s, Shift 8 s, Slime shield 10 s. The ultimate fills 10% per cell taken, 25% per immune cell popped, 15% per immune cell slipped past.
 
 ## 4. Story and tone
@@ -302,7 +303,7 @@ The game autosaves on zone exit, at infected cells and at checkpoints. The brows
 
 ## 13. Open questions
 - The second virus's look (it's based on flu; its kit and starting stats are in 3.3)
-- The bacterium's look, and how its colonies count towards control (it's based on *Pseudomonas aeruginosa*; its kit and starting stats are in 3.3)
+- How the bacterium's colonies count towards control (its look, kit and colonies as safe rooms are built: 3.3)
 - Each species' own mutation branch
 - The minimum level for each organ gate after the heart (the heart needs level 5; the species unlock levels are decided, 6.11)
 - Play order of zones 2 to 7

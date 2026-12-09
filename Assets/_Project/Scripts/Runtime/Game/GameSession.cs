@@ -79,6 +79,8 @@ namespace Lysogenic.Game
             ZoneGate.OrganFinished = IsOrganFinished;
             if (docker != null) docker.EnteredCell += OnEnteredCell;
             if (docker != null) docker.EnteredRestingCell += OnRested;
+            if (docker != null) docker.EnteredColony += OnEnteredColony;
+            Colony.Planted += OnColonyPlanted;
             HostCell.Taken += OnCellTaken;
             HostCell.BurstOpen += OnCellBurst;
             Encyclopedia.Learned += OnLearned;
@@ -91,6 +93,8 @@ namespace Lysogenic.Game
             ZoneGate.OrganFinished = null;
             if (docker != null) docker.EnteredCell -= OnEnteredCell;
             if (docker != null) docker.EnteredRestingCell -= OnRested;
+            if (docker != null) docker.EnteredColony -= OnEnteredColony;
+            Colony.Planted -= OnColonyPlanted;
             HostCell.Taken -= OnCellTaken;
             HostCell.BurstOpen -= OnCellBurst;
             Encyclopedia.Learned -= OnLearned;
@@ -132,6 +136,24 @@ namespace Lysogenic.Game
             if (State != Mode.Playing) return;
             Genome.Earn(Genome.ForInfection, "infection");
             Experience.Gain(LevelMath.ExpForInfection, "infection");
+        }
+
+        /// <summary>A colony planted pays like a cell taken (decided 2026-12-10), and is saved at once.</summary>
+        private void OnColonyPlanted(Colony c)
+        {
+            if (State != Mode.Playing || state == null) return;
+            c.Key = state.AddColony(c.gameObject.scene.name, c.transform.position, c.Normal);
+            Genome.Earn(Genome.ForInfection, "colony");
+            Experience.Gain(LevelMath.ExpForInfection, "colony");
+            SaveNow();
+        }
+
+        /// <summary>Rested in a colony: it's where the bacterium comes back now. Saves.</summary>
+        private void OnEnteredColony(Colony c)
+        {
+            if (state == null || State != Mode.Playing) return;
+            if (!string.IsNullOrEmpty(c.Key)) state.lastColony = c.Key;
+            SaveNow();
         }
 
         private void OnCellBurst(HostCell cell, int copies)
@@ -366,6 +388,7 @@ namespace Lysogenic.Game
                 // Saved inside or beside a cell (or a resting cell): come back at its door.
                 state.position = docker != null && docker.Cell != null ? docker.Cell.ExitPoint
                     : docker != null && docker.RestingIn != null ? docker.RestingIn.ExitPoint
+                    : docker != null && docker.InColony != null ? docker.InColony.ExitPoint
                     : player.transform.position;
                 state.hasPosition = true;
                 state.respawnCell = back != null ? GameState.CellKey(back.gameObject.scene.name, back.name) : state.respawnCell;
@@ -442,6 +465,16 @@ namespace Lysogenic.Game
                 string key = GameState.CellKey(loadedZone, r.name);
                 r.SetLit(state.IsRestingCellLit(key));
                 if (key == checkpoint) RestingCell.Last = r;
+            }
+            // The bacterium's colonies here grow back where they were (once, if the zone wasn't reloaded).
+            Colony.Last = null;
+            foreach (ColonyRecord rec in state.colonies)
+            {
+                if (rec.zone != loadedZone) continue;
+                Colony c = null;
+                foreach (Colony live in Colony.All) if (live.Key == rec.key) { c = live; break; }
+                if (c == null) c = Colony.Create(rec.position, rec.normal, docker != null ? docker.ColonyMaterial : null, planted: false, rec.key);
+                if (rec.key == state.lastColony) Colony.Last = c;
             }
             foreach (HostCell c in HostCell.Cells)
             {

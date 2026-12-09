@@ -23,10 +23,11 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 | Scan (hold, with the cell in the middle of the screen) | Right mouse | Left trigger |
 | Dock with a cell / hide (leave quietly) / rest in a resting cell | E | Right trigger |
 | Absorb a food chest | Hold E | Hold right trigger |
-| Skill (the virus: Decoys; the shape-shifter: Shift) | C | D-pad left |
-| Ultimate, once charged (the virus: Lytic storm; the shape-shifter: New shape) | V | D-pad right |
+| The bacterium: plant a colony (crawling on a wall) / slip into or out of one | Hold E / E | Hold right trigger / right trigger |
+| Skill (the virus: Decoys; the shape-shifter: Shift; the bacterium: Slime shield) | C | D-pad left |
+| Ultimate, once charged (the virus: Lytic storm; the shape-shifter: New shape; the bacterium's Bloom comes in 16.4) | V | D-pad right |
 | Switch species, while resting in a resting cell | T | D-pad up |
-| Spike ram, or the shape-shifter's quick jab (at the locked immune cell, or straight ahead) | Left click | X |
+| Spike ram, the shape-shifter's quick jab or the bacterium's tail lash (at the locked immune cell, or straight ahead) | Left click | X |
 | Dash (where you're steering, or straight ahead) | Left Shift | Left stick press |
 | Break out of a macrophage that swallowed you (mash; or hold, with the pause-menu setting) | Left click | X |
 | Switch the lock to the next immune cell to the right | X or middle mouse | Right stick press |
@@ -49,6 +50,23 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 | Body rhythm panel (frees the mouse) | F5 | |
 
 You start in the infection room. **F2** is the Phase 3 vessel, **F3** the Phase 4 crawl course, **F4** the Phase 5 breathing room, **F6** brings you back.
+
+## Phase 16.3: what to try (about fifteen minutes)
+
+The **bacterium** is playable from **level 5** (Shift+F11 a few times gets you there). Switch at a resting cell with **T**. It's a blue-green rod with one long tail, 6 plates and 15% slower. It **never gets inside cells**: it builds colonies on the walls instead.
+
+- **Colonies:** crawl onto a wall and **hold E** for 2 seconds. You can't move while it grows, and a hit or a swallow stops it. Colonies need 6 m between them. Each one pays like a cell: 2 exp, 1 genetic material and a tenth of the ultimate.
+- **Resting in a colony:** **E** beside it slips you in. Nothing can see you, your plates grow back slowly, and **G** opens the mutations. If you're popped, you come back at the last colony you rested in.
+- **Tail lash (left click):** a sweep where you are, no dash. It hits every immune cell in a wide arc in front of you for a point and shoves them well back.
+- **Slime shield (C, 10 s):** a slime disc in front of you for 2 seconds. Lunges, jabs and swallows from the front bounce off; from behind they still land.
+- **The body:** antibodies learn your coat (bottom right, one bar) and stick to it, and you can't swap it off. T cells ignore you.
+- **Bloom (V)** charges but does nothing yet: it needs growing colonies (16.4).
+
+1. Did planting colonies feel like a good stand-in for getting inside cells? Was 2 seconds of holding too long with immune cells about?
+2. Did you plant colonies where you needed them (by a fight, on the way to a chest), or wherever you happened to be?
+3. Was the tail lash fun to use? Did the wide arc make crowds easier than the virus's ram?
+4. Did the slime shield save you? Was it clear which side it covered?
+5. Of the three, which species do you prefer, and why?
 
 ## Phase 16.2: what to try (about fifteen minutes)
 

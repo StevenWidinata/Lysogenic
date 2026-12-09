@@ -37,6 +37,9 @@ namespace Lysogenic.Combat
         [SerializeField] private float jabSpeed = 20f;
         [SerializeField] private float jabDuration = 0.14f;
         [SerializeField] private float jabCooldown = 0.25f;
+        [Header("Tail lash (the bacterium)")]
+        [Tooltip("Seconds after a lash before the next.")]
+        [SerializeField] private float lashCooldown = 0.6f;
 
         private SwimController swimmer;
         private DockingController docker;
@@ -50,9 +53,14 @@ namespace Lysogenic.Combat
         public bool IsRamming => Time.time < endsAt;
         public bool IsReady => Time.time >= readyAt && !IsRamming;
         public float ReadyAt => readyAt;
-        public float Cooldown => QuickJab ? jabCooldown : cooldown;
+        public float Cooldown => QuickJab ? jabCooldown : TailLash ? lashCooldown : cooldown;
         /// <summary>You're the shape-shifter: your basic attack is the quick jab.</summary>
         public static bool QuickJab => PlayerSpecies.Current.Attack == BasicAttack.QuickJab;
+        /// <summary>You're the bacterium: your basic attack is the tail lash, a sweep where you are.</summary>
+        public static bool TailLash => PlayerSpecies.Current.Attack == BasicAttack.TailLash;
+        /// <summary>A lash went off: which way, and how many immune cells it caught.</summary>
+        public event Action<Vector3, int> Lashed;
+        public float LastLashAt { get; private set; } = -100f;
         public float LastRamAt { get; private set; } = -100f;
         /// <summary>The cell your last ram hit first, and when.</summary>
         public ImmuneAgent LastHit { get; private set; }
@@ -92,6 +100,7 @@ namespace Lysogenic.Combat
             if (softLock != null) softLock.Refresh();
             ImmuneAgent locked = softLock != null ? softLock.Target : null;
             direction = CombatMath.RamDirection(transform.position, locked != null ? (Vector3?)locked.transform.position : null, cam.forward);
+            if (TailLash) return Lash();
             bool jab = QuickJab;
             float howFast = jab ? jabSpeed : speed, howLong = jab ? jabDuration : duration;
             if (swimmer.IsBursting || !swimmer.Burst(direction * howFast, howLong)) return false;
@@ -99,6 +108,42 @@ namespace Lysogenic.Combat
             readyAt = endsAt + (jab ? jabCooldown : cooldown);
             LastRamAt = Time.time;
             PlaceholderSfx.Play(Sfx.Ram, jab ? 0.35f : 0.5f);
+            return true;
+        }
+
+        /// <summary>
+        /// The tail lash: no dash, a wide sweep where you are. Every immune cell in the arc takes a point of damage
+        /// and a big shove (<see cref="CombatMath.Lash"/>); the nearest counts as the one you hit.
+        /// </summary>
+        private bool Lash()
+        {
+            RamStats stats = LevelMath.Ram(CombatMath.Lash, Experience.Level);
+            Vector3 from = transform.position;
+            ImmuneAgent first = null;
+            float firstD = float.MaxValue;
+            int hitCount = 0;
+            var all = new System.Collections.Generic.List<ImmuneAgent>(ImmuneAgent.All);
+            foreach (ImmuneAgent a in all)
+            {
+                if (a == null || !a.CanBeHit) continue;
+                if (!CombatMath.InArc(from, direction, a.transform.position, a.BodyRadius + (target != null ? target.Radius : 0.45f),
+                        CombatMath.LashReach, CombatMath.LashHalfAngle)) continue;
+                a.TakeRam(stats.Damage, from, stats.Knockback, stats.Stun);
+                hitCount++;
+                float d = (a.transform.position - from).sqrMagnitude;
+                if (d < firstD) { firstD = d; first = a; }
+            }
+            readyAt = Time.time + lashCooldown;
+            LastRamAt = LastLashAt = Time.time;
+            PlaceholderSfx.Play(Sfx.Ram, 0.45f);
+            Lashed?.Invoke(direction, hitCount);
+            if (first == null) return true;
+            if (target != null) target.SafeFor(landedGrace * 0.5f);
+            LastHit = first;
+            LastHitAt = Time.time;
+            PlaceholderSfx.Play(Sfx.Hit, 0.7f);
+            NoiseEvents.Emit(first.transform.position, NoiseEvents.Rammed);
+            Landed?.Invoke(first, stats, hitCount);
             return true;
         }
 

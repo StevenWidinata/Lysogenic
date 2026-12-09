@@ -44,6 +44,39 @@ namespace Lysogenic.Combat
         /// </summary>
         public static readonly RamStats Jab = new(1, 3f, 0.5f, 0f);
 
+        /// <summary>
+        /// The bacterium's tail lash: a wide whip of its flagellum that hits every immune cell in the arc for a point
+        /// of damage and a big shove (decided 2026-12-10). Starting numbers, tuned in playtests.
+        /// </summary>
+        public static readonly RamStats Lash = new(1, 8f, 0.8f, 0f);
+        /// <summary>How far the lash reaches past touching, m, and half its arc, degrees (140 in all).</summary>
+        public const float LashReach = 2.5f, LashHalfAngle = 70f;
+
+        /// <summary>
+        /// Whether a body of <paramref name="radius"/> at <paramref name="at"/> is caught by a sweep from
+        /// <paramref name="origin"/> along <paramref name="forward"/>: within <paramref name="reach"/> of touching and
+        /// <paramref name="halfAngle"/> degrees of straight ahead (a body you're touching always counts).
+        /// </summary>
+        public static bool InArc(Vector3 origin, Vector3 forward, Vector3 at, float radius, float reach, float halfAngle)
+        {
+            Vector3 to = at - origin;
+            float d = to.magnitude;
+            if (d > reach + radius) return false;
+            if (d <= radius || forward.sqrMagnitude < 1e-6f) return true;
+            return Vector3.Angle(forward, to) <= halfAngle;
+        }
+
+        /// <summary>
+        /// The slime shield stops an attack coming from <paramref name="from"/> if it's in front of you: in the half
+        /// your shield faces (decided 2026-12-10: everything from the front, swallows too; hits from behind land).
+        /// </summary>
+        public static bool ShieldBlocks(Vector3 facing, Vector3 self, Vector3 from)
+        {
+            Vector3 to = from - self;
+            if (to.sqrMagnitude < 1e-6f) return true;
+            return Vector3.Dot(facing, to) > 0f;
+        }
+
         /// <summary>What your basic attack does: the quick jab, or the spike ram for <paramref name="spike"/>.</summary>
         public static RamStats Hit(ReceptorShape spike, bool quickJab) => quickJab ? Jab : Ram(spike);
 

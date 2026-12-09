@@ -34,7 +34,8 @@ namespace Lysogenic.Combat
         public int LastHitPlates { get; private set; }
         public string LastHitBy { get; private set; }
         public float RegrowPerSecond => regrowPerSecond * Experience.RegrowFactor;
-        private bool InInfectedCell => docker != null && docker.IsInside && docker.Cell != null;
+        // The bacterium's colonies work the same way (GDD 3.3).
+        private bool InInfectedCell => docker != null && ((docker.IsInside && docker.Cell != null) || docker.IsInColonyInside);
 
         /// <summary>The number of plates changed.</summary>
         public event Action Changed;

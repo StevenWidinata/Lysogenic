@@ -25,7 +25,7 @@ namespace Lysogenic.Infection
     /// get swallowed before it's done and you lose the progress; hold on long enough and it's yours.
     /// </summary>
     [RequireComponent(typeof(SwimController))]
-    public sealed class DockingController : MonoBehaviour
+    public sealed partial class DockingController : MonoBehaviour
     {
         public enum Phase { None, Docking, Entering, Inside }
 
@@ -96,7 +96,7 @@ namespace Lysogenic.Infection
         /// <summary>You absorbed a whole food chest.</summary>
         public event System.Action<FoodChest> AbsorbedChest;
         /// <summary>Docking, in a cell, resting or absorbing: not free to ram or dash.</summary>
-        public bool IsBusy => State != Phase.None || IsResting || IsAbsorbing;
+        public bool IsBusy => State != Phase.None || IsResting || IsAbsorbing || IsInColony || IsPlanting;
         /// <summary>The cell you're docking with or inside.</summary>
         public HostCell Cell => cell;
         /// <summary>The nearest cell in reach while you're free, for prompts.</summary>
@@ -138,6 +138,7 @@ namespace Lysogenic.Infection
             dockKey = InputSystem.actions.FindAction("Player/Dock", true);
             plates = GetComponent<Combat.ShellPlates>();
             target = GetComponent<Immune.ImmuneTarget>();
+            crawler = GetComponent<Movement.CrawlController>();
             carrier = new GameObject("Dock Carrier").transform;
             if (followCamera == null && Camera.main != null) followCamera = Camera.main.GetComponent<ThirdPersonCamera>();
         }
@@ -151,6 +152,7 @@ namespace Lysogenic.Infection
         public bool HandleDockPress()
         {
             if (IsAbsorbing) return true;
+            if (HandleColonyPress(out bool colonyUsed)) return colonyUsed;
             if (resting != null)
             {
                 if (restT >= 1f) LeaveRest();
@@ -175,6 +177,7 @@ namespace Lysogenic.Infection
                 BeginRest(RestingCandidate);
                 return true;
             }
+            if (PlayerSpecies.BuildsColonies) return PressAsBacterium();
             if (Candidate == null || WhyNot(Candidate) != null) return false;
             Begin(Candidate);
             return true;
@@ -261,6 +264,7 @@ namespace Lysogenic.Infection
         public void ForceEnd()
         {
             if (IsAbsorbing) StopAbsorbing(Vector3.zero);
+            EndColony();
             // (A resting cell unloaded with its zone still needs letting go of.)
             if (!ReferenceEquals(resting, null))
             {
@@ -290,6 +294,7 @@ namespace Lysogenic.Infection
                 Absorb(dt);
                 return;
             }
+            if (ColonyUpdate(dt)) return;
             if (State == Phase.None)
             {
                 Candidate = HostCell.Nearest(transform.position, reach);
@@ -311,6 +316,7 @@ namespace Lysogenic.Infection
                 Prompt = ChestCandidate != null ? $"Hold <b>E</b> absorb the {ChestCandidate.DisplayName.ToLowerInvariant()}: {ChestCandidate.Effect}. You can't move while you do."
                     : RestingCandidate != null ? RestPrompt(RestingCandidate)
                     : Candidate == null ? "" : WhyNot(Candidate) ?? $"<b>E</b> dock with the {Candidate.ScanName.ToLowerInvariant()}";
+                if (PlayerSpecies.BuildsColonies) BacteriumCandidates();
                 WakeInput();
                 Keyboard k = Keyboard.current;
                 HostCell back = RespawnCell;

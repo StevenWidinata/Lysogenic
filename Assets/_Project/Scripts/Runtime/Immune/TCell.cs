@@ -1,6 +1,7 @@
 using Lysogenic.Audio;
 using Lysogenic.Combat;
 using Lysogenic.Infection;
+using Lysogenic.Progression;
 using UnityEngine;
 
 namespace Lysogenic.Immune
@@ -248,6 +249,8 @@ namespace Lysogenic.Immune
             BodyClock clock = BodyClock.Current;
             ImmuneTarget player = ImmuneTarget.Current;
             if (clock == null || player == null) return false;
+            // T cells hunt infected cells and the viruses that open them; the bacterium has neither (decided 2026-12-10).
+            if (PlayerSpecies.BuildsColonies) return false;
             ReceptorShape spike = player.Docker != null ? player.Docker.Spike : ReceptorShape.Wedge;
             return Disguise.Recognises(clock.Memory, spike);
         }

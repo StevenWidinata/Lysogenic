@@ -45,6 +45,12 @@ namespace Lysogenic.Game
         public List<string> restingCells = new();
         [Tooltip("Food chests you've absorbed (zone/name): they stay empty.")]
         public List<string> emptyChests = new();
+        [Tooltip("The bacterium's colonies, in every zone.")]
+        public List<ColonyRecord> colonies = new();
+        [Tooltip("Numbers the next colony's key.")]
+        public int nextColony = 1;
+        [Tooltip("The colony the bacterium rested in last (its key): where it comes back when popped.")]
+        public string lastColony;
         [Tooltip("The whole state as you entered the current organ, for restarting it.")]
         public string organEntry;
 
@@ -68,6 +74,8 @@ namespace Lysogenic.Game
                 s.mutations ??= new List<string>();
                 s.restingCells ??= new List<string>();
                 s.emptyChests ??= new List<string>();
+                s.colonies ??= new List<ColonyRecord>();
+                if (s.nextColony < 1) s.nextColony = 1;
                 return s;
             }
             catch (ArgumentException)
@@ -118,6 +126,14 @@ namespace Lysogenic.Game
             if (!string.IsNullOrEmpty(key) && !emptyChests.Contains(key)) emptyChests.Add(key);
         }
 
+        /// <summary>A new colony in <paramref name="zone"/>: its record, and the key it's saved under.</summary>
+        public string AddColony(string zone, Vector3 position, Vector3 normal)
+        {
+            string key = $"{zone}/colony-{nextColony++}";
+            colonies.Add(new ColonyRecord { key = key, zone = zone, position = position, normal = normal });
+            return key;
+        }
+
         public CellRecord FindCell(string key)
         {
             foreach (CellRecord c in cells) if (c.key == key) return c;
@@ -142,6 +158,15 @@ namespace Lysogenic.Game
     {
         public int shape;
         public float level;
+    }
+
+    [Serializable]
+    public sealed class ColonyRecord
+    {
+        public string key;
+        public string zone;
+        public Vector3 position;
+        public Vector3 normal;
     }
 
     [Serializable]

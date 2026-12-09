@@ -65,7 +65,7 @@ namespace Lysogenic.Progression
             new SpeciesInfo
             {
                 Id = Bacterium, Name = "The bacterium", UnlockLevel = 5, Plates = 6, Speed = 0.85f, Attack = BasicAttack.TailLash,
-                Skill = "Slime shield", SkillCooldown = 10f, Ultimate = "Bloom", Feel = "tough and spreading",
+                Skill = "Slime shield", SkillCooldown = 10f, Ultimate = "Bloom", Built = true, Feel = "tough and spreading",
             },
         };
 

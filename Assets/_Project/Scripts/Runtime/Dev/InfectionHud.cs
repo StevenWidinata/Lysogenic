@@ -55,6 +55,15 @@ namespace Lysogenic.Dev
                 case DockingController.Phase.None when docker.IsRestingInside:
                     RestingReadout();
                     break;
+                case DockingController.Phase.None when docker.IsPlanting:
+                    Banner("Planting a colony. Keep holding <b>E</b>.", Screen.height - 90f);
+                    Bar(new Rect((Screen.width - Mathf.Min(720f, Screen.width - 40f)) * 0.5f, Screen.height - 54f, Mathf.Min(720f, Screen.width - 40f), 6f), docker.PlantProgress, Mint);
+                    break;
+                case DockingController.Phase.None when docker.IsInColonyInside:
+                    ColonyReadout();
+                    break;
+                case DockingController.Phase.None when docker.IsInColony:
+                    break;
                 case DockingController.Phase.None:
                     Reticle(cx, cy);
                     ScanReadout(cx, cy);
@@ -203,6 +212,18 @@ namespace Lysogenic.Dev
             bool canSwitch = SpeciesCatalog.Next(PlayerSpecies.CurrentId, Experience.Level) != PlayerSpecies.CurrentId;
             Banner($"Resting. <b>E</b> leave{(canSwitch ? "   <b>T</b> switch species" : "")}", Screen.height - 124f);
             Banner(string.Join("   ·   ", parts), Screen.height - 88f);
+        }
+
+        /// <summary>Inside one of the bacterium's colonies: what it's good for.</summary>
+        private void ColonyReadout()
+        {
+            float w = Mathf.Min(620f, Screen.width - 40f);
+            var box = new Rect((Screen.width - w) * 0.5f, Screen.height - 130f, w, 84f);
+            Fill(box, new Color(0f, 0f, 0f, 0.6f));
+            GUI.Label(new Rect(box.x + 14f, box.y + 8f, box.width - 28f, 22f), "Inside your colony. Nothing can see you here, and your plates slowly grow back.", text);
+            GUI.Label(new Rect(box.x + 14f, box.y + 34f, box.width - 28f, 20f),
+                $"<b>G  Mutations</b>   {Genome.Material} genetic material to spend.    <b>E</b>  leave", small);
+            GUI.Label(new Rect(box.x + 14f, box.y + 56f, box.width - 28f, 20f), "If you're popped, you come back at this colony.", small);
         }
 
         /// <summary>Latched onto a food chest: how far through, and to keep holding.</summary>

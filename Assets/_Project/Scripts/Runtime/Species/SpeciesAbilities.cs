@@ -3,6 +3,7 @@ using Lysogenic.Audio;
 using Lysogenic.Immune;
 using Lysogenic.Infection;
 using Lysogenic.Progression;
+using Lysogenic.World;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -21,6 +22,10 @@ namespace Lysogenic.Species
     /// and lose you for a few seconds (even with only the Wedge grown, decided 2026-12-10); <b>New shape</b> makes
     /// every spike count as fresh for a while, so antibodies and T cells don't know you or your cells
     /// (<see cref="Disguise"/>).
+    ///
+    /// The bacterium: <b>Slime shield</b> raises a biofilm shield in front of you for a moment that stops hits and
+    /// swallows from the front (<see cref="ImmuneTarget.RaiseShield"/>). Its ultimate, <b>Bloom</b>, needs colonies
+    /// that grow, and arrives in Phase 16.4. Planting a colony charges the ultimate like taking a cell.
     /// </summary>
     public sealed class SpeciesAbilities : MonoBehaviour
     {
@@ -42,6 +47,9 @@ namespace Lysogenic.Species
         [Header("New shape (the shape-shifter's ultimate)")]
         [Tooltip("Seconds every spike counts as fresh.")]
         [SerializeField] private float newShapeSeconds = 20f;
+        [Header("Slime shield (the bacterium's skill)")]
+        [Tooltip("Seconds the shield stays up.")]
+        [SerializeField] private float shieldSeconds = 2f;
 
         private InputAction skill, ultimate, swap;
         private DockingController docker;
@@ -83,6 +91,7 @@ namespace Lysogenic.Species
             HostCell.Taken += OnCellTaken;
             ImmuneAgent.AnyPopped += OnPopped;
             SneakExp.SlippedPast += OnSlippedPast;
+            Colony.Planted += OnColonyPlanted;
         }
 
         private void OnDisable()
@@ -90,7 +99,10 @@ namespace Lysogenic.Species
             HostCell.Taken -= OnCellTaken;
             ImmuneAgent.AnyPopped -= OnPopped;
             SneakExp.SlippedPast -= OnSlippedPast;
+            Colony.Planted -= OnColonyPlanted;
         }
+
+        private static void OnColonyPlanted(Colony c) => PlayerSpecies.AddCharge(PlayerSpecies.ChargePerInfection);
 
         private static void OnCellTaken(HostCell cell, ReceptorShape spike) => PlayerSpecies.AddCharge(PlayerSpecies.ChargePerInfection);
         private static void OnPopped(ImmuneAgent agent) => PlayerSpecies.AddCharge(PlayerSpecies.ChargePerPop);
@@ -125,6 +137,7 @@ namespace Lysogenic.Species
             {
                 SpeciesCatalog.Virus => Decoys(),
                 SpeciesCatalog.ShapeShifter => Shift(),
+                SpeciesCatalog.Bacterium => SlimeShield(),
                 _ => false,
             };
             if (!used) return false;
@@ -190,6 +203,21 @@ namespace Lysogenic.Species
             if (target != null) target.Shed();
             Disguise.LoseAntibodies(shiftLostSeconds);
             PlaceholderSfx.Play(Sfx.Fit, 0.7f);
+            return true;
+        }
+
+        // ---- The bacterium ----
+
+        public float ShieldSeconds => shieldSeconds;
+        /// <summary>The bacterium's ultimate isn't built yet (Phase 16.4): V does nothing and says so.</summary>
+        public static bool UltimateBuilt => !PlayerSpecies.BuildsColonies;
+
+        private bool SlimeShield()
+        {
+            if (target == null) return false;
+            var look = GetComponentInChildren<Movement.PlayerVisual>();
+            target.RaiseShield(shieldSeconds, look != null ? look.transform : transform);
+            PlaceholderSfx.Play(Sfx.Fit, 0.6f);
             return true;
         }
 
