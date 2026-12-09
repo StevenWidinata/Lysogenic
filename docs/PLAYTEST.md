@@ -46,6 +46,17 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 
 You start in the infection room. **F2** is the Phase 3 vessel, **F3** the Phase 4 crawl course, **F4** the Phase 5 breathing room, **F6** brings you back.
 
+## Phase 15.2: what to try (about ten minutes)
+
+Sneaking now pays a little exp too, less than fighting.
+
+- **Infect a cell** (dock with it, or let your copies get in): 2 exp each, shown as "+2" next to the exp bar.
+- **Slip past an immune cell unseen:** swim within about 4 m of one, get round it and away without it ever noticing you (no "?" over it, no chase), and you get 3 exp and a note: "Slipped past a neutrophil unseen." Backing off the way you came doesn't count. Each cell pays once until you leave the zone. A T cell that ignores you because your spike is fresh doesn't count.
+
+1. Did you notice the "slipped past" note? Did it make you try to sneak past more cells on purpose?
+2. Does sneaking feel worth doing next to fighting, or not worth the risk? (A pop pays 10 to 25, a slip past 3.)
+3. Was there a time you got past a cell unseen and got nothing, or got exp when it clearly saw you?
+
 ## Phase 15.1: what to try (about ten minutes)
 
 You have **exp and a level** now, shown under your plates (**Lv** and a gold bar).

@@ -128,6 +128,8 @@ namespace Lysogenic.Immune
         protected Vector3 Forward => transform.forward;
         /// <summary>Whether it bothers with you at all: noticing you, chasing you, catching you on contact.</summary>
         protected virtual bool CaresAboutPlayer => true;
+        /// <summary>It's on the lookout for you (a T cell isn't while your spike is fresh): slipping past it counts.</summary>
+        public bool WatchesForYou => CaresAboutPlayer;
         protected Vector3 Velocity => velocity;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

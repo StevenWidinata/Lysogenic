@@ -271,6 +271,8 @@ namespace Lysogenic.EditorTools
             // Phase 15.1: popped immune cells burst into exp bits that drift to you.
             Material expLook = GetMaterial("Greybox_ExpBit", new Color(1f, 0.86f, 0.42f), 0f, "Universal Render Pipeline/Unlit");
             player.AddComponent<ExpDrops>().Configure(expLook);
+            // Phase 15.2: slipping past an immune cell unseen pays a little.
+            player.AddComponent<SneakExp>();
 
             var visual = new GameObject("Visual");
             visual.transform.SetParent(player.transform, false);

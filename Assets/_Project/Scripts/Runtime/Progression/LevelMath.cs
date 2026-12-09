@@ -19,6 +19,11 @@ namespace Lysogenic.Progression
         /// <summary>Every this many levels, rams do one more damage.</summary>
         public const int LevelsPerRamDamage = 5;
 
+        /// <summary>Sneaking pays a little (about a fifth of a fight): getting into a cell, you or your copies.</summary>
+        public const int ExpForInfection = 2;
+        /// <summary>Slipping past an immune cell that never noticed you, once per cell per visit.</summary>
+        public const int ExpForSlipPast = 3;
+
         public const float SpeedPerLevel = 0.02f;
         public const float RegrowPerLevel = 0.05f;
         public const float RamPushPerLevel = 0.04f;

@@ -11,18 +11,24 @@ using UnityEngine.TestTools;
 
 namespace Lysogenic.Tests
 {
-    /// <summary>Exp bits from popped immune cells, and what a level does, with the real player components. No input is pressed.</summary>
+    /// <summary>
+    /// Exp bits from popped immune cells, exp for slipping past one unseen, and what a level does, with the real
+    /// player components. No input is pressed.
+    /// </summary>
     public sealed class ExpFlowTests
     {
         private readonly List<Object> spawned = new();
         private readonly List<int> rewards = new();
+        private readonly List<int> slips = new();
 
         [SetUp]
         public void SetUp()
         {
             Experience.Restore(0);
             rewards.Clear();
+            slips.Clear();
             ExpDrops.Rewarded += OnRewarded;
+            SneakExp.SlippedPast += OnSlipped;
             var z = new GameObject("Test Zone");
             spawned.Add(z);
             z.AddComponent<Zone>().Configure("Test room", new Vector3(80f, 40f, 80f), null);
@@ -32,6 +38,7 @@ namespace Lysogenic.Tests
         public void TearDown()
         {
             ExpDrops.Rewarded -= OnRewarded;
+            SneakExp.SlippedPast -= OnSlipped;
             foreach (Object o in spawned)
                 if (o != null) Object.Destroy(o);
             spawned.Clear();
@@ -39,6 +46,53 @@ namespace Lysogenic.Tests
         }
 
         private void OnRewarded(ImmuneAgent a, int exp) => rewards.Add(exp);
+        private void OnSlipped(ImmuneAgent a, int exp) => slips.Add(exp);
+
+        [UnityTest]
+        public IEnumerator SlippingBehindANeutrophilPaysOncePerVisit()
+        {
+            // It looks down -z; you swim across behind it, 3 m off.
+            ImmuneTarget player = Player(new Vector3(-16f, 0f, 3f));
+            Neutrophil n = Agent<Neutrophil>(Vector3.zero);
+            yield return null;
+            yield return Swim(player, new Vector3(-16f, 0f, 3f), new Vector3(16f, 0f, 3f), 6f);
+            Assert.That(n.Awareness, Is.EqualTo(0f), "it never saw you");
+            Assert.That(slips, Is.EqualTo(new[] { LevelMath.ExpForSlipPast }));
+            Assert.That(Experience.Exp, Is.EqualTo(LevelMath.ExpForSlipPast));
+            Assert.That(player.GetComponent<SneakExp>().PaidFor(n), Is.True);
+
+            yield return Swim(player, new Vector3(16f, 0f, 3f), new Vector3(-16f, 0f, 3f), 6f);
+            Assert.That(Experience.Exp, Is.EqualTo(LevelMath.ExpForSlipPast), "once per cell per visit");
+        }
+
+        [UnityTest]
+        public IEnumerator SwimmingPastInFrontOfItPaysNothing()
+        {
+            // The same crossing, but in front of it, where it can see you.
+            ImmuneTarget player = Player(new Vector3(-16f, 0f, -3f));
+            Agent<Neutrophil>(Vector3.zero);
+            yield return null;
+            yield return Swim(player, new Vector3(-16f, 0f, -3f), new Vector3(16f, 0f, -3f), 3f);
+            Assert.That(slips, Is.Empty);
+            Assert.That(Experience.Exp, Is.EqualTo(0));
+        }
+
+        [UnityTest]
+        public IEnumerator BackingOffOrBlinkingPastPaysNothing()
+        {
+            ImmuneTarget player = Player(new Vector3(-16f, 0f, 3f));
+            Agent<Neutrophil>(Vector3.zero);
+            yield return null;
+            yield return Swim(player, new Vector3(-16f, 0f, 3f), new Vector3(-2f, 0f, 3f), 6f);
+            yield return Swim(player, new Vector3(-2f, 0f, 3f), new Vector3(-16f, 0f, 3f), 6f);
+            Assert.That(slips, Is.Empty, "back the way you came");
+
+            yield return Swim(player, new Vector3(-16f, 0f, 3f), new Vector3(-2f, 0f, 3f), 6f);
+            player.GetComponent<SwimController>().Teleport(new Vector3(16f, 0f, 3f));
+            yield return null;
+            yield return null;
+            Assert.That(slips, Is.Empty, "a teleport isn't sneaking");
+        }
 
         [UnityTest]
         public IEnumerator APoppedNeutrophilLeavesBitsThatDriftToYouWhenYouSwimClose()
@@ -123,6 +177,20 @@ namespace Lysogenic.Tests
             Assert.That(low.IsPopped, Is.True, "3 damage at level 5 pops a neutrophil in one ram");
         }
 
+        /// <summary>Swim in a straight line at <paramref name="speed"/> m/s.</summary>
+        private static IEnumerator Swim(ImmuneTarget player, Vector3 from, Vector3 to, float speed)
+        {
+            var swim = player.GetComponent<SwimController>();
+            float length = Vector3.Distance(from, to), gone = 0f;
+            while (gone < length)
+            {
+                gone = Mathf.Min(length, gone + speed * Time.deltaTime);
+                swim.Teleport(Vector3.Lerp(from, to, gone / length));
+                yield return null;
+            }
+            yield return null;
+        }
+
         private T Agent<T>(Vector3 position) where T : ImmuneAgent
         {
             var go = new GameObject(typeof(T).Name);
@@ -155,6 +223,7 @@ namespace Lysogenic.Tests
             go.AddComponent<ShellPlates>();
             go.AddComponent<SpikeRam>();
             go.AddComponent<ExpDrops>();
+            go.AddComponent<SneakExp>();
             var target = go.AddComponent<ImmuneTarget>();
             go.SetActive(true);
             spawned.Add(go);

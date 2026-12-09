@@ -39,7 +39,7 @@ The bloodstream and the lungs are playable in grey box (plain shapes, no final a
 | 12 | The lungs: airway tutorial, bronchi with mucus and cilia, breathing air sacs, the cough finale | Built |
 | 13 | Progression: genetic material and a 12-mutation tree, mutations shown on the virus and its copies, the notebook (19 pages), the whole-body map | Built |
 | **14** | **Fighting, health and checkpoints**: shell plates and resting-cell checkpoints, soft lock, spike ram and dash, the neutrophil fight, breaking out of a macrophage, the T cell fight | **Built, waiting on its playtest** |
-| **15** | **Exp, levels and food chests** (built: 15.1 exp, levels and exp bits from fights) | **In progress** |
+| **15** | **Exp, levels and food chests** (built: 15.1 exp, levels and exp bits from fights; 15.2 exp for sneaking) | **In progress** |
 | 16–18 | Three playable species; the lungs boss; the lungs infection minigame | Planned |
 | 19–24 | Art, sound, final UI, performance, slice release | Planned |
 | 25–38 | The other six organs, story and endings, the whole human, more modes, desktop and mobile | Planned |
@@ -51,7 +51,7 @@ The bloodstream and the lungs are playable in grey box (plain shapes, no final a
 
 **Play the Phase 14 check.** All of Phase 14 (fighting, health and checkpoints) is built, the tests pass and the browser build runs. What's left is its "done when" test, which needs people: a fight with a neutrophil feels fair and readable, and a player can still finish the lungs without fighting. The script is the "Phase 14 check" section of [docs/PLAYTEST.md](docs/PLAYTEST.md), with a table to write the results in.
 
-**Phase 15: exp, levels and food chests** is under way: 15.1 (exp, levels, exp bits from fights) is built; next is 15.2, a little exp for sneaking (infecting a cell, slipping past an immune cell unseen). The parts are listed in [docs/ROADMAP.md](docs/ROADMAP.md).
+**Phase 15: exp, levels and food chests** is under way: 15.1 (exp, levels, exp bits from fights) and 15.2 (a little exp for infecting a cell and for slipping past an immune cell unseen) are built; next is 15.3, the food chests (sugar, iron and fat, hold to absorb). The parts are listed in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 These are still open and need deciding before or during Phases 15–16 (see section 13 of the design doc):
 - The minimum level for each organ gate after the heart (the heart gate needs level 5), and the levels that unlock each species

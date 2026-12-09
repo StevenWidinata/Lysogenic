@@ -12,7 +12,7 @@ using UnityEngine.TestTools;
 namespace Lysogenic.Tests
 {
     /// <summary>
-    /// In the real lungs: infections, bursts and scans earn genetic material; the mutation screen opens only inside an
+    /// In the real lungs: infections, bursts and scans earn genetic material (infections a little exp too); the mutation screen opens only inside an
     /// infected cell and stops time; buying the Block spike lets you swap to it; the genome is saved.
     /// </summary>
     public sealed class MutationFlowTests
@@ -35,6 +35,7 @@ namespace Lysogenic.Tests
             SaveStore.Slot = slotWas;
             Time.timeScale = 1f;
             Genome.Restore(0, null);
+            Experience.Restore(0);
             yield return SceneReset.ToEmpty();
         }
 
@@ -46,10 +47,13 @@ namespace Lysogenic.Tests
             Assert.That(Genome.OwnedCount, Is.EqualTo(0));
 
             HostCell cell = GameObject.Find("Lining Cell 1").GetComponent<HostCell>();
+            int exp = Experience.Exp;
             Assert.That(cell.InfectBySwarm(), Is.True);
             Assert.That(Genome.Material, Is.EqualTo(Genome.ForInfection));
+            Assert.That(Experience.Exp, Is.EqualTo(exp + LevelMath.ExpForInfection), "infecting pays a little exp too");
             Assert.That(cell.Burst(), Is.True);
             Assert.That(Genome.Material, Is.EqualTo(Genome.ForInfection + Genome.ForBurst));
+            Assert.That(Experience.Exp, Is.EqualTo(exp + LevelMath.ExpForInfection), "a burst pays material, not exp");
             Assert.That(Encyclopedia.Learn(cell.Entry), Is.True);
             Assert.That(Genome.Material, Is.EqualTo(Genome.ForInfection + Genome.ForBurst + Genome.ForScan));
             Assert.That(Encyclopedia.Learn(cell.Entry), Is.False);

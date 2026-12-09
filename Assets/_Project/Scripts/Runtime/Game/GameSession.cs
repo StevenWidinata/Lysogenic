@@ -122,12 +122,14 @@ namespace Lysogenic.Game
             Travel(gate.TargetZone, gate.TargetEntrance);
         }
 
-        // ---- Genetic material ----
+        // ---- Genetic material (and a little exp for infecting) ----
         // Loud play pays more: a burst is worth twice a quiet infection. Loading a save fires none of these.
 
         private void OnCellTaken(HostCell cell, ReceptorShape spike)
         {
-            if (State == Mode.Playing) Genome.Earn(Genome.ForInfection, "infection");
+            if (State != Mode.Playing) return;
+            Genome.Earn(Genome.ForInfection, "infection");
+            Experience.Gain(LevelMath.ExpForInfection, "infection");
         }
 
         private void OnCellBurst(HostCell cell, int copies)

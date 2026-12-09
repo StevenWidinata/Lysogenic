@@ -10,7 +10,7 @@ namespace Lysogenic.Dev
     /// Prototype-only health UI: a row of hexagon shell plates in the top left. A plate that's knocked off flashes
     /// and stays cracked; the one growing back fills up from the bottom. Under them, your level and a bar towards the
     /// next, with the exp you just picked up. Also a short note when a resting cell lights up, when you level up, and
-    /// when a popped cell has no exp left to give. The real UI comes in Phase 22.
+    /// when a popped cell has no exp left to give, and when you slip past one unseen. The real UI comes in Phase 22.
     /// </summary>
     public sealed class PlatesHud : MonoBehaviour
     {
@@ -39,6 +39,7 @@ namespace Lysogenic.Dev
             Experience.Gained += OnGained;
             Experience.LevelledUp += OnLevelledUp;
             ExpDrops.Rewarded += OnRewarded;
+            SneakExp.SlippedPast += OnSlippedPast;
         }
 
         private void OnDisable()
@@ -47,6 +48,7 @@ namespace Lysogenic.Dev
             Experience.Gained -= OnGained;
             Experience.LevelledUp -= OnLevelledUp;
             ExpDrops.Rewarded -= OnRewarded;
+            SneakExp.SlippedPast -= OnSlippedPast;
         }
 
         private void OnLit(RestingCell c) => Toast($"{c.DisplayName} lit. If you're popped, you come back here.", Mint);
@@ -67,8 +69,15 @@ namespace Lysogenic.Dev
 
         private void OnRewarded(ImmuneAgent cell, int exp)
         {
-            if (exp <= 0) Toast($"No exp left in this {cell.ScanName.ToLowerInvariant()} until you come back to this zone.", Coral);
+            if (exp <= 0) Toast($"No exp left in this {Lower(cell.ScanName)} until you come back to this zone.", Coral);
         }
+
+        private void OnSlippedPast(ImmuneAgent cell, int exp) =>
+            Toast($"Slipped past a {Lower(cell.ScanName)} unseen.", Mint);
+
+        /// <summary>"Killer T cell" to "killer T cell": lower-case the first letter only.</summary>
+        private static string Lower(string name) =>
+            string.IsNullOrEmpty(name) ? name : char.ToLowerInvariant(name[0]) + name.Substring(1);
 
         private void Toast(string text, Color c)
         {
