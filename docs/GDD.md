@@ -300,10 +300,10 @@ The game autosaves on zone exit, at infected cells and at checkpoints. The brows
 - **After the full game:** the whole human (eyes, mouth, nose, head, hands, feet), the wardrobe (cosmetics only, no stats), more species, and new modes (quiz, time attack, survival, daily challenge, arena, and maybe doctor mode and co-op). See Phases 33–35.
 
 ## 13. Open questions
-- The second virus: which real virus it's based on, its look, stats and kit
-- The bacterium: which real bacterium it's based on, its look, stats and kit, and how its colonies count towards control
-- The minimum level for each organ gate, and the levels that unlock each species
-- How much exp and material fights and chests give
+- The second virus's look (it's based on flu; its kit and starting stats are in 3.3)
+- The bacterium's look, and how its colonies count towards control (it's based on *Pseudomonas aeruginosa*; its kit and starting stats are in 3.3)
+- Each species' own mutation branch
+- The minimum level for each organ gate after the heart (the heart needs level 5; the species unlock levels are decided, 6.11)
 - Play order of zones 2 to 7
 - The germs' names
 - How many in-game days a full campaign lasts

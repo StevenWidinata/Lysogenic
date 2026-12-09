@@ -20,13 +20,13 @@ It's built in **Unity 6.6**, browser first, with desktop and mobile versions lat
 
 **The body learns you.** Antibodies are made to fit the spike you're using. Keep the same one too long and the whole body hunts it. Mutate and they lose track of you for a while.
 
-**You grow.** Genetic material buys mutations, and every mutation shows on your body. Coming next: fighting, exp and levels, food chests, three playable species (two viruses and a bacterium), and a boss in every organ.
+**You grow.** Genetic material buys mutations, and every mutation shows on your body. Fights, sneaking and food chests give exp, and levels make you a little stronger. Three playable species are on the way (two viruses and a bacterium), each with its own skill and ultimate, and later a boss in every organ.
 
 The bloodstream is the hub that joins seven organs (lungs, heart, stomach, intestines, liver, kidneys, brain), eight zones in all, each with its own rules. The full design is in [docs/GDD.md](docs/GDD.md).
 
 ---
 
-## Where the project is (2026-12-09)
+## Where the project is (2026-12-10)
 
 The bloodstream and the lungs are playable in grey box (plain shapes, no final art), in the browser and in the editor.
 
@@ -50,15 +50,36 @@ The bloodstream and the lungs are playable in grey box (plain shapes, no final a
 
 ### What to do next
 
-**Play the Phase 14 check.** All of Phase 14 (fighting, health and checkpoints) is built, the tests pass and the browser build runs. What's left is its "done when" test, which needs people: a fight with a neutrophil feels fair and readable, and a player can still finish the lungs without fighting. The script is the "Phase 14 check" section of [docs/PLAYTEST.md](docs/PLAYTEST.md), with a table to write the results in.
+**1. Build the rest of Phase 16 (playable species), one part at a time.** It's split into six parts ([docs/ROADMAP.md](docs/ROADMAP.md)):
 
-**Then play the Phase 15 check.** All of Phase 15 (exp, levels and food chests) is built, the tests pass and the browser build runs. Its "done when" test needs people: a player who fights and explores reaches the heart gate's level (5), and one who only sneaks can see what they're missing. On paper it's tight (142 exp for a full fighting run against 140 needed), so the script asks for levels at set moments. It's the "Phase 15 check" section of [docs/PLAYTEST.md](docs/PLAYTEST.md), with a results table. **Phase 16: playable species** is under way: 16.1 (the species system, switching at resting cells, the skill and ultimate keys, the virus's Decoys and Lytic storm) is built; next is 16.2, the shape-shifter. The parts are listed in [docs/ROADMAP.md](docs/ROADMAP.md).
+| Part | What it is | State |
+|---|---|---|
+| 16.1 | The species system: stats, switching at resting cells (T), the skill (C) and ultimate (V) keys with the charge meter, and the virus's Decoys and Lytic storm | **Built** |
+| 16.2 | The shape-shifter (based on flu): its own look; a quick jab (a faster, shorter ram for 1 damage); **Shift** (skill: swap to your next grown spike anywhere, and antibodies lose you for a few seconds); **New shape** (ultimate: every spike counts as fresh for about 20 seconds, so antibodies and T cells don't recognise you); playable from level 3, 4 plates, 25% faster | **Next** |
+| 16.3 | The bacterium (based on *Pseudomonas aeruginosa*): its look, the **tail lash**, the **slime shield**, and planting colonies on walls as its safe rooms (it never gets inside cells); playable from level 5, 6 plates, 15% slower | Planned |
+| 16.4 | Colonies that grow and spread, count towards taking an organ over and can be scraped off by immune cells; the **Bloom** ultimate | Planned |
+| 16.5 | Each species' own mutation branch (the virus keeps Entry), and a notebook page for each species | Planned |
+| 16.6 | Check: tests, the playtest notes, the browser build, and the "done when" test (players can say which species they prefer and why) | Planned |
 
-These are still open and need deciding before or during Phases 15–16 (see section 13 of the design doc):
-- The minimum level for each organ gate after the heart (the heart gate needs level 5), and the levels that unlock each species
-- How much exp sneaking and sugar chests give, and how much material a fat chest gives (fights are decided: GDD 6.11)
-- The second virus and the bacterium: which real germs they're based on and their look (their kits are decided, GDD 3.3)
-- The play order of the organs after the heart
+**2. Playtest Phases 14 and 15.** Both are built, the tests pass and the browser build runs; what's left is each phase's "done when" test, which needs people. The scripts are the "Phase 14 check" and "Phase 15 check" sections of [docs/PLAYTEST.md](docs/PLAYTEST.md), each with a results table. Watch for one thing in particular: reaching level 5 for the heart gate is tight on paper (142 exp for a full fighting run against 140 needed).
+
+**Still open** (decide before building the part that needs it, then write the answer into the docs; see section 13 of [docs/GDD.md](docs/GDD.md)):
+- How colonies count towards taking an organ over (needed for 16.4)
+- The contents of each species' own mutation branch (needed for 16.5)
+- The minimum level for each organ gate after the heart (the heart gate needs level 5)
+- The germs' names, and the play order of the organs after the heart
+
+Already decided and in the docs: the heart gate's level (5), the species unlock levels (shape-shifter 3, bacterium 5), the exp from fights, sneaking and chests (GDD 6.11), ultimates that charge by playing, and the bacterium being based on *Pseudomonas aeruginosa* (GDD 3.3).
+
+### Picking up later (with Claude or anyone else)
+
+Everything needed to carry on is in this repo: this page for the state, [docs/ROADMAP.md](docs/ROADMAP.md) for every part's plan and what was built (the **Built** notes record the exact numbers), [docs/GDD.md](docs/GDD.md) for the design and every decision with its date, and [docs/PLAYTEST.md](docs/PLAYTEST.md) for controls and what to try. To continue with Claude Code, open it in the project folder and say **"continue with Phase 16.2"**; it should read those docs first.
+
+Things worth knowing before you build:
+- **Unity can run headless** with the editor closed (commands below). A full rebuild of the scenes plus the browser build is `-executeMethod Lysogenic.EditorTools.SandboxBuilder.BuildAndExport` and takes 4 to 7 minutes.
+- **A rebuild sometimes rewrites `Greybox_Sac.mat` or `Greybox_GateLocked.mat`** with tiny number changes. They mean nothing: put them back with `git checkout` before committing.
+- **Play-mode tests that build their own test room must not call `SceneReset.ToEmpty()` in their teardown.** If such a test runs first in a filtered run, it unloads the test runner's own scene and Unity hangs with no error. Only reset after tests that load the real `Game` scene (see `VirusKitTests`).
+- **A Unity run that was killed can leave `Assets/InitTestScene*.unity` files behind.** Delete them, don't commit them.
 
 Ideas that aren't decided yet live in [docs/IDEAS.md](docs/IDEAS.md).
 
@@ -68,7 +89,7 @@ Ideas that aren't decided yet live in [docs/IDEAS.md](docs/IDEAS.md).
 
 1. Follow [docs/SETUP.md](docs/SETUP.md): Unity Hub, **Unity 6.6 (6000.6.12f1)** with Web Build Support, then `git lfs install` and clone.
 2. Open the project, open `Assets/_Project/Scenes/Boot.unity` and press **Play**. New game starts in the lungs.
-3. Controls and dev keys are in [docs/PLAYTEST.md](docs/PLAYTEST.md). Handy ones: **F1** dev readout, **F7** back to your last infected cell, **F8** immune cells on/off, **F9** skip a body stage, **F10** start the cough, **F11** +10 genetic material, **Shift+F11** +25 exp.
+3. Controls and dev keys are in [docs/PLAYTEST.md](docs/PLAYTEST.md). The main ones: **WASD** swim, **E** dock / rest / hold to absorb a food chest, **F** burst, **left click** ram, **Left Shift** dash, **C** skill, **V** ultimate, **T** swap spike (inside a cell) or switch species (resting). Dev keys: **F1** dev readout, **F7** back to your last infected cell, **F8** immune cells on/off, **F9** skip a body stage, **F10** start the cough, **F11** +10 genetic material, **Shift+F11** +25 exp.
 4. To play in a browser: **Lysogenic → Build WebGL**, then `python -m http.server 8000 --directory Builds/WebGL` and open http://localhost:8000.
 
 To push changes you need write access to the GitHub repo: ask the owner to add you as a collaborator.
@@ -80,15 +101,17 @@ To push changes you need write access to the GitHub repo: ask the owner to add y
 - **Code:** `Assets/_Project/Scripts/Runtime`, one folder per system:
   - `Movement`: swimming and crawling.
   - `Body`: breathing and the heartbeat.
-  - `Infection`: cells, scanning, docking, the swarm and the notebook.
+  - `Infection`: cells, scanning, docking (and absorbing food chests), the swarm and the notebook.
   - `Immune`: immune cells, the alert, the body clock and antibodies.
-  - `Progression`: genetic material, mutations and the mutation look.
-  - `World`: tubes, currents, mucus, cilia, gates and the cough blast.
+  - `Combat`: shell plates, the soft lock, the spike ram, the dash, slow motion and breaking free.
+  - `Progression`: genetic material, mutations and the mutation look, exp and levels, sneaking exp, and the species catalogue.
+  - `Species`: your species' skill and ultimate, and switching species.
+  - `World`: tubes, currents, mucus, cilia, gates (and what they need), food chests and the cough blast.
   - `Game`: session, saving, menus, hints, the mutation screen, notebook and body map.
   - `Dev`: prototype HUDs and dev keys.
 - **Scenes are generated by code.** `Assets/_Project/Scripts/Editor/SandboxBuilder*.cs` builds every scene (`Game`, `Zone_Lungs`, `Zone_Bloodstream`, `Sandbox`). To change a level, change the builder and run **Lysogenic → Rebuild Game Scenes**. Don't hand-edit those scenes: the next rebuild overwrites them.
 - **Tuning data:** `Assets/_Project/Data` (swim and crawl feel, cell types). [docs/PLAYTEST.md](docs/PLAYTEST.md) lists what each number does.
-- **Tests:** `Assets/_Project/Tests` (114 edit-mode, 76 play-mode, all passing). Run them in **Window → General → Test Runner**, or headless with Unity closed:
+- **Tests:** `Assets/_Project/Tests` (131 edit-mode, 89 play-mode, all passing). Run them in **Window → General → Test Runner**, or headless with Unity closed:
   ```
   "C:\Program Files\Unity\Hub\Editor\6000.6.12f1\Editor\Unity.exe" -batchmode -projectPath . -runTests -testPlatform EditMode -testResults edit.xml
   "C:\Program Files\Unity\Hub\Editor\6000.6.12f1\Editor\Unity.exe" -batchmode -projectPath . -runTests -testPlatform PlayMode -testResults play.xml
@@ -105,7 +128,7 @@ To push changes you need write access to the GitHub repo: ask the owner to add y
 - **Keep the browser build working.** Build WebGL at the end of each phase and check it loads with no console errors.
 - **Add tests** for each new system (pure maths as edit-mode tests, flows in the real lungs as play-mode tests), and keep all of them passing.
 - **Update the docs with the code:** the phase's state in [docs/ROADMAP.md](docs/ROADMAP.md), a "what to try" section in [docs/PLAYTEST.md](docs/PLAYTEST.md), and [docs/GDD.md](docs/GDD.md) when the design changes.
-- **Commits** use only three prefixes, with a short lowercase summary: `feat: add ...` (new things, including design and docs), `fix: ...` and `refactor: ...`. Commit and push at the end of each phase. Never commit secrets.
+- **Commits** use Conventional Commits with a short lowercase summary: `feat: add ...` for new things, `fix: ...` for bug fixes, `refactor: ...` for restructuring, and `docs:`, `test:` or `chore:` when they fit better. Commit and push to GitHub at the end of every part (16.1, 16.2...), not only every phase. Never commit secrets.
 
 ## Docs
 
