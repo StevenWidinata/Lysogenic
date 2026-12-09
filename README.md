@@ -20,7 +20,7 @@ It's built in **Unity 6.6**, browser first, with desktop and mobile versions lat
 
 **The body learns you.** Antibodies are made to fit the spike you're using. Keep the same one too long and the whole body hunts it. Mutate and they lose track of you for a while.
 
-**You grow.** Genetic material buys mutations, and every mutation shows on your body. Fights, sneaking and food chests give exp, and levels make you a little stronger. Three playable species are on the way (two viruses and a bacterium), each with its own skill and ultimate, and later a boss in every organ.
+**You grow.** Genetic material buys mutations, and every mutation shows on your body. Fights, sneaking and food chests give exp, and levels make you a little stronger. You can play as three species (two viruses and a bacterium, all in grey box for now), each with its own skill and ultimate. A boss in every organ comes later.
 
 The bloodstream is the hub that joins seven organs (lungs, heart, stomach, intestines, liver, kidneys, brain), eight zones in all, each with its own rules. The full design is in [docs/GDD.md](docs/GDD.md).
 
@@ -73,15 +73,77 @@ Already decided and in the docs: the heart gate's level (5), the species unlock 
 
 ### Picking up later (with Claude or anyone else)
 
-Everything needed to carry on is in this repo: this page for the state, [docs/ROADMAP.md](docs/ROADMAP.md) for every part's plan and what was built (the **Built** notes record the exact numbers), [docs/GDD.md](docs/GDD.md) for the design and every decision with its date, and [docs/PLAYTEST.md](docs/PLAYTEST.md) for controls and what to try. To continue with Claude Code, open it in the project folder and say **"continue with Phase 16.4"**; it should read those docs first.
+Everything needed to carry on is in this repo: this page for the state, [docs/ROADMAP.md](docs/ROADMAP.md) for every part's plan and what was built (the **Built** notes record the exact numbers), [docs/GDD.md](docs/GDD.md) for the design and every decision with its date, and [docs/PLAYTEST.md](docs/PLAYTEST.md) for controls and what to try. To continue with Claude Code, open it in the project folder and say **"continue with Phase 16.4"**.
 
-Things worth knowing before you build:
-- **Unity can run headless** with the editor closed (commands below). A full rebuild of the scenes plus the browser build is `-executeMethod Lysogenic.EditorTools.SandboxBuilder.BuildAndExport` and takes 4 to 7 minutes.
-- **A rebuild sometimes rewrites `Greybox_Sac.mat` or `Greybox_GateLocked.mat`** with tiny number changes. They mean nothing: put them back with `git checkout` before committing.
+---
+
+## For the next Claude session (handover, 2026-12-10)
+
+Read this section before writing any code.
+
+### Where things stand
+
+- **Last commit:** `feat: add the bacterium with its tail lash, slime shield and colonies` (Phase 16.3). Everything is pushed.
+- **Tests:** 140 edit-mode and 99 play-mode tests, all passing. The browser build loads into a new game with no console errors.
+- **Next:** Phase 16.4, colonies that grow and spread, count towards taking an organ over and can be scraped off by immune cells, plus the bacterium's **Bloom** ultimate. Its plan is in [docs/ROADMAP.md](docs/ROADMAP.md) under Phase 16.
+
+### First steps
+
+1. Read this README, the Phase 16 section of [docs/ROADMAP.md](docs/ROADMAP.md) (with the 16.3 **Built** note), sections 3.3 and 13 of [docs/GDD.md](docs/GDD.md), and the "Phase 16.3: what to try" section of [docs/PLAYTEST.md](docs/PLAYTEST.md).
+2. **Ask the owner before building 16.4.** These are still open:
+   - How colonies count towards taking an organ over. Today an organ's control comes from cells taken.
+   - How fast colonies grow and spread, and how big they get.
+   - What scrapes them off (which immune cells, and how fast).
+   - What Bloom does.
+   Offer a recommended option for each, then write the answers into the GDD's decisions with the date.
+3. Build only 16.4, then stop, summarise, and ask "continue?" before 16.5.
+
+### Where the bacterium's code lives (what 16.4 builds on)
+
+- `Runtime/World/Colony.cs`: a colony on a wall. It holds `All`, `Last` (where the bacterium respawns) and the `Planted` event. It also has `Create(point, normal, material, planted, saveKey)`, `RoomFor` (6 m spacing), `Nearest`, and the `Door`, `Inside` and `ExitPoint` points. It is grey box: 5 sphere lumps.
+- `Runtime/Infection/DockingController.Colonies.cs`: a partial of `DockingController`. It handles planting (hold E for 2 s while crawling) and slipping into and out of a colony (`EnterColony` and `LeaveColony`). It has the prompts, and test hooks (`StartPlanting` and `KeepPlanting`).
+- `Runtime/Game/GameSession.cs` and `GameState.cs`: they save colonies per zone (`colonies`, `nextColony`, `lastColony`). `OnColonyPlanted` pays 2 exp and 1 genetic material. `ApplyZone` grows saved colonies back.
+- `Runtime/Species/SpeciesAbilities.cs`:
+  - Its `SlimeShield()` is the bacterium's skill.
+  - `UltimateBuilt` is false for the bacterium, so V does nothing and the HUD says "comes in 16.4". Add Bloom to the `TryUltimate` switch and remove that flag.
+  - A planted colony adds ultimate charge.
+- `Runtime/Immune/ImmuneTarget.cs` covers:
+  - the slime shield (`RaiseShield`, `ShieldUp`, `Blocked`);
+  - `ShownShape`: the bacterium shows `ReceptorShape.Coat`, which antibodies learn;
+  - respawning at `Colony.Last`.
+- `Runtime/Combat/SpikeRam.cs` and `CombatMath.cs`: the tail lash (`Lash`, `InArc`, `ShieldBlocks`).
+- `Runtime/Species/SpeciesLook.cs`: each species' grey-box look (the rod, the flagellum, the slime disc).
+- `PlayerSpecies.BuildsColonies` is the switch for everything the bacterium does differently.
+- Tests: `Tests/EditMode/BacteriumTests.cs` and `Tests/PlayMode/BacteriumKitTests.cs`.
+
+### The owner's working rules
+
+- **Ask instead of assuming** about anything unclear: features, scope, numbers, behaviour. Use the AskUserQuestion tool, give 2 to 4 options and mark the one you recommend. Grey-box look and HUD wording are yours to decide.
+- **One part at a time.** Build it, check it, stop, summarise, ask "continue?".
+- **Commit and push after every part,** with Conventional Commits and a short lowercase summary (`feat: add ...`). **No `Co-Authored-By: Claude` line and no "Generated with Claude Code" line,** in commits or PRs.
+- The repo is public: never commit secrets. The owner's local `.mcp.json` change stays uncommitted.
+- The owner is a beginner. Explain in plain words, and say how to try each new thing in the game.
+
+### Checklist at the end of each part
+
+1. Run the edit-mode tests headless (commands below). This also compiles everything.
+2. Run `-executeMethod Lysogenic.EditorTools.SandboxBuilder.BuildAndExport`. It rebuilds the scenes and the browser build in about 4 to 7 minutes, and its log should say `[Lysogenic] WebGL build Succeeded`. Run it in the background.
+3. Run the play-mode tests headless. To run one class, add `-testFilter "Lysogenic.Tests.ClassName"`.
+4. Open the browser build, start a new game and check the console has no errors. A local Playwright script works for this.
+5. Update ROADMAP (the part's **Built** note), PLAYTEST (a "what to try" section and controls), GDD (decisions with dates) and this README (states, the next part, test counts).
+6. Revert `Greybox_Sac.mat` and `Greybox_GateLocked.mat` with `git checkout`, and delete any `Assets/InitTestScene*.unity`. Then commit and push.
+7. The owner plays at http://localhost:8000 (`python -m http.server 8000 --directory Builds/WebGL`). After a rebuild they need Ctrl+F5.
+
+### Gotchas
+
+- **Unity must be closed** for the headless commands. The exe is `C:\Program Files\Unity\Hub\Editor\6000.6.12f1\Editor\Unity.exe`.
+- **A rebuild sometimes rewrites `Greybox_Sac.mat` or `Greybox_GateLocked.mat`** with tiny number changes. They mean nothing: put them back with `git checkout`.
 - **Play-mode tests that build their own test room must not call `SceneReset.ToEmpty()` in their teardown.** If such a test runs first in a filtered run, it unloads the test runner's own scene and Unity hangs with no error. Only reset after tests that load the real `Game` scene (see `VirusKitTests`).
 - **A Unity run that was killed can leave `Assets/InitTestScene*.unity` files behind.** Delete them, don't commit them.
-- **The browser build strips engine classes nothing in the scenes uses.** `GameObject.CreatePrimitive` adds a collider, so a new primitive made in code (a cylinder, capsule or cube) needs its collider class kept in `Assets/link.xml`, or the browser console fills with "class doesn't exist" errors. Check the console after a new game, not only on the title screen.
-
+- **The browser build strips engine classes nothing in the scenes uses.** `GameObject.CreatePrimitive` adds a collider. A primitive made in code (a cylinder, capsule or cube) needs its collider class kept in `Assets/link.xml`, or the browser console fills with "class doesn't exist" errors. Check the console after a new game, not only on the title screen.
+- **Levels add to every basic attack.** At level 5 the lash does 2 damage, not 1 (`LevelMath.Ram`). Tests should compute the damage, not hard-code it.
+- **Some files have CRLF line endings,** for example `MutationScreen.cs` and `AntibodyCloud.cs`. A script that searches for multi-line text with `\n` won't match them.
+- **Scenes are generated by code** (`Scripts/Editor/SandboxBuilder*.cs`). To change a level or the player rig, change the builder. Never hand-edit the `.unity` files.
 Ideas that aren't decided yet live in [docs/IDEAS.md](docs/IDEAS.md).
 
 ---
@@ -112,7 +174,7 @@ To push changes you need write access to the GitHub repo: ask the owner to add y
   - `Dev`: prototype HUDs and dev keys.
 - **Scenes are generated by code.** `Assets/_Project/Scripts/Editor/SandboxBuilder*.cs` builds every scene (`Game`, `Zone_Lungs`, `Zone_Bloodstream`, `Sandbox`). To change a level, change the builder and run **Lysogenic → Rebuild Game Scenes**. Don't hand-edit those scenes: the next rebuild overwrites them.
 - **Tuning data:** `Assets/_Project/Data` (swim and crawl feel, cell types). [docs/PLAYTEST.md](docs/PLAYTEST.md) lists what each number does.
-- **Tests:** `Assets/_Project/Tests` (135 edit-mode, 94 play-mode, all passing). Run them in **Window → General → Test Runner**, or headless with Unity closed:
+- **Tests:** `Assets/_Project/Tests` (140 edit-mode, 99 play-mode, all passing). Run them in **Window → General → Test Runner**, or headless with Unity closed:
   ```
   "C:\Program Files\Unity\Hub\Editor\6000.6.12f1\Editor\Unity.exe" -batchmode -projectPath . -runTests -testPlatform EditMode -testResults edit.xml
   "C:\Program Files\Unity\Hub\Editor\6000.6.12f1\Editor\Unity.exe" -batchmode -projectPath . -runTests -testPlatform PlayMode -testResults play.xml
