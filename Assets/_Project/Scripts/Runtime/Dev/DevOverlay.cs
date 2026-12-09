@@ -61,7 +61,13 @@ namespace Lysogenic.Dev
             }
             // Stands in for reaching the lungs' control threshold until Phase 12 builds it.
             Lysogenic.Game.GameSession session = Lysogenic.Game.GameSession.Current;
-            if (k.f11Key.wasPressedThisFrame && session != null) Genome.Earn(10, "dev");
+            // F11: +10 genetic material. Shift+F11: +25 exp.
+            bool shift = k.leftShiftKey.isPressed || k.rightShiftKey.isPressed;
+            if (k.f11Key.wasPressedThisFrame && session != null)
+            {
+                if (shift) Experience.Gain(25, "dev");
+                else Genome.Earn(10, "dev");
+            }
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (k.f12Key.wasPressedThisFrame && MutationScreen.Current != null && !MutationScreen.Current.IsOpen) MutationScreen.Current.OpenPreview();
 #endif

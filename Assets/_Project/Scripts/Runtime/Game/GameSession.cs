@@ -369,6 +369,7 @@ namespace Lysogenic.Game
             state.notebook.Clear();
             state.notebook.AddRange(Encyclopedia.KnownIdList);
             state.material = Genome.Material;
+            state.exp = Experience.Exp;
             state.mutations.Clear();
             state.mutations.AddRange(Genome.OwnedIds);
             foreach (HostCell c in HostCell.Cells)
@@ -396,6 +397,7 @@ namespace Lysogenic.Game
                 foreach (SpikeLevel l in state.spikeMemory) clock.Memory.Set((ReceptorShape)l.shape, l.level);
             }
             Genome.Restore(state.material, state.mutations);
+            Experience.Restore(state.exp);
             if (docker != null)
             {
                 docker.ForceEnd();

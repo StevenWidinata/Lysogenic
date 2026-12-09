@@ -1,5 +1,6 @@
 using System;
 using Lysogenic.Infection;
+using Lysogenic.Progression;
 using Lysogenic.World;
 using UnityEngine;
 
@@ -8,10 +9,12 @@ namespace Lysogenic.Combat
     /// <summary>
     /// The player's health: plates on the capsid. Each hit knocks some off, with a short moment after it when nothing
     /// else can. They slowly grow back while you rest inside an infected cell, and a resting cell refills them all.
-    /// With none left you're popped (see ImmuneTarget.Respawn).
+    /// With none left you're popped (see ImmuneTarget.Respawn). Levels add plates (5 up to 8) and regrow them faster:
+    /// a plate a new level adds arrives whole.
     /// </summary>
     public sealed class ShellPlates : MonoBehaviour
     {
+        [Tooltip("Plates at level 1; levels add more.")]
         [SerializeField] private int maxPlates = PlateMath.StartingPlates;
         [Tooltip("Plates grown back per second while inside an infected cell (0.17 = one every 6 s).")]
         [SerializeField] private float regrowPerSecond = 1f / 6f;
@@ -20,16 +23,17 @@ namespace Lysogenic.Combat
 
         private DockingController docker;
         private float safeUntil = -1f;
+        private int lastMax;
 
-        public int Max => maxPlates;
+        public int Max => maxPlates + Experience.ExtraPlates;
         public int Current { get; private set; }
         /// <summary>How much of the next plate has grown back (0..1).</summary>
         public float RegrowProgress { get; private set; }
-        public bool IsRegrowing => Current < maxPlates && InInfectedCell;
+        public bool IsRegrowing => Current < Max && InInfectedCell;
         public float LastHitAt { get; private set; } = -100f;
         public int LastHitPlates { get; private set; }
         public string LastHitBy { get; private set; }
-        public float RegrowPerSecond => regrowPerSecond;
+        public float RegrowPerSecond => regrowPerSecond * Experience.RegrowFactor;
         private bool InInfectedCell => docker != null && docker.IsInside && docker.Cell != null;
 
         /// <summary>The number of plates changed.</summary>
@@ -42,13 +46,25 @@ namespace Lysogenic.Combat
         private void Awake()
         {
             docker = GetComponent<DockingController>();
-            Current = maxPlates;
+            Current = lastMax = Max;
             if (docker != null) docker.EnteredRestingCell += OnRested;
+            Experience.Changed += OnLevel;
         }
 
         private void OnDestroy()
         {
             if (docker != null) docker.EnteredRestingCell -= OnRested;
+            Experience.Changed -= OnLevel;
+        }
+
+        /// <summary>A level added a plate (it arrives whole), or a save with fewer was loaded.</summary>
+        private void OnLevel()
+        {
+            int max = Max;
+            if (max == lastMax) return;
+            Current = max > lastMax ? Current + (max - lastMax) : Mathf.Min(Current, max);
+            lastMax = max;
+            Changed?.Invoke();
         }
 
         private void OnRested(RestingCell cell) => RefillAll();
@@ -58,7 +74,7 @@ namespace Lysogenic.Combat
         {
             maxPlates = Mathf.Max(1, plates);
             regrowPerSecond = perSecond;
-            Current = maxPlates;
+            Current = lastMax = Max;
             RegrowProgress = 0f;
         }
 
@@ -87,8 +103,8 @@ namespace Lysogenic.Combat
         public void RefillAll()
         {
             RegrowProgress = 0f;
-            if (Current == maxPlates) return;
-            Current = maxPlates;
+            if (Current == Max) return;
+            Current = Max;
             Changed?.Invoke();
         }
 
@@ -100,7 +116,7 @@ namespace Lysogenic.Combat
                 return;
             }
             int was = Current;
-            (Current, RegrowProgress) = PlateMath.Regrow(Current, maxPlates, RegrowProgress, regrowPerSecond, Time.deltaTime);
+            (Current, RegrowProgress) = PlateMath.Regrow(Current, Max, RegrowProgress, RegrowPerSecond, Time.deltaTime);
             if (Current != was) Changed?.Invoke();
         }
     }

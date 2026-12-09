@@ -40,10 +40,24 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 | Skip to the next body stage (dev) | F9 | |
 | Dev: in the lungs before the cough, start the cough now; anywhere else, count the lungs as taken or not | F10 | |
 | Dev: +10 genetic material | F11 | |
+| Dev: +25 exp | Shift+F11 | |
 | Jump to the vessel / crawl course / breathing room / infection room | F2 / F3 / F4 / F6 | |
 | Body rhythm panel (frees the mouse) | F5 | |
 
 You start in the infection room. **F2** is the Phase 3 vessel, **F3** the Phase 4 crawl course, **F4** the Phase 5 breathing room, **F6** brings you back.
+
+## Phase 15.1: what to try (about ten minutes)
+
+You have **exp and a level** now, shown under your plates (**Lv** and a gold bar).
+
+- **Pop an immune cell** (ram it until it bursts): it leaves a little cloud of **gold bits** where it was. They wait there; swim within about 7 m and they drift to you. A neutrophil is worth 10 exp, a T cell 20, the macrophage 25.
+- **The same post pays less:** a popped cell comes back after about a minute. Popping that one pays half, and after that nothing ("no exp left in this neutrophil until you come back to this zone"). Leave the lungs and come back and it's fresh.
+- **Levels:** level 2 at 20 exp, then each level needs 10 more than the last (level 5, the heart gate's level later on, takes 140). Each level makes you a little faster, regrows plates a little quicker and makes rams shove and daze a little more; level 5 adds a point of ram damage. Levels 3, 6 and 10 each add a **shell plate**, which arrives whole.
+- **Shift+F11** gives 25 exp, to try levels quickly.
+
+1. Do you notice the bits and go and collect them? Is 7 m the right pull?
+2. Does a level-up feel like anything, or only a number? (Try level 1 against level 5 with Shift+F11: does the speed show?)
+3. After a full fight in the right air sacs, what level are you?
 
 ## Phase 14 check: the "done when" test (about forty minutes)
 

@@ -3,6 +3,7 @@ using Lysogenic.Audio;
 using Lysogenic.Immune;
 using Lysogenic.Infection;
 using Lysogenic.Movement;
+using Lysogenic.Progression;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -113,7 +114,7 @@ namespace Lysogenic.Combat
         private void Land(ImmuneAgent first)
         {
             ReceptorShape spike = docker != null ? docker.Spike : ReceptorShape.Wedge;
-            RamStats stats = CombatMath.Ram(spike);
+            RamStats stats = LevelMath.Ram(CombatMath.Ram(spike), Experience.Level);
             Vector3 from = transform.position;
             Vector3 at = first.transform.position;
             first.TakeRam(stats.Damage, from, stats.Knockback, stats.Stun);

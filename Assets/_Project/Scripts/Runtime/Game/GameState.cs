@@ -29,6 +29,8 @@ namespace Lysogenic.Game
         public List<string> finishedOrgans = new();
         [Tooltip("Genetic material not yet spent.")]
         public int material;
+        [Tooltip("Exp earned in all (your level follows from it).")]
+        public int exp;
         [Tooltip("Mutations bought (ids from the mutation tree).")]
         public List<string> mutations = new();
         [Tooltip("Tutorial hints you've already followed, so they don't come back.")]

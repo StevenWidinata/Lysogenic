@@ -87,6 +87,10 @@ namespace Lysogenic.Immune
         /// <summary>Somewhere you can aim at and ram.</summary>
         public bool CanBeHit => isActiveAndEnabled && !IsPopped;
         protected virtual int DefaultToughness => 3;
+        /// <summary>Exp its first pop at this post pays (GDD 6.11); later pops pay less.</summary>
+        public virtual int ExpWorth => 10;
+        /// <summary>Times it's been popped at this post this visit (counting the pop just now).</summary>
+        public int TimesPopped { get; private set; }
         /// <summary>Touching it gets you swallowed whole (and you have to break out), not just knocked away.</summary>
         public virtual bool SwallowsWhole => false;
         /// <summary>You're inside it, struggling.</summary>
@@ -236,6 +240,7 @@ namespace Lysogenic.Immune
         {
             if (IsPopped) return;
             IsPopped = true;
+            TimesPopped++;
             PoppedAt = Time.time;
             Health = 0;
             stunnedUntil = -1f;

@@ -268,6 +268,9 @@ namespace Lysogenic.EditorTools
             rig.Ram.Configure(camGo.transform);
             rig.Dash = player.AddComponent<Dash>();
             rig.Dash.Configure(camGo.transform);
+            // Phase 15.1: popped immune cells burst into exp bits that drift to you.
+            Material expLook = GetMaterial("Greybox_ExpBit", new Color(1f, 0.86f, 0.42f), 0f, "Universal Render Pipeline/Unlit");
+            player.AddComponent<ExpDrops>().Configure(expLook);
 
             var visual = new GameObject("Visual");
             visual.transform.SetParent(player.transform, false);

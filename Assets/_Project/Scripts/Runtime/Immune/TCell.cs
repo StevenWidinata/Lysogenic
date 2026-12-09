@@ -49,6 +49,7 @@ namespace Lysogenic.Immune
         private bool provoked;
 
         protected override int DefaultToughness => 4;
+        public override int ExpWorth => 20;
 
         /// <summary>The infected cell it's heading for or checking.</summary>
         public HostCell Target => target;

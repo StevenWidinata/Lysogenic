@@ -180,7 +180,7 @@ namespace Lysogenic.Movement
 
             Vector3 velocity = rb.linearVelocity;
             Vector3 tangent = Vector3.ProjectOnPlane(velocity, n);
-            Vector3 want = Vector3.ProjectOnPlane(moveDir, n) * settings.crawlSpeed * swimmer.SpeedMultiplier * Genome.CrawlSpeed;
+            Vector3 want = Vector3.ProjectOnPlane(moveDir, n) * settings.crawlSpeed * swimmer.SpeedMultiplier * Genome.CrawlSpeed * Experience.SpeedFactor;
             // Cilia drag whatever crawls over them, gripping or not.
             want += Vector3.ProjectOnPlane(CiliaStrip.SweepAt(pos), n) * Genome.CiliaDrag;
             float rate = moveDir.sqrMagnitude > 0.01f || want.sqrMagnitude > 0.01f ? settings.acceleration : settings.braking;

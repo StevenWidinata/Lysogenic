@@ -13,6 +13,7 @@ namespace Lysogenic.Tests
             GameState s = GameState.NewGame("Zone_Lungs", "from-bloodstream");
             s.day = 4.5f;
             s.spike = 5;
+            s.exp = 140;
             s.hasPosition = true;
             s.position = new Vector3(1f, 2f, 3f);
             s.notebook.Add("lining-cell");
@@ -26,11 +27,21 @@ namespace Lysogenic.Tests
             Assert.That(back.zone, Is.EqualTo("Zone_Lungs"));
             Assert.That(back.day, Is.EqualTo(4.5f));
             Assert.That(back.spike, Is.EqualTo(5));
+            Assert.That(back.exp, Is.EqualTo(140));
             Assert.That(back.position, Is.EqualTo(new Vector3(1f, 2f, 3f)));
             Assert.That(back.notebook, Is.EqualTo(new[] { "lining-cell" }));
             Assert.That(back.spikeMemory[0].level, Is.EqualTo(0.6f));
             Assert.That(back.FindCell("Zone_Lungs/Lining Cell 1").state, Is.EqualTo(3));
             Assert.That(GameState.FromJson(back.organEntry).entrance, Is.EqualTo("from-bloodstream"));
+        }
+
+        [Test]
+        public void AnOldSaveWithoutExpStartsAtNone()
+        {
+            GameState back = GameState.FromJson("{\"version\":1,\"zone\":\"Zone_Lungs\",\"material\":4}");
+            Assert.That(back, Is.Not.Null);
+            Assert.That(back.exp, Is.EqualTo(0));
+            Assert.That(back.material, Is.EqualTo(4));
         }
 
         [Test]

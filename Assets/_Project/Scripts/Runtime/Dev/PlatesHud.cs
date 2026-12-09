@@ -1,4 +1,6 @@
 using Lysogenic.Combat;
+using Lysogenic.Immune;
+using Lysogenic.Progression;
 using Lysogenic.World;
 using UnityEngine;
 
@@ -6,14 +8,16 @@ namespace Lysogenic.Dev
 {
     /// <summary>
     /// Prototype-only health UI: a row of hexagon shell plates in the top left. A plate that's knocked off flashes
-    /// and stays cracked; the one growing back fills up from the bottom. Also a short note when a resting cell
-    /// lights up. The real UI comes in Phase 22.
+    /// and stays cracked; the one growing back fills up from the bottom. Under them, your level and a bar towards the
+    /// next, with the exp you just picked up. Also a short note when a resting cell lights up, when you level up, and
+    /// when a popped cell has no exp left to give. The real UI comes in Phase 22.
     /// </summary>
     public sealed class PlatesHud : MonoBehaviour
     {
         private static readonly Color Mint = new(0.55f, 0.95f, 0.78f);
         private static readonly Color Lost = new(0.22f, 0.16f, 0.2f, 0.85f);
         private static readonly Color Coral = new(0.93f, 0.38f, 0.34f);
+        private static readonly Color Gold = new(1f, 0.86f, 0.42f);
         private const float Size = 30f, Gap = 6f, FlashTime = 0.7f, ToastTime = 3f;
 
         [SerializeField] private ShellPlates plates;
@@ -23,15 +27,53 @@ namespace Lysogenic.Dev
         private DevOverlay dev;
         private string toast;
         private float toastAt = -100f;
+        private Color toastColor = Mint;
+        private int gained;
+        private float gainedAt = -100f;
 
         public void Configure(ShellPlates shellPlates) => plates = shellPlates;
 
-        private void OnEnable() => RestingCell.Lit += OnLit;
-        private void OnDisable() => RestingCell.Lit -= OnLit;
-
-        private void OnLit(RestingCell c)
+        private void OnEnable()
         {
-            toast = $"{c.DisplayName} lit. If you're popped, you come back here.";
+            RestingCell.Lit += OnLit;
+            Experience.Gained += OnGained;
+            Experience.LevelledUp += OnLevelledUp;
+            ExpDrops.Rewarded += OnRewarded;
+        }
+
+        private void OnDisable()
+        {
+            RestingCell.Lit -= OnLit;
+            Experience.Gained -= OnGained;
+            Experience.LevelledUp -= OnLevelledUp;
+            ExpDrops.Rewarded -= OnRewarded;
+        }
+
+        private void OnLit(RestingCell c) => Toast($"{c.DisplayName} lit. If you're popped, you come back here.", Mint);
+
+        private void OnGained(int amount, string why)
+        {
+            // Bits picked up in quick succession add up into one number.
+            gained = Time.unscaledTime - gainedAt < 1.5f ? gained + amount : amount;
+            gainedAt = Time.unscaledTime;
+        }
+
+        private void OnLevelledUp(int level)
+        {
+            bool plate = System.Array.IndexOf(LevelMath.PlateLevels, level) >= 0;
+            Toast(plate ? $"<b>Level {level}!</b> A little faster and stronger, and a new shell plate."
+                : $"<b>Level {level}!</b> A little faster and stronger.", Gold);
+        }
+
+        private void OnRewarded(ImmuneAgent cell, int exp)
+        {
+            if (exp <= 0) Toast($"No exp left in this {cell.ScanName.ToLowerInvariant()} until you come back to this zone.", Coral);
+        }
+
+        private void Toast(string text, Color c)
+        {
+            toast = text;
+            toastColor = c;
             toastAt = Time.unscaledTime;
         }
 
@@ -61,12 +103,22 @@ namespace Lysogenic.Dev
             string label = plates.IsRegrowing ? "regrowing" : $"{plates.Current}/{plates.Max}";
             GUI.Label(new Rect(x + 8f + plates.Max * (Size + Gap), y + 8f, 90f, Size), label, small);
 
+            // Level and exp, just under the plates.
+            var row = new Rect(x, panel.yMax, panel.width, 22f);
+            Fill(row, new Color(0f, 0f, 0f, 0.45f));
+            GUI.Label(new Rect(row.x + 8f, row.y, 52f, row.height), $"<b>Lv {Experience.Level}</b>", small);
+            var bar = new Rect(row.x + 58f, row.y + 8f, row.width - 120f, 6f);
+            Fill(bar, new Color(1f, 1f, 1f, 0.14f));
+            Fill(new Rect(bar.x, bar.y, bar.width * Experience.Progress, bar.height), Gold);
+            if (Time.unscaledTime - gainedAt < 2f)
+                GUI.Label(new Rect(bar.xMax + 6f, row.y, 56f, row.height), $"<color=#FFDB6B>+{gained}</color>", small);
+
             if (toast != null && Time.unscaledTime - toastAt < ToastTime)
             {
                 float w = Mathf.Min(520f, Screen.width - 40f);
                 var t = new Rect((Screen.width - w) * 0.5f, Screen.height * 0.22f, w, 32f);
                 Fill(t, new Color(0f, 0f, 0f, 0.6f));
-                Fill(new Rect(t.x, t.y, 4f, t.height), Mint);
+                Fill(new Rect(t.x, t.y, 4f, t.height), toastColor);
                 GUI.Label(t, toast, centred);
             }
         }

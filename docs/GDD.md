@@ -138,7 +138,7 @@ Bursting a cell gives you **copies of yourself** that follow you around. They're
 Copies are lost to the immune system, hazards and time.
 
 ### 6.6 The immune system
-Immune cells are out in the world, Genshin-style: you can sneak past them, trick them, or **fight them**. Fighting pays exp and material, but it's loud and raises the zone alert.
+Immune cells are out in the world, Genshin-style: you can sneak past them, trick them, or **fight them**. Fighting pays exp (not genetic material, decided 2026-12-09), but it's loud and raises the zone alert.
 
 | Agent | Arrives | Behaviour | Sneak | Fight |
 |---|---|---|---|---|
@@ -209,6 +209,7 @@ Styled as a notebook (the exact look is set in the art phase). Every entry has t
 - **Organ gates need two things:** the previous organ finished, and a **minimum level** for that organ.
 - **New species unlock** at set levels.
 - Decided 2026-12-07. Amounts (exp per enemy, chest and sneak, exp per level, gate levels, the highest level) are set in playtests.
+- **Decided 2026-12-09 (starting numbers):** the heart gate needs level 5. Level 2 takes 20 exp and each level 10 more than the last (140 to reach level 5). A first pop pays neutrophil 10, T cell 20, macrophage 25; the cell that comes back to the same post pays half, then nothing until you leave the zone, so fighting pays but standing by a post doesn't. Fights pay exp only, never genetic material. Each level: +2% speed, +5% plate regrowth, +4% ram shove and daze, +1 ram damage every 5 levels, and a shell plate at levels 3, 6 and 10. The slice has 6 food chests (lungs: 2 sugar, 1 iron, 1 fat; bloodstream: 1 sugar, 1 iron).
 
 ### 6.12 Bosses and organ minigames
 - **A boss in every organ.** It guards the way to the organ's finale, and each species can beat it in its own way. The lungs boss guards the right air sacs and is beaten **before the cough**. The cough stays the finale.
