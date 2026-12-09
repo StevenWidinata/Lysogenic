@@ -47,6 +47,30 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 
 You start in the infection room. **F2** is the Phase 3 vessel, **F3** the Phase 4 crawl course, **F4** the Phase 5 breathing room, **F6** brings you back.
 
+## Phase 15 check: the "done when" test (about seventy minutes)
+
+Phase 15 is done when **a player who fights and explores reaches the heart gate's level (5), and one who only sneaks can see what they're missing.** Play these two runs from a **new game** each, without reading the 15.x sections below first (they're the reference if something is unclear). Note your level and exp (under the plates) at the moments asked.
+
+On paper it's tight: popping every immune cell once, opening the three sugar chests and taking the lungs over comes to 142 exp, and level 5 needs 140. Popping a cell again when it comes back pays half, and every extra cell you take pays 2, so a real run should have a little more. That's what this check finds out.
+
+**Run 1: fight and explore (about 35 minutes).** Finish the lungs and swim to the heart gate in the bloodstream (off the heart junction, where you arrive). Fight every immune cell you meet, look for side passages, and open every chest you find.
+- What level and exp did you have when the lungs coughed you out? And at the heart gate?
+- Which chests did you find (six in all: four in the lungs, two in the bloodstream)? Which passages did you miss?
+- If you were short of level 5 at the gate: did the note tell you what to do, and did you go back for it or give up?
+
+**Run 2: sneak only (about 35 minutes).** The same route, **without ramming once**. Hide, crawl, slip past cells, and open chests when it's safe.
+- What level and exp did you have at the heart gate? (On paper a sneaky run makes about 88: level 3.)
+- Did you notice the "slipped past" notes? Did they make sneaking feel worth it?
+- Looking at the gate's note, did you want to go back and fight for the rest, or did it feel like a wall?
+
+Write down the results here (one row per run):
+
+| Tester | Date | Run (fight / sneak) | Level and exp: lungs done | Level and exp: heart gate | Chests found (of 6) | Notes |
+|---|---|---|---|---|---|---|
+| | | | | | | |
+
+If the fighting run regularly ends short of level 5 at the heart gate, the slice needs a little more exp (a fourth sugar chest, or a bit more per pop) before Phase 16. If the sneaky run feels like a dead end rather than "fighting would have been faster", the sneaking pay goes up.
+
 ## Phase 15.4: what to try (about five minutes)
 
 The heart gate (in the bloodstream, off the heart junction) now needs **level 5** as well as the lungs taken over.
