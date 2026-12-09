@@ -6,7 +6,7 @@ namespace Lysogenic.Dev
 {
     /// <summary>
     /// Prototype-only body UI: the day and stage, how well the body knows each spike, a note when a new stage
-    /// begins, and a warning while antibodies are stuck to you. The real UI comes in Phase 17.
+    /// begins, and a warning while antibodies are stuck to you. The real UI comes in Phase 22.
     /// </summary>
     public sealed class BodyHud : MonoBehaviour
     {

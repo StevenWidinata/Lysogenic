@@ -38,7 +38,7 @@ The bloodstream and the lungs are playable in grey box (plain shapes, no final a
 | 11 | The bloodstream hub, with gates to the organs | Built |
 | 12 | The lungs: airway tutorial, bronchi with mucus and cilia, breathing air sacs, the cough finale | Built |
 | 13 | Progression: genetic material and a 12-mutation tree, mutations shown on the virus and its copies, the notebook (19 pages), the whole-body map | Built |
-| **14** | **Fighting, health and checkpoints** (built: 14.1 shell plates and resting-cell checkpoints, 14.2 soft lock, spike ram and dash, 14.3 the neutrophil fight, 14.4 breaking out of a macrophage, 14.5 the T cell fight) | **In progress** |
+| **14** | **Fighting, health and checkpoints**: shell plates and resting-cell checkpoints, soft lock, spike ram and dash, the neutrophil fight, breaking out of a macrophage, the T cell fight | **Built, waiting on its playtest** |
 | 15–18 | Exp, levels and food chests; three playable species; the lungs boss; the lungs infection minigame | Planned |
 | 19–24 | Art, sound, final UI, performance, slice release | Planned |
 | 25–38 | The other six organs, story and endings, the whole human, more modes, desktop and mobile | Planned |
@@ -48,17 +48,12 @@ The bloodstream and the lungs are playable in grey box (plain shapes, no final a
 
 ### What to do next
 
-**Phase 14: fighting, health and checkpoints.** Parts 14.1 (shell plates, resting-cell checkpoints, being popped), 14.2 (soft lock, spike ram, dash), 14.3 (the neutrophil's warning, lunge and stall, the perfect dodge), 14.4 (mashing out of a macrophage that swallowed you) and 14.5 (the T cell's aimed jab, its weak spot and saving a cell) are built; next is 14.6, the check: tests, playtest notes, the browser build and the "done when" test in the lungs. The full plan is in [docs/ROADMAP.md](docs/ROADMAP.md). In short:
-- A health bar, real-time attacking, aiming and dodging, and breaking free with quick key presses when an immune cell grabs or swallows you.
-- Immune cells that fight back, each with a readable attack pattern and a weak spot.
-- Checkpoints placed in the lungs and the bloodstream. Dying sends you back to the last one, and you lose nothing.
-- **Done when:** a fight with a neutrophil feels fair and readable, and a player can still finish the lungs without fighting.
+**Play the Phase 14 check.** All of Phase 14 (fighting, health and checkpoints) is built, the tests pass and the browser build runs. What's left is its "done when" test, which needs people: a fight with a neutrophil feels fair and readable, and a player can still finish the lungs without fighting. The script is the first section of [docs/PLAYTEST.md](docs/PLAYTEST.md) ("Phase 14 check"), with a table to write the results in. Fix what it turns up, then start **Phase 15: exp, levels and food chests** (its design is already decided, see [docs/ROADMAP.md](docs/ROADMAP.md)).
 
-These are still open and need deciding before or during Phases 14–16 (see section 13 of the design doc):
-- The second virus and the bacterium: which real germs, their look, stats and kits (basic attack, skill, ultimate)
-- The lungs boss: what it is and how it fights
+These are still open and need deciding before or during Phases 15–16 (see section 13 of the design doc):
 - The minimum level for each organ gate, and the levels that unlock each species
 - How much exp and material fights and chests give
+- The second virus and the bacterium: which real germs they're based on and their look (their kits are decided, GDD 3.3)
 - The play order of the organs after the heart
 
 Ideas that aren't decided yet live in [docs/IDEAS.md](docs/IDEAS.md).

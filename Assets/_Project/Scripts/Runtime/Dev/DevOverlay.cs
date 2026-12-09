@@ -12,7 +12,7 @@ namespace Lysogenic.Dev
     /// <summary>
     /// Prototype-only readout, control hints and teleports. F1 hides it, F2 jumps to the vessel, F3 to the crawl course,
     /// F4 to the breathing room, F6 to the infection room. F5 opens the body rhythm panel.
-    /// Replaced by the real HUD in Phase 17.
+    /// Replaced by the real HUD in Phase 22.
     /// </summary>
     public sealed class DevOverlay : MonoBehaviour
     {

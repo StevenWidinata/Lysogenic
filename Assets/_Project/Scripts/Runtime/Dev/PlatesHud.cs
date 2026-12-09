@@ -7,7 +7,7 @@ namespace Lysogenic.Dev
     /// <summary>
     /// Prototype-only health UI: a row of hexagon shell plates in the top left. A plate that's knocked off flashes
     /// and stays cracked; the one growing back fills up from the bottom. Also a short note when a resting cell
-    /// lights up. The real UI comes in Phase 17.
+    /// lights up. The real UI comes in Phase 22.
     /// </summary>
     public sealed class PlatesHud : MonoBehaviour
     {

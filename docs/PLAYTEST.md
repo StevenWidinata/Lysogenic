@@ -45,6 +45,30 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 
 You start in the infection room. **F2** is the Phase 3 vessel, **F3** the Phase 4 crawl course, **F4** the Phase 5 breathing room, **F6** brings you back.
 
+## Phase 14 check: the "done when" test (about forty minutes)
+
+Phase 14 is done when **a fight with a neutrophil feels fair and readable, and a player can still finish the lungs without fighting.** Play these three runs from a **new game**, in order, without reading the 14.x sections below first (they're the reference if something is unclear). Every immune cell in the lungs is in the air sacs: a neutrophil patrols each side, and the macrophage drifts in the right air sacs. The trachea and bronchi have none.
+
+**Run 1: the sneaky run (about 25 minutes).** Finish the lungs (60% infected, the cough, out through the throat) **without ramming once**. Hide in cells, crawl, read the patrols, use copies as decoys. Being spotted is fine; fighting isn't.
+- Did any immune cell leave you no choice but to fight? Where?
+- How many times were you hit, swallowed or popped? Did each one feel like your mistake?
+
+**Run 2: the neutrophil fight (about 10 minutes).** In the right air sacs, let a neutrophil see you and fight it until it pops. Then do it again with **two** at once (raise the alert by bursting a cell, or wait for reinforcements).
+- Could you always tell when the lunge was coming and where it would go?
+- Did you land a ram on the stalled, glowing nucleus? Did you get a perfect dodge without trying?
+- How many plates did one neutrophil cost you? Two?
+
+**Run 3: everything else (about 5 minutes).** Get swallowed by the macrophage on purpose and break out (then once more, too slowly). Press **F9** until the T cells stage and meet the T cell with a learned spike, then a fresh one.
+- Was anything confusing, unfair, or not worth the trouble?
+
+Write down the results here (one row per tester):
+
+| Tester | Date | Lungs without fighting? (yes / no, where it failed) | Neutrophil fair and readable? (1 to 5) | Plates lost: one neutrophil / two | Notes |
+|---|---|---|---|---|---|
+| | | | | | |
+
+If the lungs can't be finished without fighting, or the neutrophil scores under 3, that's what to fix before Phase 15.
+
 ## Phase 14.5: what to try (about fifteen minutes)
 
 The **killer T cell fights back** now. It's calm and precise, and it picks its fights:
