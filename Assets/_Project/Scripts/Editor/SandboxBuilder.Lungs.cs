@@ -62,7 +62,8 @@ namespace Lysogenic.EditorTools
                 Port(rightIn, BronchusRadius, JunctionChamber.PortFlow.In),
                 Port(ExitDir, StubRadius, JunctionChamber.PortFlow.None),
                 PocketPort(RightSacsNearPocketDir),
-                PocketPort(RightSacsFarPocketDir)).gameObject);
+                PocketPort(RightSacsFarPocketDir),
+                Port(ArenaNeckDir, ArenaNeckRadius, JunctionChamber.PortFlow.None)).gameObject);
             BreathesWithLungs(Junction("Left Air Sacs", r, LeftSacs, LeftSacsRadius, sacMat,
                 Port(leftIn, BronchusRadius, JunctionChamber.PortFlow.In),
                 PocketPort(LeftSacsPocketDir)).gameObject);
@@ -94,6 +95,9 @@ namespace Lysogenic.EditorTools
                 Mouth(LeftSacs, LeftSacsRadius, leftIn, BronchusRadius),
             };
             ProceduralTube leftTube = Airway("Left Bronchus", r, left, new[] { BronchusRadius, BronchusRadius, BronchusRadius, BronchusRadius }, airwayMat);
+
+            // The dust keeper's air sac (17.1), through a neck off the far side of the right air sacs.
+            JunctionChamber arena = BuildArena(r, sacMat);
 
             // The throat end is shut for now (the cough will want it in 12.4).
             var cap = Primitive(PrimitiveType.Cylinder, "Throat (closed)", tracheaTube.transform, TracheaTop + Vector3.up * 0.3f,
@@ -147,6 +151,10 @@ namespace Lysogenic.EditorTools
             OnChamber("Basal Cell 2", basal, LeftSacs, LeftSacsRadius, new Vector3(-0.3f, -0.9f, 0.3f));
             OnChamber("Club Cell 2", club, LeftSacs, LeftSacsRadius, new Vector3(0.1f, 0.3f, -0.95f));
             OnChamber("Ciliated Cell 4", ciliated, LeftSacs, LeftSacsRadius, new Vector3(-0.6f, 0f, 0.8f));
+            // The dust keeper's air sac: six more, one of each kind and a second lining cell.
+            CellType[] arenaTypes = { lining, lining, club, ciliated, goblet, basal };
+            for (int i = 0; i < ArenaCellDirs.Length; i++)
+                OnChamber($"Arena Cell {i + 1}", arenaTypes[i], ArenaCentre, ArenaRadius, ArenaCellDirs[i]);
 
             // ---- Resting cells (14.1): checkpoints at the opening airway, where the bronchi split, and just before
             // the right air sacs. Angles keep them off the cells, cilia and mucus on those walls. ----
@@ -184,6 +192,7 @@ namespace Lysogenic.EditorTools
             ScanAs(r, "Left Bronchus", NotebookCatalog.Bronchi);
             ScanAs(r, "Right Air Sacs", NotebookCatalog.AirSacs);
             ScanAs(r, "Left Air Sacs", NotebookCatalog.AirSacs);
+            ScanAs(r, "Dust Keeper's Sac", NotebookCatalog.AirSacs);
 
             // ---- Air sacs that breathe (12.3) ----
             Vector3 membraneAxis = RightMembraneAxis();
@@ -202,9 +211,10 @@ namespace Lysogenic.EditorTools
             fromBlood.gameObject.AddComponent<ZoneEntrance>().Configure("from-bloodstream");
 
             // The root stays at the origin (cells and patrol routes are placed in world space); the box is centred on
-            // it and big enough to hold everything from the throat (y 62) down to the right air sacs (y -45).
+            // it and big enough to hold everything from the throat (y 62) down to the right air sacs (y -45), and out
+            // to the far wall of the dust keeper's air sac (x 109).
             Zone zone = root.AddComponent<Zone>();
-            zone.Configure("Lungs", new Vector3(160f, 150f, 80f), start);
+            zone.Configure("Lungs", new Vector3(240f, 150f, 80f), start);
             zone.SetOrgan(true);
             // A big organ played over 20 to 40 minutes: being seen raises the alert a little slower than in the test
             // room, and it settles a little faster once you're out of sight.
@@ -220,12 +230,13 @@ namespace Lysogenic.EditorTools
             coughGo.AddComponent<Lysogenic.Game.LungsCough>().Configure(zone, "Lungs", 0.6f, blast);
 
             // No immune cells in the trachea (the tutorial is safe) or the bronchi (mucus and cilia are enough there).
-            // In the right air sacs a neutrophil patrols the near side of the membrane and the macrophage sits on the
-            // far side, guarding the way out; reinforcements arrive by the way out too. One neutrophil keeps the left.
+            // In the right air sacs a neutrophil patrols the near side of the membrane; the macrophage has moved into the
+            // dust keeper's air sac (17.1), where it'll become the boss. Reinforcements arrive by the way out. One
+            // neutrophil keeps the left.
             BuildImmuneCells(r, pal.Immune, new ImmuneLayout
             {
-                Macrophage = RightSacs + membraneAxis * 7f,
-                MacrophageWander = 5f,
+                Macrophage = arena.transform.position,
+                MacrophageWander = 8f,
                 HighPatrol = Ring(RightSacs - membraneAxis * 6f, 7f, 5, membraneAxis),
                 LowPatrol = Ring(LeftSacs, 5.5f, 4),
                 ExtraPatrol = Ring(RightSacs + membraneAxis * 6f, 6f, 4, membraneAxis),

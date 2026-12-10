@@ -41,7 +41,8 @@ The bloodstream and the lungs are playable in grey box (plain shapes, no final a
 | **14** | **Fighting, health and checkpoints**: shell plates and resting-cell checkpoints, soft lock, spike ram and dash, the neutrophil fight, breaking out of a macrophage, the T cell fight | **Built, waiting on its playtest** |
 | **15** | **Exp, levels and food chests**: exp and levels, exp bits from fights, a little exp for sneaking, six food chests, the heart gate's level | **Built, waiting on its playtest** |
 | **16** | **Playable species** (built: 16.1 the species system, the skill and ultimate keys, the virus's Decoys and Lytic storm; 16.2 the shape-shifter; 16.3 the bacterium and its colonies; 16.4 colonies that grow, spread, take organs and get scraped, and Bloom; 16.5 each species' own mutation branch and notebook page) | **Built, waiting on its playtest** |
-| 17–18 | The lungs boss; the lungs infection minigame | Planned |
+| 17 | The lungs boss, the dust keeper (in progress: 17.1 the arena) | **In progress** |
+| 18 | The lungs infection minigame | Planned |
 | 19–24 | Art, sound, final UI, performance, slice release | Planned |
 | 25–38 | The other six organs, story and endings, the whole human, more modes, desktop and mobile | Planned |
 | 39 | The learning layer: discovery cards, real-or-game tags, bonus questions and the host's healthy habits ([GDD 6.13](docs/GDD.md)) | Planned, last |
@@ -61,7 +62,7 @@ The bloodstream and the lungs are playable in grey box (plain shapes, no final a
 | 16.5 | Each species' own mutation branch (the virus keeps Entry; the shape-shifter's Disguise shares the Block and Star spikes with it; the bacterium's Biofilm makes its colonies stronger), and a notebook page for each species | **Built** |
 | 16.6 | Check: tests, the playtest notes, the browser build, and the "done when" test (players can say which species they prefer and why) | **Built, waiting on its playtest** |
 
-**2. Playtest Phases 14, 15 and 16, then build Phase 17 (the lungs boss).** Phase 16's script is the "Phase 16 check" section of [docs/PLAYTEST.md](docs/PLAYTEST.md). Both are built, the tests pass and the browser build runs; what's left is each phase's "done when" test, which needs people. The scripts are the "Phase 14 check" and "Phase 15 check" sections of [docs/PLAYTEST.md](docs/PLAYTEST.md), each with a results table. Watch for one thing in particular: reaching level 5 for the heart gate is tight on paper (142 exp for a full fighting run against 140 needed).
+**2. Playtest Phases 14, 15 and 16, and build Phase 17 (the lungs boss), one part at a time.** Its parts (decided 2026-12-10, see the Phase 17 section of [docs/ROADMAP.md](docs/ROADMAP.md)): 17.1 the arena (**built**), 17.2 the dust keeper itself, 17.3 its slam and big breath, 17.4 a job for every kit, 17.5 the check. Phase 16's script is the "Phase 16 check" section of [docs/PLAYTEST.md](docs/PLAYTEST.md). Both are built, the tests pass and the browser build runs; what's left is each phase's "done when" test, which needs people. The scripts are the "Phase 14 check" and "Phase 15 check" sections of [docs/PLAYTEST.md](docs/PLAYTEST.md), each with a results table. Watch for one thing in particular: reaching level 5 for the heart gate is tight on paper (142 exp for a full fighting run against 140 needed).
 
 **Still open** (decide before building the part that needs it, then write the answer into the docs; see section 13 of [docs/GDD.md](docs/GDD.md)):
 - The minimum level for each organ gate after the heart (the heart gate needs level 5)
@@ -71,7 +72,7 @@ Already decided and in the docs: the heart gate's level (5), the species unlock 
 
 ### Picking up later (with Claude or anyone else)
 
-Everything needed to carry on is in this repo: this page for the state, [docs/ROADMAP.md](docs/ROADMAP.md) for every part's plan and what was built (the **Built** notes record the exact numbers), [docs/GDD.md](docs/GDD.md) for the design and every decision with its date, and [docs/PLAYTEST.md](docs/PLAYTEST.md) for controls and what to try. To continue with Claude Code, open it in the project folder and say **"continue with Phase 17"**.
+Everything needed to carry on is in this repo: this page for the state, [docs/ROADMAP.md](docs/ROADMAP.md) for every part's plan and what was built (the **Built** notes record the exact numbers), [docs/GDD.md](docs/GDD.md) for the design and every decision with its date, and [docs/PLAYTEST.md](docs/PLAYTEST.md) for controls and what to try. To continue with Claude Code, open it in the project folder and say **"continue with Phase 17.2"**.
 
 ---
 
@@ -81,14 +82,19 @@ Read this section before writing any code.
 
 ### Where things stand
 
-- **Last commit:** `feat: add the phase 16 check with a playtest for all three species` (Phase 16.6). Everything is pushed.
-- **Tests:** 150 edit-mode and 109 play-mode tests, all passing. The browser build (14.0 MB) builds with no errors.
-- **Next:** Phase 17, the lungs boss (the dust keeper, a giant alveolar macrophage in a breathing air sac; designed in GDD 6.12). Its plan is in [docs/ROADMAP.md](docs/ROADMAP.md) under Phase 17. The Phase 14, 15 and 16 playtests are still to run.
+- **Last commit:** `feat: add the dust keeper's air sac, the lungs boss arena` (Phase 17.1). Everything is pushed.
+- **Tests:** 150 edit-mode and 110 play-mode tests, all passing. The browser build (14.0 MB) builds with no errors.
+- **Next:** Phase 17.2, the dust keeper itself: its look, health in three stages with a bar, the swallow lunge and the glowing nucleus, healing to the top of the stage you reached, the cough waiting for it, and its reward. Everything it needs is decided (GDD 6.12, "Decided 2026-12-10 (Phase 17)"). The Phase 14, 15 and 16 playtests are still to run.
 
 ### First steps
 
 1. Read this README, the Phase 16 and 17 sections of [docs/ROADMAP.md](docs/ROADMAP.md), sections 6.12 and 13 of [docs/GDD.md](docs/GDD.md), and the "Phase 16 check" section of [docs/PLAYTEST.md](docs/PLAYTEST.md).
-2. **Ask the owner before building Phase 17.** Split it into numbered parts first, and show any open choice (the boss's moves, its stages, how each species beats it) side by side on a design page with a recommended option, then write the answers into the GDD with the date.
+2. Build 17.2, then stop, summarise, and ask "continue?" before 17.3. If something comes up that the GDD doesn't settle, ask the owner first, with the options side by side on a design page.
+
+### Where the lungs boss's code lives
+
+- `Editor/SandboxBuilder.Arena.cs`: the dust keeper's air sac (17.1): its neck off the right air sacs, its seven breathing lobes and where its six cells sit. `SandboxBuilder.Lungs.cs` places the cells and moves the macrophage in. The scenes are rebuilt by code: **Lysogenic → Rebuild Game Scenes**, never by hand.
+- Tests: `Tests/PlayMode/DustKeeperArenaTests.cs`.
 
 ### Where the bacterium's code lives
 
@@ -170,7 +176,7 @@ To push changes you need write access to the GitHub repo: ask the owner to add y
   - `Dev`: prototype HUDs and dev keys.
 - **Scenes are generated by code.** `Assets/_Project/Scripts/Editor/SandboxBuilder*.cs` builds every scene (`Game`, `Zone_Lungs`, `Zone_Bloodstream`, `Sandbox`). To change a level, change the builder and run **Lysogenic → Rebuild Game Scenes**. Don't hand-edit those scenes: the next rebuild overwrites them.
 - **Tuning data:** `Assets/_Project/Data` (swim and crawl feel, cell types). [docs/PLAYTEST.md](docs/PLAYTEST.md) lists what each number does.
-- **Tests:** `Assets/_Project/Tests` (150 edit-mode, 109 play-mode, all passing). Run them in **Window → General → Test Runner**, or headless with Unity closed:
+- **Tests:** `Assets/_Project/Tests` (150 edit-mode, 110 play-mode, all passing). Run them in **Window → General → Test Runner**, or headless with Unity closed:
   ```
   "C:\Program Files\Unity\Hub\Editor\6000.6.12f1\Editor\Unity.exe" -batchmode -projectPath . -runTests -testPlatform EditMode -testResults edit.xml
   "C:\Program Files\Unity\Hub\Editor\6000.6.12f1\Editor\Unity.exe" -batchmode -projectPath . -runTests -testPlatform PlayMode -testResults play.xml

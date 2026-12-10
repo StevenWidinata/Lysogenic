@@ -113,12 +113,16 @@ namespace Lysogenic.Tests
             Assert.That(lungs.TakenCount, Is.Zero, "no cells taken");
             Assert.That(cough.State, Is.EqualTo(LungsCough.Phase.Spreading));
 
-            // 60% of 17 cells is 11: five mats make 10, short of it; a sixth colony, even a seedling, makes 11.
-            for (int i = 0; i < 5; i++) Colony.Create(wall.point, wall.normal, null, Colony.Origin.Loaded, null, ColonyMath.Mat);
+            // 60% of 23 cells is 14: six mats make 12 and a seventh colony, a seedling, 13, short of it; one more makes 14.
+            for (int i = 0; i < 6; i++) Colony.Create(wall.point, wall.normal, null, Colony.Origin.Loaded, null, ColonyMath.Mat);
             yield return null;
             yield return null;
             Assert.That(lungs.InfectedShare, Is.LessThan(cough.Threshold));
-            Assert.That(cough.State, Is.EqualTo(LungsCough.Phase.Spreading), "10 of 17 isn't enough");
+            Colony.Create(wall.point, wall.normal, null, Colony.Origin.Loaded, null, ColonyMath.Seedling);
+            yield return null;
+            yield return null;
+            Assert.That(lungs.InfectedShare, Is.LessThan(cough.Threshold));
+            Assert.That(cough.State, Is.EqualTo(LungsCough.Phase.Spreading), "13 of 23 isn't enough");
 
             Colony.Create(wall.point, wall.normal, null, Colony.Origin.Loaded, null, ColonyMath.Seedling);
             yield return null;

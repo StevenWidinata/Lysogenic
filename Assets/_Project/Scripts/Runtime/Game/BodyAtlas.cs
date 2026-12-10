@@ -60,7 +60,7 @@ namespace Lysogenic.Game
             Organ("Stomach", null, "A stretchy bag of muscle that churns food in strong acid.", E(117f, 199f, 13f, 12f)),
             new BodyPart
             {
-                Id = Lungs, Name = "Lungs", Kind = BodyPartKind.Organ, Zone = "Zone_Lungs", TotalCells = 17,
+                Id = Lungs, Name = "Lungs", Kind = BodyPartKind.Organ, Zone = "Zone_Lungs", TotalCells = 23,
                 Blurb = "Two spongy organs that swap the air: oxygen in, carbon dioxide out, about 20,000 breaths a day.",
                 Shapes = new[] { E(80f, 147f, 18f, 30f), E(120f, 147f, 18f, 30f) },
             },

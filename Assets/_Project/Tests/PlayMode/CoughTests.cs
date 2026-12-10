@@ -12,7 +12,7 @@ using UnityEngine.TestTools;
 namespace Lysogenic.Tests
 {
     /// <summary>
-    /// The lungs' set piece in the real lungs: 11 of 17 cells set it off (10 don't), the warning gives way to the cough,
+    /// The lungs' set piece in the real lungs: 14 of 23 cells set it off (13 don't), the warning gives way to the cough,
     /// the blasts throw a swimmer back towards the throat and scatter copies, and afterwards the lungs are taken and
     /// the way out opens.
     /// </summary>
@@ -44,23 +44,23 @@ namespace Lysogenic.Tests
             LungsCough cough = LungsCough.Current;
             Assert.That(cough, Is.Not.Null);
             Zone lungs = Zone.At(cough.transform.position);
-            Assert.That(lungs.CellCount, Is.EqualTo(17));
+            Assert.That(lungs.CellCount, Is.EqualTo(23), "17, plus the six in the dust keeper's air sac (17.1)");
 
             int taken = 0;
             foreach (HostCell c in HostCell.Cells)
             {
-                if (taken == 10) break;
+                if (taken == 13) break;
                 if (c.Zone == lungs && c.InfectBySwarm()) taken++;
             }
             yield return null;
             yield return null;
-            Assert.That(cough.State, Is.EqualTo(LungsCough.Phase.Spreading), "10 of 17 isn't enough");
+            Assert.That(cough.State, Is.EqualTo(LungsCough.Phase.Spreading), "13 of 23 isn't enough");
 
             foreach (HostCell c in HostCell.Cells)
                 if (c.Zone == lungs && c.InfectBySwarm()) break;
             yield return null;
             yield return null;
-            Assert.That(cough.State, Is.EqualTo(LungsCough.Phase.Warning), "11 of 17 is");
+            Assert.That(cough.State, Is.EqualTo(LungsCough.Phase.Warning), "14 of 23 is");
             Assert.That(GameSession.Current.IsOrganFinished("Lungs"), Is.False, "not taken until the cough is over");
             yield return null;
             Assert.That(Object.FindAnyObjectByType<TutorialHints>().Showing, Is.EqualTo("cough"),

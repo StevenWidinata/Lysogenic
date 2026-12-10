@@ -233,6 +233,14 @@ Styled as a notebook (the exact look is set in the art phase). Every entry has t
   - **Something for each kit:** cells to infect line the arena walls, and the walls take colonies. The current virus infects them and sets off its lytic storm; the shape-shifter uses its new shape so the boss loses track of it; the bacterium grows colonies to rest in and blooms them.
   - **A sneaky way also counts:** infecting the cells around the arena without being seen weakens the boss, so a sneaky player only fights a short last stage.
   - Its health, damage, fight length and reward are set in playtests.
+  - **Decided 2026-12-10 (Phase 17):**
+    - **Arena:** its own air sac, bigger than the right air sacs, through a narrow neck off their far side. The macrophage that sat there moves in and becomes the dust keeper. Its six cells count towards the lungs like any other (23 cells, the cough at 14).
+    - **The cough waits for it:** cells can be taken anywhere as before, but at 60% the cough doesn't start until the dust keeper is beaten, and the HUD says so.
+    - **Moves:** stage 1 the **swallow lunge** (warn, lunge mouth open, stall with the nucleus glowing; caught, you're swallowed and break free as from a macrophage). Stage 2 adds the **slam**: it hits the wall and a shock ring runs along the walls, hitting anything crawling, colonies included; swim off the wall in time. Stage 3 adds the **big breath**: on an inhale it sucks everything towards its mouth for 3 s; grip a wall or swim hard away. Each big move ends in a stall.
+    - **Sneaking:** each arena cell taken (or colony planted) while it hasn't seen you knocks off a ninth of its health; all six leave only the last stage.
+    - **Leaving and losing:** the neck stays open. If you leave or are popped it heals back to the top of the stage you reached, so a beaten stage stays beaten.
+    - **Reward:** 60 exp, 8 genetic material and its notebook page. It stays beaten.
+    - Starting numbers: 12 health (4 a stage); a hit on the glowing nucleus does 2, anywhere else nothing.
 - **An infection minigame in every organ,** on top of normal docking (for example, in the lungs, docking timed to the breath: receptors open wider on the inhale). Normal docking and the hide-or-burst flow stay as they are.
 - **Jackpot cells:** rare cells in each organ that need the minigame to open, and pay a bonus (extra material, exp, later a cosmetic).
 - **The lungs minigame: dock on the inhale (decided 2026-12-07).**

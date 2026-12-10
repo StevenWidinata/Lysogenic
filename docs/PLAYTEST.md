@@ -52,6 +52,18 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 
 You start in the infection room. **F2** is the Phase 3 vessel, **F3** the Phase 4 crawl course, **F4** the Phase 5 breathing room, **F6** brings you back.
 
+## Phase 17.1: what to try (about five minutes)
+
+The lungs have a new room: **the dust keeper's air sac**, where the lungs boss will live. Go through the right air sacs, past the membrane, and look for a narrow neck on the far side (not the way out, which is shut until the lungs are taken).
+
+- It's bigger than the right air sacs. Watch the walls: lobes swell into the room on every **breath out** and shrink back on the breath in.
+- **Six cells** line its walls, and they count towards taking the lungs: there are **23 cells** now, and the cough comes at 14. The bacterium can plant colonies here too.
+- The **macrophage** lives here now. For now it's the normal macrophage; it becomes the boss in 17.2.
+
+1. Did you find the neck without being told where it was?
+2. When the lobes swell in, does the room feel noticeably tighter?
+3. Did taking the arena's cells with the macrophage in the room feel too dangerous, or about right?
+
 ## Phase 16 check: the "done when" test (about seventy minutes)
 
 Phase 16 is done when **players can say which species they prefer and why.** Play the lungs three times, once as each species, each from a **new game**, without reading the 16.x sections below first (they're the reference if something is unclear). Every run goes the same way: take the lungs over (60%), survive the cough and get out through the throat.
