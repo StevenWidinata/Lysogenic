@@ -108,5 +108,25 @@ namespace Lysogenic.Tests
             Assert.That(DustKeeperMath.MucusFor(3), Is.EqualTo(4));
             Assert.That(DustKeeperMath.MucusFor(3), Is.EqualTo(DustKeeperMath.MaxMucus));
         }
+
+        // ---- Phase 17.4 (decided 2026-12-10) ----
+
+        [Test]
+        public void SneakingWeakensItSixTimesAtMostLeavingTheLastStage()
+        {
+            Assert.That(DustKeeperMath.SneakCap, Is.EqualTo(6));
+            Assert.That(DustKeeperMath.CanSneak(5), Is.True);
+            Assert.That(DustKeeperMath.CanSneak(6), Is.False);
+            int left = DustKeeperMath.Health - DustKeeperMath.SneakCap * DustKeeperMath.SneakDamage;
+            Assert.That(left, Is.EqualTo(DustKeeperMath.StageTop(3)), "exactly the last stage left");
+        }
+
+        [Test]
+        public void ASwarmIsSixCopyHitsWithinThreeSeconds()
+        {
+            Assert.That(DustKeeperMath.SwarmHits, Is.EqualTo(6));
+            Assert.That(DustKeeperMath.InSwarmWindow(10f, 12.9f), Is.True);
+            Assert.That(DustKeeperMath.InSwarmWindow(10f, 13.1f), Is.False, "older hits drop out");
+        }
     }
 }

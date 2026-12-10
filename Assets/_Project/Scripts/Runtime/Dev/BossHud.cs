@@ -9,7 +9,8 @@ namespace Lysogenic.Dev
     /// split into its three stages across the top of the screen, and "nucleus open" while it can be hurt. A short note
     /// when it reaches a new stage, heals after you leave, or is beaten. When the lungs are taken far enough but it's
     /// still there, a line says the cough is waiting for it. From 17.3, a line under the bar while its slam or big
-    /// breath is coming says what to do. The real UI comes in Phase 22.
+    /// breath is coming says what to do. From 17.4, notes when sneaking weakens it, when copies or a bloom make it
+    /// stall, and when New shape makes it lose you. The real UI comes in Phase 22.
     /// </summary>
     public sealed class BossHud : MonoBehaviour
     {
@@ -29,6 +30,9 @@ namespace Lysogenic.Dev
         {
             DustKeeper.StageReached += OnStage;
             DustKeeper.Healed += OnHealed;
+            DustKeeper.Sneaked += OnSneaked;
+            DustKeeper.Opened += OnOpened;
+            DustKeeper.LostYou += OnLostYou;
             ImmuneAgent.AnyPopped += OnPopped;
         }
 
@@ -36,6 +40,9 @@ namespace Lysogenic.Dev
         {
             DustKeeper.StageReached -= OnStage;
             DustKeeper.Healed -= OnHealed;
+            DustKeeper.Sneaked -= OnSneaked;
+            DustKeeper.Opened -= OnOpened;
+            DustKeeper.LostYou -= OnLostYou;
             ImmuneAgent.AnyPopped -= OnPopped;
         }
 
@@ -45,6 +52,16 @@ namespace Lysogenic.Dev
 
         private void OnHealed(DustKeeper k) =>
             Toast($"The dust keeper healed back to the top of stage {k.Stage}. A stage you've beaten stays beaten.");
+
+        private void OnSneaked(DustKeeper k, int sneaks) => Toast(sneaks >= DustKeeperMath.SneakCap
+            ? "Taken behind its back: the dust keeper weakens. That's all the weakening sneaking can do."
+            : $"Taken behind its back: the dust keeper weakens ({sneaks} of {DustKeeperMath.SneakCap}).");
+
+        private void OnOpened(DustKeeper k, string why) => Toast(why == DustKeeper.ByBloom
+            ? "Your bloom bursts spores at it: its nucleus is open!"
+            : "Your copies swarm it and it stops to eat them: its nucleus is open!");
+
+        private void OnLostYou(DustKeeper k) => Toast("New shape: the dust keeper lost track of you. Ram it and it finds you again.");
 
         private void OnPopped(ImmuneAgent a)
         {

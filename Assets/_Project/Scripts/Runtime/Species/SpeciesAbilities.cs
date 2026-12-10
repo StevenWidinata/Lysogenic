@@ -259,6 +259,8 @@ namespace Lysogenic.Species
             NoiseEvents.Emit(at, NoiseEvents.Burst);
             PlaceholderSfx.Play(Sfx.Burst, 0.8f);
             Bloomed?.Invoke(grew, spores);
+            // A colony in the dust keeper's air sac bursts spores at it: it stalls, once a stage (17.4).
+            if (DustKeeper.Current != null) DustKeeper.Current.BloomNear(at, range);
             return true;
         }
 

@@ -453,7 +453,8 @@ namespace Lysogenic.Infection
                     target = c.Target.transform.position;
                     if ((target - c.Body.position).sqrMagnitude <= Sq(c.Target.BodyRadius + 0.6f))
                     {
-                        c.Target.TakeRam(1, c.Body.position, 4f, 0.8f);
+                        // The dust keeper is distracted by copies rather than hurt (17.4).
+                        if (!c.Target.TakeCopyHit(c.Body.position)) c.Target.TakeRam(1, c.Body.position, 4f, 0.8f);
                         PlaceholderSfx.PlayNear(Sfx.Hit, c.Body.position, 0.3f);
                         Remove(c);
                         return false;

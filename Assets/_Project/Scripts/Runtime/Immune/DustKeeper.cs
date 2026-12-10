@@ -25,6 +25,12 @@ namespace Lysogenic.Immune
     /// move ends in a stall. The arena also breathes faster (1.3 and 1.6 times) while you're in it, and mucus blobs
     /// appear on its wall (2, then 4) until it's beaten.
     /// </para>
+    /// <para>
+    /// Phase 17.4 (decided 2026-12-10): every kit has a job. An arena cell taken or a colony planted while it isn't
+    /// hunting you knocks off a ninth (6 times in all). A swarm of 6 copies hitting it within 3 s (a lytic storm) makes
+    /// it stop to eat them and stall, once a stage; copies never hurt it. The shape-shifter's New shape makes it lose
+    /// track of you until you ram it. Blooming with a colony in its air sac makes it stall, once a stage.
+    /// </para>
     /// </summary>
     public sealed class DustKeeper : ImmuneAgent, IFlowSource
     {
@@ -53,12 +59,20 @@ namespace Lysogenic.Immune
         [SerializeField] private float slamLurch = 3f;
 
         public const string SlamSource = "the dust keeper's slam";
+        /// <summary>Why it stalled without a big move (<see cref="Opened"/>).</summary>
+        public const string ByCopies = "copies", ByBloom = "bloom";
 
         public static DustKeeper Current { get; private set; }
         /// <summary>It moved into a later stage (2 or 3).</summary>
         public static event Action<DustKeeper, int> StageReached;
         /// <summary>You left, or were popped: it healed back to the top of the stage you reached.</summary>
         public static event Action<DustKeeper> Healed;
+        /// <summary>A cell taken or colony planted while it wasn't hunting you weakened it: the sneaks so far (17.4).</summary>
+        public static event Action<DustKeeper, int> Sneaked;
+        /// <summary>Your copies (<see cref="ByCopies"/>) or a bloom (<see cref="ByBloom"/>) made it stall (17.4).</summary>
+        public static event Action<DustKeeper, string> Opened;
+        /// <summary>New shape: it lost track of you (17.4).</summary>
+        public static event Action<DustKeeper> LostYou;
 
         private Vector3 arenaCentre, aim = Vector3.forward, wanderTo;
         private bool hasArena, nucleusHit;
@@ -69,6 +83,9 @@ namespace Lysogenic.Immune
         private Vector3 slamDir = Vector3.up;
         private float pull;
         private BodyRhythm sped;
+        private int sneaks, swarmStallStage, bloomStallStage;
+        private bool opened, seenThroughShape;
+        private readonly System.Collections.Generic.List<float> copyHits = new();
 
         protected override int DefaultToughness => DustKeeperMath.Health;
         public override int ExpWorth => DustKeeperMath.RewardExp;
@@ -118,6 +135,12 @@ namespace Lysogenic.Immune
 
         public int Stage => stage;
         public bool IsBeaten => IsPopped;
+        /// <summary>Sneaks that have weakened it so far (at most <see cref="DustKeeperMath.SneakCap"/>).</summary>
+        public int Sneaks => sneaks;
+        /// <summary>After you, attacking you, or with you inside it: sneaking doesn't count now.</summary>
+        public bool HuntingYou => IsHunting || IsHolding;
+        /// <summary>New shape is on and you haven't rammed it since: it has lost track of you.</summary>
+        public bool FooledByShape => Disguise.AllFresh && !seenThroughShape;
         public Vector3 ArenaCentre => hasArena ? arenaCentre : transform.position;
         public float ArenaRadius => arenaRadius;
         public float StallTime => stallTime;
@@ -133,6 +156,9 @@ namespace Lysogenic.Immune
             Current = null;
             StageReached = null;
             Healed = null;
+            Sneaked = null;
+            Opened = null;
+            LostYou = null;
         }
 
         public void Configure(string scanName, EncyclopediaEntry notebook, float radius, Vector3 centre, float arena)
@@ -192,6 +218,8 @@ namespace Lysogenic.Immune
             base.OnEnable();
             Current = this;
             FlowField.Register(this);
+            HostCell.Taken += OnCellTaken;
+            Colony.Planted += OnColonyPlanted;
         }
 
         protected override void OnDisable()
@@ -199,6 +227,8 @@ namespace Lysogenic.Immune
             base.OnDisable();
             if (Current == this) Current = null;
             FlowField.Unregister(this);
+            HostCell.Taken -= OnCellTaken;
+            Colony.Planted -= OnColonyPlanted;
             SpeedBreathing(1f);
             if (ring != null) ring.Stop();
         }
@@ -255,8 +285,102 @@ namespace Lysogenic.Immune
         private bool OnTheLine(Vector3 at, float slack) =>
             CombatMath.OnLine(transform.position, aim, lungeDistance, bodyRadius, at, slack);
 
+        // ---- A job for every kit (17.4) ----
+
+        private void OnCellTaken(HostCell cell, ReceptorShape spike)
+        {
+            if (cell != null && InArena(cell.transform.position)) Sneak();
+        }
+
+        private void OnColonyPlanted(Colony c)
+        {
+            if (c != null && InArena(c.transform.position)) Sneak();
+        }
+
+        /// <summary>Taken or planted in its sac while it isn't hunting you: it weakens by a ninth, 6 times in all.</summary>
+        private void Sneak()
+        {
+            if (IsPopped || HuntingYou || !DustKeeperMath.CanSneak(sneaks)) return;
+            sneaks++;
+            Weaken(DustKeeperMath.SneakDamage);
+            Sneaked?.Invoke(this, sneaks);
+        }
+
+        /// <summary>Copies never hurt it: they distract it, and a swarm of them makes it stop to eat them and stall.</summary>
+        public override bool TakeCopyHit(Vector3 from)
+        {
+            if (IsPopped) return true;
+            float now = Time.time;
+            copyHits.Add(now);
+            copyHits.RemoveAll(t => !DustKeeperMath.InSwarmWindow(t, now));
+            if (copyHits.Count >= DustKeeperMath.SwarmHits && swarmStallStage != stage && CanOpen)
+            {
+                swarmStallStage = stage;
+                copyHits.Clear();
+                OpenStall(ByCopies);
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// The bacterium bloomed at <paramref name="at"/> with <paramref name="range"/> reach: a colony of its in this
+        /// sac and in reach bursts spores at it, and it stalls, once a stage. True if it did.
+        /// </summary>
+        public bool BloomNear(Vector3 at, float range)
+        {
+            if (IsPopped || bloomStallStage == stage || !CanOpen) return false;
+            bool near = false;
+            foreach (Colony c in Colony.All)
+            {
+                if (c == null || !InArena(c.transform.position)) continue;
+                if ((c.transform.position - at).sqrMagnitude <= range * range) { near = true; break; }
+            }
+            if (!near) return false;
+            bloomStallStage = stage;
+            OpenStall(ByBloom);
+            return true;
+        }
+
+        /// <summary>Free to be made to stall: not already stalled, not holding you.</summary>
+        private bool CanOpen => State != Mode.Stall && State != Mode.Hold;
+
+        /// <summary>Whatever it was doing, it stops and stalls with its nucleus glowing.</summary>
+        private void OpenStall(string why)
+        {
+            if (ring != null && ring.Warning) ring.Stop();
+            nucleusHit = false;
+            opened = true;
+            SetMode(Mode.Stall);
+            PlaceholderSfx.PlayNear(Sfx.Hit, transform.position, 0.8f, 45f);
+            Opened?.Invoke(this, why);
+        }
+
+        /// <summary>New shape (17.4): it forgets you and stops what it was going to do, until you ram it.</summary>
+        private void KeepFooled()
+        {
+            if (!Disguise.AllFresh) { seenThroughShape = false; return; }
+            if (seenThroughShape) return;
+            bool wasOnYou = State == Mode.Chase || State == Mode.Windup || State == Mode.Suspicious || State == Mode.Investigate;
+            Awareness = 0f;
+            if (!wasOnYou) return;
+            if (ring != null && ring.Warning) ring.Stop();
+            SetMode(Mode.Search);
+            LostYou?.Invoke(this);
+        }
+
         protected override void OnRammed()
         {
+            if (Disguise.AllFresh && !seenThroughShape)
+            {
+                // Rammed through New shape: it knows where you are again.
+                seenThroughShape = true;
+                Awareness = 1f;
+                if (State == Mode.Patrol || State == Mode.Search || State == Mode.Suspicious || State == Mode.Investigate || State == Mode.Rest)
+                {
+                    SetMode(Mode.Chase);
+                    unseenFor = 0f;
+                }
+            }
             if (LastHitWeakSpot)
             {
                 // One hit a stall: the nucleus dims and it shrugs you off.
@@ -271,6 +395,7 @@ namespace Lysogenic.Immune
         protected override void Think(float dt)
         {
             UpdateStage();
+            KeepFooled();
             if (State == Mode.Hold)
             {
                 // You're inside it: the struggle (on the player) decides how it ends.
@@ -378,6 +503,7 @@ namespace Lysogenic.Immune
             Vector3 to = at - transform.position;
             aim = to.sqrMagnitude > 1e-4f ? to.normalized : Forward;
             move = DustKeeperMath.MoveFor(stage, attacks++);
+            opened = false;
             if (move == DustKeeperMath.Move.Slam)
             {
                 // It slams the wall nearest it (towards you if it's right in the middle).
@@ -495,9 +621,10 @@ namespace Lysogenic.Immune
         private void Stall(float dt)
         {
             Stop(dt);
-            // After slamming the wall it slowly turns back to where it last saw you.
-            if (move == DustKeeperMath.Move.Slam) Face(Interest - transform.position, dt, 2f);
+            // After slamming the wall, or being made to stall, it slowly turns back to where it last saw you.
+            if (move == DustKeeperMath.Move.Slam || opened) Face(Interest - transform.position, dt, 2f);
             if (ModeTime < stallTime) return;
+            opened = false;
             if (SeesPlayer && Awareness >= 1f) { SetMode(Mode.Chase); unseenFor = 0f; }
             else { Awareness = Mathf.Max(Awareness, 0.5f); SetMode(Mode.Search); }
         }

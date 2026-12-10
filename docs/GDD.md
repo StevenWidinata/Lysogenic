@@ -247,6 +247,11 @@ Styled as a notebook (the exact look is set in the art phase). Every entry has t
       - **The slam:** it rears back for 1.2 s with the wall glowing where it'll hit, then the shock ring runs across the arena in about 2 s. Crawling in the ring costs 1 plate (like a neutrophil's lunge); swimmers are safe. Each colony it passes shrinks a size; a seedling is wiped out.
       - **The big breath:** it waits for an inhale, then pulls everything in the arena towards its mouth for 3 s, a little slower than you swim (80% of your top speed), so swimming straight away or dashing escapes and drifting doesn't. Crawlers grip the wall. Reaching its mouth swallows you, as the lunge does.
       - **The arena getting harder:** it breathes normally in stage 1, 1.3 times as fast in stage 2 and 1.6 times in stage 3, only while you're in it. Mucus blobs on its wall: none, 2, then 4; they appear when the stage starts and stay until it's beaten.
+    - **Decided 2026-12-10 (17.4), the owner's answers: a job for every kit.**
+      - **Sneaking:** "hasn't seen you" means it isn't hunting you at that moment (not chasing you, attacking you or holding you). Each arena cell taken or colony planted then knocks off a ninth; cells and colonies share a cap of 6, which leaves exactly the last stage.
+      - **The virus's copies:** they never hurt it. A swarm, 6 copy hits within 3 s (a lytic storm does this easily), makes it stop to eat them and stall with its nucleus open, once per stage.
+      - **The shape-shifter's New shape:** it loses track of you while New shape lasts: it forgets you, stops what it was about to do, and can't spot you, until you ram it.
+      - **The bacterium's Bloom:** blooming with one of your colonies in its air sac (in Bloom's reach) bursts spores at it: it stalls with its nucleus open, once per stage. Colonies there are also safe rooms, and planting them unseen counts as sneaking.
 - **An infection minigame in every organ,** on top of normal docking (for example, in the lungs, docking timed to the breath: receptors open wider on the inhale). Normal docking and the hide-or-burst flow stay as they are.
 - **Jackpot cells:** rare cells in each organ that need the minigame to open, and pay a bonus (extra material, exp, later a cosmetic).
 - **The lungs minigame: dock on the inhale (decided 2026-12-07).**

@@ -79,5 +79,23 @@ namespace Lysogenic.Immune
         /// <summary>Mucus blobs on its wall in <paramref name="stage"/>: none, 2, then 4. They stay until it's beaten.</summary>
         public static int MucusFor(int stage) => Mathf.Clamp(stage, 1, Stages) switch { 2 => 2, 3 => 4, _ => 0 };
         public const int MaxMucus = 4;
+
+        // ---- Phase 17.4 (decided 2026-12-10): a job for every kit ----
+
+        /// <summary>
+        /// Sneaks (arena cells taken and colonies planted while it isn't hunting you) that weaken it, cells and colonies
+        /// together: 6 ninths, which leave exactly the last stage.
+        /// </summary>
+        public const int SneakCap = 6;
+
+        /// <summary>Copy hits within <see cref="SwarmWindow"/> seconds that make it stop and stall (its nucleus open).</summary>
+        public const int SwarmHits = 6;
+        public const float SwarmWindow = 3f;
+
+        /// <summary>A copy's hit at <paramref name="hitAt"/> still counts towards a swarm at <paramref name="now"/>.</summary>
+        public static bool InSwarmWindow(float hitAt, float now) => now - hitAt <= SwarmWindow;
+
+        /// <summary>Whether another sneak can weaken it after <paramref name="sneaks"/> so far.</summary>
+        public static bool CanSneak(int sneaks) => sneaks < SneakCap;
     }
 }

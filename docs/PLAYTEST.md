@@ -52,6 +52,20 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 
 You start in the infection room. **F2** is the Phase 3 vessel, **F3** the Phase 4 crawl course, **F4** the Phase 5 breathing room, **F6** brings you back.
 
+## Phase 17.4: what to try (about twenty minutes)
+
+Each species now has its own way to make the dust keeper fight easier. A note under the boss bar says when one works.
+
+- **Sneaking (every species):** while it isn't after you (it hasn't spotted you, or lost you), take one of the six arena cells, or as the bacterium plant a colony on its wall. It **loses a ninth** of its health each time, up to 6 times, which leaves only its last stage. Do it while it's chasing you and nothing happens.
+- **The virus:** your copies can't hurt it, but **6 copies hitting it within 3 s** make it stop to eat them and **stall with its nucleus open**: ram it then. Easiest with **Lytic storm** (V) near it, or by sending all your copies at it (hold Q). Once per stage.
+- **The shape-shifter:** use **New shape** (V) and it **loses track of you** for as long as it lasts: it stops chasing, calls off an attack it was warning of, and doesn't notice you. Use the time to sneak cells, or line up a ram during a stall. **Ram it and it finds you again.**
+- **The bacterium:** **Bloom** (V) with one of your colonies in its air sac and within reach: spores burst at it and it **stalls with its nucleus open**. Once per stage. Colonies on its wall are also safe rooms to rest and regrow plates.
+
+1. As each species, did its trick feel like your own way of beating it?
+2. Was sneaking all 6 times worth the effort, or too easy?
+3. Did once per stage feel right for the copies' and Bloom's free stalls?
+4. Did New shape feel strong enough, or too strong?
+
 ## Phase 17.3: what to try (about fifteen minutes)
 
 The dust keeper now gets **a new move in each stage**, and its air sac gets harder as you go. To get to stage 2 or 3 fast, take the fight as in 17.2: ram the glowing nucleus during each stall. **Shift+F11** gives exp for a harder ram if the fight is too long.

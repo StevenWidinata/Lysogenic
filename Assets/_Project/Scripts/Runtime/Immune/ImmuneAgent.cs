@@ -248,6 +248,12 @@ namespace Lysogenic.Immune
             if (Health <= 0) Pop();
         }
 
+        /// <summary>
+        /// One of your copies attacking from <paramref name="from"/> reached it. Return true if this cell dealt with it
+        /// itself (the dust keeper is distracted, not hurt); false and the copy rams it like a tiny you.
+        /// </summary>
+        public virtual bool TakeCopyHit(Vector3 from) => false;
+
         /// <summary>A ram just landed on it (it's already dizzy).</summary>
         protected virtual void OnRammed() { }
 

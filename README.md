@@ -41,7 +41,7 @@ The bloodstream and the lungs are playable in grey box (plain shapes, no final a
 | **14** | **Fighting, health and checkpoints**: shell plates and resting-cell checkpoints, soft lock, spike ram and dash, the neutrophil fight, breaking out of a macrophage, the T cell fight | **Built, waiting on its playtest** |
 | **15** | **Exp, levels and food chests**: exp and levels, exp bits from fights, a little exp for sneaking, six food chests, the heart gate's level | **Built, waiting on its playtest** |
 | **16** | **Playable species** (built: 16.1 the species system, the skill and ultimate keys, the virus's Decoys and Lytic storm; 16.2 the shape-shifter; 16.3 the bacterium and its colonies; 16.4 colonies that grow, spread, take organs and get scraped, and Bloom; 16.5 each species' own mutation branch and notebook page) | **Built, waiting on its playtest** |
-| 17 | The lungs boss, the dust keeper (in progress: 17.1 the arena, 17.2 the dust keeper, 17.3 its slam and big breath) | **In progress** |
+| 17 | The lungs boss, the dust keeper (in progress: 17.1 the arena, 17.2 the dust keeper, 17.3 its slam and big breath, 17.4 a job for every kit) | **In progress** |
 | 18 | The lungs infection minigame | Planned |
 | 19–24 | Art, sound, final UI, performance, slice release | Planned |
 | 25–38 | The other six organs, story and endings, the whole human, more modes, desktop and mobile | Planned |
@@ -62,7 +62,7 @@ The bloodstream and the lungs are playable in grey box (plain shapes, no final a
 | 16.5 | Each species' own mutation branch (the virus keeps Entry; the shape-shifter's Disguise shares the Block and Star spikes with it; the bacterium's Biofilm makes its colonies stronger), and a notebook page for each species | **Built** |
 | 16.6 | Check: tests, the playtest notes, the browser build, and the "done when" test (players can say which species they prefer and why) | **Built, waiting on its playtest** |
 
-**2. Playtest Phases 14, 15 and 16, and build Phase 17 (the lungs boss), one part at a time.** Its parts (decided 2026-12-10, see the Phase 17 section of [docs/ROADMAP.md](docs/ROADMAP.md)): 17.1 the arena (**built**), 17.2 the dust keeper itself (**built**), 17.3 its slam and big breath and the arena getting harder (**built**), 17.4 a job for every kit, 17.5 the check. Phase 16's script is the "Phase 16 check" section of [docs/PLAYTEST.md](docs/PLAYTEST.md). Both are built, the tests pass and the browser build runs; what's left is each phase's "done when" test, which needs people. The scripts are the "Phase 14 check" and "Phase 15 check" sections of [docs/PLAYTEST.md](docs/PLAYTEST.md), each with a results table. Watch for one thing in particular: reaching level 5 for the heart gate is tight on paper (142 exp for a full fighting run against 140 needed before Phase 17; the dust keeper now pays 60, so about 183).
+**2. Playtest Phases 14, 15 and 16, and build Phase 17 (the lungs boss), one part at a time.** Its parts (decided 2026-12-10, see the Phase 17 section of [docs/ROADMAP.md](docs/ROADMAP.md)): 17.1 the arena (**built**), 17.2 the dust keeper itself (**built**), 17.3 its slam and big breath and the arena getting harder (**built**), 17.4 a job for every kit (**built**), 17.5 the check. Phase 16's script is the "Phase 16 check" section of [docs/PLAYTEST.md](docs/PLAYTEST.md). Both are built, the tests pass and the browser build runs; what's left is each phase's "done when" test, which needs people. The scripts are the "Phase 14 check" and "Phase 15 check" sections of [docs/PLAYTEST.md](docs/PLAYTEST.md), each with a results table. Watch for one thing in particular: reaching level 5 for the heart gate is tight on paper (142 exp for a full fighting run against 140 needed before Phase 17; the dust keeper now pays 60, so about 183).
 
 **Still open** (decide before building the part that needs it, then write the answer into the docs; see section 13 of [docs/GDD.md](docs/GDD.md)):
 - The minimum level for each organ gate after the heart (the heart gate needs level 5)
@@ -72,7 +72,7 @@ Already decided and in the docs: the heart gate's level (5), the species unlock 
 
 ### Picking up later (with Claude or anyone else)
 
-Everything needed to carry on is in this repo: this page for the state, [docs/ROADMAP.md](docs/ROADMAP.md) for every part's plan and what was built (the **Built** notes record the exact numbers), [docs/GDD.md](docs/GDD.md) for the design and every decision with its date, and [docs/PLAYTEST.md](docs/PLAYTEST.md) for controls and what to try. To continue with Claude Code, open it in the project folder and say **"continue with Phase 17.4"**.
+Everything needed to carry on is in this repo: this page for the state, [docs/ROADMAP.md](docs/ROADMAP.md) for every part's plan and what was built (the **Built** notes record the exact numbers), [docs/GDD.md](docs/GDD.md) for the design and every decision with its date, and [docs/PLAYTEST.md](docs/PLAYTEST.md) for controls and what to try. To continue with Claude Code, open it in the project folder and say **"continue with Phase 17.5"**.
 
 ---
 
@@ -82,26 +82,21 @@ Read this section before writing any code.
 
 ### Where things stand
 
-- **Last commit:** `feat: add the dust keeper's slam, big breath and harder arena` (Phase 17.3). Everything is pushed.
-- **Tests:** 158 edit-mode and 118 play-mode tests, all passing. The browser build builds with no errors.
-- **Next:** Phase 17.4, a job for every kit: arena cells and colonies taken unseen weaken it, and each species can beat it its own way. Its open questions get asked before it's built (see below). The Phase 14, 15 and 16 playtests are still to run.
+- **Last commit:** `feat: give every kit a job against the dust keeper` (Phase 17.4). Everything is pushed.
+- **Tests:** 160 edit-mode and 122 play-mode tests, all passing. The browser build (14.0 MB) builds with no errors.
+- **Next:** Phase 17.5, the check: tests, the playtest notes, the browser build, and Phase 17's "done when" test (each species can beat the dust keeper its own way), which needs players. The Phase 14, 15 and 16 playtests are still to run.
 
 ### First steps
 
 1. Read this README, the Phase 16 and 17 sections of [docs/ROADMAP.md](docs/ROADMAP.md), sections 6.12 and 13 of [docs/GDD.md](docs/GDD.md), and the "Phase 16 check" section of [docs/PLAYTEST.md](docs/PLAYTEST.md).
-2. Read **"The Phase 17.4 plan"** below. Anything it doesn't settle (the numbers, how each kit's job works exactly): ask the owner with the AskUserQuestion tool, 2 to 4 options each, the suggested one first, before building that piece. Write the answers into GDD 6.12.
-3. Build 17.4, then stop, summarise, and ask "continue?" before 17.5.
+2. Read **"The Phase 17.5 plan"** below. Anything it doesn't settle: ask the owner with the AskUserQuestion tool, 2 to 4 options each, the suggested one first. Write the answers into GDD 6.12.
+3. Do 17.5, then stop, summarise, and ask "continue?" before Phase 18.
 
-### The Phase 17.4 plan
+### The Phase 17.5 plan
 
-**Already decided (GDD 6.12):**
-- **Sneaking counts:** each arena cell taken (or colony planted) while the dust keeper hasn't seen you knocks off a ninth of its health (`DustKeeperMath.SneakDamage`, 2), through `DustKeeper.Weaken`, which never lands the last blow. All six leave only the last stage.
-- **Something for each kit:** the virus infects the arena's cells and sets off its Lytic storm (and its copies can be thrown at it); the shape-shifter's New shape makes it lose track of you; the bacterium grows colonies on the arena walls to rest in, and blooms them.
-- **Done when** (for Phase 17): each of the three species can beat it, in its own way.
+17.5 is the check, like 16.6: run every test, rebuild the browser build and check its console after a new game, and write one playtest script for the whole of Phase 17 ("Phase 17 check" in PLAYTEST.md): beat the dust keeper once as each species, using its own trick (sneaking, copies or Lytic storm, New shape, Bloom), with a results table. Phase 17's "done when" test (each species can beat it its own way) needs players. Worth adding: a play-mode test in the real lungs that beats it as each species with that species' trick. Also check the exp budget for the heart gate still holds (a fighting run held about 183 exp against 140 needed).
 
-**Still to ask the owner before building** (Claude: ask these first): what "hasn't seen you" means exactly (not chasing you, or not aware of you at all); whether copies or the Lytic storm can hurt it outside a stall; what New shape does to it (it forgets you, or it can't swallow you); what Bloom or colonies do in the fight beyond resting; and whether planting a colony unseen counts like a cell (and once a colony, or once a spot).
-
-**Phase 17.3's answers** (all the suggested ones) are in GDD 6.12, "Decided 2026-12-10 (17.3)", and its build is in the ROADMAP's 17.3 **Built** note.
+The answers for 17.3 and 17.4 (all the suggested ones) are in GDD 6.12, "Decided 2026-12-10 (17.3)" and "(17.4)", and the builds in the ROADMAP's **Built** notes.
 
 ### Where the lungs boss's code lives
 
@@ -109,7 +104,8 @@ Read this section before writing any code.
 - `Runtime/Immune/DustKeeper.cs` (17.2): the boss, an `ImmuneAgent`. `Current`, `Stage`, `IsBeaten`, `InArena`, `PlayerInArena`, `Weaken(amount)` (for 17.4; never lands the last blow), `ConfigureLunge` (tests), and the `StageReached` and `Healed` events. Its attack is warn, lunge, stall (`Mode.Windup`, `Lunge`, `Stall`); `WeakSpotOpen` is the glowing nucleus, once a stall. `ImmuneAgent` gained `OnlyWeakSpotHurts`, `KnockShare`, `StunShare` and `SetHealth` for it. `DustKeeperMath.cs` holds its numbers (18 health, 3 stages, `HealTo`, `SneakDamage`, the reward).
 - `SandboxBuilder.BuildImmuneCells` makes the dust keeper when the layout has `BossArena` set. `GameSession.OnAgentPopped` pays its material and page and saves `bossesBeaten`; `ApplyZone` hides a beaten boss. `LungsCough.WaitingForBoss` holds the cough. `Dev/BossHud.cs` is the prototype bar.
 - 17.3: `DustKeeperMath` has the move order (`Move`, `MoveFor`), the slam (`SlamWarn`, `RingTime`, `RingBand`, `SlamPlates`, `RingFront`, `InRing`), the big breath (`BreathTime`, `BreathWarn`, `BreathWaitMax`, `BreathPull`) and the arena (`BreathSpeed`, `MucusFor`). `DustKeeper` picks its move in `StartWarning`; the slam and the breath run in `Mode.Lunge` (`IsSlamming`, `IsBreathing`, `CurrentMove`, `Pull`) and end in `Mode.Stall`. It is an `IFlowSource` (the breath's pull); its `LateUpdate` sets the faster breathing (`BodyRhythm.SetModifier`) and shows the mucus. `Runtime/World/ShockRing.cs` is the ring (it draws itself as a band mesh, hits crawlers through `ImmuneTarget.Strike` and shrinks colonies with `Colony.ScrapeDown`). `MucusPatch.ConfigureFixed` pins a blob to a wall. `SandboxBuilder.Arena.cs` builds the ring and four mucus blobs (inactive) and `WireDustKeeper` hands them to it. `ImmuneAgent.LookSwell` lets it swell; `AgentLook` only draws a lunge line when `AttackLength > 0`. Test hooks: `DustKeeper.SetNextAttack`, `CrawlController.Grip`, `BodyRhythm.BreathRateTarget`.
-- Tests: `Tests/PlayMode/DustKeeperArenaTests.cs`, `DustKeeperFightTests.cs`, `Tests/EditMode/DustKeeperMathTests.cs`. Play-mode tests about the cough pop the dust keeper first (`CoughTests.NewGame`).
+- 17.4: `DustKeeperMath` has `SneakCap`, `CanSneak`, `SwarmHits`, `SwarmWindow` and `InSwarmWindow`. `DustKeeper` listens to `HostCell.Taken` and `Colony.Planted` (`Sneak`, `Sneaks`, `HuntingYou`), takes copy hits itself (`ImmuneAgent.TakeCopyHit`, which `SwarmController` calls before ramming), stalls on a swarm or a bloom (`OpenStall`, `BloomNear`, which `SpeciesAbilities.Bloom` calls) and keeps New shape working (`KeepFooled`, `FooledByShape`, reading `Disguise.AllFresh`). Its events `Sneaked`, `Opened` and `LostYou` feed the notes on `BossHud`.
+- Tests: `Tests/PlayMode/DustKeeperArenaTests.cs`, `DustKeeperFightTests.cs`, `DustKeeperKitTests.cs`, `Tests/EditMode/DustKeeperMathTests.cs`. Play-mode tests about the cough pop the dust keeper first (`CoughTests.NewGame`).
 
 ### Where the bacterium's code lives
 
@@ -191,7 +187,7 @@ To push changes you need write access to the GitHub repo: ask the owner to add y
   - `Dev`: prototype HUDs and dev keys.
 - **Scenes are generated by code.** `Assets/_Project/Scripts/Editor/SandboxBuilder*.cs` builds every scene (`Game`, `Zone_Lungs`, `Zone_Bloodstream`, `Sandbox`). To change a level, change the builder and run **Lysogenic → Rebuild Game Scenes**. Don't hand-edit those scenes: the next rebuild overwrites them.
 - **Tuning data:** `Assets/_Project/Data` (swim and crawl feel, cell types). [docs/PLAYTEST.md](docs/PLAYTEST.md) lists what each number does.
-- **Tests:** `Assets/_Project/Tests` (158 edit-mode, 118 play-mode, all passing). Run them in **Window → General → Test Runner**, or headless with Unity closed:
+- **Tests:** `Assets/_Project/Tests` (160 edit-mode, 122 play-mode, all passing). Run them in **Window → General → Test Runner**, or headless with Unity closed:
   ```
   "C:\Program Files\Unity\Hub\Editor\6000.6.12f1\Editor\Unity.exe" -batchmode -projectPath . -runTests -testPlatform EditMode -testResults edit.xml
   "C:\Program Files\Unity\Hub\Editor\6000.6.12f1\Editor\Unity.exe" -batchmode -projectPath . -runTests -testPlatform PlayMode -testResults play.xml

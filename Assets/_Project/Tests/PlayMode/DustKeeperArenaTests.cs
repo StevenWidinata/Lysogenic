@@ -79,6 +79,15 @@ namespace Lysogenic.Tests
             foreach (Macrophage m in Object.FindObjectsByType<Macrophage>(FindObjectsSortMode.None))
                 Assert.That(m.gameObject.scene.name, Is.Not.EqualTo("Zone_Lungs"), "no other macrophage in the lungs");
 
+            // 17.4: an arena cell taken while it isn't hunting you (you're up in the trachea) knocks off a ninth.
+            Assert.That(keeper.HuntingYou, Is.False);
+            HostCell arenaCell = null;
+            foreach (HostCell c in HostCell.Cells)
+                if (c.Zone == lungs && Vector3.Distance(c.transform.position, arena) < 18.5f) { arenaCell = c; break; }
+            Assert.That(arenaCell.InfectBySwarm(), Is.True);
+            Assert.That(keeper.Health, Is.EqualTo(DustKeeperMath.Health - DustKeeperMath.SneakDamage), "taken behind its back");
+            Assert.That(keeper.Sneaks, Is.EqualTo(1));
+
             // The lobes are bigger on the breath out than on the breath in.
             Transform lobe = arenaGo.transform.Find("Lobes/Lobe 1");
             Assert.That(lobe, Is.Not.Null);
