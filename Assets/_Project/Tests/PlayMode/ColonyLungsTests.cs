@@ -93,6 +93,40 @@ namespace Lysogenic.Tests
             Assert.That(saved.colonies.Count, Is.EqualTo(sent));
         }
 
+        [UnityTest]
+        public IEnumerator TheBacteriumCanTakeTheLungsWithColoniesAlone()
+        {
+            SceneManager.LoadScene("Game", LoadSceneMode.Single);
+            yield return null;
+            yield return null;
+            GameSession session = GameSession.Current;
+            session.NewGame();
+            float t = 0f;
+            while (session.State != GameSession.Mode.Playing && t < 15f) { t += Time.unscaledDeltaTime; yield return null; }
+            yield return null;
+
+            Transform player = GameObject.FindWithTag("Player").transform;
+            Assert.That(FindWall(player.position, out RaycastHit wall), Is.True);
+            Zone lungs = Zone.At(wall.point);
+            LungsCough cough = LungsCough.Current;
+            Assert.That(cough, Is.Not.Null);
+            Assert.That(lungs.TakenCount, Is.Zero, "no cells taken");
+            Assert.That(cough.State, Is.EqualTo(LungsCough.Phase.Spreading));
+
+            // 60% of 17 cells is 11: five mats make 10, short of it; a sixth colony, even a seedling, makes 11.
+            for (int i = 0; i < 5; i++) Colony.Create(wall.point, wall.normal, null, Colony.Origin.Loaded, null, ColonyMath.Mat);
+            yield return null;
+            yield return null;
+            Assert.That(lungs.InfectedShare, Is.LessThan(cough.Threshold));
+            Assert.That(cough.State, Is.EqualTo(LungsCough.Phase.Spreading), "10 of 17 isn't enough");
+
+            Colony.Create(wall.point, wall.normal, null, Colony.Origin.Loaded, null, ColonyMath.Seedling);
+            yield return null;
+            yield return null;
+            Assert.That(lungs.InfectedShare, Is.GreaterThanOrEqualTo(cough.Threshold));
+            Assert.That(cough.State, Is.Not.EqualTo(LungsCough.Phase.Spreading), "colonies alone set off the cough");
+        }
+
         private static string SceneOf(Colony c) => c.gameObject.scene.name;
 
         /// <summary>The nearest crawlable wall in any of a few directions from <paramref name="from"/>.</summary>

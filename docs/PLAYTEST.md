@@ -52,6 +52,38 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 
 You start in the infection room. **F2** is the Phase 3 vessel, **F3** the Phase 4 crawl course, **F4** the Phase 5 breathing room, **F6** brings you back.
 
+## Phase 16 check: the "done when" test (about seventy minutes)
+
+Phase 16 is done when **players can say which species they prefer and why.** Play the lungs three times, once as each species, each from a **new game**, without reading the 16.x sections below first (they're the reference if something is unclear). Every run goes the same way: take the lungs over (60%), survive the cough and get out through the throat.
+
+To get the other species without playing for an hour first: in a new game, press **Shift+F11** (+25 exp) **twice** for level 3 (the shape-shifter) or **six times** for level 5 (the bacterium). Then rest in a resting cell (E) and press **T** until you're the one you want. **F11** (+10 genetic material) once or twice lets you try a mutation or two from the species' own branch (**G** inside a cell or a colony).
+
+**Run 1: the virus (about 20 minutes).** Spikes, docking with cells, copies. Skill: Decoys (C). Ultimate: Lytic storm (V).
+- What did you lean on most: hiding in cells, your copies, or ramming?
+- When did you use the Lytic storm? Did it turn a fight or a stuck moment around?
+
+**Run 2: the shape-shifter (about 20 minutes).** Fast and fragile, with the quick jab. Skill: Shift (C) changes your spike anywhere. Ultimate: New shape (V).
+- Did the speed make up for having only 4 plates?
+- Did you use Shift to change spikes on the move, or only to get antibodies off you?
+
+**Run 3: the bacterium (about 25 minutes).** Slow and tough. No getting inside cells: plant colonies on the walls (hold E), and they grow, spread and count towards taking the lungs. Skill: Slime shield (C). Ultimate: Bloom (V).
+- Did you take the lungs mostly with cells or with colonies? Did you let colonies grow, or plant new ones by hand?
+- Did you lose colonies to scraping neutrophils? Did you go back to save them?
+
+**After all three:**
+1. **Which species do you prefer, and why?** (The question this phase is done on.)
+2. Which one would you never pick again, and why?
+3. Did the three feel like three different ways to play, or one way with different numbers?
+4. Was any of them clearly stronger or weaker than the others at taking the lungs?
+
+Write down the results here (one row per tester):
+
+| Tester | Date | Prefers | Why | Would never pick | Time to take the lungs (virus / shifter / bacterium) | Notes |
+|---|---|---|---|---|---|---|
+| | | | | | | |
+
+If testers can't say why they prefer one (or every answer is "the virus, it's the one I know"), the species need to differ more before Phase 17: likely the bacterium's colonies or the shape-shifter's Shift. If one species takes the lungs much faster every time, its numbers come down.
+
 ## Phase 16.5: what to try (about ten minutes)
 
 Each species now has a **branch of its own** on the mutation screen (**G** inside a cell or a colony), next to the shared Stealth and Mobility. Shift+F11 for exp and F11 for genetic material if you want to try them all.
