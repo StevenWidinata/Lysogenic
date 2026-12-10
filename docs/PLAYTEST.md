@@ -52,6 +52,18 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 
 You start in the infection room. **F2** is the Phase 3 vessel, **F3** the Phase 4 crawl course, **F4** the Phase 5 breathing room, **F6** brings you back.
 
+## Phase 18.1: what to try (about five minutes)
+
+Every cell in the lungs now has a **ring round its receptor** that breathes with the lungs.
+
+- Watch a cell for a few breaths: the ring **grows and turns bright cream on every breath in**, then shrinks back dim on the breath out.
+- Dock with a cell (E) and watch the readout: while the ring is open it says **"Ring open: easier"**. Then your spike fits from further off, the lock fills **1.5 times as fast** and the cell gets suspicious **half as fast**. With the ring shut, docking works as before.
+- Try timing a dock so you're lined up just as a breath in starts.
+- The second time you dock in the lungs, a hint explains the ring.
+
+1. Did you notice the rings before the hint told you?
+2. Did you start waiting for the breath in on purpose? Was the bonus worth waiting for?
+
 ## Phase 17 check: the "done when" test (about sixty minutes)
 
 Phase 17 is done when **the dust keeper can be beaten by each of the three species, in its own way.** Beat it three times, once as each species, each from a **new game**, without reading the 17.x sections below first (they're the reference if something is unclear). It lives in its own air sac: go through the right air sacs and look for the narrow neck on the far side.

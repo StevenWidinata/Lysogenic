@@ -262,6 +262,12 @@ Styled as a notebook (the exact look is set in the art phase). Every entry has t
   - **Taught by showing it:** the rings glow and widen with the breath (size changes too, never colour alone), and the first jackpot has a one-line hint. No tutorial stop.
   - **The bacterium plants on the inhale:** it never docks, so it plants colonies faster on the inhale, when the wall stretches. Its jackpots are golden patches of wall that take three inhales to plant on.
   - How wide the rings open, how long an inhale lasts and the size of the bonus are set in playtests.
+  - **Decided 2026-12-10 (Phase 18), the owner's answers:**
+    - **The inhale bonus:** while a lung cell's ring is open wide, the spike fits from 1.5 times as far off, the lock fills 1.5 times as fast, and the cell gets suspicious half as fast.
+    - **Jackpot docking:** you dock and turn your spike as usual, but a jackpot's lock only fills on breaths in. Keep the spike fitted through an inhale and a ring lights; three lit in a row and you're in. An inhale with no ring lit resets them. A jackpot never gets suspicious.
+    - **Jackpot pay:** 5 genetic material and 10 exp (about five normal cells' worth), and its own notebook line. A cosmetic can come later.
+    - **Jackpots are a bonus only:** they don't count towards taking the lungs (still 23 cells, the cough at 14).
+    - The bacterium's version (planting faster on the inhale, golden wall patches) is asked before 18.3.
 
 ### 6.13 Learning layer: learn the immune system by playing it
 Decided 2026-12-06; built last (Phase 39). Every enemy is a real part of the immune system, so the game teaches as you play, without turning into homework.

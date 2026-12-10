@@ -105,6 +105,8 @@ namespace Lysogenic.Infection
         public float Lock => meter?.Lock ?? 0f;
         public float Suspicion => meter?.Suspicion ?? 0f;
         public bool Fits { get; private set; }
+        /// <summary>Docking with a lung cell while its receptor ring is open wide (the breath in, 18.1).</summary>
+        public bool OpenWide { get; private set; }
         /// <summary>The cell F7 takes you back to: the most recent one you got into that hasn't burst.</summary>
         public HostCell RespawnCell
         {
@@ -405,12 +407,16 @@ namespace Lysogenic.Infection
             cell.SetKeyAngle(keyAngle);
 
             bool wasFitting = Fits;
-            Fits = Mathf.Abs(ReceptorMath.AngleError(keyAngle, cell.SocketAngle, cell.Type.receptor)) <= cell.Type.fitTolerance;
+            // A lung cell's ring open wide on the breath in: easier, faster and quieter.
+            OpenWide = cell.IsOpenWide;
+            float tolerance = InhaleMath.Tolerance(cell.Type.fitTolerance, OpenWide);
+            Fits = Mathf.Abs(ReceptorMath.AngleError(keyAngle, cell.SocketAngle, cell.Type.receptor)) <= tolerance;
             if (Fits && !wasFitting) PlaceholderSfx.Play(Sfx.Fit, 0.35f);
 
-            switch (meter.Step(dt, Fits))
+            switch (meter.Step(dt, Fits, InhaleMath.LockRate(OpenWide), InhaleMath.SuspicionRate(OpenWide)))
             {
                 case DockOutcome.Entered:
+                    OpenWide = false;
                     cell.EndDock();
                     // Copies that helped force the way in go in with you.
                     if (swarm != null && cell.VirionsNeeded > 1) swarm.Consume(cell.transform.position, cell.VirionsNeeded - 1);
@@ -600,6 +606,7 @@ namespace Lysogenic.Infection
 
         private void End(Vector3 push)
         {
+            OpenWide = false;
             State = Phase.None;
             cell = null;
             meter = null;

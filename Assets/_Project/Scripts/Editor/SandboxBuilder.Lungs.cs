@@ -116,17 +116,20 @@ namespace Lysogenic.EditorTools
             var cells = new GameObject("Host Cells").transform;
             cells.SetParent(r, false);
             Mesh ShapeOf(CellType t) => t.receptor == ReceptorShape.Block ? block : t.receptor == ReceptorShape.Star ? star : wedge;
+            // Every lung cell's receptor ring opens on the breath in (18.1).
+            Material ringMat = GetMaterial("Greybox_BreathRing", Color.white, 0f, "Universal Render Pipeline/Unlit");
+            MakeTransparent(ringMat);
             void OnTube(string name, CellType t, ProceduralTube tube, float along, float angle)
             {
                 TubePath.Sample s = tube.Path.Evaluate(along);
                 float a = angle * Mathf.Deg2Rad;
                 Vector3 dir = s.Normal * Mathf.Cos(a) + s.Binormal * Mathf.Sin(a);
-                HostCellObject(name, cells, s.Position + dir * (s.Radius - 0.6f), -dir, t, ShapeOf(t), pal.Cells, 0f, 0f);
+                HostCellObject(name, cells, s.Position + dir * (s.Radius - 0.6f), -dir, t, ShapeOf(t), pal.Cells, 0f, 0f, ringMat);
             }
             void OnChamber(string name, CellType t, Vector3 centre, float radius, Vector3 dir)
             {
                 dir = dir.normalized;
-                HostCellObject(name, cells, centre + dir * (radius - 0.6f), -dir, t, ShapeOf(t), pal.Cells, 0f, 0f);
+                HostCellObject(name, cells, centre + dir * (radius - 0.6f), -dir, t, ShapeOf(t), pal.Cells, 0f, 0f, ringMat);
             }
 
             // The tutorial pair, low in the trachea: one that fits your spike, and one that doesn't.

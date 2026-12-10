@@ -42,7 +42,7 @@ The bloodstream and the lungs are playable in grey box (plain shapes, no final a
 | **15** | **Exp, levels and food chests**: exp and levels, exp bits from fights, a little exp for sneaking, six food chests, the heart gate's level | **Built, waiting on its playtest** |
 | **16** | **Playable species** (built: 16.1 the species system, the skill and ultimate keys, the virus's Decoys and Lytic storm; 16.2 the shape-shifter; 16.3 the bacterium and its colonies; 16.4 colonies that grow, spread, take organs and get scraped, and Bloom; 16.5 each species' own mutation branch and notebook page) | **Built, waiting on its playtest** |
 | **17** | **The lungs boss, the dust keeper**: its air sac, the dust keeper and its three stages, its slam and big breath, and a job for every kit (17.1 to 17.5) | **Built, waiting on its playtest** |
-| 18 | The lungs infection minigame | Planned |
+| 18 | The lungs infection minigame (in progress: 18.1 the breathing receptors) | **In progress** |
 | 19–24 | Art, sound, final UI, performance, slice release | Planned |
 | 25–38 | The other six organs, story and endings, the whole human, more modes, desktop and mobile | Planned |
 | 39 | The learning layer: discovery cards, real-or-game tags, bonus questions and the host's healthy habits ([GDD 6.13](docs/GDD.md)) | Planned, last |
@@ -62,7 +62,7 @@ The bloodstream and the lungs are playable in grey box (plain shapes, no final a
 | 16.5 | Each species' own mutation branch (the virus keeps Entry; the shape-shifter's Disguise shares the Block and Star spikes with it; the bacterium's Biofilm makes its colonies stronger), and a notebook page for each species | **Built** |
 | 16.6 | Check: tests, the playtest notes, the browser build, and the "done when" test (players can say which species they prefer and why) | **Built, waiting on its playtest** |
 
-**2. Playtest Phases 14, 15, 16 and 17, then build Phase 18 (the lungs infection minigame).** Phase 17 (the lungs boss) is built. Its parts (decided 2026-12-10, see the Phase 17 section of [docs/ROADMAP.md](docs/ROADMAP.md)): 17.1 the arena (**built**), 17.2 the dust keeper itself (**built**), 17.3 its slam and big breath and the arena getting harder (**built**), 17.4 a job for every kit (**built**), 17.5 the check (**done, except the playtest**: the "Phase 17 check" section of [docs/PLAYTEST.md](docs/PLAYTEST.md)). Phase 16's script is the "Phase 16 check" section of [docs/PLAYTEST.md](docs/PLAYTEST.md). Both are built, the tests pass and the browser build runs; what's left is each phase's "done when" test, which needs people. The scripts are the "Phase 14 check" and "Phase 15 check" sections of [docs/PLAYTEST.md](docs/PLAYTEST.md), each with a results table. Watch for one thing in particular: reaching level 5 for the heart gate is tight on paper (142 exp for a full fighting run against 140 needed before Phase 17; the dust keeper now pays 60, so about 183).
+**2. Playtest Phases 14, 15, 16 and 17, and build Phase 18 (the lungs infection minigame), one part at a time:** 18.1 the breathing receptors (**built**), 18.2 jackpot cells, 18.3 the bacterium's version, 18.4 the check (see the Phase 18 section of [docs/ROADMAP.md](docs/ROADMAP.md)). Phase 17 (the lungs boss) is built. Its parts (decided 2026-12-10, see the Phase 17 section of [docs/ROADMAP.md](docs/ROADMAP.md)): 17.1 the arena (**built**), 17.2 the dust keeper itself (**built**), 17.3 its slam and big breath and the arena getting harder (**built**), 17.4 a job for every kit (**built**), 17.5 the check (**done, except the playtest**: the "Phase 17 check" section of [docs/PLAYTEST.md](docs/PLAYTEST.md)). Phase 16's script is the "Phase 16 check" section of [docs/PLAYTEST.md](docs/PLAYTEST.md). Both are built, the tests pass and the browser build runs; what's left is each phase's "done when" test, which needs people. The scripts are the "Phase 14 check" and "Phase 15 check" sections of [docs/PLAYTEST.md](docs/PLAYTEST.md), each with a results table. Watch for one thing in particular: reaching level 5 for the heart gate is tight on paper (142 exp for a full fighting run against 140 needed before Phase 17; the dust keeper now pays 60, so about 183).
 
 **Still open** (decide before building the part that needs it, then write the answer into the docs; see section 13 of [docs/GDD.md](docs/GDD.md)):
 - The minimum level for each organ gate after the heart (the heart gate needs level 5)
@@ -72,7 +72,7 @@ Already decided and in the docs: the heart gate's level (5), the species unlock 
 
 ### Picking up later (with Claude or anyone else)
 
-Everything needed to carry on is in this repo: this page for the state, [docs/ROADMAP.md](docs/ROADMAP.md) for every part's plan and what was built (the **Built** notes record the exact numbers), [docs/GDD.md](docs/GDD.md) for the design and every decision with its date, and [docs/PLAYTEST.md](docs/PLAYTEST.md) for controls and what to try. To continue with Claude Code, open it in the project folder and say **"continue with Phase 18"**.
+Everything needed to carry on is in this repo: this page for the state, [docs/ROADMAP.md](docs/ROADMAP.md) for every part's plan and what was built (the **Built** notes record the exact numbers), [docs/GDD.md](docs/GDD.md) for the design and every decision with its date, and [docs/PLAYTEST.md](docs/PLAYTEST.md) for controls and what to try. To continue with Claude Code, open it in the project folder and say **"continue with Phase 18.2"**.
 
 ---
 
@@ -82,19 +82,24 @@ Read this section before writing any code.
 
 ### Where things stand
 
-- **Last commit:** `test: check each species can beat the dust keeper` (Phase 17.5). Everything is pushed.
+- **Last commit:** `feat: open lung cells' receptor rings on the breath in` (Phase 18.1). Everything is pushed.
 - **Tests:** 160 edit-mode and 125 play-mode tests, all passing. The browser build (14.0 MB) builds with no errors.
-- **Next:** Phase 18, the lungs infection minigame (dock on the inhale, jackpot cells). Its design is decided (GDD 6.12, "The lungs minigame", 2026-12-07); first split it into parts, write them into the ROADMAP, and ask the owner what the GDD leaves open (the numbers are set in playtests). The Phase 14, 15, 16 and 17 playtests are still to run.
+- **Next:** Phase 18.2, jackpot cells: golden cells with three rings whose lock fills only on breaths in, one ring per held-fit inhale, three in a row; three of them (an easy one in the opening airway, one in the bronchi, one hidden in the air sacs); they pay 5 genetic material and 10 exp and don't count towards taking the lungs. All decided (GDD 6.12, "Decided 2026-12-10 (Phase 18)"); where exactly each sits is Claude's call. Then 18.3 (ask the owner about the bacterium's version first) and 18.4. The Phase 14, 15, 16 and 17 playtests are still to run.
 
 ### First steps
 
 1. Read this README, the Phase 16 and 17 sections of [docs/ROADMAP.md](docs/ROADMAP.md), sections 6.12 and 13 of [docs/GDD.md](docs/GDD.md), and the "Phase 16 check" section of [docs/PLAYTEST.md](docs/PLAYTEST.md).
-2. Read the Phase 18 section of [docs/ROADMAP.md](docs/ROADMAP.md) and "The lungs minigame" in GDD 6.12. Split Phase 18 into parts (like 17.1 to 17.5) and show the owner. Anything the GDD doesn't settle: ask the owner with the AskUserQuestion tool, 2 to 4 options each, the suggested one first. Write the answers into the GDD.
+2. Read the Phase 18 section of [docs/ROADMAP.md](docs/ROADMAP.md) and "The lungs minigame" in GDD 6.12 (with its "Decided 2026-12-10 (Phase 18)" answers). Anything they don't settle: ask the owner with the AskUserQuestion tool, 2 to 4 options each, the suggested one first. Write the answers into the GDD.
 3. Build one part at a time; after each, stop, summarise, and ask "continue?".
 
 ### Phase 17's decisions
 
 Every answer for 17.3 and 17.4 (all the suggested ones) is in GDD 6.12, "Decided 2026-12-10 (17.3)" and "(17.4)"; what was built, with every number, is in the ROADMAP's 17.x **Built** notes.
+
+### Where the lungs minigame's code lives (Phase 18)
+
+- `Runtime/Infection/InfectionMath.cs`: `InhaleMath` (the 1.5 times bonuses, `Openness` from the breath's flow, `IsOpen`, `CurrentOpenness`) and the `DockingMeter.Step` rates. `Runtime/Infection/BreathRing.cs`: the ring round a lung cell's socket (it makes its own mesh). `HostCell.Breathes`, `Ring` and `IsOpenWide`. `DockingController.Dock` applies the bonus and exposes `OpenWide`; `Dev/InfectionHud.cs` shows it; `Game/TutorialHints.cs` has the "inhale" hint. `SandboxBuilder.HostCellObject` takes a ring material; the lungs builder gives every lung cell one.
+- Tests: `Tests/EditMode/InhaleDockTests.cs`, `Tests/PlayMode/LungsBreathTests.cs`. Tests can open or shut the rings with `BodyRhythm.SetBreathOverride(fullness, flow)` (flow 1 in, -1 out).
 
 ### Where the lungs boss's code lives
 

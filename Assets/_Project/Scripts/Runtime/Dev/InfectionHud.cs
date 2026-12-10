@@ -157,6 +157,10 @@ namespace Lysogenic.Dev
             var box = new Rect(cx - 190f, y, 380f, 104f);
             Fill(box, new Color(0f, 0f, 0f, 0.55f));
             string fit = docker.Fits ? "<b>It fits.</b> Hold it there." : "Turn your spike to fit the receptor.";
+            // A lung cell's ring open wide on the breath in (18.1).
+            HostCell docking = docker.Cell;
+            if (docking != null && docking.Breathes)
+                fit += docker.OpenWide ? "   <color=#ffe9a0><b>Ring open: easier</b></color>" : "   <color=#b9a3b0>ring shut: wait for a breath in</color>";
             GUI.Label(new Rect(box.x + 12f, box.y + 8f, box.width - 24f, 22f), fit, text);
             GUI.Label(new Rect(box.x + 12f, box.y + 34f, 90f, 20f), "Lock", small);
             Bar(new Rect(box.x + 100f, box.y + 40f, 266f, 8f), docker.Lock, Mint);

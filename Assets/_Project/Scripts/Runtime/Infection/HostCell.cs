@@ -110,6 +110,21 @@ namespace Lysogenic.Infection
         /// <summary>Gone for good: burst or cleared. Not a respawn point, can't be entered.</summary>
         public bool IsGone => State == CellState.Burst || State == CellState.Cleared;
         public bool IsBeingDocked { get; private set; }
+        /// <summary>A lung cell: its receptor ring opens on every breath in (18.1).</summary>
+        public bool Breathes => Ring != null;
+        /// <summary>Its receptor ring, if it has one.</summary>
+        public BreathRing Ring
+        {
+            get
+            {
+                if (!ringLooked) { ring = GetComponentInChildren<BreathRing>(true); ringLooked = true; }
+                return ring;
+            }
+        }
+        /// <summary>Its ring is open wide right now: docking is easier, faster and quieter.</summary>
+        public bool IsOpenWide => Breathes && InhaleMath.IsOpen(InhaleMath.CurrentOpenness());
+        private BreathRing ring;
+        private bool ringLooked;
         public float SocketAngle { get; private set; }
         public float ShieldTimeLeft => State == CellState.Shielded ? Mathf.Max(0f, shieldUntil - Time.time) : 0f;
         /// <summary>Seconds until this cell's alarm goes out, or -1 if none is pending.</summary>

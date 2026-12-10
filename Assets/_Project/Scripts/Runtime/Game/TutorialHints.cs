@@ -39,7 +39,7 @@ namespace Lysogenic.Game
 
         private readonly List<Hint> hints = new();
         private InputAction look, move, vertical;
-        private float lookTravel, swimTime, riseTime, ciliaTime, takenTime;
+        private float lookTravel, swimTime, riseTime, ciliaTime, takenTime, inhaleTime;
         private bool wasCrawling, sprangOff;
         private Hint showing;
         private float doneAt = -1f;
@@ -73,6 +73,10 @@ namespace Lysogenic.Game
                 () => NearCell(6f, needsFit: true) != null, () => docker != null && docker.State != DockingController.Phase.None);
             Add("fit", "Turn your spike with <b>A</b> and <b>D</b> until it lines up with the socket.",
                 () => docker != null && docker.State == DockingController.Phase.Docking, () => docker != null && docker.IsInside);
+            Add("inhale", "The ring round its receptor opens on every <b>breath in</b>. Dock while it's wide: it fits more easily, locks faster and the cell notices you less.",
+                () => docker != null && docker.State == DockingController.Phase.Docking && docker.Cell != null && docker.Cell.Breathes,
+                // Read for a moment, then done once you're in (or after a while).
+                () => inhaleTime > 10f || (inhaleTime > 1.5f && docker != null && docker.IsInside && docker.Cell != null && docker.Cell.Breathes));
             Add("mucus", "Stuck in mucus. Tap the move keys to wriggle free. Your copies help pull you out.",
                 () => MucusPatch.Holding != null, () => MucusPatch.Escapes > 0, anytime: true);
             Add("cilia", "Cilia sweep the wall back up. Swim down the middle of the airway to get past.",
@@ -174,6 +178,7 @@ namespace Lysogenic.Game
             if (Mathf.Abs(vertical.ReadValue<float>()) > 0.5f) riseTime += dt;
             if (showing != null && showing.Id == "cilia") ciliaTime += dt; // read it for a while, then it goes
             if (showing != null && showing.Id == "lungs-taken") takenTime += dt;
+            if (showing != null && showing.Id == "inhale") inhaleTime += dt;
             bool crawling = crawler != null && crawler.IsCrawling;
             if (wasCrawling && !crawling && (docker == null || docker.State == DockingController.Phase.None)) sprangOff = true;
             wasCrawling = crawling;
