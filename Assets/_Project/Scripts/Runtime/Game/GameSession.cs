@@ -81,6 +81,8 @@ namespace Lysogenic.Game
             if (docker != null) docker.EnteredRestingCell += OnRested;
             if (docker != null) docker.EnteredColony += OnEnteredColony;
             Colony.Planted += OnColonyPlanted;
+            Colony.Spread += OnColonySpread;
+            Colony.Lost += OnColonyLost;
             HostCell.Taken += OnCellTaken;
             HostCell.BurstOpen += OnCellBurst;
             Encyclopedia.Learned += OnLearned;
@@ -95,6 +97,8 @@ namespace Lysogenic.Game
             if (docker != null) docker.EnteredRestingCell -= OnRested;
             if (docker != null) docker.EnteredColony -= OnEnteredColony;
             Colony.Planted -= OnColonyPlanted;
+            Colony.Spread -= OnColonySpread;
+            Colony.Lost -= OnColonyLost;
             HostCell.Taken -= OnCellTaken;
             HostCell.BurstOpen -= OnCellBurst;
             Encyclopedia.Learned -= OnLearned;
@@ -148,6 +152,22 @@ namespace Lysogenic.Game
             SaveNow();
         }
 
+        /// <summary>A colony grew from a bud or a Bloom spore: saved, but it pays nothing (it would pay for waiting).</summary>
+        private void OnColonySpread(Colony c)
+        {
+            if (State != Mode.Playing || state == null) return;
+            c.Key = state.AddColony(c.gameObject.scene.name, c.transform.position, c.Normal);
+            SaveNow();
+        }
+
+        /// <summary>A colony was scraped away or eaten: gone from the save too.</summary>
+        private void OnColonyLost(Colony c, string by)
+        {
+            if (State != Mode.Playing || state == null) return;
+            state.RemoveColony(c.Key);
+            SaveNow();
+        }
+
         /// <summary>Rested in a colony: it's where the bacterium comes back now. Saves.</summary>
         private void OnEnteredColony(Colony c)
         {
@@ -190,6 +210,23 @@ namespace Lysogenic.Game
                 var s = (HostCell.CellState)r.state;
                 if (s == HostCell.CellState.Occupied || s == HostCell.CellState.Sleeping || s == HostCell.CellState.Burst) n++;
             }
+            return n;
+        }
+
+        /// <summary>What the bacterium's colonies in a zone count for towards its control: live if you're in it, else saved.</summary>
+        public int ColonyPoints(string zone)
+        {
+            if (string.IsNullOrEmpty(zone)) return 0;
+            int n = 0;
+            if (zone == loadedZone)
+            {
+                foreach (Colony c in Colony.All)
+                    if (c.gameObject.scene.name == zone) n += c.Points;
+                return n;
+            }
+            if (state == null) return 0;
+            foreach (ColonyRecord r in state.colonies)
+                if (r.zone == zone) n += ColonyMath.Points(ColonyMath.Clamp(r.size));
             return n;
         }
 
@@ -409,6 +446,15 @@ namespace Lysogenic.Game
             state.ultimateCharge = PlayerSpecies.Charge;
             state.mutations.Clear();
             state.mutations.AddRange(Genome.OwnedIds);
+            // How far each colony here has grown.
+            foreach (Colony c in Colony.All)
+            {
+                if (c.gameObject.scene.name != loadedZone || string.IsNullOrEmpty(c.Key)) continue;
+                ColonyRecord r = state.FindColony(c.Key);
+                if (r == null) continue;
+                r.size = c.Size;
+                r.growth = c.Growth;
+            }
             foreach (HostCell c in HostCell.Cells)
             {
                 string zone = c.gameObject.scene.name;
@@ -473,7 +519,9 @@ namespace Lysogenic.Game
                 if (rec.zone != loadedZone) continue;
                 Colony c = null;
                 foreach (Colony live in Colony.All) if (live.Key == rec.key) { c = live; break; }
-                if (c == null) c = Colony.Create(rec.position, rec.normal, docker != null ? docker.ColonyMaterial : null, planted: false, rec.key);
+                if (c == null)
+                    c = Colony.Create(rec.position, rec.normal, docker != null ? docker.ColonyMaterial : null, Colony.Origin.Loaded, rec.key,
+                        ColonyMath.Clamp(rec.size), rec.growth);
                 if (rec.key == state.lastColony) Colony.Last = c;
             }
             foreach (HostCell c in HostCell.Cells)

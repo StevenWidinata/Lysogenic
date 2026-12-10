@@ -79,6 +79,8 @@ namespace Lysogenic.Dev
                     break;
             }
 
+            ScrapeWarning();
+
             if (card != null && Time.unscaledTime < cardUntil && (Lysogenic.Game.NotebookScreen.Current == null || !Lysogenic.Game.NotebookScreen.Current.IsOpen)) Card(card, new Rect(Screen.width - 376f, 130f, 360f, 250f));
         }
 
@@ -214,16 +216,50 @@ namespace Lysogenic.Dev
             Banner(string.Join("   ·   ", parts), Screen.height - 88f);
         }
 
-        /// <summary>Inside one of the bacterium's colonies: what it's good for.</summary>
+        /// <summary>Inside one of the bacterium's colonies: what it's good for, how it's growing and the organ's control.</summary>
         private void ColonyReadout()
         {
+            World.Colony c = docker.InColony;
             float w = Mathf.Min(620f, Screen.width - 40f);
-            var box = new Rect((Screen.width - w) * 0.5f, Screen.height - 130f, w, 84f);
+            var box = new Rect((Screen.width - w) * 0.5f, Screen.height - 152f, w, 106f);
             Fill(box, new Color(0f, 0f, 0f, 0.6f));
             GUI.Label(new Rect(box.x + 14f, box.y + 8f, box.width - 28f, 22f), "Inside your colony. Nothing can see you here, and your plates slowly grow back.", text);
-            GUI.Label(new Rect(box.x + 14f, box.y + 34f, box.width - 28f, 20f),
+            if (c != null)
+            {
+                string size = World.ColonyMath.Name(c.Size);
+                string next = c.IsMat
+                    ? (World.Colony.ZoneHasRoom(c.Zone) ? $"buds a new colony nearby in {Mathf.CeilToInt(c.NextIn)} s" : "the walls here are full")
+                    : $"grows into a {World.ColonyMath.Name(c.Size + 1)} in {Mathf.CeilToInt(c.NextIn)} s";
+                string control = c.Zone != null && c.Zone.CellCount > 0
+                    ? $"   {c.Zone.DisplayName}: {Mathf.RoundToInt(c.Zone.InfectedShare * 100f)}% taken"
+                    : "";
+                GUI.Label(new Rect(box.x + 14f, box.y + 34f, box.width - 28f, 20f),
+                    $"A {size}, worth {c.Points} {(c.Points == 1 ? "cell" : "cells")}: it {next}.{control}", small);
+            }
+            GUI.Label(new Rect(box.x + 14f, box.y + 56f, box.width - 28f, 20f),
                 $"<b>G  Mutations</b>   {Genome.Material} genetic material to spend.    <b>E</b>  leave", small);
-            GUI.Label(new Rect(box.x + 14f, box.y + 56f, box.width - 28f, 20f), "If you're popped, you come back at this colony.", small);
+            GUI.Label(new Rect(box.x + 14f, box.y + 78f, box.width - 28f, 20f), "If you're popped, you come back at this colony.", small);
+        }
+
+        /// <summary>One of your colonies is being scraped: where, by what, and how far along.</summary>
+        private void ScrapeWarning()
+        {
+            World.Colony scraped = null;
+            float best = float.MaxValue;
+            Vector3 me = docker.transform.position;
+            foreach (World.Colony c in World.Colony.All)
+            {
+                if (!c.BeingScraped) continue;
+                float d = (c.transform.position - me).sqrMagnitude;
+                if (d < best) { best = d; scraped = c; }
+            }
+            if (scraped == null) return;
+            string by = scraped.Scraper is Lysogenic.Immune.ImmuneAgent a ? a.ScanName.ToLowerInvariant() : "immune cell";
+            string what = scraped.IsSeedling ? "scraping away" : "scraping down";
+            float y = Screen.height * 0.3f;
+            Banner($"A {by} is {what} your {World.ColonyMath.Name(scraped.Size)} colony {Mathf.Sqrt(best):0} m away. Knock it off!", y);
+            float bw = Mathf.Min(360f, Screen.width - 40f);
+            Bar(new Rect((Screen.width - bw) * 0.5f, y + 34f, bw, 5f), scraped.ScrapeProgress, new Color(0.93f, 0.38f, 0.34f));
         }
 
         /// <summary>Latched onto a food chest: how far through, and to keep holding.</summary>

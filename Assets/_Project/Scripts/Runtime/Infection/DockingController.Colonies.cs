@@ -24,6 +24,8 @@ namespace Lysogenic.Infection
         private bool planting;
         private float plantT, plantStartedAt;
         private Vector3 plantPoint, plantNormal;
+        /// <summary>The colony's way out and outward direction, kept in case it's scraped away with you inside.</summary>
+        private Vector3 colonyExit, colonyOut;
 
         /// <summary>The colony you're slipping into or resting in, or null.</summary>
         public Colony InColony => colony;
@@ -124,10 +126,12 @@ namespace Lysogenic.Infection
         /// <summary>Runs the colony states. True if one is going (the rest of Update is skipped).</summary>
         private bool ColonyUpdate(float dt)
         {
-            if (!ReferenceEquals(colony, null) && colony == null) { EndColony(); return false; }
+            if (!ReferenceEquals(colony, null) && (colony == null || !colony.isActiveAndEnabled)) { LoseColony(); return false; }
             if (colony != null)
             {
                 ClearCandidates();
+                colonyExit = colony.ExitPoint;
+                colonyOut = colony.Normal;
                 if (colonyT < 1f)
                 {
                     colonyT = Mathf.Min(1f, colonyT + dt / colonyEntryTime);
@@ -250,6 +254,14 @@ namespace Lysogenic.Infection
             colony = null;
             colonyT = 0f;
             swimmer.ReleaseHold(push, exit);
+        }
+
+        /// <summary>The colony you were in was scraped away or eaten: you're out on the open water at its door.</summary>
+        private void LoseColony()
+        {
+            colony = null;
+            colonyT = 0f;
+            swimmer.ReleaseHold(colonyOut * 1.5f, colonyExit);
         }
 
         /// <summary>Drop out of a colony or planting at once (teleports, unloading).</summary>

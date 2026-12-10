@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Lysogenic.Audio;
 using Lysogenic.Infection;
+using Lysogenic.World;
 using UnityEngine;
 
 namespace Lysogenic.Immune
@@ -19,9 +20,10 @@ namespace Lysogenic.Immune
     {
         /// <summary>
         /// Windup, Lunge and Stall are a line attack (the neutrophil's lunge, the T cell's jab): the warning, the
-        /// strike, the opening. Hold is a macrophage with you inside it, while you struggle to break out.
+        /// strike, the opening. Hold is a macrophage with you inside it, while you struggle to break out. Scrape is a
+        /// neutrophil going to one of the bacterium's colonies and scraping it down a size.
         /// </summary>
-        public enum Mode { Patrol, Suspicious, Investigate, Chase, Search, Digest, Rest, Inspect, Windup, Lunge, Stall, Hold }
+        public enum Mode { Patrol, Suspicious, Investigate, Chase, Search, Digest, Rest, Inspect, Windup, Lunge, Stall, Hold, Scrape }
 
         public static readonly List<ImmuneAgent> All = new();
 
@@ -183,6 +185,7 @@ namespace Lysogenic.Immune
         {
             All.Remove(this);
             NoiseEvents.Heard -= OnNoise;
+            EndScrape();
         }
 
         private void Update()
@@ -229,6 +232,8 @@ namespace Lysogenic.Immune
             velocity = Vector3.zero;
             stunnedUntil = Mathf.Max(stunnedUntil, Time.time + stun);
             Interest = from;
+            // Knocked off a colony it was scraping: the colony keeps its size.
+            if (State == Mode.Scrape) SetMode(Mode.Search);
             AnyHit?.Invoke(this, damage);
             OnRammed();
             if (Health <= 0) Pop();
@@ -295,6 +300,7 @@ namespace Lysogenic.Immune
         {
             if (mode == State) return;
             Mode was = State;
+            if (was == Mode.Scrape) EndScrape();
             State = mode;
             ModeTime = 0f;
             if (mode == Mode.Chase) PlaceholderSfx.PlayNear(Sfx.Spotted, transform.position, 0.6f, 30f);
@@ -495,5 +501,99 @@ namespace Lysogenic.Immune
         }
 
         protected static float Sq(float x) => x * x;
+
+        // ---- The bacterium's colonies (Phase 16.4, decided 2026-12-10) ----
+
+        private Colony scraping;
+        private float scrapeT;
+        private float leaveColoniesUntil = -100f;
+
+        /// <summary>The colony it's going to scrape or scraping, or null.</summary>
+        public Colony Scraping => State == Mode.Scrape ? scraping : null;
+
+        /// <summary>
+        /// A colony in its view to go after: within <see cref="ColonyMath.ScrapeSight"/> (further as the zone alert
+        /// rises), in its sight cone with a clear line, and no other cell already at it. Not for a while after the last.
+        /// </summary>
+        protected bool SpotColony(out Colony found, bool seedlingsOnly = false)
+        {
+            found = null;
+            if (Time.time < leaveColoniesUntil || Colony.All.Count == 0) return false;
+            float range = ColonyMath.ScrapeSight(Zone != null ? Zone.Alert : 0f);
+            float best = range * range;
+            Vector3 eye = transform.position;
+            foreach (Colony c in Colony.All)
+            {
+                if (c.BeingScraped || (seedlingsOnly && !c.IsSeedling)) continue;
+                Vector3 at = c.Door;
+                float sq = (at - eye).sqrMagnitude;
+                if (sq >= best) continue;
+                if (!Perception.InCone(eye, Forward, at, range, sightHalfAngle) || !ClearLine(eye, at, null)) continue;
+                best = sq;
+                found = c;
+            }
+            return found != null;
+        }
+
+        /// <summary>Go and scrape <paramref name="c"/>.</summary>
+        protected void BeginScrape(Colony c)
+        {
+            if (c == null || !c.Claim(this)) return;
+            scraping = c;
+            scrapeT = 0f;
+            SetMode(Mode.Scrape);
+        }
+
+        /// <summary>
+        /// Swim up to the colony at <paramref name="speed"/>, then scrape it for <see cref="ColonyMath.ScrapeTime"/>
+        /// seconds: it goes down a size (a seedling is gone). Rammed, lashed or pulled away, the colony keeps its size.
+        /// </summary>
+        protected void ScrapeStep(float dt, float speed)
+        {
+            if (scraping == null || !scraping.isActiveAndEnabled || scraping.Scraper != this)
+            {
+                SetMode(Mode.Search);
+                return;
+            }
+            Vector3 spot = scraping.transform.position + scraping.Normal * (bodyRadius + 0.3f);
+            if ((spot - transform.position).sqrMagnitude > 0.7f * 0.7f && scrapeT <= 0f)
+            {
+                MoveToward(spot, speed, dt, 0.5f);
+                // Can't get to it: give up.
+                if (ModeTime > 12f) SetMode(Mode.Search);
+                return;
+            }
+            Stop(dt);
+            Face(-scraping.Normal, dt, 8f);
+            scrapeT += dt;
+            scraping.SetScrapeProgress(this, scrapeT / ColonyMath.ScrapeTime);
+            if (scrapeT < ColonyMath.ScrapeTime) return;
+            Colony c = scraping;
+            scraping = null;
+            scrapeT = 0f;
+            c.ScrapeDown(ScanName);
+            leaveColoniesUntil = Time.time + ColonyMath.ScrapeRest;
+            SetMode(Mode.Search);
+        }
+
+        /// <summary>A seedling colony it's touching: eaten whole. True if it ate one.</summary>
+        protected bool TryEatSeedling()
+        {
+            if (Time.time < leaveColoniesUntil) return false;
+            Colony eat = null;
+            foreach (Colony c in Colony.All)
+                if (c.IsSeedling && (c.transform.position - transform.position).sqrMagnitude <= Sq(bodyRadius + 1f)) { eat = c; break; }
+            if (eat == null) return false;
+            eat.Remove(ScanName);
+            leaveColoniesUntil = Time.time + ColonyMath.ScrapeRest;
+            return true;
+        }
+
+        private void EndScrape()
+        {
+            if (scraping != null) scraping.Release(this);
+            scraping = null;
+            scrapeT = 0f;
+        }
     }
 }

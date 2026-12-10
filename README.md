@@ -40,7 +40,7 @@ The bloodstream and the lungs are playable in grey box (plain shapes, no final a
 | 13 | Progression: genetic material and a 12-mutation tree, mutations shown on the virus and its copies, the notebook (19 pages), the whole-body map | Built |
 | **14** | **Fighting, health and checkpoints**: shell plates and resting-cell checkpoints, soft lock, spike ram and dash, the neutrophil fight, breaking out of a macrophage, the T cell fight | **Built, waiting on its playtest** |
 | **15** | **Exp, levels and food chests**: exp and levels, exp bits from fights, a little exp for sneaking, six food chests, the heart gate's level | **Built, waiting on its playtest** |
-| **16** | **Playable species** (built: 16.1 the species system, the skill and ultimate keys, the virus's Decoys and Lytic storm; 16.2 the shape-shifter; 16.3 the bacterium and its colonies) | **In progress** |
+| **16** | **Playable species** (built: 16.1 the species system, the skill and ultimate keys, the virus's Decoys and Lytic storm; 16.2 the shape-shifter; 16.3 the bacterium and its colonies; 16.4 colonies that grow, spread, take organs and get scraped, and Bloom) | **In progress** |
 | 17–18 | The lungs boss; the lungs infection minigame | Planned |
 | 19–24 | Art, sound, final UI, performance, slice release | Planned |
 | 25–38 | The other six organs, story and endings, the whole human, more modes, desktop and mobile | Planned |
@@ -57,23 +57,22 @@ The bloodstream and the lungs are playable in grey box (plain shapes, no final a
 | 16.1 | The species system: stats, switching at resting cells (T), the skill (C) and ultimate (V) keys with the charge meter, and the virus's Decoys and Lytic storm | **Built** |
 | 16.2 | The shape-shifter (based on flu): its own look; a quick jab (a faster, shorter ram for 1 damage); **Shift** (skill: swap to your next grown spike anywhere, and antibodies lose you for 4 seconds); **New shape** (ultimate: every spike counts as fresh for 20 seconds, so antibodies and T cells don't recognise you or your cells); playable from level 3, 4 plates, 25% faster | **Built** |
 | 16.3 | The bacterium (based on *Pseudomonas aeruginosa*): its look, the **tail lash**, the **slime shield**, and planting colonies on walls as its safe rooms (it never gets inside cells); playable from level 5, 6 plates, 15% slower | **Built** |
-| 16.4 | Colonies that grow and spread, count towards taking an organ over and can be scraped off by immune cells; the **Bloom** ultimate | **Next** |
-| 16.5 | Each species' own mutation branch (the virus keeps Entry), and a notebook page for each species | Planned |
+| 16.4 | Colonies grow (seedling, mound, mat, a size a minute) and a mat buds new ones (up to 12 a zone); each counts like a taken cell towards taking an organ over (a mat like two); neutrophils scrape them and macrophages eat seedlings; **Bloom** grows every colony near you and throws spores that start new ones | **Built** |
+| 16.5 | Each species' own mutation branch (the virus keeps Entry), and a notebook page for each species | **Next** |
 | 16.6 | Check: tests, the playtest notes, the browser build, and the "done when" test (players can say which species they prefer and why) | Planned |
 
 **2. Playtest Phases 14 and 15.** Both are built, the tests pass and the browser build runs; what's left is each phase's "done when" test, which needs people. The scripts are the "Phase 14 check" and "Phase 15 check" sections of [docs/PLAYTEST.md](docs/PLAYTEST.md), each with a results table. Watch for one thing in particular: reaching level 5 for the heart gate is tight on paper (142 exp for a full fighting run against 140 needed).
 
 **Still open** (decide before building the part that needs it, then write the answer into the docs; see section 13 of [docs/GDD.md](docs/GDD.md)):
-- How colonies count towards taking an organ over (needed for 16.4)
 - The contents of each species' own mutation branch (needed for 16.5)
 - The minimum level for each organ gate after the heart (the heart gate needs level 5)
 - The germs' names, and the play order of the organs after the heart
 
-Already decided and in the docs: the heart gate's level (5), the species unlock levels (shape-shifter 3, bacterium 5), the exp from fights, sneaking and chests (GDD 6.11), ultimates that charge by playing, and the bacterium being based on *Pseudomonas aeruginosa* (GDD 3.3).
+Already decided and in the docs: the heart gate's level (5), the species unlock levels (shape-shifter 3, bacterium 5), the exp from fights, sneaking and chests (GDD 6.11), ultimates that charge by playing, the bacterium being based on *Pseudomonas aeruginosa*, and how colonies grow, spread, count towards control and get scraped, and what Bloom does (GDD 3.3).
 
 ### Picking up later (with Claude or anyone else)
 
-Everything needed to carry on is in this repo: this page for the state, [docs/ROADMAP.md](docs/ROADMAP.md) for every part's plan and what was built (the **Built** notes record the exact numbers), [docs/GDD.md](docs/GDD.md) for the design and every decision with its date, and [docs/PLAYTEST.md](docs/PLAYTEST.md) for controls and what to try. To continue with Claude Code, open it in the project folder and say **"continue with Phase 16.4"**.
+Everything needed to carry on is in this repo: this page for the state, [docs/ROADMAP.md](docs/ROADMAP.md) for every part's plan and what was built (the **Built** notes record the exact numbers), [docs/GDD.md](docs/GDD.md) for the design and every decision with its date, and [docs/PLAYTEST.md](docs/PLAYTEST.md) for controls and what to try. To continue with Claude Code, open it in the project folder and say **"continue with Phase 16.5"**.
 
 ---
 
@@ -83,29 +82,26 @@ Read this section before writing any code.
 
 ### Where things stand
 
-- **Last commit:** `feat: add the bacterium with its tail lash, slime shield and colonies` (Phase 16.3). Everything is pushed.
-- **Tests:** 140 edit-mode and 99 play-mode tests, all passing. The browser build loads into a new game with no console errors.
-- **Next:** Phase 16.4, colonies that grow and spread, count towards taking an organ over and can be scraped off by immune cells, plus the bacterium's **Bloom** ultimate. Its plan is in [docs/ROADMAP.md](docs/ROADMAP.md) under Phase 16.
+- **Last commit:** `feat: add growing colonies that spread, take organs and get scraped, and bloom` (Phase 16.4). Everything is pushed.
+- **Tests:** 145 edit-mode and 107 play-mode tests, all passing. The browser build loads into a new game with no console errors.
+- **Next:** Phase 16.5, each species' own mutation branch (the virus keeps Entry) and a notebook page for each species. Its plan is in [docs/ROADMAP.md](docs/ROADMAP.md) under Phase 16.
 
 ### First steps
 
-1. Read this README, the Phase 16 section of [docs/ROADMAP.md](docs/ROADMAP.md) (with the 16.3 **Built** note), sections 3.3 and 13 of [docs/GDD.md](docs/GDD.md), and the "Phase 16.3: what to try" section of [docs/PLAYTEST.md](docs/PLAYTEST.md).
-2. **Ask the owner before building 16.4.** These are still open:
-   - How colonies count towards taking an organ over. Today an organ's control comes from cells taken.
-   - How fast colonies grow and spread, and how big they get.
-   - What scrapes them off (which immune cells, and how fast).
-   - What Bloom does.
-   Offer a recommended option for each, then write the answers into the GDD's decisions with the date.
-3. Build only 16.4, then stop, summarise, and ask "continue?" before 16.5.
+1. Read this README, the Phase 16 section of [docs/ROADMAP.md](docs/ROADMAP.md) (with the 16.3 and 16.4 **Built** notes), sections 3.3, 6.7 and 13 of [docs/GDD.md](docs/GDD.md), and the "Phase 16.4: what to try" section of [docs/PLAYTEST.md](docs/PLAYTEST.md).
+2. **Ask the owner before building 16.5.** Still open: what goes in the shape-shifter's and the bacterium's own mutation branches (the virus keeps Entry; Stealth and Mobility are shared). Show the options side by side on a design page, offer a recommended one for each, then write the answers into the GDD's decisions with the date.
+3. Build only 16.5, then stop, summarise, and ask "continue?" before 16.6.
 
-### Where the bacterium's code lives (what 16.4 builds on)
+### Where the bacterium's code lives
 
-- `Runtime/World/Colony.cs`: a colony on a wall. It holds `All`, `Last` (where the bacterium respawns) and the `Planted` event. It also has `Create(point, normal, material, planted, saveKey)`, `RoomFor` (6 m spacing), `Nearest`, and the `Door`, `Inside` and `ExitPoint` points. It is grey box: 5 sphere lumps.
+- `Runtime/World/Colony.cs`: a colony on a wall. It holds `All`, `Last` (where the bacterium respawns) and the `Planted`, `Spread`, `Resized` and `Lost` events. It has `Create(point, normal, material, origin, saveKey, size, growth)`, `RoomFor` (6 m spacing), `Nearest`, `FindSpot` (free crawlable wall nearby), `PointsIn(zone)`, and the `Door`, `Inside` and `ExitPoint` points. It grows in `Advance` (its Update), buds with `Bud`, and is scraped with `Claim`, `Release`, `ScrapeDown` and `Remove`. It is grey box: 5 sphere lumps, scaled by size.
+- `Runtime/World/ColonyMath.cs`: every colony number (growth, budding, the zone cap, control points, scrape times and sight, Bloom). `ColonySpore.cs`: the blob that flies to a new spot.
+- `Runtime/Infection/Zone.cs`: `InfectedShare` adds colony points to cells taken. `ImmuneAgent` has the shared scraping (`SpotColony`, `BeginScrape`, `ScrapeStep`, `TryEatSeedling`, `Mode.Scrape`); `Neutrophil` scrapes on patrol and `Macrophage` eats seedlings.
 - `Runtime/Infection/DockingController.Colonies.cs`: a partial of `DockingController`. It handles planting (hold E for 2 s while crawling) and slipping into and out of a colony (`EnterColony` and `LeaveColony`). It has the prompts, and test hooks (`StartPlanting` and `KeepPlanting`).
-- `Runtime/Game/GameSession.cs` and `GameState.cs`: they save colonies per zone (`colonies`, `nextColony`, `lastColony`). `OnColonyPlanted` pays 2 exp and 1 genetic material. `ApplyZone` grows saved colonies back.
+- `Runtime/Game/GameSession.cs` and `GameState.cs`: they save colonies per zone (`colonies` with each one's size and growth, `nextColony`, `lastColony`). `OnColonyPlanted` pays 2 exp and 1 genetic material; buds and spores (`OnColonySpread`) pay nothing; `OnColonyLost` forgets one. `ApplyZone` grows saved colonies back at their size. `ColonyPoints(zone)` feeds the body map.
 - `Runtime/Species/SpeciesAbilities.cs`:
   - Its `SlimeShield()` is the bacterium's skill.
-  - `UltimateBuilt` is false for the bacterium, so V does nothing and the HUD says "comes in 16.4". Add Bloom to the `TryUltimate` switch and remove that flag.
+  - `Bloom()` is the bacterium's ultimate (it fires `Bloomed`, or `Refused` with no colony in range).
   - A planted colony adds ultimate charge.
 - `Runtime/Immune/ImmuneTarget.cs` covers:
   - the slime shield (`RaiseShield`, `ShieldUp`, `Blocked`);
@@ -114,7 +110,7 @@ Read this section before writing any code.
 - `Runtime/Combat/SpikeRam.cs` and `CombatMath.cs`: the tail lash (`Lash`, `InArc`, `ShieldBlocks`).
 - `Runtime/Species/SpeciesLook.cs`: each species' grey-box look (the rod, the flagellum, the slime disc).
 - `PlayerSpecies.BuildsColonies` is the switch for everything the bacterium does differently.
-- Tests: `Tests/EditMode/BacteriumTests.cs` and `Tests/PlayMode/BacteriumKitTests.cs`.
+- Tests: `Tests/EditMode/BacteriumTests.cs`, `ColonyGrowthTests.cs`, and `Tests/PlayMode/BacteriumKitTests.cs`, `ColonyLifeTests.cs`.
 
 ### The owner's working rules
 
@@ -152,7 +148,7 @@ Ideas that aren't decided yet live in [docs/IDEAS.md](docs/IDEAS.md).
 
 1. Follow [docs/SETUP.md](docs/SETUP.md): Unity Hub, **Unity 6.6 (6000.6.12f1)** with Web Build Support, then `git lfs install` and clone.
 2. Open the project, open `Assets/_Project/Scenes/Boot.unity` and press **Play**. New game starts in the lungs.
-3. Controls and dev keys are in [docs/PLAYTEST.md](docs/PLAYTEST.md). The main ones: **WASD** swim, **E** dock / rest / hold to absorb a food chest, **F** burst, **left click** ram, **Left Shift** dash, **C** skill, **V** ultimate (the shape-shifter: left click is a quick jab, C is Shift, V is New shape; the bacterium: left click is a tail lash, C is Slime shield, hold E on a wall plants a colony), **T** swap spike (inside a cell) or switch species (resting). Dev keys: **F1** dev readout, **F7** back to your last infected cell, **F8** immune cells on/off, **F9** skip a body stage, **F10** start the cough, **F11** +10 genetic material, **Shift+F11** +25 exp.
+3. Controls and dev keys are in [docs/PLAYTEST.md](docs/PLAYTEST.md). The main ones: **WASD** swim, **E** dock / rest / hold to absorb a food chest, **F** burst, **left click** ram, **Left Shift** dash, **C** skill, **V** ultimate (the shape-shifter: left click is a quick jab, C is Shift, V is New shape; the bacterium: left click is a tail lash, C is Slime shield, V is Bloom, hold E on a wall plants a colony), **T** swap spike (inside a cell) or switch species (resting). Dev keys: **F1** dev readout, **F7** back to your last infected cell, **F8** immune cells on/off, **F9** skip a body stage (**Shift+F9** grows your colonies a size), **F10** start the cough, **F11** +10 genetic material, **Shift+F11** +25 exp.
 4. To play in a browser: **Lysogenic → Build WebGL**, then `python -m http.server 8000 --directory Builds/WebGL` and open http://localhost:8000.
 
 To push changes you need write access to the GitHub repo: ask the owner to add you as a collaborator.
@@ -174,7 +170,7 @@ To push changes you need write access to the GitHub repo: ask the owner to add y
   - `Dev`: prototype HUDs and dev keys.
 - **Scenes are generated by code.** `Assets/_Project/Scripts/Editor/SandboxBuilder*.cs` builds every scene (`Game`, `Zone_Lungs`, `Zone_Bloodstream`, `Sandbox`). To change a level, change the builder and run **Lysogenic → Rebuild Game Scenes**. Don't hand-edit those scenes: the next rebuild overwrites them.
 - **Tuning data:** `Assets/_Project/Data` (swim and crawl feel, cell types). [docs/PLAYTEST.md](docs/PLAYTEST.md) lists what each number does.
-- **Tests:** `Assets/_Project/Tests` (140 edit-mode, 99 play-mode, all passing). Run them in **Window → General → Test Runner**, or headless with Unity closed:
+- **Tests:** `Assets/_Project/Tests` (145 edit-mode, 107 play-mode, all passing). Run them in **Window → General → Test Runner**, or headless with Unity closed:
   ```
   "C:\Program Files\Unity\Hub\Editor\6000.6.12f1\Editor\Unity.exe" -batchmode -projectPath . -runTests -testPlatform EditMode -testResults edit.xml
   "C:\Program Files\Unity\Hub\Editor\6000.6.12f1\Editor\Unity.exe" -batchmode -projectPath . -runTests -testPlatform PlayMode -testResults play.xml

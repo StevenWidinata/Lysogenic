@@ -112,7 +112,13 @@ namespace Lysogenic.Infection
 
         public int CellCount => Count(false);
         public int TakenCount => Count(true);
-        public float InfectedShare => CellCount == 0 ? 0f : TakenCount / (float)CellCount;
+        /// <summary>What the bacterium's colonies here count for, in taken cells (a mat counts as two).</summary>
+        public int ColonyPoints => World.Colony.PointsIn(this);
+        /// <summary>
+        /// The zone's control: cells taken plus colony points, over its cells, at most 1 (decided 2026-12-10: a colony
+        /// counts like a taken cell, a full-grown one like two).
+        /// </summary>
+        public float InfectedShare => World.ColonyMath.Share(TakenCount, ColonyPoints, CellCount);
 
         private int Count(bool takenOnly)
         {

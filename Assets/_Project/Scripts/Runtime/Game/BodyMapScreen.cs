@@ -113,7 +113,12 @@ namespace Lysogenic.Game
 
         private static bool Finished(string organ) => GameSession.Current != null && GameSession.Current.IsOrganFinished(organ);
 
-        private static int Taken(BodyPart part) => part.Built && GameSession.Current != null ? GameSession.Current.TakenCells(part.Zone) : 0;
+        /// <summary>Cells taken plus what the bacterium's colonies count for (a mat as two cells).</summary>
+        private static int Taken(BodyPart part) => Cells(part) + Colonies(part);
+
+        private static int Cells(BodyPart part) => part.Built && GameSession.Current != null ? GameSession.Current.TakenCells(part.Zone) : 0;
+
+        private static int Colonies(BodyPart part) => part.Built && GameSession.Current != null ? GameSession.Current.ColonyPoints(part.Zone) : 0;
 
         private static int Total(BodyPart part) =>
             part.Built && GameSession.Current != null ? GameSession.Current.TotalCells(part.Zone, part.TotalCells) : part.TotalCells;
@@ -240,7 +245,7 @@ namespace Lysogenic.Game
             float sh = body.CalcHeight(new GUIContent($"<b>{status}</b>"), r.width);
             GUI.Label(new Rect(r.x, y, r.width, sh), $"<b>{status}</b>", body);
             y += sh + 6f;
-            string progress = p.Built ? BodyAtlas.ProgressLine(Taken(p), Total(p)) : null;
+            string progress = p.Built ? BodyAtlas.ProgressLine(Cells(p), Total(p), Colonies(p)) : null;
             if (progress != null)
             {
                 GUI.Label(new Rect(r.x, y, r.width, 22f), progress, body);

@@ -25,7 +25,7 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 | Absorb a food chest | Hold E | Hold right trigger |
 | The bacterium: plant a colony (crawling on a wall) / slip into or out of one | Hold E / E | Hold right trigger / right trigger |
 | Skill (the virus: Decoys; the shape-shifter: Shift; the bacterium: Slime shield) | C | D-pad left |
-| Ultimate, once charged (the virus: Lytic storm; the shape-shifter: New shape; the bacterium's Bloom comes in 16.4) | V | D-pad right |
+| Ultimate, once charged (the virus: Lytic storm; the shape-shifter: New shape; the bacterium: Bloom) | V | D-pad right |
 | Switch species, while resting in a resting cell | T | D-pad up |
 | Spike ram, the shape-shifter's quick jab or the bacterium's tail lash (at the locked immune cell, or straight ahead) | Left click | X |
 | Dash (where you're steering, or straight ahead) | Left Shift | Left stick press |
@@ -43,6 +43,7 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 | Back to your last infected cell (dev) | F7 | |
 | Immune cells on/off (dev) | F8 | |
 | Skip to the next body stage (dev) | F9 | |
+| Dev: grow every colony of yours here a size (a mat buds) | Shift+F9 | |
 | Dev: in the lungs before the cough, start the cough now; anywhere else, count the lungs as taken or not | F10 | |
 | Dev: +10 genetic material | F11 | |
 | Dev: +25 exp | Shift+F11 | |
@@ -50,6 +51,23 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 | Body rhythm panel (frees the mouse) | F5 | |
 
 You start in the infection room. **F2** is the Phase 3 vessel, **F3** the Phase 4 crawl course, **F4** the Phase 5 breathing room, **F6** brings you back.
+
+## Phase 16.4: what to try (about fifteen minutes)
+
+Play as the **bacterium** (level 5, switch with **T** at a resting cell) in the lungs. Your colonies now **live**:
+
+- **They grow.** A new colony is a small **seedling**. Every minute you play in that zone it grows a size: a **mound**, then a wide **mat**. Slip into one (**E**) to see its size and how long until it grows. **Shift+F9** grows them all a size at once if you don't want to wait.
+- **They spread.** A mat buds a new seedling on the wall nearby every 90 seconds (a blob flies out and sticks), up to 12 colonies in a zone. Buds pay nothing; only planting by hand pays exp and genetic material.
+- **They take the lungs.** Each colony counts like a cell you've taken, and a mat counts as two. The lungs cough at 60% (11 of 17), cells and colonies added up. The colony readout shows the lungs' share; so does the body map.
+- **They get scraped.** A neutrophil that sees one of your colonies on its patrol swims over and scrapes it for 4 seconds: it shrinks a size, and a seedling is scraped away. A macrophage eats any seedling it bumps into, and once the zone is on alert it goes looking for them. They notice colonies from further away as the alert rises. A banner tells you when a colony is being scraped and how far away it is: **lash** the scraper (left click) to knock it off and the colony keeps its size.
+- **Bloom (V):** fills like the other ultimates (planting a colony gives a tenth). Every colony within 30 m of you grows a size at once and throws 2 spores that start new seedlings on the walls nearby. It's loud: the zone's alert jumps. With no colony within 30 m it does nothing and keeps the charge.
+
+1. Did your colonies feel alive? Did you notice them growing and budding without the readout?
+2. Was taking the lungs with colonies too fast, too slow or about right compared with infecting cells as the virus?
+3. Did you go back to save a colony that was being scraped? Was the banner clear enough to find it?
+4. Did macrophages eating seedlings feel fair, or annoying?
+5. When did you use Bloom: to spread, to grow a colony out of a macrophage's reach, or just when it was ready?
+6. Of the three species, which do you prefer, and why?
 
 ## Phase 16.3: what to try (about fifteen minutes)
 
@@ -60,7 +78,7 @@ The **bacterium** is playable from **level 5** (Shift+F11 a few times gets you t
 - **Tail lash (left click):** a sweep where you are, no dash. It hits every immune cell in a wide arc in front of you for a point and shoves them well back.
 - **Slime shield (C, 10 s):** a slime disc in front of you for 2 seconds. Lunges, jabs and swallows from the front bounce off; from behind they still land.
 - **The body:** antibodies learn your coat (bottom right, one bar) and stick to it, and you can't swap it off. T cells ignore you.
-- **Bloom (V)** charges but does nothing yet: it needs growing colonies (16.4).
+- **Bloom (V)** charges but does nothing yet: it needs growing colonies (16.4, now built: see above).
 
 1. Did planting colonies feel like a good stand-in for getting inside cells? Was 2 seconds of holding too long with immune cells about?
 2. Did you plant colonies where you needed them (by a fight, on the way to a chest), or wherever you happened to be?

@@ -127,12 +127,16 @@ namespace Lysogenic.Game
             }
         }
 
-        /// <summary>"8 of 17 cells infected (47%)", or null for parts with no cells to count.</summary>
-        public static string ProgressLine(int taken, int total)
+        /// <summary>
+        /// "8 of 17 cells infected (47%)", or with the bacterium's colonies "8 of 17 cells infected, colonies worth 3
+        /// more (65%)"; null for parts with no cells to count.
+        /// </summary>
+        public static string ProgressLine(int taken, int total, int colonyPoints = 0)
         {
             if (total <= 0) return null;
-            int pct = Mathf.RoundToInt(100f * taken / total);
-            return $"{taken} of {total} cells infected ({pct}%)";
+            int pct = Mathf.RoundToInt(100f * ColonyMath.Share(taken, colonyPoints, total));
+            if (colonyPoints <= 0) return $"{taken} of {total} cells infected ({pct}%)";
+            return $"{taken} of {total} cells infected, colonies worth {colonyPoints} more ({pct}%)";
         }
 
         private static BodyPart Organ(string name, string zone, string blurb, params Rect[] shapes) =>

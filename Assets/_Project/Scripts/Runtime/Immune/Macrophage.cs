@@ -8,6 +8,8 @@ namespace Lysogenic.Immune
     /// it touches. It's greedy for copies: one nearby pulls it off your trail, and eating takes it a few seconds.
     /// It's slower than you, so it's beaten by keeping your distance, not by speed alone. If it swallows you it
     /// stops and holds you while you struggle: break out and it's left dizzy, fail and it spits you out.
+    /// It eats the bacterium's seedling colonies it bumps into, and once the zone is on alert it goes looking for them
+    /// (Phase 16.4).
     /// </summary>
     public sealed class Macrophage : ImmuneAgent
     {
@@ -98,6 +100,7 @@ namespace Lysogenic.Immune
                 case Mode.Investigate:
                     MoveToward(Interest, wanderSpeed * 1.6f, dt);
                     TryCatch();
+                    if (TryEatSeedling()) { SetMode(Mode.Digest); break; }
                     if ((Interest - transform.position).sqrMagnitude < Sq(2f + bodyRadius) || ModeTime > 12f) SetMode(Mode.Search);
                     break;
 
@@ -118,6 +121,10 @@ namespace Lysogenic.Immune
 
                 default:
                     if (SeesPlayer && Awareness > 0.15f) { SetMode(Mode.Suspicious); break; }
+                    if (TryEatSeedling()) { SetMode(Mode.Digest); break; }
+                    // On alert, it drifts over to seedlings it sees.
+                    if (Zone != null && Zone.Alert >= World.ColonyMath.HungryAlert && SpotColony(out World.Colony seedling, seedlingsOnly: true))
+                        wanderTo = seedling.transform.position + seedling.Normal * (bodyRadius + 0.2f);
                     MoveToward(wanderTo, wanderSpeed, dt, 2f);
                     TryCatch();
                     if ((wanderTo - transform.position).sqrMagnitude < 2f || ModeTime > 15f) { PickWander(); RestartMode(); }

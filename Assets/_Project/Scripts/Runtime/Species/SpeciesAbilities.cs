@@ -24,8 +24,9 @@ namespace Lysogenic.Species
     /// (<see cref="Disguise"/>).
     ///
     /// The bacterium: <b>Slime shield</b> raises a biofilm shield in front of you for a moment that stops hits and
-    /// swallows from the front (<see cref="ImmuneTarget.RaiseShield"/>). Its ultimate, <b>Bloom</b>, needs colonies
-    /// that grow, and arrives in Phase 16.4. Planting a colony charges the ultimate like taking a cell.
+    /// swallows from the front (<see cref="ImmuneTarget.RaiseShield"/>). <b>Bloom</b> (Phase 16.4) grows every colony
+    /// near you a size at once and throws spores from each that start new seedling colonies on the walls nearby,
+    /// loudly. Planting a colony charges the ultimate like taking a cell.
     /// </summary>
     public sealed class SpeciesAbilities : MonoBehaviour
     {
@@ -50,6 +51,9 @@ namespace Lysogenic.Species
         [Header("Slime shield (the bacterium's skill)")]
         [Tooltip("Seconds the shield stays up.")]
         [SerializeField] private float shieldSeconds = 2f;
+        [Header("Bloom (the bacterium's ultimate)")]
+        [Tooltip("How much Bloom raises the zone's alert (0..1).")]
+        [SerializeField] private float bloomAlert = 0.6f;
 
         private InputAction skill, ultimate, swap;
         private DockingController docker;
@@ -61,6 +65,10 @@ namespace Lysogenic.Species
         public static event Action<string> Used;
         /// <summary>You switched species at a resting cell.</summary>
         public static event Action<SpeciesInfo> Switched;
+        /// <summary>A skill or ultimate couldn't be used just now: why, to show.</summary>
+        public static event Action<string> Refused;
+        /// <summary>Bloom went off: colonies that grew, spores thrown.</summary>
+        public static event Action<int, int> Bloomed;
 
         public float SkillCooldownLeft => Mathf.Max(0f, skillReadyAt - Time.time);
         public bool SkillReady => SkillCooldownLeft <= 0f;
@@ -74,6 +82,8 @@ namespace Lysogenic.Species
         {
             Used = null;
             Switched = null;
+            Refused = null;
+            Bloomed = null;
         }
 
         private void Awake()
@@ -155,6 +165,7 @@ namespace Lysogenic.Species
             {
                 SpeciesCatalog.Virus => LyticStorm(),
                 SpeciesCatalog.ShapeShifter => NewShape(),
+                SpeciesCatalog.Bacterium => Bloom(),
                 _ => false,
             };
             if (!used) return false;
@@ -209,8 +220,6 @@ namespace Lysogenic.Species
         // ---- The bacterium ----
 
         public float ShieldSeconds => shieldSeconds;
-        /// <summary>The bacterium's ultimate isn't built yet (Phase 16.4): V does nothing and says so.</summary>
-        public static bool UltimateBuilt => !PlayerSpecies.BuildsColonies;
 
         private bool SlimeShield()
         {
@@ -218,6 +227,42 @@ namespace Lysogenic.Species
             var look = GetComponentInChildren<Movement.PlayerVisual>();
             target.RaiseShield(shieldSeconds, look != null ? look.transform : transform);
             PlaceholderSfx.Play(Sfx.Fit, 0.6f);
+            return true;
+        }
+
+        /// <summary>
+        /// Every colony within <see cref="ColonyMath.BloomRange"/> grows a size, and each throws
+        /// <see cref="ColonyMath.SporesEach"/> spores to free wall nearby that grow into seedlings (as long as the zone
+        /// has room). Loud, like the lytic storm. Needs a colony in range, or the charge is kept.
+        /// </summary>
+        private bool Bloom()
+        {
+            Vector3 at = transform.position;
+            var near = new System.Collections.Generic.List<Colony>();
+            foreach (Colony c in Colony.All)
+                if ((c.transform.position - at).sqrMagnitude <= ColonyMath.BloomRange * ColonyMath.BloomRange) near.Add(c);
+            if (near.Count == 0)
+            {
+                Refused?.Invoke($"Bloom needs one of your colonies within {ColonyMath.BloomRange:0} m.");
+                return false;
+            }
+            int grew = 0, spores = 0;
+            foreach (Colony c in near)
+            {
+                if (c.GrowBy(1)) grew++;
+                for (int i = 0; i < ColonyMath.SporesEach; i++)
+                {
+                    if (!Colony.ZoneHasRoom(c.Zone)) break;
+                    if (!Colony.FindSpot(c.transform.position, c.Normal, ColonyMath.SporeMin, ColonyMath.SporeMax, out Vector3 p, out Vector3 n)) continue;
+                    c.Throw(p, n, Colony.Origin.Spore);
+                    spores++;
+                }
+            }
+            Zone z = Zone.At(at);
+            if (z != null) z.RaiseAlert(bloomAlert);
+            NoiseEvents.Emit(at, NoiseEvents.Burst);
+            PlaceholderSfx.Play(Sfx.Burst, 0.8f);
+            Bloomed?.Invoke(grew, spores);
             return true;
         }
 

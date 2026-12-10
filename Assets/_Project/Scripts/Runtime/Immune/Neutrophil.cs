@@ -11,6 +11,8 @@ namespace Lysogenic.Immune
     /// it <b>warns</b> (stops, glows yellow and shakes, with a line showing where it will go), it <b>lunges</b> in a
     /// straight line along it (in its way, you lose a plate), then it <b>stalls</b>, dizzy, with its lobed nucleus
     /// showing: the weak spot, where a ram does double damage. Decoys in view pull it off course.
+    /// On patrol it scrapes the bacterium's colonies it sees (Phase 16.4): it stops at one for a few seconds and takes
+    /// it down a size, unless you knock it off first.
     /// </summary>
     public sealed class Neutrophil : ImmuneAgent
     {
@@ -99,6 +101,12 @@ namespace Lysogenic.Immune
                     if (SeesPlayer) Face(Interest - transform.position, dt);
                     if (ModeTime >= 2.5f) SetMode(SeesPlayer && Awareness >= 1f ? Mode.Chase : Mode.Search);
                     return;
+                case Mode.Scrape:
+                    // You in view beats a colony.
+                    if (SeesPlayer && Awareness > 0.15f) { SetMode(Awareness >= 1f ? Mode.Chase : Mode.Suspicious); unseenFor = 0f; return; }
+                    ScrapeStep(dt, patrolSpeed * 1.5f);
+                    TryCatch();
+                    return;
             }
 
             if (Awareness >= 1f && SeesPlayer && State != Mode.Chase) { SetMode(Mode.Chase); unseenFor = 0f; }
@@ -152,6 +160,7 @@ namespace Lysogenic.Immune
 
                 default:
                     if (SeesPlayer && Awareness > 0.15f) { SetMode(Mode.Suspicious); break; }
+                    if (SpotColony(out World.Colony colony)) { BeginScrape(colony); break; }
                     if (route == null || route.Length == 0) { Stop(dt); TryCatch(); break; }
                     Vector3 to = route[leg];
                     MoveToward(to, patrolSpeed, dt, 0.5f);

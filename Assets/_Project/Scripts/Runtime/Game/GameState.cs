@@ -130,8 +130,22 @@ namespace Lysogenic.Game
         public string AddColony(string zone, Vector3 position, Vector3 normal)
         {
             string key = $"{zone}/colony-{nextColony++}";
-            colonies.Add(new ColonyRecord { key = key, zone = zone, position = position, normal = normal });
+            colonies.Add(new ColonyRecord { key = key, zone = zone, position = position, normal = normal, size = 1 });
             return key;
+        }
+
+        public ColonyRecord FindColony(string key)
+        {
+            foreach (ColonyRecord c in colonies) if (c.key == key) return c;
+            return null;
+        }
+
+        /// <summary>A colony was scraped away or eaten: forget it (and stop coming back at it).</summary>
+        public void RemoveColony(string key)
+        {
+            if (string.IsNullOrEmpty(key)) return;
+            colonies.RemoveAll(c => c.key == key);
+            if (lastColony == key) lastColony = null;
         }
 
         public CellRecord FindCell(string key)
@@ -167,6 +181,10 @@ namespace Lysogenic.Game
         public string zone;
         public Vector3 position;
         public Vector3 normal;
+        [Tooltip("Seedling 1, mound 2, mat 3 (0 in saves from before Phase 16.4: a seedling).")]
+        public int size;
+        [Tooltip("Seconds grown towards its next size (or a mat's next bud).")]
+        public float growth;
     }
 
     [Serializable]
