@@ -26,7 +26,7 @@ The bloodstream is the hub that joins seven organs (lungs, heart, stomach, intes
 
 ---
 
-## Where the project is (2026-12-10)
+## Where the project is (2026-12-11)
 
 The bloodstream and the lungs are playable in grey box (plain shapes, no final art), in the browser and in the editor.
 
@@ -42,7 +42,7 @@ The bloodstream and the lungs are playable in grey box (plain shapes, no final a
 | **15** | **Exp, levels and food chests**: exp and levels, exp bits from fights, a little exp for sneaking, six food chests, the heart gate's level | **Built, waiting on its playtest** |
 | **16** | **Playable species** (built: 16.1 the species system, the skill and ultimate keys, the virus's Decoys and Lytic storm; 16.2 the shape-shifter; 16.3 the bacterium and its colonies; 16.4 colonies that grow, spread, take organs and get scraped, and Bloom; 16.5 each species' own mutation branch and notebook page) | **Built, waiting on its playtest** |
 | **17** | **The lungs boss, the dust keeper**: its air sac, the dust keeper and its three stages, its slam and big breath, and a job for every kit (17.1 to 17.5) | **Built, waiting on its playtest** |
-| 18 | The lungs infection minigame (in progress: 18.1 the breathing receptors, 18.2 jackpot cells, 18.3 the bacterium's version) | **In progress** |
+| **18** | **The lungs infection minigame**: receptor rings that open on the breath in, three golden jackpot cells, and the bacterium's faster planting and golden patches (18.1 to 18.4) | **Built, waiting on its playtest** |
 | 19–24 | Art, sound, final UI, performance, slice release | Planned |
 | 25–38 | The other six organs, story and endings, the whole human, more modes, desktop and mobile | Planned |
 | 39 | The learning layer: discovery cards, real-or-game tags, bonus questions and the host's healthy habits ([GDD 6.13](docs/GDD.md)) | Planned, last |
@@ -51,18 +51,9 @@ The bloodstream and the lungs are playable in grey box (plain shapes, no final a
 
 ### What to do next
 
-**1. Phase 16 (playable species) is built, in six parts.** Its "done when" test needs testers: the "Phase 16 check" section of [docs/PLAYTEST.md](docs/PLAYTEST.md). The parts ([docs/ROADMAP.md](docs/ROADMAP.md)):
+**1. Playtest Phases 14 to 18.** All five are built, their tests pass and the browser build runs. What's left is each phase's "done when" test, which needs people. Each has a script with a results table in [docs/PLAYTEST.md](docs/PLAYTEST.md): "Phase 14 check" (fighting), "Phase 15 check" (exp and levels), "Phase 16 check" (which species players prefer), "Phase 17 check" (beating the dust keeper as each species) and "Phase 18 check" (whether players go after the jackpot cells). Watch one thing in particular: reaching level 5 for the heart gate. On paper a full fighting run now holds about 213 exp against the 140 needed (the dust keeper pays 60, the three jackpots 30).
 
-| Part | What it is | State |
-|---|---|---|
-| 16.1 | The species system: stats, switching at resting cells (T), the skill (C) and ultimate (V) keys with the charge meter, and the virus's Decoys and Lytic storm | **Built** |
-| 16.2 | The shape-shifter (based on flu): its own look; a quick jab (a faster, shorter ram for 1 damage); **Shift** (skill: swap to your next grown spike anywhere, and antibodies lose you for 4 seconds); **New shape** (ultimate: every spike counts as fresh for 20 seconds, so antibodies and T cells don't recognise you or your cells); playable from level 3, 4 plates, 25% faster | **Built** |
-| 16.3 | The bacterium (based on *Pseudomonas aeruginosa*): its look, the **tail lash**, the **slime shield**, and planting colonies on walls as its safe rooms (it never gets inside cells); playable from level 5, 6 plates, 15% slower | **Built** |
-| 16.4 | Colonies grow (seedling, mound, mat, a size a minute) and a mat buds new ones (up to 12 a zone); each counts like a taken cell towards taking an organ over (a mat like two); neutrophils scrape them and macrophages eat seedlings; **Bloom** grows every colony near you and throws spores that start new ones | **Built** |
-| 16.5 | Each species' own mutation branch (the virus keeps Entry; the shape-shifter's Disguise shares the Block and Star spikes with it; the bacterium's Biofilm makes its colonies stronger), and a notebook page for each species | **Built** |
-| 16.6 | Check: tests, the playtest notes, the browser build, and the "done when" test (players can say which species they prefer and why) | **Built, waiting on its playtest** |
-
-**2. Playtest Phases 14, 15, 16 and 17, and build Phase 18 (the lungs infection minigame), one part at a time:** 18.1 the breathing receptors (**built**), 18.2 jackpot cells (**built**), 18.3 the bacterium's version (**built**), 18.4 the check (see the Phase 18 section of [docs/ROADMAP.md](docs/ROADMAP.md)). Phase 17 (the lungs boss) is built. Its parts (decided 2026-12-10, see the Phase 17 section of [docs/ROADMAP.md](docs/ROADMAP.md)): 17.1 the arena (**built**), 17.2 the dust keeper itself (**built**), 17.3 its slam and big breath and the arena getting harder (**built**), 17.4 a job for every kit (**built**), 17.5 the check (**done, except the playtest**: the "Phase 17 check" section of [docs/PLAYTEST.md](docs/PLAYTEST.md)). Phase 16's script is the "Phase 16 check" section of [docs/PLAYTEST.md](docs/PLAYTEST.md). Both are built, the tests pass and the browser build runs; what's left is each phase's "done when" test, which needs people. The scripts are the "Phase 14 check" and "Phase 15 check" sections of [docs/PLAYTEST.md](docs/PLAYTEST.md), each with a results table. Watch for one thing in particular: reaching level 5 for the heart gate is tight on paper (142 exp for a full fighting run against 140 needed before Phase 17; the dust keeper now pays 60, so about 183).
+**2. Phase 19, art direction lock, is next to build** (the owner's friend is picking it up). It's the first of the art, sound and release phases (19 to 24). Nothing about the look is decided beyond [GDD section 8](docs/GDD.md), so it starts with questions, not code: see the handover below.
 
 **Still open** (decide before building the part that needs it, then write the answer into the docs; see section 13 of [docs/GDD.md](docs/GDD.md)):
 - The minimum level for each organ gate after the heart (the heart gate needs level 5)
@@ -72,29 +63,30 @@ Already decided and in the docs: the heart gate's level (5), the species unlock 
 
 ### Picking up later (with Claude or anyone else)
 
-Everything needed to carry on is in this repo: this page for the state, [docs/ROADMAP.md](docs/ROADMAP.md) for every part's plan and what was built (the **Built** notes record the exact numbers), [docs/GDD.md](docs/GDD.md) for the design and every decision with its date, and [docs/PLAYTEST.md](docs/PLAYTEST.md) for controls and what to try. To continue with Claude Code, open it in the project folder and say **"continue with Phase 18.4"**.
+Everything needed to carry on is in this repo: this page for the state, [docs/ROADMAP.md](docs/ROADMAP.md) for every part's plan and what was built (the **Built** notes record the exact numbers), [docs/GDD.md](docs/GDD.md) for the design and every decision with its date, and [docs/PLAYTEST.md](docs/PLAYTEST.md) for controls and what to try. To continue with Claude Code, open it in the project folder and say **"start Phase 19"**.
 
 ---
 
-## For the next Claude session (handover, 2026-12-10)
+## For the next Claude session (handover, 2026-12-11)
 
 Read this section before writing any code.
 
 ### Where things stand
 
-- **Last commit:** `feat: let the bacterium plant faster on the breath in and on golden patches` (Phase 18.3). Everything is pushed.
+- **Last commit:** `fix: space out jackpot rings and lift golden patches off the wall` (Phase 18.4). Everything is pushed.
 - **Tests:** 167 edit-mode and 132 play-mode tests, all passing. The browser build (14.1 MB) builds with no errors.
-- **Next:** Phase 18.4, the check: run every test, rebuild the browser build and check its console after a new game, and write one playtest script for the whole phase ("Phase 18 check" in PLAYTEST.md) with a results table. Phase 18's "done when" (players try the jackpot cells on purpose) needs players. The Phase 14 to 17 playtests are still to run.
+- **Next:** Phase 19, art direction lock (the first of the art, sound and release phases, 19 to 24). It's a different kind of phase from the grey-box ones: read its section in [docs/ROADMAP.md](docs/ROADMAP.md) and GDD section 8, split it into parts and ask the owner about direction before making anything. The Phase 14 to 18 playtests are still to run, and their results may change what comes first.
 
-### First steps
+### First steps (Phase 19)
 
-1. Read this README, the Phase 16 and 17 sections of [docs/ROADMAP.md](docs/ROADMAP.md), sections 6.12 and 13 of [docs/GDD.md](docs/GDD.md), and the "Phase 16 check" section of [docs/PLAYTEST.md](docs/PLAYTEST.md).
-2. Read the Phase 18 section of [docs/ROADMAP.md](docs/ROADMAP.md) and "The lungs minigame" in GDD 6.12 (with its "Decided 2026-12-10 (Phase 18)" answers). Anything they don't settle: ask the owner with the AskUserQuestion tool, 2 to 4 options each, the suggested one first. Write the answers into the GDD.
-3. Build one part at a time; after each, stop, summarise, and ask "continue?".
+1. Read this README, sections 4 (story and tone) and 8 (look and sound) of [docs/GDD.md](docs/GDD.md), and the Phase 19 to 24 sections of [docs/ROADMAP.md](docs/ROADMAP.md). Phase 19 delivers style frames (the virus, an airway, an air sac), the shaders (backlit tissue, wet highlights, wobble), lighting, palettes for the bloodstream and lungs, the immune cell designs and a UI style sheet. It's done when one in-engine screenshot looks like a real game and like nothing else.
+2. Split Phase 19 into numbered parts (19.1, 19.2...), write them into the ROADMAP, and show them before building. Then ask about direction before making anything, with the AskUserQuestion tool (2 to 4 options each, the suggested one first): the art style and references, the palette, whether bought or free asset packs are allowed, the typefaces. Write the answers into GDD section 8 with the date.
+3. Everything in the game is grey box built by code: scenes come from `Scripts/Editor/SandboxBuilder*.cs` and materials live in `Assets/_Project/Art`. New art goes in through the builder (or materials and prefabs it loads), never by hand-editing the `.unity` scenes, which the next rebuild overwrites. Keep the game kid- and teen-friendly, curious and a bit mischievous, never gory (GDD 4).
+4. Build one part at a time; after each, stop, summarise, and ask "continue?". Commit and push after every part (the rules are below).
 
-### Phase 17's decisions
+### Phase 17's and 18's decisions
 
-Every answer for 17.3 and 17.4 (all the suggested ones) is in GDD 6.12, "Decided 2026-12-10 (17.3)" and "(17.4)"; what was built, with every number, is in the ROADMAP's 17.x **Built** notes.
+Every answer for 17.3 and 17.4 is in GDD 6.12, "Decided 2026-12-10 (17.3)" and "(17.4)"; every answer for Phase 18 is in GDD 6.12 under "The lungs minigame", "Decided 2026-12-10 (Phase 18)". What was built, with every number, is in the ROADMAP's 17.x and 18.x **Built** notes.
 
 ### Where the lungs minigame's code lives (Phase 18)
 

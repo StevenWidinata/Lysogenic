@@ -441,7 +441,8 @@ namespace Lysogenic.EditorTools
             go.transform.SetParent(parent, false);
             Vector3 n = outward.normalized;
             go.transform.SetPositionAndRotation(point, Quaternion.LookRotation(n, Mathf.Abs(n.y) > 0.95f ? Vector3.forward : Vector3.up));
-            GameObject disc = Primitive(PrimitiveType.Cylinder, "Disc", go.transform, new Vector3(0f, 0f, 0.03f), new Vector3(2.6f, 0.03f, 2.6f), gold);
+            // Lifted a little off the wall, so the flat disc doesn't sink into a curved airway.
+            GameObject disc = Primitive(PrimitiveType.Cylinder, "Disc", go.transform, new Vector3(0f, 0f, 0.15f), new Vector3(1.8f, 0.03f, 1.8f), gold);
             disc.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
             Object.DestroyImmediate(disc.GetComponent<Collider>());
             disc.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -449,13 +450,14 @@ namespace Lysogenic.EditorTools
             {
                 var ringGo = new GameObject($"Breath Ring {i + 1}");
                 ringGo.transform.SetParent(go.transform, false);
-                ringGo.transform.localPosition = new Vector3(0f, 0f, 0.05f);
+                // Floating out from the wall like a cell's rings at its receptor, clear of the airway's curve.
+                ringGo.transform.localPosition = new Vector3(0f, 0f, 0.55f);
                 ringGo.AddComponent<MeshFilter>();
                 var mr = ringGo.AddComponent<MeshRenderer>();
                 mr.sharedMaterial = ringMat;
                 mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 mr.receiveShadows = false;
-                ringGo.AddComponent<BreathRing>().Configure(i, 1.5f + 0.35f * i);
+                ringGo.AddComponent<BreathRing>().Configure(i, 0.85f + 0.32f * i);
             }
             go.AddComponent<GoldenPatch>().Configure(disc.GetComponent<Renderer>(), 2f);
         }

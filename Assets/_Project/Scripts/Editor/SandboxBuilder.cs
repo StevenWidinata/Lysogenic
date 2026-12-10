@@ -789,7 +789,8 @@ namespace Lysogenic.EditorTools
                 mr.shadowCastingMode = ShadowCastingMode.Off;
                 mr.receiveShadows = false;
                 BreathRing ring = ringGo.AddComponent<BreathRing>();
-                if (jackpot) ring.Configure(i, 1f + 0.32f * i);
+                // Spaced so the three never touch, even wide open.
+                if (jackpot) ring.Configure(i, 1f + 0.4f * i);
             }
             if (jackpot) body.GetComponent<Renderer>().sharedMaterial = jackpotBody;
 

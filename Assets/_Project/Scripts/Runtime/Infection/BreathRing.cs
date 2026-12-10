@@ -71,12 +71,12 @@ namespace Lysogenic.Infection
             view.SetPropertyBlock(block);
         }
 
-        /// <summary>A flat band 0.62 to 0.8 across in the XY plane, facing +Z (out of the cell), both faces.</summary>
+        /// <summary>A flat band 0.66 to 0.8 across in the XY plane, facing +Z (out of the cell), both faces.</summary>
         private static Mesh RingMesh()
         {
             if (ringMesh != null) return ringMesh;
             const int sides = 40;
-            const float inner = 0.62f, outer = 0.8f, z = 0.04f;
+            const float inner = 0.66f, outer = 0.8f, z = 0.04f;
             var v = new Vector3[(sides + 1) * 2];
             for (int i = 0; i <= sides; i++)
             {

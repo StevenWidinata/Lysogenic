@@ -52,6 +52,33 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 
 You start in the infection room. **F2** is the Phase 3 vessel, **F3** the Phase 4 crawl course, **F4** the Phase 5 breathing room, **F6** brings you back.
 
+## Phase 18 check: the "done when" test (about forty minutes)
+
+Phase 18 is done when **players try the jackpot cells on purpose.** Play the lungs from a **new game** as the virus, without reading the 18.x sections below first. Don't mention the jackpots or the rings: see whether testers notice them and go after them by themselves. Then one short run as the bacterium (level 5: **Shift+F11** six times, rest in a resting cell, **T**).
+
+**Run 1: the virus (about 25 minutes).** Take the lungs as usual.
+- Did you notice the rings round the cells opening on each breath in? When?
+- Did you start docking on the breath in on purpose?
+- Did you see a golden jackpot cell? Did you try it? How many tries did it take?
+- Did you go looking for the other two after the first? Did you find the hidden one in the left air sacs?
+
+**Run 2: the bacterium (about 15 minutes).** Plant some colonies, then look for the golden patches beside the jackpot cells.
+- Did you notice planting going faster on the breath in?
+- Did you plant on a golden patch? Was holding on through three breaths fun?
+
+**After both:**
+1. **Did you try the jackpots on purpose, and why?** (The question this phase is done on.)
+2. Was the bonus (5 genetic material, 10 exp, a full-grown colony for the bacterium) worth the effort?
+3. Did timing your docks to the breath feel like part of the lungs, or like a chore?
+
+Write down the results here (one row per tester):
+
+| Tester | Date | Noticed the rings (when) | Docked on the breath in on purpose | Jackpots tried / taken (of 3) | Golden patches tried / taken (of 3) | Worth it? | Notes |
+|---|---|---|---|---|---|---|---|
+| | | | | | | | |
+
+If testers walk past the jackpots, they need to stand out more (a sound, a shimmer, a hint sooner). If they try once and give up, three breaths in a row is too strict: lower it to two, or give the rings more time to light.
+
 ## Phase 18.3: what to try (about fifteen minutes)
 
 As the **bacterium** (level 5: **Shift+F11** six times in a new game, then rest in a resting cell and press **T**).
