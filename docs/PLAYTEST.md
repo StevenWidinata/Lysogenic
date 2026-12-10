@@ -52,6 +52,38 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 
 You start in the infection room. **F2** is the Phase 3 vessel, **F3** the Phase 4 crawl course, **F4** the Phase 5 breathing room, **F6** brings you back.
 
+## Phase 17 check: the "done when" test (about sixty minutes)
+
+Phase 17 is done when **the dust keeper can be beaten by each of the three species, in its own way.** Beat it three times, once as each species, each from a **new game**, without reading the 17.x sections below first (they're the reference if something is unclear). It lives in its own air sac: go through the right air sacs and look for the narrow neck on the far side.
+
+To get the other species without playing for an hour first: in a new game, press **Shift+F11** (+25 exp) **twice** for level 3 (the shape-shifter) or **six times** for level 5 (the bacterium). Then rest in a resting cell (E) and press **T** until you're the one you want. Each species' ultimate (V) charges as you take cells, pop immune cells and slip past them.
+
+**Run 1: the virus (about 20 minutes).** Try to take some of its six cells while it isn't after you, and use your copies on it (send them with Q, or the Lytic storm, V).
+- How many of its cells did you take behind its back?
+- Did your copies make it stall? Did you ram it while it did?
+
+**Run 2: the shape-shifter (about 20 minutes).** Try New shape (V) inside its air sac.
+- What did you do while it had lost track of you?
+- Did you end up fighting it head-on anyway?
+
+**Run 3: the bacterium (about 20 minutes).** Try planting colonies on its walls, and Bloom (V) near them.
+- Did you rest in a colony in its air sac between rounds?
+- Did the slam's ring cost you colonies? Was that fair?
+
+**After all three:**
+1. **Did each species feel like it beat the dust keeper its own way?** (The question this phase is done on.)
+2. Which way was the most fun, and which felt like a chore?
+3. How long did each fight take, and how many times were you popped?
+4. Which of its moves (lunge, slam, big breath) caught you most?
+
+Write down the results here (one row per tester):
+
+| Tester | Date | Beat it as virus / shifter / bacterium (yes/no) | Own way each time? | Fight time (virus / shifter / bacterium) | Popped (times) | Most fun way | Notes |
+|---|---|---|---|---|---|---|---|
+| | | | | | | | |
+
+If a species can only win by plain fighting (its trick never came up, or didn't help), that trick needs to be stronger or easier to find before Phase 18. If one species wins far faster every time, its trick comes down.
+
 ## Phase 17.4: what to try (about twenty minutes)
 
 Each species now has its own way to make the dust keeper fight easier. A note under the boss bar says when one works.
