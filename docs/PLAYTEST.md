@@ -52,6 +52,19 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 
 You start in the infection room. **F2** is the Phase 3 vessel, **F3** the Phase 4 crawl course, **F4** the Phase 5 breathing room, **F6** brings you back.
 
+## Phase 16.5: what to try (about ten minutes)
+
+Each species now has a **branch of its own** on the mutation screen (**G** inside a cell or a colony), next to the shared Stealth and Mobility. Shift+F11 for exp and F11 for genetic material if you want to try them all.
+
+- **The virus:** Entry, as before.
+- **The shape-shifter:** Disguise: Block spike, Long shift (antibodies lose you for 7 s after a Shift), Star spike, Lasting shape (New shape lasts 30 s). The spikes are shared: grow the Block spike as either virus and both have it.
+- **The bacterium:** Biofilm: Quick planting (1 s), Fast growth (a size every 40 s), Tough mats (scraping takes 8 s), Wide bloom (45 m, 3 spores).
+- **The notebook (Tab):** reaching level 3 and 5 fills in the shape-shifter's and the bacterium's pages in the You section.
+
+1. Did each species' own branch feel like it belonged to that species?
+2. As the shape-shifter, did sharing the spikes with the virus make sense, or did it feel odd to see them in two places?
+3. Which own-branch mutation did you buy first, and why?
+
 ## Phase 16.4: what to try (about fifteen minutes)
 
 Play as the **bacterium** (level 5, switch with **T** at a resting cell) in the lungs. Your colonies now **live**:

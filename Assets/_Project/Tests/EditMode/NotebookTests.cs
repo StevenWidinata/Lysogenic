@@ -12,11 +12,11 @@ namespace Lysogenic.Tests
         public void TearDown() => Encyclopedia.Restore(null);
 
         [Test]
-        public void TheSliceNotebookHasNineteenPagesWithUniqueIds()
+        public void TheSliceNotebookHasTwentyOnePagesWithUniqueIds()
         {
             var ids = new HashSet<string>();
             foreach (NotebookSlot s in NotebookCatalog.All) Assert.That(ids.Add(s.Id), Is.True, $"{s.Id} twice");
-            Assert.That(NotebookCatalog.All.Count, Is.EqualTo(19));
+            Assert.That(NotebookCatalog.All.Count, Is.EqualTo(21), "19, plus the shape-shifter's and the bacterium's pages");
         }
 
         [Test]

@@ -47,14 +47,19 @@ namespace Lysogenic.Progression
             Changed?.Invoke();
         }
 
-        public enum Verdict { Ok, Owned, NeedsEarlier, TooExpensive, Unknown }
+        /// <summary>OtherSpecies: it's in another species' own branch, so it can't be bought as the one you're playing.</summary>
+        public enum Verdict { Ok, Owned, NeedsEarlier, TooExpensive, Unknown, OtherSpecies }
 
+        /// <summary>Whether you can grow <paramref name="id"/> now, as the species you're playing.</summary>
         public static Verdict Check(string id)
         {
             Mutation m = MutationTree.Find(id);
             if (m == null) return Verdict.Unknown;
             if (Owned.Contains(id)) return Verdict.Owned;
-            if (m.Tier > 0 && !Owned.Contains(MutationTree.At(m.Branch, m.Tier - 1).Id)) return Verdict.NeedsEarlier;
+            Branch? branch = MutationTree.BranchFor(id, PlayerSpecies.CurrentId);
+            if (branch == null) return Verdict.OtherSpecies;
+            int tier = MutationTree.TierIn(branch.Value, id);
+            if (tier > 0 && !Owned.Contains(MutationTree.At(branch.Value, tier - 1).Id)) return Verdict.NeedsEarlier;
             if (Material < m.Cost) return Verdict.TooExpensive;
             return Verdict.Ok;
         }
@@ -116,6 +121,23 @@ namespace Lysogenic.Progression
         public static float SpringSpeed => Has(MutationTree.LongSpring) ? 1.5f : 1f;
         /// <summary>Share of a current pushing against you that you still feel.</summary>
         public static float HeadwindShare => Has(MutationTree.AgainstCurrent) ? 0.5f : 1f;
+
+        // The shape-shifter's Disguise branch.
+        /// <summary>Seconds the antibodies lose you after a Shift.</summary>
+        public static float ShiftLostSeconds => Has(MutationTree.LongShift) ? 7f : 4f;
+        /// <summary>Seconds New shape lasts.</summary>
+        public static float NewShapeSeconds => Has(MutationTree.LastingShape) ? 30f : 20f;
+
+        // The bacterium's Biofilm branch.
+        /// <summary>Seconds of holding E to plant a colony.</summary>
+        public static float PlantSeconds => Has(MutationTree.QuickPlanting) ? 1f : 2f;
+        /// <summary>Share of the usual time colonies take to grow a size and to bud.</summary>
+        public static float GrowthTimeShare => Has(MutationTree.FastGrowth) ? 40f / 60f : 1f;
+        /// <summary>Seconds an immune cell takes to scrape a colony down a size.</summary>
+        public static float ScrapeSeconds => Has(MutationTree.ToughMats) ? 8f : 4f;
+        /// <summary>How far Bloom reaches, m, and the spores each colony throws.</summary>
+        public static float BloomRange => Has(MutationTree.WideBloom) ? 45f : 30f;
+        public static int BloomSpores => Has(MutationTree.WideBloom) ? 3 : 2;
 
         /// <summary>The current you feel while swimming with <paramref name="intent"/>: weaker where it pushes against you.</summary>
         public static Vector3 Headwind(Vector3 flow, Vector3 intent, float share)

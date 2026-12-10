@@ -77,6 +77,7 @@ The current virus keeps everything it has: spikes are its surface proteins and t
 - **Decided 2026-12-09:** ultimates **charge by playing**: infecting cells, popping immune cells and slipping past them fill a meter, and a full meter fires it, so it can't be waited out somewhere safe. The bacterium is based on ***Pseudomonas aeruginosa***, a real lung germ that swims with a whip-like flagellum (the tail lash) and builds slimy biofilms (the slime shield and its colonies).
 - **Decided 2026-12-10 (the shape-shifter):** its quick jab is the same with every spike (1 damage, a light shove), since its spikes are for hiding, not fighting. Shift still shakes off the antibodies when you've only grown the Wedge (the swap needs a second spike). New shape protects you and your cells: T cells skip the cells you opened while it's on, and the body learns nothing about your spike meanwhile. Starting numbers: Shift loses the antibodies for 4 s, New shape lasts 20 s.
 - **Decided 2026-12-10 (the bacterium):** it plants a colony by holding E for about 2 s while crawling on any wall, free, at least 6 m from another; planting pays like taking a cell (2 exp, 1 genetic material, 10% ultimate charge). Its coat is one shape it can't change: the body learns it and antibodies stick to it, but T cells leave it alone, since they hunt infected cells and it has none. The tail lash does 1 damage and a big shove to every immune cell in its arc (about 140 degrees, 2.5 m). The slime shield stops everything from the front for about 2 s, swallows too; hits from behind land. Popped, it comes back at the last colony it rested in (else the last resting cell).
+- **Decided 2026-12-10 (own branches, Phase 16.5):** the virus keeps **Entry**. The shape-shifter's **Disguise**: Block spike (2), Long shift (4: antibodies lose you 7 s after a Shift, not 4), Star spike (5), Lasting shape (6: New shape lasts 30 s, not 20); the spikes are **shared** with Entry, grown once and yours as either virus. The bacterium's **Biofilm**: Quick planting (2: a colony in 1 s), Fast growth (4: a size every 40 s, buds sooner too), Tough mats (5: scraping takes 8 s), Wide bloom (6: 45 m, 3 spores each). Each species has a notebook page on **how it plays** and which real germ it's based on; the real-life facts and illness come with the learning layer (Phase 39).
 - **Decided 2026-12-10 (colonies, Phase 16.4):** each colony **counts like a taken cell** towards the organ's control, a full-grown one like two, on the same bar as cells (so one meter for every species). Colonies **grow, then bud**: seedling, mound and mat, a size every minute you play in the zone; a mat buds a new seedling nearby every 90 s, up to 12 colonies a zone. **Neutrophils scrape** colonies they see on patrol (4 s, down a size; a seedling is gone) and **macrophages eat seedlings** they touch, more of both as the zone alert rises; knocking the scraper off saves the colony. **Bloom** grows every colony within 30 m a size and throws 2 spores from each that start new seedlings nearby; it's loud. Buds and spores pay nothing; only planting by hand pays.
 - **Starting numbers (2026-12-10):** plates and speed: virus 5 and normal, shape-shifter 4 and 25% faster, bacterium 6 and 15% slower. Skill cooldowns: Decoys 12 s, Shift 8 s, Slime shield 10 s. The ultimate fills 10% per cell taken, 25% per immune cell popped, 15% per immune cell slipped past.
 
@@ -172,6 +173,10 @@ You collect **genetic material** and spend it on mutations: new abilities, not r
 | Entry | Block spike, Quick lock, Star spike, Crowd entry |
 | Stealth | Quiet burst, Slow alarm, Slick coat, Faint |
 | Mobility | Strong tail, Sure grip, Long spring, Against the current |
+| Disguise (the shape-shifter's own) | Block spike, Long shift, Star spike, Lasting shape |
+| Biofilm (the bacterium's own) | Quick planting, Fast growth, Tough mats, Wide bloom |
+
+Each species sees three branches: its own (the virus's is Entry) and the shared Stealth and Mobility, 51 material in all for every species. The Block and Star spikes are in both virus branches and are grown once (decided 2026-12-10). What you've grown stays yours when you switch species; you can only buy from the branches of the species you're playing.
 
 You start with the Wedge spike only. Block and Star spikes are bought. Spikes are swapped inside infected cells (they work as safe rooms), and a swap is your answer to antibodies that have learned your shape. Fighting mutations come with the species kits (Phase 16).
 
@@ -304,7 +309,6 @@ The game autosaves on zone exit, at infected cells and at checkpoints. The brows
 
 ## 13. Open questions
 - The second virus's look (it's based on flu; its kit and starting stats are in 3.3)
-- Each species' own mutation branch
 - The minimum level for each organ gate after the heart (the heart needs level 5; the species unlock levels are decided, 6.11)
 - Play order of zones 2 to 7
 - The germs' names

@@ -17,11 +17,11 @@ namespace Lysogenic.Tests
         public void TearDown() => Genome.Restore(0, null);
 
         [Test]
-        public void ThreeBranchesOfFourWithRisingCosts()
+        public void FiveBranchesOfFourWithRisingCosts()
         {
-            Assert.That(MutationTree.All.Count, Is.EqualTo(12));
-            Assert.That(MutationTree.All.Select(m => m.Id).Distinct().Count(), Is.EqualTo(12));
-            foreach (Branch b in new[] { Branch.Entry, Branch.Stealth, Branch.Mobility })
+            Assert.That(MutationTree.All.Count, Is.EqualTo(18), "the slice's 12, plus 2 for the shape-shifter and 4 for the bacterium");
+            Assert.That(MutationTree.All.Select(m => m.Id).Distinct().Count(), Is.EqualTo(18));
+            foreach (Branch b in new[] { Branch.Entry, Branch.Stealth, Branch.Mobility, Branch.Disguise, Branch.Biofilm })
             {
                 int last = 0;
                 for (int t = 0; t < 4; t++)

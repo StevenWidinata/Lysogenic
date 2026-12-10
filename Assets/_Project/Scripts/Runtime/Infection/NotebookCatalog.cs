@@ -5,8 +5,8 @@ namespace Lysogenic.Infection
     /// <summary>The notebook's sections, in the order the notebook shows them.</summary>
     public enum NotebookSection { Cells, Immune, Body, You }
 
-    /// <summary>How an entry gets into the notebook.</summary>
-    public enum NotebookFind { Scan, Happens, Start }
+    /// <summary>How an entry gets into the notebook. Unlock: when you reach a level (a species' page).</summary>
+    public enum NotebookFind { Scan, Happens, Start, Unlock }
 
     /// <summary>One page of the notebook, found or not.</summary>
     public sealed class NotebookSlot
@@ -18,6 +18,8 @@ namespace Lysogenic.Infection
         public bool PaysMaterial;
         /// <summary>The text, for entries that don't come from a cell type or an immune cell in the world.</summary>
         public EncyclopediaEntry Entry;
+        /// <summary>For <see cref="NotebookFind.Unlock"/>: the level that fills it.</summary>
+        public int UnlockLevel;
     }
 
     /// <summary>
@@ -31,6 +33,8 @@ namespace Lysogenic.Infection
             RedBloodCell = "red-blood-cell", Cough = "cough";
         public const string Antibodies = "antibodies", Interferon = "interferon-alarm", Fever = "fever";
         public const string You = "your-virus";
+        /// <summary>The species' pages (Phase 16.5): how each plays. Real-life facts come with the learning layer (Phase 39).</summary>
+        public const string ShapeShifterPage = "the-shape-shifter", BacteriumPage = "the-bacterium";
 
         private static readonly List<NotebookSlot> Slots = new()
         {
@@ -89,6 +93,14 @@ namespace Lysogenic.Infection
                 "A made-up virus built from real parts: a round shell called a capsid that holds your DNA, a spike for opening cells, and tail fibers for gripping, like the viruses that infect bacteria (bacteriophages).",
                 "Like every virus, you can't copy yourself. You have to get inside a cell and use its machinery. Then you choose: hide your DNA inside the cell (the lysogenic cycle), or make the cell build copies of you until it bursts (the lytic cycle).",
                 "Hiding is quiet but slow. Bursting is fast but loud. Every mutation you grow shows on your body, and on your copies."),
+            Species(ShapeShifterPage, Progression.SpeciesCatalog.ShapeShifter, "The shape-shifter",
+                "A made-up virus based on the flu virus (influenza).",
+                "Quick jab (left click): a fast, short hit for a point of damage. Shift (C): grow your next spike anywhere, and the antibodies lose you for a few seconds. New shape (V): for a while every spike counts as fresh, so antibodies and T cells don't know you or your cells.",
+                "Playable from level 3: rest in a resting cell and press T. 4 plates and 25% faster than the virus, so it's hard to catch and easy to break. Its own mutations are the Disguise branch, which shares the Block and Star spikes with the virus."),
+            Species(BacteriumPage, Progression.SpeciesCatalog.Bacterium, "The bacterium",
+                "A made-up bacterium based on Pseudomonas aeruginosa, a germ that can infect the lungs.",
+                "Tail lash (left click): a wide sweep that shoves immune cells away. Slime shield (C): stops hits from the front for a moment. Bloom (V): your colonies nearby grow and throw spores that start new ones.",
+                "Playable from level 5. 6 plates and 15% slower. It never gets inside cells: hold E on a wall to plant a colony, which hides you, grows, spreads and counts towards taking the organ. Its own mutations are the Biofilm branch."),
         };
 
         public static IReadOnlyList<NotebookSlot> All => Slots;
@@ -119,11 +131,30 @@ namespace Lysogenic.Infection
         {
             NotebookFind.Scan => "Scan it to fill this page",
             NotebookFind.Happens => "Fills in when it happens to you",
+            NotebookFind.Unlock => "Fills in when you can play it",
             _ => "",
         };
 
+        /// <summary>What a blank slot says, with the level for a species' page.</summary>
+        public static string FindHint(NotebookSlot slot) =>
+            slot.Find == NotebookFind.Unlock ? $"Fills in at level {slot.UnlockLevel}, when you can play it" : FindHint(slot.Find);
+
+        /// <summary>The species' pages you've unlocked by reaching <paramref name="level"/>.</summary>
+        public static IEnumerable<string> UnlockedBy(int level)
+        {
+            foreach (NotebookSlot s in Slots)
+                if (s.Find == NotebookFind.Unlock && level >= s.UnlockLevel) yield return s.Id;
+        }
+
         private static NotebookSlot Scanned(string id, NotebookSection section) =>
             new() { Id = id, Section = section, Find = NotebookFind.Scan, PaysMaterial = true };
+
+        private static NotebookSlot Species(string id, string species, string title, string what, string does, string forYou)
+        {
+            NotebookSlot slot = Written(id, NotebookSection.You, NotebookFind.Unlock, title, what, does, forYou);
+            slot.UnlockLevel = Progression.SpeciesCatalog.Find(species)?.UnlockLevel ?? 1;
+            return slot;
+        }
 
         private static NotebookSlot Written(string id, NotebookSection section, NotebookFind find, string title, string what, string does, string forYou) =>
             new()

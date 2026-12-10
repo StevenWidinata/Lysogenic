@@ -104,7 +104,8 @@ namespace Lysogenic.Game
             foreach (InputAction a in playerMap.actions)
                 if (a != mutate && a != pause) a.Disable();
             PointerGate.Hold();
-            selected ??= FirstWorthShowing();
+            // After switching species the last pick may be in another species' branch.
+            if (selected == null || MutationTree.BranchFor(selected, PlayerSpecies.CurrentId) == null) selected = FirstWorthShowing();
             if (previewRig == null && docker != null)
                 previewRig = MutationPreview.Create(docker.GetComponentInChildren<MutationLook>(true), Faded);
             if (previewRig != null) previewRig.Show(true);
@@ -140,9 +141,11 @@ namespace Lysogenic.Game
 
         private static string FirstWorthShowing()
         {
-            foreach (Mutation m in MutationTree.All)
-                if (Genome.Check(m.Id) == Genome.Verdict.Ok) return m.Id;
-            return MutationTree.All[0].Id;
+            Branch[] branches = MutationTree.BranchesFor(PlayerSpecies.CurrentId);
+            foreach (Branch b in branches)
+                for (int t = 0; t < 4; t++)
+                    if (Genome.Check(MutationTree.At(b, t).Id) == Genome.Verdict.Ok) return MutationTree.At(b, t).Id;
+            return MutationTree.At(branches[0], 0).Id;
         }
 
         // ---- Drawing ----
@@ -177,11 +180,14 @@ namespace Lysogenic.Game
             {
                 var model = new Rect(panel.xMax - 24f - modelW, top, modelW, modelW);
                 GUI.DrawTexture(model, previewRig.Texture, ScaleMode.ScaleToFit, false);
-                GUI.Label(new Rect(model.x, model.yMax + 4f, modelW, 20f), "Your virus", smallInk);
+                GUI.Label(new Rect(model.x, model.yMax + 4f, modelW, 20f), PlayerSpecies.Current.Name, smallInk);
             }
-            foreach (Branch b in new[] { Branch.Entry, Branch.Stealth, Branch.Mobility })
+            // Your species' own branch first, then the shared Stealth and Mobility.
+            Branch[] branches = MutationTree.BranchesFor(PlayerSpecies.CurrentId);
+            for (int col = 0; col < branches.Length; col++)
             {
-                float x = panel.x + 24f + (int)b * (colW + 12f);
+                Branch b = branches[col];
+                float x = panel.x + 24f + col * (colW + 12f);
                 GUI.Label(new Rect(x, top, colW, 22f), BranchTitle(b), body);
                 for (int tier = 0; tier < 4; tier++)
                 {
@@ -207,7 +213,9 @@ namespace Lysogenic.Game
             var detail = new Rect(panel.x + 24f, dy, w - 48f, panel.yMax - dy - 18f);
             if (sel != null)
             {
-                GUI.Label(new Rect(detail.x, detail.y, detail.width - 190f, 24f), $"<b>{sel.Name}</b>   ({BranchTitle(sel.Branch)}, costs {sel.Cost})", body);
+                Branch shownIn = MutationTree.BranchFor(sel.Id, PlayerSpecies.CurrentId) ?? sel.Branch;
+                string shared = sel.Id == MutationTree.BlockSpike || sel.Id == MutationTree.StarSpike ? ", shared by both viruses" : "";
+                GUI.Label(new Rect(detail.x, detail.y, detail.width - 190f, 24f), $"<b>{sel.Name}</b>   ({BranchTitle(shownIn)}{shared}, costs {sel.Cost})", body);
                 GUI.Label(new Rect(detail.x, detail.y + 26f, detail.width - 190f, detail.height - 26f), sel.Effect, body);
                 Genome.Verdict v = Genome.Check(sel.Id);
                 string label = v switch
@@ -215,6 +223,7 @@ namespace Lysogenic.Game
                     Genome.Verdict.Ok => $"Grow it ({sel.Cost})",
                     Genome.Verdict.Owned => "Already grown",
                     Genome.Verdict.NeedsEarlier => "Grow the one above first",
+                    Genome.Verdict.OtherSpecies => "Another species' branch",
                     _ => $"Need {sel.Cost - Genome.Material} more",
                 };
                 GUI.enabled = v == Genome.Verdict.Ok;
@@ -228,6 +237,8 @@ namespace Lysogenic.Game
         {
             Branch.Entry => "Entry: getting in",
             Branch.Stealth => "Stealth: staying unseen",
+            Branch.Disguise => "Disguise: changing shape",
+            Branch.Biofilm => "Biofilm: your colonies",
             _ => "Mobility: getting around",
         };
 

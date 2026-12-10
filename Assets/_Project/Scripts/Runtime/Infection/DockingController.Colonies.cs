@@ -7,7 +7,7 @@ namespace Lysogenic.Infection
 {
     /// <summary>
     /// The bacterium's side of E (GDD 3.3, decided 2026-12-10): it never docks with cells. Crawling on a wall, it holds
-    /// E for <see cref="Colony.PlantTime"/> seconds to plant a colony there (held still, and a hit, a swallow or letting
+    /// E for <see cref="Colony.PlantSeconds"/> seconds to plant a colony there (held still, and a hit, a swallow or letting
     /// go loses the progress), at least <see cref="Colony.MinSpacing"/> m from another. Near a colony, E slips into it:
     /// hidden, plates regrowing slowly, mutations open (G), and it becomes the place you come back when popped.
     /// </summary>
@@ -196,7 +196,7 @@ namespace Lysogenic.Infection
                 StopPlanting(plantNormal * 1f);
                 return;
             }
-            plantT = Mathf.Min(1f, plantT + dt / Colony.PlantTime);
+            plantT = Mathf.Min(1f, plantT + dt / Colony.PlantSeconds);
             if (plantT < 1f) return;
 
             planting = false;

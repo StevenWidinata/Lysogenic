@@ -46,6 +46,7 @@ namespace Lysogenic.Tests
             foreach (Object o in spawned)
                 if (o != null) Object.Destroy(o);
             spawned.Clear();
+            Genome.Restore(0, null);
             Experience.Restore(0);
             PlayerSpecies.Restore(null, 0f);
         }
@@ -239,6 +240,44 @@ namespace Lysogenic.Tests
             Assert.That(player.IsHidden, Is.False, "and out in the open");
             Assert.That(Vector3.Distance(player.transform.position, door), Is.LessThan(1f), "at its door, not in the wall");
             Assert.That(Colony.Last, Is.Null, "nowhere to come back to");
+        }
+
+        [UnityTest]
+        public IEnumerator BiofilmMutationsPlantFasterAndBloomWider()
+        {
+            Experience.Restore(LevelMath.TotalFor(5));
+            PlayerSpecies.Restore(null, 0f);
+            Assert.That(PlayerSpecies.Switch(SpeciesCatalog.Bacterium), Is.True);
+            Genome.Grant(MutationTree.QuickPlanting, MutationTree.FastGrowth, MutationTree.ToughMats, MutationTree.WideBloom);
+            ImmuneTarget player = Player(new Vector3(0f, 0.45f, 0f));
+            yield return null;
+            var docker = player.GetComponent<DockingController>();
+            Colony planted = null;
+            docker.PlantedColony += c => planted = c;
+            docker.KeepPlanting = true;
+            Assert.That(docker.StartPlanting(Vector3.zero, Vector3.up), Is.True);
+            yield return new WaitForSeconds(1.3f);
+            Assert.That(planted, Is.Not.Null, "Quick planting: a second, not two");
+            docker.KeepPlanting = false;
+
+            planted.Advance(40f);
+            Assert.That(planted.Size, Is.EqualTo(ColonyMath.Mound), "Fast growth: a size every 40 s");
+
+            // 40 m away: out of a plain Bloom's reach, inside a wide one.
+            Colony far = Make(new Vector3(32f, 0f, 24f), ColonyMath.Seedling);
+            player.GetComponent<SwimController>().Teleport(new Vector3(0f, 3f, 0f));
+            int thrown = -1;
+            SpeciesAbilities.Bloomed += OnBloomed;
+            void OnBloomed(int g, int s) => thrown = s;
+            try
+            {
+                yield return null;
+                PlayerSpecies.AddCharge(1f);
+                Assert.That(player.GetComponent<SpeciesAbilities>().TryUltimate(), Is.True);
+                Assert.That(far.Size, Is.EqualTo(ColonyMath.Mound), "Wide bloom reaches 45 m");
+                Assert.That(thrown, Is.EqualTo(6), "three spores from each");
+            }
+            finally { SpeciesAbilities.Bloomed -= OnBloomed; }
         }
 
         private Colony Make(Vector3 at, int size) => Colony.Create(at, Vector3.up, null, Colony.Origin.Loaded, null, size);

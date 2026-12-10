@@ -31,9 +31,9 @@ namespace Lysogenic.World
         /// <summary>Seconds an immune cell leaves colonies alone after scraping one.</summary>
         public const float ScrapeRest = 8f;
 
-        /// <summary>Bloom: colonies within this distance of you grow, m.</summary>
+        /// <summary>Bloom: colonies within this distance of you grow, m (45 with Wide bloom: Genome.BloomRange).</summary>
         public const float BloomRange = 30f;
-        /// <summary>Bloom: spores each blooming colony throws, and how far they land, m.</summary>
+        /// <summary>Bloom: spores each blooming colony throws (3 with Wide bloom), and how far they land, m.</summary>
         public const int SporesEach = 2;
         public const float SporeMin = 6f, SporeMax = 10f;
 
@@ -50,10 +50,12 @@ namespace Lysogenic.World
 
         /// <summary>
         /// <paramref name="dt"/> seconds of growing: a size every <see cref="GrowTime"/> until a mat, then a bud every
-        /// <see cref="BudTime"/>. Returns how many buds are due.
+        /// <see cref="BudTime"/>, both times <paramref name="timeShare"/> (Fast growth makes it 2/3). Returns how many
+        /// buds are due.
         /// </summary>
-        public static int Grow(ref int size, ref float timer, float dt)
+        public static int Grow(ref int size, ref float timer, float dt, float timeShare = 1f)
         {
+            float grow = GrowTime * Mathf.Max(0.05f, timeShare), bud = BudTime * Mathf.Max(0.05f, timeShare);
             size = Clamp(size);
             timer += Mathf.Max(0f, dt);
             int buds = 0;
@@ -61,14 +63,14 @@ namespace Lysogenic.World
             {
                 if (size < Mat)
                 {
-                    if (timer < GrowTime) break;
-                    timer -= GrowTime;
+                    if (timer < grow) break;
+                    timer -= grow;
                     size++;
                 }
                 else
                 {
-                    if (timer < BudTime) break;
-                    timer -= BudTime;
+                    if (timer < bud) break;
+                    timer -= bud;
                     buds++;
                 }
             }
@@ -76,7 +78,8 @@ namespace Lysogenic.World
         }
 
         /// <summary>Seconds until the next size, or the next bud for a mat.</summary>
-        public static float Until(int size, float timer) => Mathf.Max(0f, (Clamp(size) < Mat ? GrowTime : BudTime) - timer);
+        public static float Until(int size, float timer, float timeShare = 1f) =>
+            Mathf.Max(0f, (Clamp(size) < Mat ? GrowTime : BudTime) * Mathf.Max(0.05f, timeShare) - timer);
 
         /// <summary>How far immune cells notice colonies at this zone alert (0..1), m.</summary>
         public static float ScrapeSight(float alert) => Mathf.Lerp(ScrapeSightCalm, ScrapeSightAlert, Mathf.Clamp01(alert));

@@ -87,6 +87,7 @@ namespace Lysogenic.Game
             HostCell.BurstOpen += OnCellBurst;
             Encyclopedia.Learned += OnLearned;
             FoodChest.Absorbed += OnChestAbsorbed;
+            Experience.LevelledUp += OnLevelledUp;
         }
 
         private void OnDisable()
@@ -103,6 +104,7 @@ namespace Lysogenic.Game
             HostCell.BurstOpen -= OnCellBurst;
             Encyclopedia.Learned -= OnLearned;
             FoodChest.Absorbed -= OnChestAbsorbed;
+            Experience.LevelledUp -= OnLevelledUp;
             if (Current == this) Current = null;
         }
 
@@ -150,6 +152,13 @@ namespace Lysogenic.Game
             Genome.Earn(Genome.ForInfection, "colony");
             Experience.Gain(LevelMath.ExpForInfection, "colony");
             SaveNow();
+        }
+
+        /// <summary>A new species to play: its notebook page fills in (with its card).</summary>
+        private void OnLevelledUp(int level)
+        {
+            if (State != Mode.Playing) return;
+            foreach (string page in NotebookCatalog.UnlockedBy(level)) Encyclopedia.Learn(page);
         }
 
         /// <summary>A colony grew from a bud or a Bloom spore: saved, but it pays nothing (it would pay for waiting).</summary>
@@ -491,7 +500,10 @@ namespace Lysogenic.Game
                 docker.SetSpike(Genome.HasSpike(spike) ? spike : ReceptorShape.Wedge);
                 docker.SetRespawn(null);
             }
-            Encyclopedia.Restore(state.notebook);
+            // Species pages you've reached the level for (a save from before Phase 16.5 may not have them).
+            var notebook = new System.Collections.Generic.List<string>(state.notebook);
+            notebook.AddRange(NotebookCatalog.UnlockedBy(Experience.Level));
+            Encyclopedia.Restore(notebook);
         }
 
         /// <summary>

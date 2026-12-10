@@ -20,8 +20,10 @@ namespace Lysogenic.World
     {
         /// <summary>Colonies can't be planted closer together than this, m.</summary>
         public const float MinSpacing = 6f;
-        /// <summary>Seconds of holding E to plant one.</summary>
+        /// <summary>Seconds of holding E to plant one (1 with Quick planting: <see cref="PlantSeconds"/>).</summary>
         public const float PlantTime = 2f;
+        /// <summary>Seconds of holding E to plant one now.</summary>
+        public static float PlantSeconds => Progression.Genome.PlantSeconds;
 
         /// <summary>Where a colony came from.</summary>
         public enum Origin { Loaded, Planted, Budded, Spore }
@@ -67,7 +69,7 @@ namespace Lysogenic.World
         /// <summary>Seconds grown towards the next size (or a mat's next bud).</summary>
         public float Growth => growth;
         /// <summary>Seconds until it grows a size, or a mat buds.</summary>
-        public float NextIn => ColonyMath.Until(size, growth);
+        public float NextIn => ColonyMath.Until(size, growth, Progression.Genome.GrowthTimeShare);
         /// <summary>What it counts for towards the organ's control, in taken cells.</summary>
         public int Points => ColonyMath.Points(size);
         /// <summary>The zone it's in (can be null in tests with no zone).</summary>
@@ -119,7 +121,7 @@ namespace Lysogenic.World
         public void Advance(float seconds)
         {
             int was = size;
-            int buds = ColonyMath.Grow(ref size, ref growth, seconds);
+            int buds = ColonyMath.Grow(ref size, ref growth, seconds, Progression.Genome.GrowthTimeShare);
             if (size != was) OnResized();
             for (int i = 0; i < buds; i++) Bud();
         }

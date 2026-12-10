@@ -42,12 +42,6 @@ namespace Lysogenic.Species
         [SerializeField] private float stormSeconds = 8f;
         [Tooltip("How much the storm raises the zone's alert (0..1).")]
         [SerializeField] private float stormAlert = 0.6f;
-        [Header("Shift (the shape-shifter's skill)")]
-        [Tooltip("Seconds antibodies lose you after a Shift.")]
-        [SerializeField] private float shiftLostSeconds = 4f;
-        [Header("New shape (the shape-shifter's ultimate)")]
-        [Tooltip("Seconds every spike counts as fresh.")]
-        [SerializeField] private float newShapeSeconds = 20f;
         [Header("Slime shield (the bacterium's skill)")]
         [Tooltip("Seconds the shield stays up.")]
         [SerializeField] private float shieldSeconds = 2f;
@@ -205,14 +199,15 @@ namespace Lysogenic.Species
 
         /// <summary>The spike the last Shift grew, or null if it had nothing to swap to.</summary>
         public ReceptorShape? LastShiftedTo { get; private set; }
-        public float NewShapeSeconds => newShapeSeconds;
+        /// <summary>Seconds New shape lasts (30 with Lasting shape).</summary>
+        public float NewShapeSeconds => Genome.NewShapeSeconds;
 
         private bool Shift()
         {
             // Growing a new spike sheds the antibodies stuck to the old one (ImmuneTarget listens).
             LastShiftedTo = docker != null && docker.ShiftSpike() ? docker.Spike : null;
             if (target != null) target.Shed();
-            Disguise.LoseAntibodies(shiftLostSeconds);
+            Disguise.LoseAntibodies(Genome.ShiftLostSeconds);
             PlaceholderSfx.Play(Sfx.Fit, 0.7f);
             return true;
         }
@@ -231,26 +226,27 @@ namespace Lysogenic.Species
         }
 
         /// <summary>
-        /// Every colony within <see cref="ColonyMath.BloomRange"/> grows a size, and each throws
-        /// <see cref="ColonyMath.SporesEach"/> spores to free wall nearby that grow into seedlings (as long as the zone
+        /// Every colony within <see cref="Genome.BloomRange"/> (30 m, 45 with Wide bloom) grows a size, and each throws
+        /// <see cref="Genome.BloomSpores"/> spores to free wall nearby that grow into seedlings (as long as the zone
         /// has room). Loud, like the lytic storm. Needs a colony in range, or the charge is kept.
         /// </summary>
         private bool Bloom()
         {
             Vector3 at = transform.position;
+            float range = Genome.BloomRange;
             var near = new System.Collections.Generic.List<Colony>();
             foreach (Colony c in Colony.All)
-                if ((c.transform.position - at).sqrMagnitude <= ColonyMath.BloomRange * ColonyMath.BloomRange) near.Add(c);
+                if ((c.transform.position - at).sqrMagnitude <= range * range) near.Add(c);
             if (near.Count == 0)
             {
-                Refused?.Invoke($"Bloom needs one of your colonies within {ColonyMath.BloomRange:0} m.");
+                Refused?.Invoke($"Bloom needs one of your colonies within {range:0} m.");
                 return false;
             }
             int grew = 0, spores = 0;
             foreach (Colony c in near)
             {
                 if (c.GrowBy(1)) grew++;
-                for (int i = 0; i < ColonyMath.SporesEach; i++)
+                for (int i = 0; i < Genome.BloomSpores; i++)
                 {
                     if (!Colony.ZoneHasRoom(c.Zone)) break;
                     if (!Colony.FindSpot(c.transform.position, c.Normal, ColonyMath.SporeMin, ColonyMath.SporeMax, out Vector3 p, out Vector3 n)) continue;
@@ -268,7 +264,7 @@ namespace Lysogenic.Species
 
         private bool NewShape()
         {
-            Disguise.WearNewShape(newShapeSeconds);
+            Disguise.WearNewShape(Genome.NewShapeSeconds);
             if (target != null) target.Shed();
             PlaceholderSfx.Play(Sfx.Fit, 0.9f);
             return true;

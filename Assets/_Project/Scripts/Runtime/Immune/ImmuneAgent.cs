@@ -566,8 +566,9 @@ namespace Lysogenic.Immune
             Stop(dt);
             Face(-scraping.Normal, dt, 8f);
             scrapeT += dt;
-            scraping.SetScrapeProgress(this, scrapeT / ColonyMath.ScrapeTime);
-            if (scrapeT < ColonyMath.ScrapeTime) return;
+            float scrapeTime = Lysogenic.Progression.Genome.ScrapeSeconds;
+            scraping.SetScrapeProgress(this, scrapeT / scrapeTime);
+            if (scrapeT < scrapeTime) return;
             Colony c = scraping;
             scraping = null;
             scrapeT = 0f;

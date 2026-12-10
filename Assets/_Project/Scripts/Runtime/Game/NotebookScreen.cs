@@ -194,7 +194,7 @@ namespace Lysogenic.Game
             {
                 GUI.Label(new Rect(r.x, r.y + 4f, r.width, 30f), "?", title);
                 GUI.Label(new Rect(r.x, r.y + 40f, r.width, 60f),
-                    $"Not found yet. {NotebookCatalog.FindHint(slot.Find)}.", body);
+                    $"Not found yet. {NotebookCatalog.FindHint(slot)}.", body);
                 return;
             }
             EncyclopediaEntry e = Encyclopedia.Lookup(slot.Id);
