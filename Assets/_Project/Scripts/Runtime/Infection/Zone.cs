@@ -124,7 +124,8 @@ namespace Lysogenic.Infection
         {
             int n = 0;
             foreach (HostCell c in HostCell.Cells)
-                if (c.Zone == this && (!takenOnly || c.IsTaken)) n++;
+                // Jackpot cells are a bonus: they don't count towards taking the zone (18.2).
+                if (c.Zone == this && !c.IsJackpot && (!takenOnly || c.IsTaken)) n++;
             return n;
         }
 

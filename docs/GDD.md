@@ -267,6 +267,7 @@ Styled as a notebook (the exact look is set in the art phase). Every entry has t
     - **Jackpot docking:** you dock and turn your spike as usual, but a jackpot's lock only fills on breaths in. Keep the spike fitted through an inhale and a ring lights; three lit in a row and you're in. An inhale with no ring lit resets them. A jackpot never gets suspicious.
     - **Jackpot pay:** 5 genetic material and 10 exp (about five normal cells' worth), and its own notebook line. A cosmetic can come later.
     - **Jackpots are a bonus only:** they don't count towards taking the lungs (still 23 cells, the cough at 14).
+    - **Built 2026-12-10 (18.2):** a ring lights after 0.9 s of a breath in with the spike lined up (the rings are open about 1.5 s of each breath in at rest). The three jackpots all take a Wedge spike, so they can be opened from the start: one in the opening airway just past the tutorial pair, one in the left bronchus, one on the far underside of the left air sacs. Copies can't take a jackpot. They have their own notebook page, "Jackpot cells".
     - The bacterium's version (planting faster on the inhale, golden wall patches) is asked before 18.3.
 
 ### 6.13 Learning layer: learn the immune system by playing it

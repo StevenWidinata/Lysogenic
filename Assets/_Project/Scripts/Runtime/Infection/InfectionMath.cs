@@ -107,4 +107,73 @@ namespace Lysogenic.Infection
         /// <summary>How open the rings in the current zone are now (shut with no breathing, or while the lungs are held still).</summary>
         public static float CurrentOpenness() => Openness(Body.BodyRhythm.SampleCurrent(Body.RhythmChannel.BreathFlow));
     }
+
+    /// <summary>
+    /// Jackpot cells (Phase 18.2, decided 2026-12-10, GDD 6.12): golden lung cells with three rings. Their lock fills
+    /// only on breaths in; keep the spike fitted for <see cref="RingHold"/> seconds of one and a ring lights. Three in a
+    /// row and you're in. A breath in that ends with no ring lit puts them all out. They never get suspicious, pay a
+    /// bonus, and don't count towards taking the lungs.
+    /// </summary>
+    public static class JackpotMath
+    {
+        public const int Rings = 3;
+        /// <summary>Seconds of a breath in with the spike fitted to light a ring (the ring is open about 1.5 s at rest).</summary>
+        public const float RingHold = 0.9f;
+        /// <summary>What getting into one pays (about five normal cells' worth), instead of a normal cell's pay.</summary>
+        public const int Material = 5, Exp = 10;
+    }
+
+    /// <summary>A jackpot cell's lock: one ring a held-fit breath in, three in a row (see <see cref="JackpotMath"/>).</summary>
+    public sealed class JackpotLock
+    {
+        private bool inBreath, litThisBreath;
+
+        /// <summary>Rings lit so far, 0 to 3.</summary>
+        public int Lit { get; private set; }
+        /// <summary>0..1 towards lighting the next ring, this breath in.</summary>
+        public float RingProgress { get; private set; }
+        /// <summary>The last breath in ended without a ring and the rings went out (for the readout).</summary>
+        public bool JustReset { get; private set; }
+        /// <summary>The whole lock, 0..1, for a single bar.</summary>
+        public float Progress => Mathf.Clamp01((Lit + (litThisBreath ? 0f : RingProgress)) / JackpotMath.Rings);
+
+        /// <param name="open">The rings are open (a breath in).</param>
+        /// <param name="fits">The spike is lined up.</param>
+        public DockOutcome Step(float dt, bool open, bool fits)
+        {
+            if (open)
+            {
+                if (!inBreath)
+                {
+                    inBreath = true;
+                    litThisBreath = false;
+                    RingProgress = 0f;
+                    JustReset = false;
+                }
+                if (fits && !litThisBreath)
+                {
+                    RingProgress = Mathf.Min(1f, RingProgress + dt / JackpotMath.RingHold);
+                    if (RingProgress >= 1f)
+                    {
+                        litThisBreath = true;
+                        Lit++;
+                        if (Lit >= JackpotMath.Rings) return DockOutcome.Entered;
+                    }
+                }
+            }
+            else if (inBreath)
+            {
+                // That breath in is over: no ring lit in it, and they all go out.
+                inBreath = false;
+                if (!litThisBreath && Lit > 0)
+                {
+                    Lit = 0;
+                    JustReset = true;
+                }
+                RingProgress = 0f;
+                litThisBreath = false;
+            }
+            return DockOutcome.Ongoing;
+        }
+    }
 }

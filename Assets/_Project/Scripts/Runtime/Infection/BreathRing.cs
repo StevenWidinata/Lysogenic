@@ -18,10 +18,24 @@ namespace Lysogenic.Infection
         [SerializeField] private float openScale = 1.45f;
         [SerializeField] private Color shut = new(0.55f, 0.42f, 0.5f, 0.55f);
         [SerializeField] private Color open = new(1f, 0.93f, 0.62f, 0.95f);
+        [Tooltip("A jackpot's rings (18.2): which one this is, 0 innermost; -1 for a plain lung cell's single ring.")]
+        [SerializeField] private int index = -1;
+        [SerializeField] private float size = 1f;
+        [SerializeField] private Color lit = new(1f, 0.78f, 0.18f, 1f);
 
         private Renderer view;
         private HostCell cell;
         private MaterialPropertyBlock block;
+
+        /// <summary>The builder: one of a jackpot's three rings, <paramref name="ringIndex"/> from the inside, drawn <paramref name="scale"/> times as big.</summary>
+        public void Configure(int ringIndex, float scale)
+        {
+            index = ringIndex;
+            size = scale;
+        }
+
+        /// <summary>A jackpot ring that's lit by the docking going on now.</summary>
+        public bool IsLit => index >= 0 && cell != null && cell.RingsLit > index;
 
         /// <summary>0 shut, 1 wide open.</summary>
         public float Openness { get; private set; }
@@ -41,8 +55,19 @@ namespace Lysogenic.Infection
             bool show = cell == null || cell.State == HostCell.CellState.Healthy || cell.State == HostCell.CellState.Shielded;
             view.enabled = show;
             if (!show) return;
-            transform.localScale = Vector3.one * Mathf.Lerp(shutScale, openScale, Openness);
-            block.SetColor(BaseColor, Color.Lerp(shut, open, Openness));
+            if (IsLit)
+            {
+                // Lit: held wide and gold until the rings go out.
+                transform.localScale = Vector3.one * openScale * size;
+                block.SetColor(BaseColor, lit);
+            }
+            else
+            {
+                // The next ring fills with gold as you hold the fit through a breath in.
+                float filling = index >= 0 && cell != null && cell.RingsLit == index ? cell.RingProgress : 0f;
+                transform.localScale = Vector3.one * Mathf.Lerp(shutScale, openScale, Openness) * size;
+                block.SetColor(BaseColor, Color.Lerp(Color.Lerp(shut, open, Openness), lit, filling * 0.8f));
+            }
             view.SetPropertyBlock(block);
         }
 

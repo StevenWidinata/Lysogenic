@@ -119,6 +119,11 @@ namespace Lysogenic.EditorTools
             // Every lung cell's receptor ring opens on the breath in (18.1).
             Material ringMat = GetMaterial("Greybox_BreathRing", Color.white, 0f, "Universal Render Pipeline/Unlit");
             MakeTransparent(ringMat);
+            // The jackpots' gold (18.2).
+            Material gold = GetMaterial("Greybox_Jackpot", new Color(0.95f, 0.74f, 0.25f), 0.8f);
+            gold.EnableKeyword("_EMISSION");
+            gold.SetColor("_EmissionColor", new Color(0.95f, 0.7f, 0.2f) * 0.35f);
+            gold.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
             void OnTube(string name, CellType t, ProceduralTube tube, float along, float angle)
             {
                 TubePath.Sample s = tube.Path.Evaluate(along);
@@ -138,6 +143,13 @@ namespace Lysogenic.EditorTools
             OnTube("Goblet Cell 1", goblet, tracheaTube, tl * 0.62f, 250f);
             OnTube("Lining Cell 2", lining, tracheaTube, tl * 0.78f, 180f);
             OnTube("Ciliated Cell 1", ciliated, tracheaTube, tl * 0.86f, 20f);
+            // The jackpots (18.2): golden, three rings, a bonus that doesn't count towards the lungs. An easy one in the
+            // opening airway just past the tutorial pair (so you've learned to dock first), one in the left bronchus
+            // clear of its cilia and mucus, and one hidden on the far underside of the left air sacs, away from the way in.
+            HostCellObject("Jackpot Cell 1", cells, TubeWall(tracheaTube, tl * 0.7f, 320f), -TubeDir(tracheaTube, tl * 0.7f, 320f), lining, ShapeOf(lining), pal.Cells, 0f, 0f, ringMat, gold);
+            HostCellObject("Jackpot Cell 2", cells, TubeWall(leftTube, leftTube.Path.Length * 0.3f, 330f), -TubeDir(leftTube, leftTube.Path.Length * 0.3f, 330f), ciliated, ShapeOf(ciliated), pal.Cells, 0f, 0f, ringMat, gold);
+            Vector3 hidden = new Vector3(-0.44f, -0.58f, -0.69f).normalized;
+            HostCellObject("Jackpot Cell 3", cells, LeftSacs + hidden * (LeftSacsRadius - 0.6f), -hidden, basal, ShapeOf(basal), pal.Cells, 0f, 0f, ringMat, gold);
             // The bronchi.
             OnTube("Lining Cell 3", lining, rightTube, rightTube.Path.Length * 0.4f, 120f);
             OnTube("Ciliated Cell 2", ciliated, rightTube, rightTube.Path.Length * 0.7f, 300f);
@@ -328,7 +340,13 @@ namespace Lysogenic.EditorTools
             return UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         }
 
-        private static int HostCellCount(Transform cells) => cells.GetComponentsInChildren<HostCell>(true).Length;
+        /// <summary>Cells that count towards the zone (not jackpots).</summary>
+        private static int HostCellCount(Transform cells)
+        {
+            int n = 0;
+            foreach (HostCell c in cells.GetComponentsInChildren<HostCell>(true)) if (!c.IsJackpot) n++;
+            return n;
+        }
 
         /// <summary>A patrol loop of points round a centre, flat unless a facing is given.</summary>
         private static Vector3[] Ring(Vector3 centre, float radius, int points, Vector3? facing = null)
@@ -397,6 +415,21 @@ namespace Lysogenic.EditorTools
         /// Alveoli beside each cell in the left air sacs, swelling over it on the inhale: open those cells between breaths.
         /// Each one sits a little round the wall from its cell and breathes slightly after the one before.
         /// </summary>
+        /// <summary>A point on an airway's wall for a cell, <paramref name="along"/> m down it at <paramref name="angle"/> degrees round.</summary>
+        private static Vector3 TubeWall(ProceduralTube tube, float along, float angle)
+        {
+            TubePath.Sample s = tube.Path.Evaluate(along);
+            return s.Position + TubeDir(tube, along, angle) * (s.Radius - 0.6f);
+        }
+
+        /// <summary>The way out to the wall from an airway's middle at that point.</summary>
+        private static Vector3 TubeDir(ProceduralTube tube, float along, float angle)
+        {
+            TubePath.Sample s = tube.Path.Evaluate(along);
+            float a = angle * Mathf.Deg2Rad;
+            return s.Normal * Mathf.Cos(a) + s.Binormal * Mathf.Sin(a);
+        }
+
         private static void BuildLeftAlveoli(Transform chamber, Material sacMat, params Vector3[] cellDirs)
         {
             for (int i = 0; i < cellDirs.Length; i++)

@@ -758,8 +758,9 @@ namespace Lysogenic.EditorTools
         }
 
         private static void HostCellObject(string name, Transform parent, Vector3 localPos, Vector3 normal, CellType type, Mesh shape,
-            CellMaterials mats, float spin, float bob, Material breathRing = null)
+            CellMaterials mats, float spin, float bob, Material breathRing = null, Material jackpotBody = null)
         {
+            bool jackpot = jackpotBody != null;
             const float radius = 1.2f;
             var cell = new GameObject(name);
             cell.transform.SetParent(parent, false);
@@ -776,24 +777,29 @@ namespace Lysogenic.EditorTools
             var dock = new GameObject("Dock Point").transform;
             dock.SetParent(receptor, false);
             dock.localPosition = new Vector3(1.0f, 0f, 0.85f);
-            if (breathRing != null)
+            // A lung cell (18.1): a ring round the socket that opens wide on every breath in. A jackpot (18.2): three.
+            int rings = breathRing == null ? 0 : jackpot ? JackpotMath.Rings : 1;
+            for (int i = 0; i < rings; i++)
             {
-                // A lung cell (18.1): a ring round the socket that opens wide on every breath in.
-                var ringGo = new GameObject("Breath Ring");
+                var ringGo = new GameObject(rings == 1 ? "Breath Ring" : $"Breath Ring {i + 1}");
                 ringGo.transform.SetParent(receptor, false);
                 ringGo.AddComponent<MeshFilter>();
                 var mr = ringGo.AddComponent<MeshRenderer>();
                 mr.sharedMaterial = breathRing;
                 mr.shadowCastingMode = ShadowCastingMode.Off;
                 mr.receiveShadows = false;
-                ringGo.AddComponent<BreathRing>();
+                BreathRing ring = ringGo.AddComponent<BreathRing>();
+                if (jackpot) ring.Configure(i, 1f + 0.32f * i);
             }
+            if (jackpot) body.GetComponent<Renderer>().sharedMaterial = jackpotBody;
 
             GameObject shield = Primitive(PrimitiveType.Sphere, "Shield", cell.transform, Vector3.zero, Vector3.one * radius * 2.7f, mats.Shield);
             Object.DestroyImmediate(shield.GetComponent<Collider>());
 
-            cell.AddComponent<HostCell>().Configure(type, receptor, socket, key, dock, body.GetComponent<Renderer>(),
+            HostCell hc = cell.AddComponent<HostCell>();
+            hc.Configure(type, receptor, socket, key, dock, body.GetComponent<Renderer>(),
                 socket.GetComponent<Renderer>(), shield, mats.Infected, mats.Key, mats.Burst, spin, bob);
+            if (jackpot) hc.MakeJackpot();
         }
 
         /// <summary>The resting cells' looks: dim pink until lit, then mint with a soft glow round it.</summary>

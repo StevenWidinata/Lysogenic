@@ -52,6 +52,20 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 
 You start in the infection room. **F2** is the Phase 3 vessel, **F3** the Phase 4 crawl course, **F4** the Phase 5 breathing room, **F6** brings you back.
 
+## Phase 18.2: what to try (about fifteen minutes)
+
+There are three **golden jackpot cells** in the lungs, each with **three rings** round its receptor. A hint shows the first time you swim near one.
+
+- **Jackpot 1** is in the opening airway, just past the first two cells. **Jackpot 2** is in the left bronchus. **Jackpot 3** is hidden in the left air sacs: look on the far underside.
+- Scan it and dock (E) as usual. Its lock **only fills on a breath in**: keep your spike lined up while the rings are open and one ring **lights gold** (it takes a little under a second). Do that on **three breaths in a row** and you're in.
+- Miss a breath (not lined up, or not long enough) and **the rings go out**: start again on the next one.
+- It **never gets suspicious**, so you can take your time.
+- Getting in pays **5 genetic material and 10 exp** and fills the **"Jackpot cells"** notebook page. Jackpots don't count towards taking the lungs, and your copies can't take them.
+
+1. Did you go after the jackpots on purpose once you'd seen one? (Phase 18 is done when players do.)
+2. Was three breaths in a row too hard, too easy, or about right?
+3. Did you find the hidden one in the left air sacs without being told where it is?
+
 ## Phase 18.1: what to try (about five minutes)
 
 Every cell in the lungs now has a **ring round its receptor** that breathes with the lungs.

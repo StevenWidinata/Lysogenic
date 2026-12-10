@@ -159,13 +159,25 @@ namespace Lysogenic.Dev
             string fit = docker.Fits ? "<b>It fits.</b> Hold it there." : "Turn your spike to fit the receptor.";
             // A lung cell's ring open wide on the breath in (18.1).
             HostCell docking = docker.Cell;
-            if (docking != null && docking.Breathes)
+            if (docking != null && docking.IsJackpot)
+            {
+                // A jackpot (18.2): a ring a held-fit breath in, three in a row.
+                fit = docker.RingsWentOut ? "<b>Missed a breath: the rings went out.</b> Line up for the next breath in."
+                    : docker.OpenWide ? (docker.Fits ? $"<b>Breathing in: hold it!</b>   ring {docker.RingsLit + 1} of {JackpotMath.Rings}" : "<b>Breathing in:</b> line your spike up now!")
+                    : $"Jackpot: {docker.RingsLit} of {JackpotMath.Rings} rings lit. Line up and wait for the next breath in.";
+            }
+            else if (docking != null && docking.Breathes)
                 fit += docker.OpenWide ? "   <color=#ffe9a0><b>Ring open: easier</b></color>" : "   <color=#b9a3b0>ring shut: wait for a breath in</color>";
             GUI.Label(new Rect(box.x + 12f, box.y + 8f, box.width - 24f, 22f), fit, text);
             GUI.Label(new Rect(box.x + 12f, box.y + 34f, 90f, 20f), "Lock", small);
             Bar(new Rect(box.x + 100f, box.y + 40f, 266f, 8f), docker.Lock, Mint);
-            GUI.Label(new Rect(box.x + 12f, box.y + 56f, 90f, 20f), "Suspicion", small);
-            Bar(new Rect(box.x + 100f, box.y + 62f, 266f, 8f), docker.Suspicion, Plum);
+            if (docker.IsJackpotDock)
+                GUI.Label(new Rect(box.x + 12f, box.y + 56f, box.width - 24f, 20f), "A jackpot never gets suspicious: take your time.", small);
+            else
+            {
+                GUI.Label(new Rect(box.x + 12f, box.y + 56f, 90f, 20f), "Suspicion", small);
+                Bar(new Rect(box.x + 100f, box.y + 62f, 266f, 8f), docker.Suspicion, Plum);
+            }
             GUI.Label(new Rect(box.x + 12f, box.y + 78f, box.width - 24f, 20f), "<b>A</b> / <b>D</b> turn    <b>E</b> back off", small);
         }
 

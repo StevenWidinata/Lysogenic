@@ -45,10 +45,12 @@ namespace Lysogenic.Tests
             foreach (HostCell c in HostCell.Cells)
             {
                 if (c.Zone != lungs) continue;
+                Assert.That(c.Breathes, Is.True, $"{c.name} has a ring");
+                if (c.IsJackpot) continue;
                 cells++;
                 Assert.That(c.Breathes, Is.True, $"{c.name} has a ring");
             }
-            Assert.That(cells, Is.EqualTo(23));
+            Assert.That(cells, Is.EqualTo(23), "23 cells, not counting the jackpots");
 
             HostCell cell = GameObject.Find("Lining Cell 1").GetComponent<HostCell>();
             BodyRhythm rhythm = BodyRhythm.Current;

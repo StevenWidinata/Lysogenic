@@ -164,7 +164,7 @@ namespace Lysogenic.Game
             return null;
         }
 
-        public void SetCell(string key, int state, int infectedWith)
+        public void SetCell(string key, int state, int infectedWith, bool jackpot = false)
         {
             CellRecord c = FindCell(key);
             if (c == null)
@@ -174,6 +174,7 @@ namespace Lysogenic.Game
             }
             c.state = state;
             c.infectedWith = infectedWith;
+            c.jackpot = jackpot;
         }
     }
 
@@ -203,5 +204,7 @@ namespace Lysogenic.Game
         public string key;
         public int state;
         public int infectedWith;
+        /// <summary>A jackpot cell (18.2): it doesn't count towards taking its zone.</summary>
+        public bool jackpot;
     }
 }

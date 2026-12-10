@@ -142,6 +142,14 @@ namespace Lysogenic.Game
         private void OnCellTaken(HostCell cell, ReceptorShape spike)
         {
             if (State != Mode.Playing) return;
+            if (cell != null && cell.IsJackpot)
+            {
+                // A jackpot (18.2): about five cells' worth, and its notebook page.
+                Genome.Earn(JackpotMath.Material, "jackpot");
+                Experience.Gain(JackpotMath.Exp, "jackpot");
+                Encyclopedia.Learn(NotebookCatalog.JackpotPage);
+                return;
+            }
             Genome.Earn(Genome.ForInfection, "infection");
             Experience.Gain(LevelMath.ExpForInfection, "infection");
         }
@@ -226,14 +234,14 @@ namespace Lysogenic.Game
             if (zone == loadedZone)
             {
                 foreach (HostCell c in HostCell.Cells)
-                    if (c.gameObject.scene.name == zone && c.IsTaken) n++;
+                    if (c.gameObject.scene.name == zone && c.IsTaken && !c.IsJackpot) n++;
                 return n;
             }
             if (state == null) return 0;
             string prefix = zone + "/";
             foreach (CellRecord r in state.cells)
             {
-                if (r.key == null || !r.key.StartsWith(prefix)) continue;
+                if (r.key == null || !r.key.StartsWith(prefix) || r.jackpot) continue;
                 var s = (HostCell.CellState)r.state;
                 if (s == HostCell.CellState.Occupied || s == HostCell.CellState.Sleeping || s == HostCell.CellState.Burst) n++;
             }
@@ -262,8 +270,9 @@ namespace Lysogenic.Game
         {
             if (string.IsNullOrEmpty(zone) || zone != loadedZone) return fallback;
             int n = 0;
+            // Jackpot cells are a bonus: not counted (18.2).
             foreach (HostCell c in HostCell.Cells)
-                if (c.gameObject.scene.name == zone) n++;
+                if (c.gameObject.scene.name == zone && !c.IsJackpot) n++;
             return n > 0 ? n : fallback;
         }
 
@@ -493,7 +502,7 @@ namespace Lysogenic.Game
                     if (r != null) r.state = (int)HostCell.CellState.Healthy;
                     continue;
                 }
-                state.SetCell(GameState.CellKey(zone, c.name), (int)c.State, (int)c.InfectedWith);
+                state.SetCell(GameState.CellKey(zone, c.name), (int)c.State, (int)c.InfectedWith, c.IsJackpot);
             }
         }
 

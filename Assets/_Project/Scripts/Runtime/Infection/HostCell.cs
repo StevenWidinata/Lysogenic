@@ -45,6 +45,8 @@ namespace Lysogenic.Infection
         public static event Action<HostCell> AlarmRaised;
 
         [SerializeField] private CellType type;
+        [Tooltip("A golden jackpot cell (18.2): three rings, a lock that fills only on breaths in, a bonus, and it doesn't count towards taking a zone.")]
+        [SerializeField] private bool jackpot;
         [Tooltip("On the surface, forward pointing out of the cell.")]
         [SerializeField] private Transform receptor;
         [SerializeField] private Transform socket;
@@ -95,7 +97,7 @@ namespace Lysogenic.Infection
             get
             {
                 int n = 0;
-                foreach (HostCell c in All) if (c.IsTaken) n++;
+                foreach (HostCell c in All) if (c.IsTaken && !c.IsJackpot) n++;
                 return n;
             }
         }
@@ -125,6 +127,16 @@ namespace Lysogenic.Infection
         public bool IsOpenWide => Breathes && InhaleMath.IsOpen(InhaleMath.CurrentOpenness());
         private BreathRing ring;
         private bool ringLooked;
+
+        /// <summary>A golden jackpot cell (18.2): a bonus, not counted towards taking its zone, and only you can get in.</summary>
+        public bool IsJackpot => jackpot;
+        /// <summary>Jackpot: rings lit by the docking going on now, 0 to 3.</summary>
+        public int RingsLit { get; set; }
+        /// <summary>Jackpot: 0..1 towards the next ring, this breath in.</summary>
+        public float RingProgress { get; set; }
+
+        /// <summary>The builder: make this a jackpot cell.</summary>
+        public void MakeJackpot() => jackpot = true;
         public float SocketAngle { get; private set; }
         public float ShieldTimeLeft => State == CellState.Shielded ? Mathf.Max(0f, shieldUntil - Time.time) : 0f;
         /// <summary>Seconds until this cell's alarm goes out, or -1 if none is pending.</summary>
@@ -290,6 +302,8 @@ namespace Lysogenic.Infection
         public void EndDock()
         {
             IsBeingDocked = false;
+            RingsLit = 0;
+            RingProgress = 0f;
             idleAngle = SocketAngle;
             if (key != null) key.gameObject.SetActive(false);
         }
@@ -317,7 +331,8 @@ namespace Lysogenic.Infection
         /// <summary>Copies of the virus got in. They hide straight away: quiet.</summary>
         public bool InfectBySwarm(ReceptorShape spike = ReceptorShape.Wedge)
         {
-            if (State != CellState.Healthy) return false;
+            // A jackpot only opens to the breathing trick (18.2): copies can't take one.
+            if (State != CellState.Healthy || jackpot) return false;
             InfectedWith = spike;
             TakeOver(CellState.Sleeping);
             Taken?.Invoke(this, spike);

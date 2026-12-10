@@ -39,7 +39,7 @@ namespace Lysogenic.Game
 
         private readonly List<Hint> hints = new();
         private InputAction look, move, vertical;
-        private float lookTravel, swimTime, riseTime, ciliaTime, takenTime, inhaleTime;
+        private float lookTravel, swimTime, riseTime, ciliaTime, takenTime, inhaleTime, jackpotTime;
         private bool wasCrawling, sprangOff;
         private Hint showing;
         private float doneAt = -1f;
@@ -94,6 +94,9 @@ namespace Lysogenic.Game
                 () => BodyMapScreen.Current != null && BodyMapScreen.Current.EverOpened, anytime: true);
             Add("lungs-taken", "The lungs are yours. The way out to the bloodstream, off the right air sacs, is open.",
                 () => LungsCough.Current != null && LungsCough.Current.JustFinished, () => takenTime > 6f, anytime: true);
+            // The least urgent: a jackpot nearby (18.2).
+            Add("jackpot", "A golden <b>jackpot</b> cell. Its lock only fills on breaths in: dock, line your spike up and hold it through three breaths in a row.",
+                () => NearJackpot(8f), () => jackpotTime > 8f || (docker != null && docker.IsJackpotDock && docker.RingsLit > 0), anytime: true);
         }
 
         private void Add(string id, string text, Func<bool> ready, Func<bool> done, bool anytime = false) =>
@@ -179,12 +182,21 @@ namespace Lysogenic.Game
             if (showing != null && showing.Id == "cilia") ciliaTime += dt; // read it for a while, then it goes
             if (showing != null && showing.Id == "lungs-taken") takenTime += dt;
             if (showing != null && showing.Id == "inhale") inhaleTime += dt;
+            if (showing != null && showing.Id == "jackpot") jackpotTime += dt;
             bool crawling = crawler != null && crawler.IsCrawling;
             if (wasCrawling && !crawling && (docker == null || docker.State == DockingController.Phase.None)) sprangOff = true;
             wasCrawling = crawling;
         }
 
-        private HostCell NearCell(float reach, bool needsFit)
+        private bool NearJackpot(float reach)
+        {
+            Vector3 at = swimmer.transform.position;
+            foreach (HostCell c in HostCell.Cells)
+                if (c.IsJackpot && c.State == HostCell.CellState.Healthy && (c.transform.position - at).sqrMagnitude < reach * reach) return true;
+            return false;
+        }
+
+                private HostCell NearCell(float reach, bool needsFit)
         {
             Vector3 at = swimmer.transform.position;
             HostCell best = null;

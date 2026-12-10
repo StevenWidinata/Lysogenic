@@ -59,6 +59,7 @@ namespace Lysogenic.Infection
         private Transform carrier;
         private HostCell cell;
         private DockingMeter meter;
+        private JackpotLock jackpot;
         private float keyAngle, keyVelocity, entryT;
         private float burstPressedAt = -1f;
         private bool burstUsed;
@@ -102,8 +103,15 @@ namespace Lysogenic.Infection
         /// <summary>The nearest cell in reach while you're free, for prompts.</summary>
         public HostCell Candidate { get; private set; }
         public string Prompt { get; private set; } = "";
-        public float Lock => meter?.Lock ?? 0f;
-        public float Suspicion => meter?.Suspicion ?? 0f;
+        public float Lock => jackpot != null ? jackpot.Progress : meter?.Lock ?? 0f;
+        /// <summary>A jackpot never gets suspicious.</summary>
+        public float Suspicion => jackpot != null ? 0f : meter?.Suspicion ?? 0f;
+        /// <summary>Docking with a jackpot cell (18.2): its lock fills only on breaths in, a ring at a time.</summary>
+        public bool IsJackpotDock => jackpot != null;
+        public int RingsLit => jackpot?.Lit ?? 0;
+        public float RingProgress => jackpot?.RingProgress ?? 0f;
+        /// <summary>A breath in just ended without a ring, and the jackpot's rings went out.</summary>
+        public bool RingsWentOut => jackpot != null && jackpot.JustReset;
         public bool Fits { get; private set; }
         /// <summary>Docking with a lung cell while its receptor ring is open wide (the breath in, 18.1).</summary>
         public bool OpenWide { get; private set; }
@@ -279,6 +287,7 @@ namespace Lysogenic.Infection
             State = Phase.None;
             cell = null;
             meter = null;
+            jackpot = null;
             swimmer.ReleaseHold(Vector3.zero);
         }
 
@@ -413,7 +422,15 @@ namespace Lysogenic.Infection
             Fits = Mathf.Abs(ReceptorMath.AngleError(keyAngle, cell.SocketAngle, cell.Type.receptor)) <= tolerance;
             if (Fits && !wasFitting) PlaceholderSfx.Play(Sfx.Fit, 0.35f);
 
-            switch (meter.Step(dt, Fits, InhaleMath.LockRate(OpenWide), InhaleMath.SuspicionRate(OpenWide)))
+            DockOutcome outcome;
+            if (jackpot != null)
+            {
+                outcome = jackpot.Step(dt, OpenWide, Fits);
+                cell.RingsLit = jackpot.Lit;
+                cell.RingProgress = jackpot.RingProgress;
+            }
+            else outcome = meter.Step(dt, Fits, InhaleMath.LockRate(OpenWide), InhaleMath.SuspicionRate(OpenWide));
+            switch (outcome)
             {
                 case DockOutcome.Entered:
                     OpenWide = false;
@@ -569,6 +586,7 @@ namespace Lysogenic.Infection
             cell = c;
             c.BeginDock();
             meter = new DockingMeter(c.Type.lockTime * Genome.LockTime, c.Type.suspicionTime);
+            jackpot = c.IsJackpot ? new JackpotLock() : null;
             // Start clearly out of fit, so every dock is a little turn.
             float sym = ReceptorMath.SymmetryAngle(c.Type.receptor);
             keyAngle = c.SocketAngle + (Random.value < 0.5f ? -1f : 1f) * Random.Range(c.Type.fitTolerance + 15f, sym * 0.5f);
@@ -601,6 +619,7 @@ namespace Lysogenic.Infection
             State = Phase.None;
             cell = null;
             meter = null;
+            jackpot = null;
             swimmer.ReleaseHold(push, exit);
         }
 
@@ -610,6 +629,7 @@ namespace Lysogenic.Infection
             State = Phase.None;
             cell = null;
             meter = null;
+            jackpot = null;
             Fits = false;
             swimmer.ReleaseHold(push);
         }
