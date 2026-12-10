@@ -50,6 +50,22 @@ namespace Lysogenic.Tests
         }
 
         [Test]
+        public void UsedGoldenPatchesAndJackpotCellsAreSaved()
+        {
+            GameState s = GameState.NewGame("Zone_Lungs", "start");
+            string key = GameState.CellKey("Zone_Lungs", "Golden Patch 1");
+            Assert.That(s.IsPatchUsed(key), Is.False);
+            s.UsePatch(key);
+            s.UsePatch(key);
+            Assert.That(s.goldenPatches.Count, Is.EqualTo(1));
+            s.SetCell(GameState.CellKey("Zone_Lungs", "Jackpot Cell 1"), 2, 3, jackpot: true);
+            GameState back = GameState.FromJson(s.ToJson());
+            Assert.That(back.IsPatchUsed(key), Is.True);
+            Assert.That(back.FindCell(GameState.CellKey("Zone_Lungs", "Jackpot Cell 1")).jackpot, Is.True, "a jackpot is known as one even while its zone isn't loaded");
+            Assert.That(GameState.FromJson("{\"version\":1,\"zone\":\"Zone_Lungs\"}").goldenPatches, Is.Empty, "an old save has none used");
+        }
+
+                [Test]
         public void AnOldSaveWithoutChestsHasThemAllFull()
         {
             GameState back = GameState.FromJson("{\"version\":1,\"zone\":\"Zone_Lungs\"}");

@@ -52,6 +52,18 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 
 You start in the infection room. **F2** is the Phase 3 vessel, **F3** the Phase 4 crawl course, **F4** the Phase 5 breathing room, **F6** brings you back.
 
+## Phase 18.3: what to try (about fifteen minutes)
+
+As the **bacterium** (level 5: **Shift+F11** six times in a new game, then rest in a resting cell and press **T**).
+
+- Plant a colony in the lungs (crawl onto a wall, hold E). If you hold through a **breath in**, it fills **1.5 times as fast** (the readout says "Breathing in: faster").
+- Beside each golden jackpot cell there's a **golden patch** on the wall. Crawl onto it and hold E: it only takes **on breaths in**. Hold on through a breath in and a ring lights; **three breaths in a row** and the colony takes. Miss a breath and the rings go out.
+- While you plant on a patch, **nothing notices you** (a hit still knocks you off).
+- The colony starts **full-grown** and pays **5 genetic material and 10 exp**. The patch goes plain and doesn't pay again.
+
+1. Did you notice planting going faster on the breath in?
+2. Was holding on through three breaths fun, or just waiting?
+
 ## Phase 18.2: what to try (about fifteen minutes)
 
 There are three **golden jackpot cells** in the lungs, each with **three rings** round its receptor. A hint shows the first time you swim near one.

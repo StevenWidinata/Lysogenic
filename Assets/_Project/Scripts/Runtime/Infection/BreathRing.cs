@@ -6,7 +6,7 @@ namespace Lysogenic.Infection
     /// A lung cell's receptor ring (Phase 18.1, GDD 6.12): a band round the socket that opens wide and glows on every
     /// breath in, and shrinks back dim on the breath out. While it's open, docking is easier, faster and quieter
     /// (<see cref="InhaleMath"/>). It changes size as well as colour, so it reads without colour. Hidden once the cell
-    /// is no longer healthy. Its mesh is made here, so the builder only adds the component and a material.
+    /// is no longer healthy. A jackpot cell's or golden patch's rings (<see cref="IRingHolder"/>) light gold one by one. Its mesh is made here, so the builder only adds the component and a material.
     /// </summary>
     [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
     public sealed class BreathRing : MonoBehaviour
@@ -24,7 +24,7 @@ namespace Lysogenic.Infection
         [SerializeField] private Color lit = new(1f, 0.78f, 0.18f, 1f);
 
         private Renderer view;
-        private HostCell cell;
+        private IRingHolder cell;
         private MaterialPropertyBlock block;
 
         /// <summary>The builder: one of a jackpot's three rings, <paramref name="ringIndex"/> from the inside, drawn <paramref name="scale"/> times as big.</summary>
@@ -44,7 +44,7 @@ namespace Lysogenic.Infection
         private void Awake()
         {
             view = GetComponent<Renderer>();
-            cell = GetComponentInParent<HostCell>();
+            cell = GetComponentInParent<IRingHolder>();
             block = new MaterialPropertyBlock();
             GetComponent<MeshFilter>().sharedMesh = RingMesh();
         }
@@ -52,7 +52,7 @@ namespace Lysogenic.Infection
         private void LateUpdate()
         {
             Openness = InhaleMath.CurrentOpenness();
-            bool show = cell == null || cell.State == HostCell.CellState.Healthy || cell.State == HostCell.CellState.Shielded;
+            bool show = cell == null || cell.ShowsRings;
             view.enabled = show;
             if (!show) return;
             if (IsLit)

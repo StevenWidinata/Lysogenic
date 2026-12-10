@@ -150,6 +150,22 @@ namespace Lysogenic.EditorTools
             HostCellObject("Jackpot Cell 2", cells, TubeWall(leftTube, leftTube.Path.Length * 0.3f, 330f), -TubeDir(leftTube, leftTube.Path.Length * 0.3f, 330f), ciliated, ShapeOf(ciliated), pal.Cells, 0f, 0f, ringMat, gold);
             Vector3 hidden = new Vector3(-0.44f, -0.58f, -0.69f).normalized;
             HostCellObject("Jackpot Cell 3", cells, LeftSacs + hidden * (LeftSacsRadius - 0.6f), -hidden, basal, ShapeOf(basal), pal.Cells, 0f, 0f, ringMat, gold);
+            // The bacterium's jackpots (18.3): a golden patch on the wall about 3 m from each jackpot cell.
+            var patches = new GameObject("Golden Patches").transform;
+            patches.SetParent(r, false);
+            Vector3 OnAirwayWall(ProceduralTube tube, float along, float angle, out Vector3 outward)
+            {
+                TubePath.Sample s = tube.Path.Evaluate(along);
+                Vector3 dir = TubeDir(tube, along, angle);
+                outward = -dir;
+                return s.Position + dir * (s.Radius - 0.05f);
+            }
+            Vector3 p1 = OnAirwayWall(tracheaTube, tl * 0.7f + 3f, 320f, out Vector3 n1);
+            GoldenPatchObject("Golden Patch 1", patches, p1, n1, gold, ringMat);
+            Vector3 p2 = OnAirwayWall(leftTube, leftTube.Path.Length * 0.3f + 3f, 330f, out Vector3 n2);
+            GoldenPatchObject("Golden Patch 2", patches, p2, n2, gold, ringMat);
+            Vector3 besideHidden = Quaternion.AngleAxis(13f, Vector3.Cross(hidden, Vector3.up).normalized) * hidden;
+            GoldenPatchObject("Golden Patch 3", patches, LeftSacs + besideHidden * (LeftSacsRadius - 0.05f), -besideHidden, gold, ringMat);
             // The bronchi.
             OnTube("Lining Cell 3", lining, rightTube, rightTube.Path.Length * 0.4f, 120f);
             OnTube("Ciliated Cell 2", ciliated, rightTube, rightTube.Path.Length * 0.7f, 300f);
@@ -415,6 +431,35 @@ namespace Lysogenic.EditorTools
         /// Alveoli beside each cell in the left air sacs, swelling over it on the inhale: open those cells between breaths.
         /// Each one sits a little round the wall from its cell and breathes slightly after the one before.
         /// </summary>
+        /// <summary>
+        /// The bacterium's golden patch (18.3): a gold disc flat on the wall at <paramref name="point"/>, facing
+        /// <paramref name="outward"/> into the open, with three breathing rings that light one by one as it plants.
+        /// </summary>
+        private static void GoldenPatchObject(string name, Transform parent, Vector3 point, Vector3 outward, Material gold, Material ringMat)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            Vector3 n = outward.normalized;
+            go.transform.SetPositionAndRotation(point, Quaternion.LookRotation(n, Mathf.Abs(n.y) > 0.95f ? Vector3.forward : Vector3.up));
+            GameObject disc = Primitive(PrimitiveType.Cylinder, "Disc", go.transform, new Vector3(0f, 0f, 0.03f), new Vector3(2.6f, 0.03f, 2.6f), gold);
+            disc.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            Object.DestroyImmediate(disc.GetComponent<Collider>());
+            disc.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            for (int i = 0; i < JackpotMath.Rings; i++)
+            {
+                var ringGo = new GameObject($"Breath Ring {i + 1}");
+                ringGo.transform.SetParent(go.transform, false);
+                ringGo.transform.localPosition = new Vector3(0f, 0f, 0.05f);
+                ringGo.AddComponent<MeshFilter>();
+                var mr = ringGo.AddComponent<MeshRenderer>();
+                mr.sharedMaterial = ringMat;
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                mr.receiveShadows = false;
+                ringGo.AddComponent<BreathRing>().Configure(i, 1.5f + 0.35f * i);
+            }
+            go.AddComponent<GoldenPatch>().Configure(disc.GetComponent<Renderer>(), 2f);
+        }
+
         /// <summary>A point on an airway's wall for a cell, <paramref name="along"/> m down it at <paramref name="angle"/> degrees round.</summary>
         private static Vector3 TubeWall(ProceduralTube tube, float along, float angle)
         {

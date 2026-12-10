@@ -10,6 +10,11 @@ namespace Lysogenic.Infection
     /// E for <see cref="Colony.PlantSeconds"/> seconds to plant a colony there (held still, and a hit, a swallow or letting
     /// go loses the progress), at least <see cref="Colony.MinSpacing"/> m from another. Near a colony, E slips into it:
     /// hidden, plates regrowing slowly, mutations open (G), and it becomes the place you come back when popped.
+    /// <para>
+    /// The lungs (18.3, decided 2026-12-10): planting fills 1.5 times as fast while the walls' rings are open (the
+    /// breath in). On a golden patch it works like a jackpot cell's lock: it only takes on breaths in, a ring a held
+    /// breath in, three in a row, and nothing notices you meanwhile; the colony starts full-grown and pays a jackpot.
+    /// </para>
     /// </summary>
     public sealed partial class DockingController
     {
@@ -26,6 +31,8 @@ namespace Lysogenic.Infection
         private Vector3 plantPoint, plantNormal;
         /// <summary>The colony's way out and outward direction, kept in case it's scraped away with you inside.</summary>
         private Vector3 colonyExit, colonyOut;
+        private GoldenPatch patch;
+        private JackpotLock patchLock;
 
         /// <summary>The colony you're slipping into or resting in, or null.</summary>
         public Colony InColony => colony;
@@ -38,7 +45,14 @@ namespace Lysogenic.Infection
         public bool CanPlantHere { get; private set; }
         public bool IsPlanting => planting;
         /// <summary>0..1 through planting.</summary>
-        public float PlantProgress => plantT;
+        public float PlantProgress => patchLock != null ? patchLock.Progress : plantT;
+        /// <summary>Planting on a golden patch (18.3): rings, not a bar.</summary>
+        public bool IsGoldenPlanting => planting && patchLock != null;
+        public GoldenPatch PlantingPatch => planting ? patch : null;
+        public int PlantRingsLit => patchLock?.Lit ?? 0;
+        public bool PlantRingsWentOut => patchLock != null && patchLock.JustReset;
+        /// <summary>Planting while the lungs' walls are open (the breath in): faster.</summary>
+        public bool PlantOpenWide { get; private set; }
         /// <summary>Tests and dev tools: planting carries on as if Dock were held.</summary>
         public bool KeepPlanting { get; set; }
         /// <summary>You slipped all the way into a colony.</summary>
@@ -113,6 +127,16 @@ namespace Lysogenic.Infection
             plantNormal = crawler.SurfaceNormal;
             float radius = target != null ? target.Radius : 0.45f;
             plantPoint = transform.position - plantNormal * radius;
+            // A golden patch here (18.3): plant on it.
+            GoldenPatch gold = GoldenPatch.At(plantPoint);
+            if (gold != null && Colony.RoomFor(gold.Point, out _))
+            {
+                plantPoint = gold.Point;
+                plantNormal = gold.Normal;
+                CanPlantHere = true;
+                Prompt = "Hold <b>E</b> on the <b>golden patch</b>: it only takes on breaths in. Hold on through three breaths in a row.";
+                return;
+            }
             if (!Colony.RoomFor(plantPoint, out Colony tooClose))
             {
                 float d = Vector3.Distance(tooClose.transform.position, plantPoint);
@@ -179,7 +203,22 @@ namespace Lysogenic.Infection
             carrier.position = transform.position;
             Facing = -normal;
             swimmer.HoldAt(carrier);
+            patch = GoldenPatch.At(point);
+            patchLock = patch != null ? new JackpotLock() : null;
+            if (patch != null)
+            {
+                plantPoint = patch.Point;
+                plantNormal = patch.Normal;
+                if (target != null) target.Unnoticed = true;
+            }
             PlaceholderSfx.Play(Sfx.Fit, 0.4f);
+        }
+
+        /// <summary>The walls here breathe (the lungs) and are open now (the breath in).</summary>
+        private bool WallsOpen()
+        {
+            Zone z = Zone.At(plantPoint);
+            return z != null && z.Breathes && InhaleMath.IsOpen(InhaleMath.CurrentOpenness());
         }
 
         /// <summary>Held to the wall while the colony grows: a hit, a swallow or letting go of E loses it.</summary>
@@ -196,12 +235,29 @@ namespace Lysogenic.Infection
                 StopPlanting(plantNormal * 1f);
                 return;
             }
-            plantT = Mathf.Min(1f, plantT + dt / Colony.PlantSeconds);
-            if (plantT < 1f) return;
+            PlantOpenWide = WallsOpen();
+            if (patchLock != null)
+            {
+                // A golden patch: a ring a held breath in, three in a row.
+                DockOutcome o = patchLock.Step(dt, PlantOpenWide, true);
+                patch.RingsLit = patchLock.Lit;
+                patch.RingProgress = patchLock.RingProgress;
+                if (o != DockOutcome.Entered) return;
+            }
+            else
+            {
+                plantT = Mathf.Min(1f, plantT + dt / Colony.PlantSeconds * InhaleMath.LockRate(PlantOpenWide));
+                if (plantT < 1f) return;
+            }
 
+            GoldenPatch gold = patch;
+            ClearPatch();
             planting = false;
             plantT = 0f;
-            Colony c = Colony.Create(plantPoint, plantNormal, colonyMaterial, planted: true);
+            Colony c = gold != null
+                ? Colony.Create(plantPoint, plantNormal, colonyMaterial, Colony.Origin.Planted, null, ColonyMath.Mat, 0f, golden: true)
+                : Colony.Create(plantPoint, plantNormal, colonyMaterial, planted: true);
+            if (gold != null) gold.Use();
             swimmer.ReleaseHold(plantNormal * 1.2f);
             PlaceholderSfx.Play(Sfx.Enter, 0.6f);
             PlantedColony?.Invoke(c);
@@ -212,11 +268,25 @@ namespace Lysogenic.Infection
 
         private void StopPlanting(Vector3 push, bool release = true)
         {
+            ClearPatch();
             planting = false;
             plantT = 0f;
             if (release) swimmer.ReleaseHold(push);
         }
 
+
+        private void ClearPatch()
+        {
+            if (patch != null)
+            {
+                patch.RingsLit = 0;
+                patch.RingProgress = 0f;
+            }
+            patch = null;
+            patchLock = null;
+            PlantOpenWide = false;
+            if (target != null) target.Unnoticed = false;
+        }
 
         /// <summary>Tests and dev tools: start holding E on a wall here (needs <see cref="KeepPlanting"/> to finish).</summary>
         public bool StartPlanting(Vector3 point, Vector3 normal)

@@ -56,7 +56,7 @@ namespace Lysogenic.Dev
                     RestingReadout();
                     break;
                 case DockingController.Phase.None when docker.IsPlanting:
-                    Banner("Planting a colony. Keep holding <b>E</b>.", Screen.height - 90f);
+                    Banner(PlantingLine(), Screen.height - 90f);
                     Bar(new Rect((Screen.width - Mathf.Min(720f, Screen.width - 40f)) * 0.5f, Screen.height - 54f, Mathf.Min(720f, Screen.width - 40f), 6f), docker.PlantProgress, Mint);
                     break;
                 case DockingController.Phase.None when docker.IsInColonyInside:
@@ -151,7 +151,19 @@ namespace Lysogenic.Dev
             if (scanner.Progress > 0f) Bar(new Rect(cx - 80f, cy + 40f, 160f, 6f), scanner.Progress, Mint);
         }
 
-        private void DockingReadout(float cx)
+        /// <summary>What planting is doing: a golden patch's rings, or the walls helping on the breath in (18.3).</summary>
+        private string PlantingLine()
+        {
+            if (docker.IsGoldenPlanting)
+                return docker.PlantRingsWentOut ? "<b>Missed a breath: the rings went out.</b> Keep holding <b>E</b> for the next breath in."
+                    : docker.PlantOpenWide ? $"<b>Breathing in: hold on!</b>   ring {docker.PlantRingsLit + 1} of {JackpotMath.Rings}. Nothing notices you while you plant here."
+                    : $"Golden patch: {docker.PlantRingsLit} of {JackpotMath.Rings} rings lit. Keep holding <b>E</b> through the next breath in.";
+            return docker.PlantOpenWide
+                ? "Planting a colony. Keep holding <b>E</b>.   <color=#ffe9a0><b>Breathing in: faster</b></color>"
+                : "Planting a colony. Keep holding <b>E</b>.";
+        }
+
+                private void DockingReadout(float cx)
         {
             float y = Screen.height - 150f;
             var box = new Rect(cx - 190f, y, 380f, 104f);

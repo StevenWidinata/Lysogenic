@@ -64,6 +64,8 @@ namespace Lysogenic.World
         public Vector3 Inside => transform.position + normal * 0.15f;
         /// <summary>Seedling (1), mound (2) or mat (3).</summary>
         public int Size => size;
+        /// <summary>Planted on a golden patch (18.3): it pays like a jackpot.</summary>
+        public bool Golden { get; private set; }
         public bool IsSeedling => size <= ColonyMath.Seedling;
         public bool IsMat => size >= ColonyMath.Mat;
         /// <summary>Seconds grown towards the next size (or a mat's next bud).</summary>
@@ -234,7 +236,8 @@ namespace Lysogenic.World
         /// A colony of <paramref name="startSize"/> with <paramref name="grown"/> seconds towards its next size.
         /// <see cref="Origin.Planted"/> fires <see cref="Planted"/>; a bud or spore fires <see cref="Spread"/>.
         /// </summary>
-        public static Colony Create(Vector3 point, Vector3 wallNormal, Material look, Origin origin, string saveKey, int startSize, float grown = 0f)
+        public static Colony Create(Vector3 point, Vector3 wallNormal, Material look, Origin origin, string saveKey, int startSize, float grown = 0f,
+            bool golden = false)
         {
             Vector3 n = wallNormal.sqrMagnitude > 1e-6f ? wallNormal.normalized : Vector3.up;
             var go = new GameObject("Colony");
@@ -248,6 +251,7 @@ namespace Lysogenic.World
             c.material = look;
             c.size = ColonyMath.Clamp(startSize);
             c.growth = Mathf.Max(0f, grown);
+            c.Golden = golden;
             c.BuildLook(look);
             if (origin == Origin.Planted) Planted?.Invoke(c);
             else if (origin != Origin.Loaded) Spread?.Invoke(c);

@@ -101,7 +101,9 @@ namespace Lysogenic.Immune
         public event Action ShedAntibodies;
         public bool IsHidden => docker != null && (docker.State == DockingController.Phase.Inside || docker.State == DockingController.Phase.Entering || docker.IsResting || docker.IsInColony);
         /// <summary>0 hidden, about 0.5 crawling, 1 swimming in the open.</summary>
-        public float Visibility => IsHidden || IsSwallowed ? 0f
+        /// <summary>Planting on a golden patch (18.3): nothing notices you while you do.</summary>
+        public bool Unnoticed { get; set; }
+        public float Visibility => IsHidden || IsSwallowed || Unnoticed ? 0f
             : (swimmer.IsCrawling ? crawlVisibility : 1f) * (1f + visibilityPerAntibody * Genome.AntibodyEffect * Stuck)
               * (InMucus ? mucusVisibility : 1f) * Genome.Visibility;
         public bool CanBeCaught => !IsHidden && !IsSwallowed && Time.time >= safeUntil;

@@ -268,7 +268,7 @@ Styled as a notebook (the exact look is set in the art phase). Every entry has t
     - **Jackpot pay:** 5 genetic material and 10 exp (about five normal cells' worth), and its own notebook line. A cosmetic can come later.
     - **Jackpots are a bonus only:** they don't count towards taking the lungs (still 23 cells, the cough at 14).
     - **Built 2026-12-10 (18.2):** a ring lights after 0.9 s of a breath in with the spike lined up (the rings are open about 1.5 s of each breath in at rest). The three jackpots all take a Wedge spike, so they can be opened from the start: one in the opening airway just past the tutorial pair, one in the left bronchus, one on the far underside of the left air sacs. Copies can't take a jackpot. They have their own notebook page, "Jackpot cells".
-    - The bacterium's version (planting faster on the inhale, golden wall patches) is asked before 18.3.
+    - **The bacterium's version (decided 2026-12-10, before 18.3):** planting fills 1.5 times as fast while the lungs' rings are open (the breath in). A golden patch sits on the wall beside each jackpot cell. Planting on one works like a jackpot cell's lock: it only takes on breaths in, a ring for each held breath in, three in a row, a missed breath puts them out, and nothing notices you while you plant there. The colony starts full-grown (a mat), counts towards the lungs like any colony, and pays the jackpot's 5 genetic material and 10 exp (instead of a colony's 1 and 2). A used patch goes plain for good.
 
 ### 6.13 Learning layer: learn the immune system by playing it
 Decided 2026-12-06; built last (Phase 39). Every enemy is a real part of the immune system, so the game teaches as you play, without turning into homework.

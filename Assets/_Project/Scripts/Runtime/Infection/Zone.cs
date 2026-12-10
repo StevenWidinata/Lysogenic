@@ -111,6 +111,15 @@ namespace Lysogenic.Infection
         }
 
         public int CellCount => Count(false);
+        /// <summary>Its walls breathe (the lungs): its cells have rings that open on the breath in (18.1, 18.3).</summary>
+        public bool Breathes
+        {
+            get
+            {
+                foreach (HostCell c in HostCell.Cells) if (c.Zone == this && c.Breathes) return true;
+                return false;
+            }
+        }
         public int TakenCount => Count(true);
         /// <summary>What the bacterium's colonies here count for, in taken cells (a mat counts as two).</summary>
         public int ColonyPoints => World.Colony.PointsIn(this);

@@ -18,7 +18,7 @@ namespace Lysogenic.Infection
     /// with a louder, wider alarm. Either way the alarm shields healthy neighbours, who pass it one ring further.
     /// </summary>
     [RequireComponent(typeof(Rigidbody))]
-    public sealed class HostCell : MonoBehaviour, IScannable
+    public sealed class HostCell : MonoBehaviour, IScannable, IRingHolder
     {
         public enum CellState
         {
@@ -134,6 +134,9 @@ namespace Lysogenic.Infection
         public int RingsLit { get; set; }
         /// <summary>Jackpot: 0..1 towards the next ring, this breath in.</summary>
         public float RingProgress { get; set; }
+
+        /// <summary>Its rings show while it's healthy (or shielded).</summary>
+        public bool ShowsRings => State == CellState.Healthy || State == CellState.Shielded;
 
         /// <summary>The builder: make this a jackpot cell.</summary>
         public void MakeJackpot() => jackpot = true;

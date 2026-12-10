@@ -42,7 +42,7 @@ The bloodstream and the lungs are playable in grey box (plain shapes, no final a
 | **15** | **Exp, levels and food chests**: exp and levels, exp bits from fights, a little exp for sneaking, six food chests, the heart gate's level | **Built, waiting on its playtest** |
 | **16** | **Playable species** (built: 16.1 the species system, the skill and ultimate keys, the virus's Decoys and Lytic storm; 16.2 the shape-shifter; 16.3 the bacterium and its colonies; 16.4 colonies that grow, spread, take organs and get scraped, and Bloom; 16.5 each species' own mutation branch and notebook page) | **Built, waiting on its playtest** |
 | **17** | **The lungs boss, the dust keeper**: its air sac, the dust keeper and its three stages, its slam and big breath, and a job for every kit (17.1 to 17.5) | **Built, waiting on its playtest** |
-| 18 | The lungs infection minigame (in progress: 18.1 the breathing receptors, 18.2 jackpot cells) | **In progress** |
+| 18 | The lungs infection minigame (in progress: 18.1 the breathing receptors, 18.2 jackpot cells, 18.3 the bacterium's version) | **In progress** |
 | 19–24 | Art, sound, final UI, performance, slice release | Planned |
 | 25–38 | The other six organs, story and endings, the whole human, more modes, desktop and mobile | Planned |
 | 39 | The learning layer: discovery cards, real-or-game tags, bonus questions and the host's healthy habits ([GDD 6.13](docs/GDD.md)) | Planned, last |
@@ -62,7 +62,7 @@ The bloodstream and the lungs are playable in grey box (plain shapes, no final a
 | 16.5 | Each species' own mutation branch (the virus keeps Entry; the shape-shifter's Disguise shares the Block and Star spikes with it; the bacterium's Biofilm makes its colonies stronger), and a notebook page for each species | **Built** |
 | 16.6 | Check: tests, the playtest notes, the browser build, and the "done when" test (players can say which species they prefer and why) | **Built, waiting on its playtest** |
 
-**2. Playtest Phases 14, 15, 16 and 17, and build Phase 18 (the lungs infection minigame), one part at a time:** 18.1 the breathing receptors (**built**), 18.2 jackpot cells (**built**), 18.3 the bacterium's version, 18.4 the check (see the Phase 18 section of [docs/ROADMAP.md](docs/ROADMAP.md)). Phase 17 (the lungs boss) is built. Its parts (decided 2026-12-10, see the Phase 17 section of [docs/ROADMAP.md](docs/ROADMAP.md)): 17.1 the arena (**built**), 17.2 the dust keeper itself (**built**), 17.3 its slam and big breath and the arena getting harder (**built**), 17.4 a job for every kit (**built**), 17.5 the check (**done, except the playtest**: the "Phase 17 check" section of [docs/PLAYTEST.md](docs/PLAYTEST.md)). Phase 16's script is the "Phase 16 check" section of [docs/PLAYTEST.md](docs/PLAYTEST.md). Both are built, the tests pass and the browser build runs; what's left is each phase's "done when" test, which needs people. The scripts are the "Phase 14 check" and "Phase 15 check" sections of [docs/PLAYTEST.md](docs/PLAYTEST.md), each with a results table. Watch for one thing in particular: reaching level 5 for the heart gate is tight on paper (142 exp for a full fighting run against 140 needed before Phase 17; the dust keeper now pays 60, so about 183).
+**2. Playtest Phases 14, 15, 16 and 17, and build Phase 18 (the lungs infection minigame), one part at a time:** 18.1 the breathing receptors (**built**), 18.2 jackpot cells (**built**), 18.3 the bacterium's version (**built**), 18.4 the check (see the Phase 18 section of [docs/ROADMAP.md](docs/ROADMAP.md)). Phase 17 (the lungs boss) is built. Its parts (decided 2026-12-10, see the Phase 17 section of [docs/ROADMAP.md](docs/ROADMAP.md)): 17.1 the arena (**built**), 17.2 the dust keeper itself (**built**), 17.3 its slam and big breath and the arena getting harder (**built**), 17.4 a job for every kit (**built**), 17.5 the check (**done, except the playtest**: the "Phase 17 check" section of [docs/PLAYTEST.md](docs/PLAYTEST.md)). Phase 16's script is the "Phase 16 check" section of [docs/PLAYTEST.md](docs/PLAYTEST.md). Both are built, the tests pass and the browser build runs; what's left is each phase's "done when" test, which needs people. The scripts are the "Phase 14 check" and "Phase 15 check" sections of [docs/PLAYTEST.md](docs/PLAYTEST.md), each with a results table. Watch for one thing in particular: reaching level 5 for the heart gate is tight on paper (142 exp for a full fighting run against 140 needed before Phase 17; the dust keeper now pays 60, so about 183).
 
 **Still open** (decide before building the part that needs it, then write the answer into the docs; see section 13 of [docs/GDD.md](docs/GDD.md)):
 - The minimum level for each organ gate after the heart (the heart gate needs level 5)
@@ -72,7 +72,7 @@ Already decided and in the docs: the heart gate's level (5), the species unlock 
 
 ### Picking up later (with Claude or anyone else)
 
-Everything needed to carry on is in this repo: this page for the state, [docs/ROADMAP.md](docs/ROADMAP.md) for every part's plan and what was built (the **Built** notes record the exact numbers), [docs/GDD.md](docs/GDD.md) for the design and every decision with its date, and [docs/PLAYTEST.md](docs/PLAYTEST.md) for controls and what to try. To continue with Claude Code, open it in the project folder and say **"continue with Phase 18.3"**.
+Everything needed to carry on is in this repo: this page for the state, [docs/ROADMAP.md](docs/ROADMAP.md) for every part's plan and what was built (the **Built** notes record the exact numbers), [docs/GDD.md](docs/GDD.md) for the design and every decision with its date, and [docs/PLAYTEST.md](docs/PLAYTEST.md) for controls and what to try. To continue with Claude Code, open it in the project folder and say **"continue with Phase 18.4"**.
 
 ---
 
@@ -82,9 +82,9 @@ Read this section before writing any code.
 
 ### Where things stand
 
-- **Last commit:** `feat: add the lungs' three golden jackpot cells` (Phase 18.2). Everything is pushed.
-- **Tests:** 166 edit-mode and 129 play-mode tests, all passing. The browser build (14.1 MB) builds with no errors.
-- **Next:** Phase 18.3, the bacterium's version: it plants colonies faster on the breath in, and its jackpots are golden patches of wall that take three breaths in to plant on. Ask the owner first how much faster, and how the golden patches work and pay (suggest: planting fills 1.5 times as fast while the rings are open; a patch takes three held breaths in like a jackpot cell, pays the same 5 material and 10 exp, and sits by each jackpot cell). Then 18.4, the check. The Phase 14, 15, 16 and 17 playtests are still to run.
+- **Last commit:** `feat: let the bacterium plant faster on the breath in and on golden patches` (Phase 18.3). Everything is pushed.
+- **Tests:** 167 edit-mode and 132 play-mode tests, all passing. The browser build (14.1 MB) builds with no errors.
+- **Next:** Phase 18.4, the check: run every test, rebuild the browser build and check its console after a new game, and write one playtest script for the whole phase ("Phase 18 check" in PLAYTEST.md) with a results table. Phase 18's "done when" (players try the jackpot cells on purpose) needs players. The Phase 14 to 17 playtests are still to run.
 
 ### First steps
 
@@ -100,7 +100,8 @@ Every answer for 17.3 and 17.4 (all the suggested ones) is in GDD 6.12, "Decided
 
 - `Runtime/Infection/InfectionMath.cs`: `InhaleMath` (the 1.5 times bonuses, `Openness` from the breath's flow, `IsOpen`, `CurrentOpenness`) and the `DockingMeter.Step` rates. `Runtime/Infection/BreathRing.cs`: the ring round a lung cell's socket (it makes its own mesh). `HostCell.Breathes`, `Ring` and `IsOpenWide`. `DockingController.Dock` applies the bonus and exposes `OpenWide`; `Dev/InfectionHud.cs` shows it; `Game/TutorialHints.cs` has the "inhale" hint. `SandboxBuilder.HostCellObject` takes a ring material; the lungs builder gives every lung cell one.
 - 18.2: `JackpotMath` and `JackpotLock` (in `InfectionMath.cs`); `HostCell.IsJackpot`, `MakeJackpot`, `RingsLit`, `RingProgress` (a jackpot refuses `InfectBySwarm`, and `Zone` and `HostCell.InfectedCount` skip jackpots); `DockingController` uses a `JackpotLock` for a jackpot (`IsJackpotDock`, `RingsLit`, `RingsWentOut`); `BreathRing.Configure(index, size)` for a jackpot's three rings; `GameSession.OnCellTaken` pays a jackpot and fills `NotebookCatalog.JackpotPage`; the "jackpot" hint. The lungs builder places the three (`HostCellObject` with a gold body material).
-- Tests: `Tests/EditMode/InhaleDockTests.cs`, `Tests/PlayMode/LungsBreathTests.cs`, `JackpotTests.cs`. Tests can open or shut the rings with `BodyRhythm.SetBreathOverride(fullness, flow)` (flow 1 in, -1 out).
+- 18.3: `Runtime/World/GoldenPatch.cs` (`At`, `Use`, `SetUsed`, the `Used` event); `IRingHolder` (a jackpot cell or a patch, read by `BreathRing`); `DockingController.Colonies.cs` plants 1.5 times as fast while `WallsOpen()` and uses a `JackpotLock` on a patch (`IsGoldenPlanting`, `PlantRingsLit`, `PlantOpenWide`); `Colony.Golden`; `ImmuneTarget.Unnoticed`; `GameSession` pays a golden colony like a jackpot and saves used patches (`GameState.goldenPatches`). The lungs builder places the patches (`GoldenPatchObject`).
+- Tests: `Tests/EditMode/InhaleDockTests.cs`, `Tests/PlayMode/LungsBreathTests.cs`, `JackpotTests.cs`, `BacteriumLungsTests.cs`. Tests can open or shut the rings with `BodyRhythm.SetBreathOverride(fullness, flow)` (flow 1 in, -1 out).
 
 ### Where the lungs boss's code lives
 
@@ -191,7 +192,7 @@ To push changes you need write access to the GitHub repo: ask the owner to add y
   - `Dev`: prototype HUDs and dev keys.
 - **Scenes are generated by code.** `Assets/_Project/Scripts/Editor/SandboxBuilder*.cs` builds every scene (`Game`, `Zone_Lungs`, `Zone_Bloodstream`, `Sandbox`). To change a level, change the builder and run **Lysogenic → Rebuild Game Scenes**. Don't hand-edit those scenes: the next rebuild overwrites them.
 - **Tuning data:** `Assets/_Project/Data` (swim and crawl feel, cell types). [docs/PLAYTEST.md](docs/PLAYTEST.md) lists what each number does.
-- **Tests:** `Assets/_Project/Tests` (166 edit-mode, 129 play-mode, all passing). Run them in **Window → General → Test Runner**, or headless with Unity closed:
+- **Tests:** `Assets/_Project/Tests` (167 edit-mode, 132 play-mode, all passing). Run them in **Window → General → Test Runner**, or headless with Unity closed:
   ```
   "C:\Program Files\Unity\Hub\Editor\6000.6.12f1\Editor\Unity.exe" -batchmode -projectPath . -runTests -testPlatform EditMode -testResults edit.xml
   "C:\Program Files\Unity\Hub\Editor\6000.6.12f1\Editor\Unity.exe" -batchmode -projectPath . -runTests -testPlatform PlayMode -testResults play.xml

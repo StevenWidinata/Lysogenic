@@ -87,6 +87,7 @@ namespace Lysogenic.Game
             HostCell.BurstOpen += OnCellBurst;
             Encyclopedia.Learned += OnLearned;
             FoodChest.Absorbed += OnChestAbsorbed;
+            GoldenPatch.Used += OnPatchUsed;
             Experience.LevelledUp += OnLevelledUp;
             ImmuneAgent.AnyPopped += OnAgentPopped;
         }
@@ -105,6 +106,7 @@ namespace Lysogenic.Game
             HostCell.BurstOpen -= OnCellBurst;
             Encyclopedia.Learned -= OnLearned;
             FoodChest.Absorbed -= OnChestAbsorbed;
+            GoldenPatch.Used -= OnPatchUsed;
             Experience.LevelledUp -= OnLevelledUp;
             ImmuneAgent.AnyPopped -= OnAgentPopped;
             if (Current == this) Current = null;
@@ -159,8 +161,18 @@ namespace Lysogenic.Game
         {
             if (State != Mode.Playing || state == null) return;
             c.Key = state.AddColony(c.gameObject.scene.name, c.transform.position, c.Normal);
-            Genome.Earn(Genome.ForInfection, "colony");
-            Experience.Gain(LevelMath.ExpForInfection, "colony");
+            if (c.Golden)
+            {
+                // A golden patch (18.3): a jackpot's pay and its notebook page.
+                Genome.Earn(JackpotMath.Material, "golden patch");
+                Experience.Gain(JackpotMath.Exp, "golden patch");
+                Encyclopedia.Learn(NotebookCatalog.JackpotPage);
+            }
+            else
+            {
+                Genome.Earn(Genome.ForInfection, "colony");
+                Experience.Gain(LevelMath.ExpForInfection, "colony");
+            }
             SaveNow();
         }
 
@@ -428,6 +440,18 @@ namespace Lysogenic.Game
             SaveNow();
         }
 
+        /// <summary>Whether the save has <paramref name="patch"/> as used (18.3).</summary>
+        public bool IsPatchUsed(GoldenPatch patch) =>
+            state != null && patch != null && state.IsPatchUsed(GameState.CellKey(patch.gameObject.scene.name, patch.name));
+
+        /// <summary>A golden patch used (18.3): it stays plain. Saves.</summary>
+        private void OnPatchUsed(GoldenPatch patch)
+        {
+            if (state == null || State != Mode.Playing) return;
+            state.UsePatch(GameState.CellKey(patch.gameObject.scene.name, patch.name));
+            SaveNow();
+        }
+
         /// <summary>A food chest absorbed: it stays empty. Saves.</summary>
         private void OnChestAbsorbed(FoodChest chest)
         {
@@ -544,6 +568,8 @@ namespace Lysogenic.Game
                 if (a.gameObject.scene.name == loadedZone && state.IsBossBeaten(DustKeeper.Id)) a.gameObject.SetActive(false);
             foreach (FoodChest f in FoodChest.All)
                 if (f.gameObject.scene.name == loadedZone) f.SetEmpty(state.IsChestEmpty(GameState.CellKey(loadedZone, f.name)));
+            foreach (GoldenPatch p in GoldenPatch.All)
+                if (p.gameObject.scene.name == loadedZone) p.SetUsed(state.IsPatchUsed(GameState.CellKey(loadedZone, p.name)));
             // Popped here, you come back at the resting cell you rested in last in this zone (else its start).
             string checkpoint = state.LastRestingCellIn(loadedZone);
             RestingCell.Last = null;
