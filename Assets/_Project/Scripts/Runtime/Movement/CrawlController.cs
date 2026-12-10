@@ -70,6 +70,15 @@ namespace Lysogenic.Movement
         /// <summary>Drop straight back to swimming with no push, e.g. for a teleport or a cutscene.</summary>
         public void ForceSwim() => StopCrawling(0f);
 
+        /// <summary>Tests and scripted moments: grip the surface under you, facing <paramref name="normal"/>, at once.</summary>
+        public void Grip(Vector3 normal)
+        {
+            IsCrawling = true;
+            SurfaceNormal = normal.sqrMagnitude > 1e-6f ? normal.normalized : Vector3.up;
+            lostFor = 0f;
+            springQueued = letGoQueued = false;
+        }
+
         private void Update()
         {
             float v = vertical.ReadValue<float>();

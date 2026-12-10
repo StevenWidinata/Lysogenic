@@ -128,6 +128,8 @@ namespace Lysogenic.Immune
         public virtual float AttackLength => 0f;
         /// <summary>How thick its aiming line is drawn, m (thicker once set).</summary>
         public virtual float AimLineWidth => AimLocked ? 0.22f : 0.1f;
+        /// <summary>How much bigger its body is drawn right now (the dust keeper drawing breath). 1 = its usual size.</summary>
+        public virtual float LookSwell => 1f;
 
         /// <summary>A cell was rammed: the cell, the damage.</summary>
         public static event System.Action<ImmuneAgent, int> AnyHit;

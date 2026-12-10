@@ -242,6 +242,11 @@ Styled as a notebook (the exact look is set in the art phase). Every entry has t
     - **Reward:** 60 exp, 8 genetic material and its notebook page. It stays beaten.
     - Starting numbers: 18 health (6 a stage); a hit on the glowing nucleus does double a ram (2 for a plain one), once a stall; anywhere else nothing. (Changed from 12 in 17.2 so that a ninth, 2, is a whole number: six arena cells taken unseen take off 12 and leave exactly the last stage.)
     - **Built 2026-12-10 (17.2):** it's 8 m across (too big for the 3.6 m neck) and never leaves its sac; a ram barely shoves it and never dazes it; caught by its lunge you're swallowed; a weakening never lands the last blow; once beaten it's saved and gone for good.
+    - **Decided 2026-12-10 (17.3), the owner's answers:**
+      - **Move order:** stage 1 lunges only; stage 2 alternates lunge and slam; stage 3 goes lunge, slam, big breath. Each stage starts its order from the top.
+      - **The slam:** it rears back for 1.2 s with the wall glowing where it'll hit, then the shock ring runs across the arena in about 2 s. Crawling in the ring costs 1 plate (like a neutrophil's lunge); swimmers are safe. Each colony it passes shrinks a size; a seedling is wiped out.
+      - **The big breath:** it waits for an inhale, then pulls everything in the arena towards its mouth for 3 s, a little slower than you swim (80% of your top speed), so swimming straight away or dashing escapes and drifting doesn't. Crawlers grip the wall. Reaching its mouth swallows you, as the lunge does.
+      - **The arena getting harder:** it breathes normally in stage 1, 1.3 times as fast in stage 2 and 1.6 times in stage 3, only while you're in it. Mucus blobs on its wall: none, 2, then 4; they appear when the stage starts and stay until it's beaten.
 - **An infection minigame in every organ,** on top of normal docking (for example, in the lungs, docking timed to the breath: receptors open wider on the inhale). Normal docking and the hide-or-burst flow stay as they are.
 - **Jackpot cells:** rare cells in each organ that need the minigame to open, and pay a bonus (extra material, exp, later a cosmetic).
 - **The lungs minigame: dock on the inhale (decided 2026-12-07).**

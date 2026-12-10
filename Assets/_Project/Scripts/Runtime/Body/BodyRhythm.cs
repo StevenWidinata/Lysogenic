@@ -52,6 +52,8 @@ namespace Lysogenic.Body
         public float BaseBreathRate { get => breathRate; set => breathRate = Mathf.Clamp(value, 2f, 60f); }
         public float HeartRate => heart?.Rate ?? heartRate;
         public float BreathRate => breath?.Rate ?? breathRate;
+        /// <summary>The breath rate it's easing towards, with every modifier applied (per minute).</summary>
+        public float BreathRateTarget => breath?.TargetRate ?? breathRate;
         public float HeartPhase => heart?.Phase ?? 0f;
         public float BreathPhase => breath?.Phase ?? 0f;
         public bool IsInhaling => !Still && BreathPhase < inhaleShare;

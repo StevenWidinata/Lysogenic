@@ -103,7 +103,7 @@ namespace Lysogenic.Immune
                 float swell = agent.IsHolding ? 1.22f + (0.04f + 0.08f * push) * Mathf.Sin(Time.time * (9f + 10f * push))
                     : agent.State == ImmuneAgent.Mode.Digest ? 1.18f + 0.05f * Mathf.Sin(Time.time * 5f)
                     : sinceHit < 0.25f ? 0.85f
-                    : agent.IsStunned ? 1f + 0.06f * Mathf.Sin(Time.time * 14f) : 1f;
+                    : agent.IsStunned ? 1f + 0.06f * Mathf.Sin(Time.time * 14f) : agent.LookSwell;
                 body.transform.localScale = Vector3.Lerp(body.transform.localScale, baseScale * swell, 1f - Mathf.Exp(-6f * Time.deltaTime));
                 // The warning shakes it, harder as the lunge gets closer.
                 float shake = warn ? 0.04f + 0.08f * agent.WarnProgress : 0f;
@@ -123,8 +123,10 @@ namespace Lysogenic.Immune
 
             if (lineRenderer != null)
             {
-                lineRenderer.enabled = warn;
-                if (warn)
+                // Only line attacks draw a line (not the dust keeper's slam or big breath).
+                bool line = warn && agent.AttackLength > 0f;
+                lineRenderer.enabled = line;
+                if (line)
                 {
                     Vector3 dir = agent.AttackDirection;
                     float len = agent.AttackLength;

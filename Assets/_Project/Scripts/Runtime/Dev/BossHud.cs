@@ -8,7 +8,8 @@ namespace Lysogenic.Dev
     /// Prototype-only boss UI (Phase 17.2): while you're in the dust keeper's air sac, its name, its stage and a bar
     /// split into its three stages across the top of the screen, and "nucleus open" while it can be hurt. A short note
     /// when it reaches a new stage, heals after you leave, or is beaten. When the lungs are taken far enough but it's
-    /// still there, a line says the cough is waiting for it. The real UI comes in Phase 22.
+    /// still there, a line says the cough is waiting for it. From 17.3, a line under the bar while its slam or big
+    /// breath is coming says what to do. The real UI comes in Phase 22.
     /// </summary>
     public sealed class BossHud : MonoBehaviour
     {
@@ -84,6 +85,14 @@ namespace Lysogenic.Dev
                 for (int s = 1; s < DustKeeperMath.Stages; s++)
                     Fill(new Rect(bar.x + bar.width * s / DustKeeperMath.Stages - 1.5f, bar.y - 3f, 3f, bar.height + 6f), Color.white);
                 y += 70f;
+                // What its stage 2 and 3 moves want from you (17.3).
+                string tell = MoveHint(k);
+                if (tell != null)
+                {
+                    Fill(new Rect(x - 10f, y - 4f, w + 20f, 28f), new Color(0.35f, 0.2f, 0f, 0.6f));
+                    GUI.Label(new Rect(x, y, w, 22f), tell, small);
+                    y += 34f;
+                }
             }
             else if (k != null && !k.IsBeaten && LungsCough.Current != null && LungsCough.Current.WaitingForBoss)
             {
@@ -97,6 +106,17 @@ namespace Lysogenic.Dev
                 Fill(new Rect(x - 10f, y - 4f, w + 20f, 28f), new Color(0f, 0f, 0f, 0.5f));
                 GUI.Label(new Rect(x, y, w, 22f), toast, small);
             }
+        }
+
+        /// <summary>A short line while a slam or the big breath is coming or happening, else null.</summary>
+        public static string MoveHint(DustKeeper k)
+        {
+            if (k == null || k.IsBeaten) return null;
+            if (k.CurrentMove == DustKeeperMath.Move.Slam && (k.IsWarning || k.IsSlamming))
+                return k.IsWarning ? "<b>It's rearing back to slam the wall: get off the wall!</b>" : "<b>Shock ring! Stay off the wall.</b>";
+            if (k.CurrentMove == DustKeeperMath.Move.Breath && (k.IsWarning || k.IsBreathing))
+                return k.IsWarning ? "<b>It's drawing a big breath: get ready to swim away, or grip a wall.</b>" : "<b>Big breath! Swim away from it, or hold on to a wall.</b>";
+            return null;
         }
 
         private void MakeStyles()

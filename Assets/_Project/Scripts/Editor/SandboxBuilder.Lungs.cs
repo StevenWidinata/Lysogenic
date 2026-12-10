@@ -245,6 +245,7 @@ namespace Lysogenic.EditorTools
                 CloudCentre = RightSacs,
                 CloudSize = Vector3.one * 20f,
             });
+            WireDustKeeper(r, arena);
 
             EditorSceneManager.SaveScene(scene, ProjectSetup.LungsScene);
             Debug.Log($"[Lysogenic] Lungs: trachea {tl:0} m, bronchi {rightTube.Path.Length:0} / {leftTube.Path.Length:0} m, " +

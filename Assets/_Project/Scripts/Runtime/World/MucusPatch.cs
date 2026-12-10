@@ -13,6 +13,10 @@ namespace Lysogenic.World
     /// and you're stuck: it holds you and carries you up with it, and immune cells spot you more easily. Tap the move
     /// keys to wriggle free; copies of you following nearby tug you out faster. When it reaches the top of its airway
     /// it lets go and a fresh blob gathers back where it started.
+    /// <para>
+    /// A blob can also sit still on a wall with no airway (<see cref="ConfigureFixed"/>): the dust keeper's air sac
+    /// grows them in its later stages (17.3). It holds you the same way.
+    /// </para>
     /// </summary>
     [RequireComponent(typeof(SphereCollider))]
     public sealed class MucusPatch : MonoBehaviour, IScannable
@@ -78,6 +82,20 @@ namespace Lysogenic.World
             Place();
         }
 
+        /// <summary>A blob that stays put on a wall at <paramref name="point"/>, its face towards <paramref name="inward"/>.</summary>
+        public void ConfigureFixed(Vector3 point, Vector3 inward, Transform look)
+        {
+            airway = null;
+            creepSpeed = 0f;
+            blob = look;
+            Vector3 up = inward.sqrMagnitude > 1e-6f ? inward.normalized : Vector3.up;
+            Vector3 forward = Vector3.Cross(up, Mathf.Abs(up.y) < 0.9f ? Vector3.up : Vector3.right).normalized;
+            transform.SetPositionAndRotation(point, Quaternion.LookRotation(forward, up));
+        }
+
+        /// <summary>It sits still on a wall rather than creeping up an airway.</summary>
+        public bool IsFixed => airway == null;
+
         private void Awake()
         {
             GetComponent<SphereCollider>().isTrigger = true;
@@ -96,13 +114,16 @@ namespace Lysogenic.World
         private void Update()
         {
             float dt = Time.deltaTime;
-            distance -= creepSpeed * dt;
-            if (distance <= topDistance)
+            if (!IsFixed)
             {
-                if (held != null) Let(Vector3.zero);
-                distance = homeDistance; // a fresh blob gathers back down the airway
+                distance -= creepSpeed * dt;
+                if (distance <= topDistance)
+                {
+                    if (held != null) Let(Vector3.zero);
+                    distance = homeDistance; // a fresh blob gathers back down the airway
+                }
+                Place();
             }
-            Place();
 
             if (held == null) return;
             // Something else took the body (a teleport, a catch, docking): we no longer hold it.

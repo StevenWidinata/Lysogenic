@@ -45,6 +45,8 @@ namespace Lysogenic.Movement
         public float SpeedMultiplier { get; set; } = 1f;
         /// <summary>A ram or a dash is carrying you: steering and the current wait until it's over.</summary>
         public bool IsBursting => Time.time < burstUntil;
+        /// <summary>Your swimming speed right now with nothing pushing you, m/s (mutations, level and species included).</summary>
+        public float TopSpeed => (settings != null ? settings.maxSpeed : 5.5f) * SpeedMultiplier * Genome.SwimSpeed * Experience.SpeedFactor * PlayerSpecies.SpeedFactor;
 
         public void Configure(SwimSettings swimSettings, Transform cam)
         {

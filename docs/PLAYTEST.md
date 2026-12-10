@@ -52,6 +52,25 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 
 You start in the infection room. **F2** is the Phase 3 vessel, **F3** the Phase 4 crawl course, **F4** the Phase 5 breathing room, **F6** brings you back.
 
+## Phase 17.3: what to try (about fifteen minutes)
+
+The dust keeper now gets **a new move in each stage**, and its air sac gets harder as you go. To get to stage 2 or 3 fast, take the fight as in 17.2: ram the glowing nucleus during each stall. **Shift+F11** gives exp for a harder ram if the fight is too long.
+
+- **Stage 1** is the same as before: lunges only.
+- **Stage 2 adds the slam.** Its moves go lunge, slam, lunge, slam. For the slam it **rears back** and shakes, the **wall glows yellow** where it'll hit, and a line under the bar says "get off the wall!". After 1.2 s it hits the wall and a **yellow ring runs across the whole air sac** in about 2 s.
+  - Crawling when the ring passes you: **you lose 1 plate**. Swimming: it passes under you. Try both.
+  - As the bacterium: every **colony** the ring passes **shrinks a size**, and a seedling is wiped out.
+- **Stage 3 adds the big breath.** Its moves go lunge, slam, big breath. It **swells up** with its mouth open, waits for the lungs to breathe in, then **pulls everything in the air sac towards it for 3 s**.
+  - Drift and you're pulled into its mouth and swallowed. **Swim straight away** (or dash) and you get away: the pull is a little slower than you swim.
+  - **Crawling on a wall, it can't move you.** Your copies get pulled in and eaten.
+- Every move still ends in a **stall with the nucleus glowing**.
+- **The air sac gets harder:** in stage 2 it **breathes 1.3 times as fast** (the lobes close in quicker), in stage 3 **1.6 times**, only while you're inside. **Mucus blobs** appear on its wall: 2 in stage 2, 4 in stage 3. They grab you like the mucus in the bronchi (tap the move keys to wriggle free) and stay until it's beaten.
+
+1. Did you see the slam coming in time to swim off the wall? Was 1.2 s enough?
+2. Could you escape the big breath by swimming away? Did gripping a wall feel like a real choice?
+3. Did the faster breathing and the mucus make the later stages feel harder, or just messier?
+4. As the bacterium: did losing colony sizes to the slam feel fair?
+
 ## Phase 17.2: what to try (about ten minutes)
 
 The macrophage in the far air sac is now **the dust keeper**, the lungs boss: the same look, four times the size (8 m across), too big to follow you into the neck.
@@ -64,7 +83,7 @@ The macrophage in the far air sac is now **the dust keeper**, the lungs boss: th
 - **The cough waits for it.** Take 14 of the 23 cells with it still there and a line says the cough is waiting; beat it and the cough starts.
 - Beating it pays **60 exp, 8 genetic material and its notebook page** (Immune section). It stays beaten, even after a reload or a trip to the bloodstream.
 
-The slam and the big breath (its stage 2 and 3 moves) come in 17.3; for now every stage only lunges.
+The slam and the big breath (its stage 2 and 3 moves) came in 17.3 (see above).
 
 1. Did you work out on your own that only the glowing nucleus hurts it?
 2. Did the fight feel too long, too short or about right? (About 9 stalls with a plain ram, fewer at higher levels.)
