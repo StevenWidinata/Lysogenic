@@ -89,7 +89,39 @@ Read this section before writing any code.
 ### First steps
 
 1. Read this README, the Phase 16 and 17 sections of [docs/ROADMAP.md](docs/ROADMAP.md), sections 6.12 and 13 of [docs/GDD.md](docs/GDD.md), and the "Phase 16 check" section of [docs/PLAYTEST.md](docs/PLAYTEST.md).
-2. Build 17.3, then stop, summarise, and ask "continue?" before 17.4. If something comes up that the GDD doesn't settle, ask the owner first, with the options side by side on a design page.
+2. Read **"The Phase 17.3 plan"** below. The owner may have edited it: **their answers in it win** over anything else in this README. Any question still marked **ANSWER:** with nothing after it is open: ask the owner before building that piece.
+3. Build 17.3, then stop, summarise, and ask "continue?" before 17.4. If something comes up that the GDD doesn't settle, ask the owner first, with the options side by side on a design page.
+
+### The Phase 17.3 plan (edit me)
+
+**Already decided (GDD 6.12, 2026-12-10):**
+- **Stage 2 adds the slam.** The dust keeper hits the wall and a shock ring runs along the walls, hitting anything crawling, colonies included. Swim off the wall in time to dodge it. It ends in a stall (nucleus open).
+- **Stage 3 adds the big breath.** On an inhale it sucks everything towards its mouth for 3 s. Grip a wall or swim hard away. It ends in a stall.
+- **The arena gets harder each stage:** faster breathing, more mucus.
+
+**How it would be built:**
+- **Slam:** a new mode in `DustKeeper.cs` (warn, slam, stall), like the lunge. A new `Runtime/World/ShockRing.cs` grows across the arena wall from where it hit. Anyone crawling inside the ring's band is hit through `ShellPlates.TakeHit`; colonies in the band are hurt through `Colony`.
+- **Big breath:** a new `IFlowSource` registered with `FlowField` (the way `CoughBlast` blasts air), pulling towards the keeper's mouth for 3 s. Crawlers grip the wall already, so they don't move. Reaching the mouth swallows you, as the lunge does.
+- **Faster breathing:** `BodyRhythm.SetModifier(key, 1f, breathMultiplier)` while you're in the arena. `ClearModifier` when you leave or it's beaten. The arena's lobes already follow the breath, so they close in faster too.
+- **More mucus:** `MucusPatch` only works along a tube (`Configure(ProceduralTube, ...)`), so the round arena needs a new kind: mucus blobs on its wall that hold you like a patch does (reuse `WriggleMeter`).
+- **Numbers:** add them to `DustKeeperMath.cs` with edit-mode tests. Add play-mode tests in `DustKeeperFightTests.cs` (the slam hits a crawler but not a swimmer; the breath pulls a swimmer but not a crawler; breathing speeds up and goes back when you leave).
+- Then the end-of-part checklist below, a "Phase 17.3: what to try" section in `docs/PLAYTEST.md`, and the ROADMAP **Built** note.
+
+**Open questions for the owner.** Write your answer after **ANSWER:**. The suggested answer is the one Claude would pick.
+1. **What does the slam do to you if it catches you crawling?** Suggested: you lose 1 plate (a neutrophil lunge costs 1).
+   ANSWER:
+2. **What does the slam do to colonies?** Suggested: each colony in the ring shrinks by one size; a seedling is wiped out.
+   ANSWER:
+3. **How long do you get to swim off the wall?** Suggested: it warns for 1.2 s (rears back, the wall glows where it'll hit), then the ring runs across the arena in about 2 s.
+   ANSWER:
+4. **How strong is the big breath?** Suggested: a little weaker than your swim speed, so swimming straight away (or dashing) escapes and drifting doesn't. Reaching its mouth swallows you.
+   ANSWER:
+5. **How does it pick its moves?** Suggested: stage 1 lunges only; stage 2 alternates lunge and slam; stage 3 goes lunge, slam, big breath (the breath waits for an inhale).
+   ANSWER:
+6. **How much faster is the breathing?** Suggested: normal in stage 1, 1.3 times as fast in stage 2, 1.6 times in stage 3, only while you're in the arena.
+   ANSWER:
+7. **How much mucus?** Suggested: none in stage 1, 2 blobs on the wall in stage 2, 4 in stage 3. They appear when the stage starts and stay until it's beaten.
+   ANSWER:
 
 ### Where the lungs boss's code lives
 
