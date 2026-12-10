@@ -14,7 +14,7 @@ namespace Lysogenic.Tests
     /// <summary>
     /// Phase 17.1: the dust keeper's air sac in the real lungs (decided 2026-12-10, GDD 6.12). A neck off the far side
     /// of the right air sacs leads into it; its six cells count towards the lungs; its lobes swell in on the exhale;
-    /// the macrophage lives there now.
+    /// the macrophage lives there now, as the dust keeper (17.2); the cough waits for it, and beating it pays and lasts.
     /// </summary>
     public sealed class DustKeeperArenaTests
     {
@@ -72,11 +72,12 @@ namespace Lysogenic.Tests
             Assert.That(inArena, Is.EqualTo(6), "six cells line its walls");
             Assert.That(lungs.CellCount, Is.EqualTo(23));
 
-            Macrophage keeper = null;
-            foreach (Macrophage m in Object.FindObjectsByType<Macrophage>(FindObjectsSortMode.None))
-                if (m.gameObject.scene.name == "Zone_Lungs") keeper = m;
+            DustKeeper keeper = DustKeeper.Current;
             Assert.That(keeper, Is.Not.Null);
-            Assert.That(Vector3.Distance(keeper.transform.position, arena), Is.LessThan(18f), "the macrophage lives in the arena now");
+            Assert.That(keeper.gameObject.scene.name, Is.EqualTo("Zone_Lungs"));
+            Assert.That(Vector3.Distance(keeper.transform.position, arena), Is.LessThan(18f), "the macrophage lives in the arena now, as the dust keeper");
+            foreach (Macrophage m in Object.FindObjectsByType<Macrophage>(FindObjectsSortMode.None))
+                Assert.That(m.gameObject.scene.name, Is.Not.EqualTo("Zone_Lungs"), "no other macrophage in the lungs");
 
             // The lobes are bigger on the breath out than on the breath in.
             Transform lobe = arenaGo.transform.Find("Lobes/Lobe 1");
@@ -91,6 +92,65 @@ namespace Lysogenic.Tests
             }
             Assert.That(biggest - smallest, Is.GreaterThan(3f), $"the lobes breathe ({smallest:0.0} to {biggest:0.0})");
             Assert.That(arenaGo.GetComponent<NotebookScanTarget>(), Is.Not.Null, "it scans as the air sacs");
+        }
+
+        [UnityTest]
+        public IEnumerator InTheLungsTheCoughWaitsForItAndBeatingItPaysAndLasts()
+        {
+            SceneManager.LoadScene("Game", LoadSceneMode.Single);
+            yield return null;
+            yield return null;
+            GameSession session = GameSession.Current;
+            session.NewGame();
+            float w = 0f;
+            while (session.State != GameSession.Mode.Playing && w < 15f) { w += Time.unscaledDeltaTime; yield return null; }
+            yield return null;
+
+            DustKeeper k = DustKeeper.Current;
+            Assert.That(k, Is.Not.Null, "the dust keeper lives in the lungs");
+            Assert.That(k.InArena(GameObject.Find("Dust Keeper's Sac").transform.position), Is.True);
+            LungsCough cough = LungsCough.Current;
+            Zone lungs = Zone.At(cough.transform.position);
+            int taken = 0;
+            foreach (HostCell c in HostCell.Cells)
+            {
+                if (taken == 14) break;
+                if (c.Zone == lungs && c.InfectBySwarm()) taken++;
+            }
+            yield return null;
+            yield return null;
+            Assert.That(lungs.InfectedShare, Is.GreaterThanOrEqualTo(cough.Threshold));
+            Assert.That(cough.State, Is.EqualTo(LungsCough.Phase.Spreading), "the cough waits for it");
+            Assert.That(cough.WaitingForBoss, Is.True);
+
+            int material = Genome.Material;
+            k.Pop();
+            yield return null;
+            Assert.That(Genome.Material, Is.EqualTo(material + DustKeeperMath.RewardMaterial));
+            Assert.That(Encyclopedia.IsKnown(NotebookCatalog.DustKeeperPage), Is.True, "its page fills in");
+            Assert.That(session.IsBossBeaten(DustKeeper.Id), Is.True);
+            yield return null;
+            Assert.That(cough.State, Is.EqualTo(LungsCough.Phase.Warning), "now the cough comes");
+
+            // Out to the bloodstream and back: it's still beaten, and gone.
+            session.SetOrganFinished("Lungs", true);
+            session.Travel("Zone_Bloodstream", "from-lungs");
+            yield return UntilIn(session, "Zone_Bloodstream");
+            session.Travel("Zone_Lungs", "from-bloodstream");
+            yield return UntilIn(session, "Zone_Lungs");
+            yield return null;
+            Assert.That(DustKeeper.Current, Is.Null, "a beaten boss isn't there any more");
+        }
+
+        private static IEnumerator UntilIn(GameSession session, string zone)
+        {
+            float t = 0f;
+            while ((session.ZoneName != zone || session.State != GameSession.Mode.Playing) && t < 15f)
+            {
+                t += Time.unscaledDeltaTime;
+                yield return null;
+            }
+            Assert.That(session.ZoneName, Is.EqualTo(zone));
         }
     }
 }

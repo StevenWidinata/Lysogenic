@@ -240,7 +240,8 @@ Styled as a notebook (the exact look is set in the art phase). Every entry has t
     - **Sneaking:** each arena cell taken (or colony planted) while it hasn't seen you knocks off a ninth of its health; all six leave only the last stage.
     - **Leaving and losing:** the neck stays open. If you leave or are popped it heals back to the top of the stage you reached, so a beaten stage stays beaten.
     - **Reward:** 60 exp, 8 genetic material and its notebook page. It stays beaten.
-    - Starting numbers: 12 health (4 a stage); a hit on the glowing nucleus does 2, anywhere else nothing.
+    - Starting numbers: 18 health (6 a stage); a hit on the glowing nucleus does double a ram (2 for a plain one), once a stall; anywhere else nothing. (Changed from 12 in 17.2 so that a ninth, 2, is a whole number: six arena cells taken unseen take off 12 and leave exactly the last stage.)
+    - **Built 2026-12-10 (17.2):** it's 8 m across (too big for the 3.6 m neck) and never leaves its sac; a ram barely shoves it and never dazes it; caught by its lunge you're swallowed; a weakening never lands the last blow; once beaten it's saved and gone for good.
 - **An infection minigame in every organ,** on top of normal docking (for example, in the lungs, docking timed to the breath: receptors open wider on the inhale). Normal docking and the hide-or-burst flow stay as they are.
 - **Jackpot cells:** rare cells in each organ that need the minigame to open, and pay a bonus (extra material, exp, later a cosmetic).
 - **The lungs minigame: dock on the inhale (decided 2026-12-07).**

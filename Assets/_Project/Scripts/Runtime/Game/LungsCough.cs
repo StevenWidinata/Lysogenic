@@ -36,6 +36,8 @@ namespace Lysogenic.Game
         public Phase State { get; private set; }
         public float PhaseTime => phaseTime;
         public float Threshold => threshold;
+        /// <summary>Enough of the lungs is taken, but the dust keeper isn't beaten yet: the cough waits for it (Phase 17).</summary>
+        public bool WaitingForBoss { get; private set; }
         public int Blasts => blasts;
         public float WarningTime => warningTime;
         /// <summary>The cough ended a moment ago (not when the lungs were already taken from a save).</summary>
@@ -84,7 +86,10 @@ namespace Lysogenic.Game
             switch (State)
             {
                 case Phase.Spreading:
-                    if (zone != null && zone.CellCount > 0 && zone.InfectedShare >= threshold - 1e-4f) BeginWarning();
+                    WaitingForBoss = false;
+                    if (zone == null || zone.CellCount == 0 || zone.InfectedShare < threshold - 1e-4f) break;
+                    if (Immune.DustKeeper.Current != null && !Immune.DustKeeper.Current.IsBeaten) { WaitingForBoss = true; break; }
+                    BeginWarning();
                     break;
 
                 case Phase.Warning:

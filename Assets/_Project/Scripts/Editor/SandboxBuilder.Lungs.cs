@@ -231,12 +231,13 @@ namespace Lysogenic.EditorTools
 
             // No immune cells in the trachea (the tutorial is safe) or the bronchi (mucus and cilia are enough there).
             // In the right air sacs a neutrophil patrols the near side of the membrane; the macrophage has moved into the
-            // dust keeper's air sac (17.1), where it'll become the boss. Reinforcements arrive by the way out. One
+            // dust keeper's air sac (17.1) and become the boss (17.2). Reinforcements arrive by the way out. One
             // neutrophil keeps the left.
             BuildImmuneCells(r, pal.Immune, new ImmuneLayout
             {
                 Macrophage = arena.transform.position,
                 MacrophageWander = 8f,
+                BossArena = ArenaRadius,
                 HighPatrol = Ring(RightSacs - membraneAxis * 6f, 7f, 5, membraneAxis),
                 LowPatrol = Ring(LeftSacs, 5.5f, 4),
                 ExtraPatrol = Ring(RightSacs + membraneAxis * 6f, 6f, 4, membraneAxis),

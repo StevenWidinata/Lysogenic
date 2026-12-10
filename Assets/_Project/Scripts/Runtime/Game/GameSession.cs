@@ -88,6 +88,7 @@ namespace Lysogenic.Game
             Encyclopedia.Learned += OnLearned;
             FoodChest.Absorbed += OnChestAbsorbed;
             Experience.LevelledUp += OnLevelledUp;
+            ImmuneAgent.AnyPopped += OnAgentPopped;
         }
 
         private void OnDisable()
@@ -105,6 +106,7 @@ namespace Lysogenic.Game
             Encyclopedia.Learned -= OnLearned;
             FoodChest.Absorbed -= OnChestAbsorbed;
             Experience.LevelledUp -= OnLevelledUp;
+            ImmuneAgent.AnyPopped -= OnAgentPopped;
             if (Current == this) Current = null;
         }
 
@@ -153,6 +155,22 @@ namespace Lysogenic.Game
             Experience.Gain(LevelMath.ExpForInfection, "colony");
             SaveNow();
         }
+
+        /// <summary>
+        /// A boss beaten (Phase 17): it stays beaten. The dust keeper pays 8 genetic material and its notebook page on
+        /// top of the exp every popped cell pays (60 for it). Saves.
+        /// </summary>
+        private void OnAgentPopped(ImmuneAgent agent)
+        {
+            if (state == null || State != Mode.Playing || agent is not DustKeeper) return;
+            if (state.IsBossBeaten(DustKeeper.Id)) return;
+            state.BeatBoss(DustKeeper.Id);
+            Genome.Earn(DustKeeperMath.RewardMaterial, "the dust keeper");
+            Encyclopedia.Learn(NotebookCatalog.DustKeeperPage);
+            SaveNow();
+        }
+
+        public bool IsBossBeaten(string id) => state != null && state.IsBossBeaten(id);
 
         /// <summary>A new species to play: its notebook page fills in (with its card).</summary>
         private void OnLevelledUp(int level)
@@ -512,6 +530,9 @@ namespace Lysogenic.Game
         /// </summary>
         private void ApplyZone()
         {
+            // A boss you've beaten isn't there any more.
+            foreach (ImmuneAgent a in FindObjectsByType<DustKeeper>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (a.gameObject.scene.name == loadedZone && state.IsBossBeaten(DustKeeper.Id)) a.gameObject.SetActive(false);
             foreach (FoodChest f in FoodChest.All)
                 if (f.gameObject.scene.name == loadedZone) f.SetEmpty(state.IsChestEmpty(GameState.CellKey(loadedZone, f.name)));
             // Popped here, you come back at the resting cell you rested in last in this zone (else its start).

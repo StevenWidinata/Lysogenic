@@ -112,6 +112,8 @@ namespace Lysogenic.Tests
             Assert.That(cough, Is.Not.Null);
             Assert.That(lungs.TakenCount, Is.Zero, "no cells taken");
             Assert.That(cough.State, Is.EqualTo(LungsCough.Phase.Spreading));
+            // The cough waits for the dust keeper (Phase 17.2): beaten, so it's down to the colonies.
+            Lysogenic.Immune.DustKeeper.Current.Pop();
 
             // 60% of 23 cells is 14: six mats make 12 and a seventh colony, a seedling, 13, short of it; one more makes 14.
             for (int i = 0; i < 6; i++) Colony.Create(wall.point, wall.normal, null, Colony.Origin.Loaded, null, ColonyMath.Mat);

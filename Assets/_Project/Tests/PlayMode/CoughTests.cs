@@ -122,6 +122,10 @@ namespace Lysogenic.Tests
             while (session.State != GameSession.Mode.Playing && t < 15f) { t += Time.unscaledDeltaTime; yield return null; }
             Assert.That(session.ZoneName, Is.EqualTo("Zone_Lungs"));
             yield return null;
+            // The cough waits for the dust keeper (Phase 17.2): these tests are about the cough, so it's beaten.
+            Assert.That(Lysogenic.Immune.DustKeeper.Current, Is.Not.Null);
+            Lysogenic.Immune.DustKeeper.Current.Pop();
+            yield return null;
         }
     }
 }

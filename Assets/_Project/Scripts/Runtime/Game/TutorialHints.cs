@@ -131,11 +131,15 @@ namespace Lysogenic.Game
                 doneAt = -1f;
             }
             // A situational hint (stuck in mucus, the cough coming) can't wait: it takes over from a tutorial step,
-            // which comes back once it's done.
-            if (showing != null && !showing.Anytime && doneAt < 0f)
+            // which comes back once it's done, and from a less urgent situational one (they're listed most urgent
+            // first), so a new notebook page never hides the cough coming.
+            if (showing != null && doneAt < 0f)
             {
                 foreach (Hint h in hints)
+                {
+                    if (h == showing && showing.Anytime) break;
                     if (h.Anytime && !session.HintDone(h.Id) && h.Ready()) { showing = null; break; }
+                }
             }
             if (showing == null)
             {

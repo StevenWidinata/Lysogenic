@@ -102,6 +102,12 @@ namespace Lysogenic.Immune
         /// <summary>Its weak spot is showing: rams do <see cref="WeakSpotMultiplier"/> times the damage.</summary>
         public virtual bool WeakSpotOpen => false;
         public virtual int WeakSpotMultiplier => 2;
+        /// <summary>Only a hit on the open weak spot hurts it (the dust keeper); anywhere else does nothing.</summary>
+        protected virtual bool OnlyWeakSpotHurts => false;
+        /// <summary>Share of a ram's shove it feels (a giant barely moves).</summary>
+        protected virtual float KnockShare => 1f;
+        /// <summary>Share of a ram's daze it feels: at 0 a ram never dazes it, so it can't break off what it's doing.</summary>
+        protected virtual float StunShare => 1f;
         /// <summary>
         /// One of its attacks is about to land on someone at <paramref name="at"/>: a dash now is a perfect dodge.
         /// </summary>
@@ -222,15 +228,16 @@ namespace Lysogenic.Immune
         public void TakeRam(int damage, Vector3 from, float knockback, float stun)
         {
             if (!CanBeHit) return;
+            if (OnlyWeakSpotHurts && !WeakSpotOpen) damage = 0;
             if (WeakSpotOpen) damage *= WeakSpotMultiplier;
             LastHitWeakSpot = WeakSpotOpen;
             Health = Mathf.Max(0, Health - Mathf.Max(0, damage));
             LastHitAt = Time.time;
             Vector3 away = transform.position - from;
             if (away.sqrMagnitude < 1e-4f) away = -Forward;
-            knock = away.normalized * knockback;
+            knock = away.normalized * knockback * KnockShare;
             velocity = Vector3.zero;
-            stunnedUntil = Mathf.Max(stunnedUntil, Time.time + stun);
+            if (stun * StunShare > 0f) stunnedUntil = Mathf.Max(stunnedUntil, Time.time + stun * StunShare);
             Interest = from;
             // Knocked off a colony it was scraping: the colony keeps its size.
             if (State == Mode.Scrape) SetMode(Mode.Search);
@@ -241,6 +248,14 @@ namespace Lysogenic.Immune
 
         /// <summary>A ram just landed on it (it's already dizzy).</summary>
         protected virtual void OnRammed() { }
+
+        /// <summary>Set its health directly (a boss healing, or being weakened). At 0 it pops.</summary>
+        protected void SetHealth(int health)
+        {
+            if (IsPopped) return;
+            Health = Mathf.Clamp(health, 0, MaxHealth);
+            if (Health <= 0) Pop();
+        }
 
         /// <summary>Out of the fight: it bursts like a bubble and drifts off. A new one swims in later.</summary>
         public void Pop()

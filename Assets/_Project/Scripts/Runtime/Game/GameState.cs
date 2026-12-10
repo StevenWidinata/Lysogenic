@@ -45,6 +45,8 @@ namespace Lysogenic.Game
         public List<string> restingCells = new();
         [Tooltip("Food chests you've absorbed (zone/name): they stay empty.")]
         public List<string> emptyChests = new();
+        /// <summary>Bosses beaten, by id (Phase 17: the dust keeper). A beaten boss stays beaten.</summary>
+        public List<string> bossesBeaten = new();
         [Tooltip("The bacterium's colonies, in every zone.")]
         public List<ColonyRecord> colonies = new();
         [Tooltip("Numbers the next colony's key.")]
@@ -74,6 +76,7 @@ namespace Lysogenic.Game
                 s.mutations ??= new List<string>();
                 s.restingCells ??= new List<string>();
                 s.emptyChests ??= new List<string>();
+                s.bossesBeaten ??= new List<string>();
                 s.colonies ??= new List<ColonyRecord>();
                 if (s.nextColony < 1) s.nextColony = 1;
                 return s;
@@ -120,6 +123,13 @@ namespace Lysogenic.Game
         }
 
         public bool IsChestEmpty(string key) => emptyChests.Contains(key);
+
+        public bool IsBossBeaten(string id) => !string.IsNullOrEmpty(id) && bossesBeaten.Contains(id);
+
+        public void BeatBoss(string id)
+        {
+            if (!string.IsNullOrEmpty(id) && !bossesBeaten.Contains(id)) bossesBeaten.Add(id);
+        }
 
         public void EmptyChest(string key)
         {

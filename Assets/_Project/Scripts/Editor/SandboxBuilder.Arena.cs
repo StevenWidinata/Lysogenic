@@ -34,6 +34,9 @@ namespace Lysogenic.EditorTools
         /// <summary>A lobe's size breathing in (lungs full: the arena at its biggest) and breathing out.</summary>
         public const float ArenaLobeIn = 4f, ArenaLobeOut = 11f;
 
+        /// <summary>The dust keeper's size (17.2): about four times a macrophage, 8 m across, too big for the neck.</summary>
+        private const float DustKeeperRadius = 4f;
+
         /// <summary>The neck from the right air sacs, and the arena at its end.</summary>
         private static JunctionChamber BuildArena(Transform parent, Material sacMat)
         {

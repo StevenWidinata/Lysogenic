@@ -339,6 +339,7 @@ namespace Lysogenic.EditorTools
             dev.AddComponent<BodyHud>();
             dev.AddComponent<MucusHud>();
             dev.AddComponent<HostVoiceHud>();
+            dev.AddComponent<BossHud>();
             return dev;
         }
 
@@ -606,6 +607,8 @@ namespace Lysogenic.EditorTools
         {
             public Vector3 Macrophage;
             public float MacrophageWander = 8f;
+            /// <summary>Phase 17.2: the macrophage is the dust keeper, a boss in an air sac this wide (0: a normal one).</summary>
+            public float BossArena;
             public Vector3[] HighPatrol, LowPatrol, ExtraPatrol;
             public Vector3 Entrance;
             public Vector3 CloudCentre, CloudSize;
@@ -646,9 +649,19 @@ namespace Lysogenic.EditorTools
                 whatItMeansForYou = "It follows a fixed route, so learn it. When it's sure of you it glows yellow and shakes, a line shows where it will lunge, then it shoots along it: get off the line, or dash right before it goes for a perfect dodge. After a lunge it stalls, dizzy, with its lobed nucleus showing: ram it then for double damage. Crawling on tissue makes you harder to spot.",
             };
 
-            Macrophage macro = ImmuneCellObject<Macrophage>("Macrophage", group, at.Macrophage, Vector3.back, 1.3f,
-                new Color(0.86f, 0.84f, 0.7f), mats, lobes: 1);
-            macro.Configure("Macrophage", macroEntry, 1.3f, at.MacrophageWander);
+            if (at.BossArena > 0f)
+            {
+                // The lungs boss: the same look, four times the size, a little dustier.
+                DustKeeper keeper = ImmuneCellObject<DustKeeper>("The Dust Keeper", group, at.Macrophage, Vector3.back, DustKeeperRadius,
+                    new Color(0.8f, 0.74f, 0.6f), mats, lobes: 1);
+                keeper.Configure("The dust keeper", macroEntry, DustKeeperRadius, room.TransformPoint(at.Macrophage), at.BossArena);
+            }
+            else
+            {
+                Macrophage macro = ImmuneCellObject<Macrophage>("Macrophage", group, at.Macrophage, Vector3.back, 1.3f,
+                    new Color(0.86f, 0.84f, 0.7f), mats, lobes: 1);
+                macro.Configure("Macrophage", macroEntry, 1.3f, at.MacrophageWander);
+            }
 
             if (at.HighPatrol != null)
             {

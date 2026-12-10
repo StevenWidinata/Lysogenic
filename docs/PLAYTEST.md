@@ -52,6 +52,24 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 
 You start in the infection room. **F2** is the Phase 3 vessel, **F3** the Phase 4 crawl course, **F4** the Phase 5 breathing room, **F6** brings you back.
 
+## Phase 17.2: what to try (about ten minutes)
+
+The macrophage in the far air sac is now **the dust keeper**, the lungs boss: the same look, four times the size (8 m across), too big to follow you into the neck.
+
+- Swim into its air sac: a **bar** shows across the top of the screen, split into its **three stages**. It drifts about the middle until it notices you.
+- It attacks like a giant neutrophil: it **warns** (a line shows where it'll go), **lunges** with its mouth open, then **stalls**. Caught by the lunge, you're **swallowed**: break free the same way as from a macrophage (mash or hold left click).
+- During the stall its **nucleus glows** and the bar turns gold ("nucleus open!"). **One ram there hurts it** (double damage); after that hit the nucleus dims until the next stall. Rams anywhere else do nothing, and it barely moves when you hit it.
+- It has **18 health, 6 a stage.** A short note says when it reaches stage 2 and its last stage.
+- **Leave the sac** (or get popped) and it heals, but only to the top of the stage you reached: a stage you've beaten stays beaten.
+- **The cough waits for it.** Take 14 of the 23 cells with it still there and a line says the cough is waiting; beat it and the cough starts.
+- Beating it pays **60 exp, 8 genetic material and its notebook page** (Immune section). It stays beaten, even after a reload or a trip to the bloodstream.
+
+The slam and the big breath (its stage 2 and 3 moves) come in 17.3; for now every stage only lunges.
+
+1. Did you work out on your own that only the glowing nucleus hurts it?
+2. Did the fight feel too long, too short or about right? (About 9 stalls with a plain ram, fewer at higher levels.)
+3. Did healing to the top of your stage when you left feel fair?
+
 ## Phase 17.1: what to try (about five minutes)
 
 The lungs have a new room: **the dust keeper's air sac**, where the lungs boss will live. Go through the right air sacs, past the membrane, and look for a narrow neck on the far side (not the way out, which is shut until the lungs are taken).

@@ -35,6 +35,8 @@ namespace Lysogenic.Infection
         public const string You = "your-virus";
         /// <summary>The species' pages (Phase 16.5): how each plays. Real-life facts come with the learning layer (Phase 39).</summary>
         public const string ShapeShifterPage = "the-shape-shifter", BacteriumPage = "the-bacterium";
+        /// <summary>The lungs boss (Phase 17): fills in when you beat it.</summary>
+        public const string DustKeeperPage = "the-dust-keeper";
 
         private static readonly List<NotebookSlot> Slots = new()
         {
@@ -84,6 +86,10 @@ namespace Lysogenic.Infection
                 "The most common cell in blood: a soft disc, dipped in the middle, with no nucleus. One drop of blood holds millions of them.",
                 "It carries oxygen from the lungs to the rest of the body, packed inside a red protein called haemoglobin.",
                 "Grab one (E) and ride it. It's the fastest way round the bloodstream."),
+            Written(DustKeeperPage, NotebookSection.Immune, NotebookFind.Happens, "The dust keeper",
+                "The lungs boss: an alveolar macrophage grown huge, living in its own air sac past the right air sacs. The giant size is made up for the game.",
+                "Real alveolar macrophages live in the air sacs and swallow the dust and germs that get breathed in that far.",
+                "It lunges with its mouth open along a line it shows you first. After the lunge it stalls and its nucleus glows: one hit there hurts it, nothing else does. It has three stages and heals to the top of yours if you leave. The cough waits until it's beaten."),
             Written(Cough, NotebookSection.Body, NotebookFind.Happens, "The cough",
                 "A sudden blast of air out of the lungs. It starts with a deep breath in, then the airway snaps open.",
                 "It's a reflex: the body does it by itself to clear mucus, dust and germs out of the airways.",
@@ -137,7 +143,8 @@ namespace Lysogenic.Infection
 
         /// <summary>What a blank slot says, with the level for a species' page.</summary>
         public static string FindHint(NotebookSlot slot) =>
-            slot.Find == NotebookFind.Unlock ? $"Fills in at level {slot.UnlockLevel}, when you can play it" : FindHint(slot.Find);
+            slot.Find == NotebookFind.Unlock ? $"Fills in at level {slot.UnlockLevel}, when you can play it"
+            : slot.Id == DustKeeperPage ? "Fills in when you beat it" : FindHint(slot.Find);
 
         /// <summary>The species' pages you've unlocked by reaching <paramref name="level"/>.</summary>
         public static IEnumerable<string> UnlockedBy(int level)
