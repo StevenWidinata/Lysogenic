@@ -308,6 +308,25 @@ These are the version 2 rules. They get checked against the mascot direction (ch
 4. **Each organ has its own palette.** For example: bloodstream deep red and amber, lungs pale pink and cold blue air, stomach acid green on dark mauve, brain violet-grey with white signal light.
 5. **Immune cells read as characters.** The macrophage is a slow, hungry blob. The neutrophil is a twitchy patroller. T cells are calm and precise. Behaviour tells you who's who before any UI does, and their weak spots are visible in their design.
 
+### The locked direction (decided 2026-12-14, Phase 19)
+- **Style: polished toon with real-feeling materials.** Cartoon shapes and thick plum outlines (the mascot sheet's ink, `#24122E`) on everything that moves, but with high-end surfaces: tissue that glows from behind, wet gloss, soft depth of field and soft particles. The target is a big-studio animated film, not a flat cartoon and not medical realism. Detail lives in shaders, light and silhouette.
+- **The virus is the mint mascot from [the concept sheet](art/virus-concept.html), as it is:** chunky, big eyes, plum outline, spike tips told apart by colour and shape. The shape-shifter and the bacterium are designed as its siblings.
+- **Art is built in code and in Blender.** Models are made in Blender (driven through the Blender MCP), exported into `Assets/_Project/Art`, and placed by the scene builder, which stays the only thing that writes scenes. No bought asset packs. Shaders are written for URP.
+- **Colour is the main tool, and the zones are one body.** Every zone mixes warm tissue light with cool fluid, and the balance moves as you travel: the lungs lean cool, the bloodstream leans warm, so the hub and the lungs feel like neighbours. The mint virus is the only mint in the world, so the player always pops.
+
+### Palettes (Phase 19.1)
+| Role | Lungs | Bloodstream |
+|---|---|---|
+| Tissue (lit) | `#F7C4C9` soft pink | `#C2283F` vessel red |
+| Tissue (shadow) | `#B86A82` mauve | `#5A0F2A` deep wine |
+| Backlight glow | `#FFE0CC` peach | `#FF9F45` amber |
+| Fluid and fog | `#A8DBFF` cold air blue | `#7A1C3A` warm plasma |
+| Deep fog | `#3E5FA8` night blue | `#2B0A1E` near black |
+| Cool accent | `#6FE3FF` oxygen glint | `#6FE3FF` oxygen glint |
+| Zone detail | `#E3E67A` mucus green-gold | `#E8473F` red blood cells |
+
+Shared across the body: plum ink `#24122E` (outlines and UI text), the virus mint `#3FE0B5` (light `#9FF3D9`, dark `#1FAE8A`), jackpot gold `#FFD23F`, danger coral `#FF6B5B`. Immune cells get their own family in 19.4.
+
 ### Interface
 - A small HUD at the edges: health, zone alert, the body clock, swarm count, and the skill and ultimate cooldowns.
 - The menus, map and notebook use one consistent style, set in the art phase. No sci-fi holograms.

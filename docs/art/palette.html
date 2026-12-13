@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lysogenic palettes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #24122E; --paper: #FFFAF7; --line: #EADCD8;
+    --mint: #3FE0B5; --mint-hi: #9FF3D9; --mint-lo: #1FAE8A;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 "Atkinson Hyperlegible", system-ui, sans-serif; }
+  main { max-width: 1120px; margin: 0 auto; padding: 48px 24px 72px; }
+  h1, h2 { font-family: "Baloo 2", system-ui, sans-serif; font-weight: 800; line-height: 1.05; margin: 0; }
+  h1 { font-size: clamp(34px, 5vw, 52px); }
+  .lede { max-width: 62ch; margin: 12px 0 40px; }
+  .zones { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .zone h2 { font-size: 28px; margin-bottom: 4px; }
+  .zone p { margin: 0 0 14px; }
+  .plate { position: relative; aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden; border: 3px solid var(--ink); }
+  .plate svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .swatches { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 6px; }
+  .swatches li { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 12px; padding: 4px 0; border-bottom: 1px solid var(--line); }
+  .chip { width: 44px; height: 30px; border-radius: 7px; border: 2px solid var(--ink); }
+  code { font-family: "Cascadia Mono", Consolas, ui-monospace, monospace; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .shared { margin-top: 48px; }
+  .shared h2 { font-size: 28px; margin-bottom: 4px; }
+  .shared .swatches { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); column-gap: 28px; }
+  footer { margin-top: 40px; font-size: 14px; color: #5C4A60; }
+  @media (max-width: 760px) { .zones { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>One body, two moods</h1>
+  <p class="lede">Every zone mixes warm tissue light with cool fluid. The lungs lean cool and the bloodstream leans warm, so travelling between them feels like moving through one body. The mint virus is the only mint anywhere, so you always find yourself on screen. Locked 2026-12-14 for Phase 19.</p>
+
+  <div class="zones">
+    <section class="zone" aria-labelledby="lungs-h">
+      <h2 id="lungs-h">Lungs</h2>
+      <p>Pale, airy, cold blue breath moving through soft pink walls.</p>
+      <div class="plate">
+        <svg viewBox="0 0 400 300" role="img" aria-label="Mock lungs scene: pink airway glowing peach from behind, cold blue air, the mint virus in front">
+          <defs>
+            <radialGradient id="lg-glow" cx="62%" cy="38%" r="75%">
+              <stop offset="0" stop-color="#FFE0CC"/><stop offset=".35" stop-color="#F7C4C9"/><stop offset=".8" stop-color="#B86A82"/><stop offset="1" stop-color="#3E5FA8"/>
+            </radialGradient>
+            <linearGradient id="lg-air" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#A8DBFF" stop-opacity=".0"/><stop offset=".5" stop-color="#A8DBFF" stop-opacity=".55"/><stop offset="1" stop-color="#A8DBFF" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <rect width="400" height="300" fill="url(#lg-glow)"/>
+          <ellipse cx="250" cy="115" rx="110" ry="80" fill="#3E5FA8" opacity=".55"/>
+          <ellipse cx="250" cy="115" rx="70" ry="50" fill="#A8DBFF" opacity=".5"/>
+          <path d="M0 210 C 90 180, 200 240, 400 200" stroke="url(#lg-air)" stroke-width="26" fill="none"/>
+          <path d="M0 160 C 120 140, 230 190, 400 150" stroke="url(#lg-air)" stroke-width="14" fill="none"/>
+          <g stroke="#24122E" stroke-width="3">
+            <ellipse cx="60" cy="250" rx="46" ry="30" fill="#E3E67A"/>
+            <ellipse cx="350" cy="255" rx="36" ry="26" fill="#F7C4C9"/>
+            <circle cx="338" cy="249" r="7" fill="#FFD23F"/>
+          </g>
+          <circle cx="320" cy="70" r="3" fill="#6FE3FF"/><circle cx="300" cy="95" r="2" fill="#6FE3FF"/><circle cx="205" cy="80" r="2.5" fill="#6FE3FF"/>
+          <use href="#virus" x="150" y="190"/>
+        </svg>
+      </div>
+      <ul class="swatches">
+        <li><span class="chip" style="background:#F7C4C9"></span>Tissue, lit<code>#F7C4C9</code></li>
+        <li><span class="chip" style="background:#B86A82"></span>Tissue, shadow<code>#B86A82</code></li>
+        <li><span class="chip" style="background:#FFE0CC"></span>Backlight glow<code>#FFE0CC</code></li>
+        <li><span class="chip" style="background:#A8DBFF"></span>Cold air<code>#A8DBFF</code></li>
+        <li><span class="chip" style="background:#3E5FA8"></span>Deep fog<code>#3E5FA8</code></li>
+        <li><span class="chip" style="background:#6FE3FF"></span>Oxygen glint<code>#6FE3FF</code></li>
+        <li><span class="chip" style="background:#E3E67A"></span>Mucus<code>#E3E67A</code></li>
+      </ul>
+    </section>
+
+    <section class="zone" aria-labelledby="blood-h">
+      <h2 id="blood-h">Bloodstream</h2>
+      <p>Warm, deep and fast: amber light through red walls, cold oxygen glints.</p>
+      <div class="plate">
+        <svg viewBox="0 0 400 300" role="img" aria-label="Mock bloodstream scene: red vessel glowing amber from behind, red blood cells, the mint virus in front">
+          <defs>
+            <radialGradient id="bl-glow" cx="40%" cy="40%" r="80%">
+              <stop offset="0" stop-color="#FF9F45"/><stop offset=".3" stop-color="#C2283F"/><stop offset=".72" stop-color="#5A0F2A"/><stop offset="1" stop-color="#2B0A1E"/>
+            </radialGradient>
+            <linearGradient id="bl-flow" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#7A1C3A" stop-opacity="0"/><stop offset=".5" stop-color="#7A1C3A" stop-opacity=".8"/><stop offset="1" stop-color="#7A1C3A" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <rect width="400" height="300" fill="url(#bl-glow)"/>
+          <path d="M0 120 C 100 100, 260 150, 400 110" stroke="url(#bl-flow)" stroke-width="40" fill="none"/>
+          <g stroke="#24122E" stroke-width="3" fill="#E8473F">
+            <ellipse cx="300" cy="80" rx="38" ry="16" transform="rotate(-18 300 80)"/>
+            <ellipse cx="350" cy="190" rx="34" ry="14" transform="rotate(12 350 190)"/>
+            <ellipse cx="60" cy="70" rx="30" ry="12" transform="rotate(8 60 70)"/>
+            <ellipse cx="80" cy="255" rx="40" ry="16" transform="rotate(-6 80 255)"/>
+          </g>
+          <g fill="#7A1C3A" opacity=".7"><ellipse cx="300" cy="80" rx="14" ry="5" transform="rotate(-18 300 80)"/><ellipse cx="80" cy="255" rx="15" ry="5" transform="rotate(-6 80 255)"/></g>
+          <circle cx="230" cy="60" r="3" fill="#6FE3FF"/><circle cx="270" cy="235" r="2.5" fill="#6FE3FF"/><circle cx="120" cy="140" r="2" fill="#6FE3FF"/>
+          <use href="#virus" x="190" y="175"/>
+        </svg>
+      </div>
+      <ul class="swatches">
+        <li><span class="chip" style="background:#C2283F"></span>Vessel, lit<code>#C2283F</code></li>
+        <li><span class="chip" style="background:#5A0F2A"></span>Vessel, shadow<code>#5A0F2A</code></li>
+        <li><span class="chip" style="background:#FF9F45"></span>Backlight glow<code>#FF9F45</code></li>
+        <li><span class="chip" style="background:#7A1C3A"></span>Warm plasma<code>#7A1C3A</code></li>
+        <li><span class="chip" style="background:#2B0A1E"></span>Deep fog<code>#2B0A1E</code></li>
+        <li><span class="chip" style="background:#6FE3FF"></span>Oxygen glint<code>#6FE3FF</code></li>
+        <li><span class="chip" style="background:#E8473F"></span>Red blood cells<code>#E8473F</code></li>
+      </ul>
+    </section>
+  </div>
+
+  <section class="shared" aria-labelledby="shared-h">
+    <h2 id="shared-h">The whole body</h2>
+    <ul class="swatches">
+      <li><span class="chip" style="background:#24122E"></span>Plum ink, outlines and text<code>#24122E</code></li>
+      <li><span class="chip" style="background:#3FE0B5"></span>Virus mint<code>#3FE0B5</code></li>
+      <li><span class="chip" style="background:#9FF3D9"></span>Mint light<code>#9FF3D9</code></li>
+      <li><span class="chip" style="background:#1FAE8A"></span>Mint dark<code>#1FAE8A</code></li>
+      <li><span class="chip" style="background:#FFD23F"></span>Jackpot gold<code>#FFD23F</code></li>
+      <li><span class="chip" style="background:#FF6B5B"></span>Danger coral<code>#FF6B5B</code></li>
+    </ul>
+  </section>
+
+  <footer>Immune cell colours come in Phase 19.4. Source of truth: GDD section 8.</footer>
+</main>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="virus">
+      <g stroke="#24122E" stroke-width="4" stroke-linecap="round">
+        <line x1="0" y1="-40" x2="0" y2="-56"/><line x1="34" y1="-22" x2="47" y2="-31"/><line x1="-34" y1="-22" x2="-47" y2="-31"/>
+        <line x1="38" y1="16" x2="53" y2="21"/><line x1="-38" y1="16" x2="-53" y2="21"/>
+      </g>
+      <g stroke="#24122E" stroke-width="3">
+        <circle cx="0" cy="-60" r="7" fill="#FFD23F"/>
+        <path d="M47 -40 l9 9 l-12 3 z" fill="#FF6B5B"/>
+        <rect x="-55" y="-40" width="12" height="12" rx="2" fill="#6FE3FF"/>
+        <circle cx="57" cy="23" r="6" fill="#FFD23F"/>
+        <path d="M-57 15 l10 4 l-8 8 z" fill="#FF6B5B"/>
+      </g>
+      <circle r="42" fill="#3FE0B5" stroke="#24122E" stroke-width="5"/>
+      <path d="M-30 -14 A 34 34 0 0 1 4 -36" stroke="#9FF3D9" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <path d="M-34 18 A 38 38 0 0 0 26 30" stroke="#1FAE8A" stroke-width="6" fill="none" stroke-linecap="round" opacity=".8"/>
+      <g fill="#FFFAF7" stroke="#24122E" stroke-width="3"><ellipse cx="-13" cy="-4" rx="10" ry="12"/><ellipse cx="14" cy="-4" rx="10" ry="12"/></g>
+      <g fill="#24122E"><circle cx="-11" cy="-1" r="5"/><circle cx="16" cy="-1" r="5"/></g>
+      <g fill="#FFFAF7"><circle cx="-9" cy="-3.5" r="1.6"/><circle cx="18" cy="-3.5" r="1.6"/></g>
+    </g>
+  </defs>
+</svg>
+</body>
+</html>

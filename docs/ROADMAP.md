@@ -185,6 +185,13 @@ Built to final quality. This is the part shown to the world.
   - The lighting setup, palettes for the bloodstream and lungs, and the immune cell designs
   - A UI style sheet (notebook and anatomy-chart look, typefaces)
 - **Done when:** one in-engine screenshot looks like a real game and like nothing else.
+- **Parts** (direction decided 2026-12-14, see GDD 8 "The locked direction"):
+  - **19.1 Direction and tools:** the owner's answers, the zone palettes and a palette sheet ([art/palette.html](art/palette.html)), Blender 5.3 and the Blender MCP installed, the Unity MCP back on.
+  - **19.2 Shaders and lighting:** a URP toon shader with a backlit glow (light through tissue), a wet highlight and plum outlines; a wobble shader for soft things; lighting, fog and post-processing per zone. Checked on grey-box shapes in the browser build.
+  - **19.3 Style frames:** one airway shot and one air sac shot rebuilt in-engine with the new shaders and palettes.
+  - **19.4 Characters:** the virus modelled in Blender from the mascot sheet, then the shape-shifter and the bacterium as its siblings; the macrophage, neutrophil, T cell and dust keeper designed and modelled.
+  - **19.5 UI style sheet and the lock:** typefaces and the look of the notebook, body map and HUD; then the "done when" screenshot.
+- **19.1 Built (2026-12-14):** decisions and palettes in GDD 8; [art/palette.html](art/palette.html) shows both zones' palettes with the mint virus on top. Blender 5.3.1 installed with winget; the Blender MCP is `mcp-for-blender` 2.5.2, pinned in the local `.mcp.json` with its telemetry switched off (`BLENDER_MCP_DISABLE_TELEMETRY`), and its add-on is enabled in Blender. The Unity MCP entry is back in `.mcp.json` (Unity must be open with Window > MCP for Unity > Start Server).
 
 ### Phase 20: Art production (slice)
 - **Goal:** the slice looks finished.

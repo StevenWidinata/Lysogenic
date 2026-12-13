@@ -43,7 +43,8 @@ The bloodstream and the lungs are playable in grey box (plain shapes, no final a
 | **16** | **Playable species** (built: 16.1 the species system, the skill and ultimate keys, the virus's Decoys and Lytic storm; 16.2 the shape-shifter; 16.3 the bacterium and its colonies; 16.4 colonies that grow, spread, take organs and get scraped, and Bloom; 16.5 each species' own mutation branch and notebook page) | **Built, waiting on its playtest** |
 | **17** | **The lungs boss, the dust keeper**: its air sac, the dust keeper and its three stages, its slam and big breath, and a job for every kit (17.1 to 17.5) | **Built, waiting on its playtest** |
 | **18** | **The lungs infection minigame**: receptor rings that open on the breath in, three golden jackpot cells, and the bacterium's faster planting and golden patches (18.1 to 18.4) | **Built, waiting on its playtest** |
-| 19–24 | Art, sound, final UI, performance, slice release | Planned |
+| **19** | **Art direction lock**: direction and palettes locked (19.1); shaders and lighting, style frames, characters and the UI style sheet to come (19.2 to 19.5) | **19.1 done, 19.2 next** |
+| 20–24 | Art production, sound, final UI, performance, slice release | Planned |
 | 25–38 | The other six organs, story and endings, the whole human, more modes, desktop and mobile | Planned |
 | 39 | The learning layer: discovery cards, real-or-game tags, bonus questions and the host's healthy habits ([GDD 6.13](docs/GDD.md)) | Planned, last |
 
@@ -51,9 +52,9 @@ The bloodstream and the lungs are playable in grey box (plain shapes, no final a
 
 ### What to do next
 
-**1. Playtest Phases 14 to 18.** All five are built, their tests pass and the browser build runs. What's left is each phase's "done when" test, which needs people. Each has a script with a results table in [docs/PLAYTEST.md](docs/PLAYTEST.md): "Phase 14 check" (fighting), "Phase 15 check" (exp and levels), "Phase 16 check" (which species players prefer), "Phase 17 check" (beating the dust keeper as each species) and "Phase 18 check" (whether players go after the jackpot cells). Watch one thing in particular: reaching level 5 for the heart gate. On paper a full fighting run now holds about 213 exp against the 140 needed (the dust keeper pays 60, the three jackpots 30).
+**1. Playtest Phases 14 to 18.** All five are built, their tests pass and the browser build runs (rechecked 2026-12-14: a bot run of the browser build gave no console errors). What's left is each phase's "done when" test, which needs people. Each has a script with a results table in [docs/PLAYTEST.md](docs/PLAYTEST.md): "Phase 14 check" (fighting), "Phase 15 check" (exp and levels), "Phase 16 check" (which species players prefer), "Phase 17 check" (beating the dust keeper as each species) and "Phase 18 check" (whether players go after the jackpot cells). Watch one thing in particular: reaching level 5 for the heart gate. On paper a full fighting run now holds about 213 exp against the 140 needed (the dust keeper pays 60, the three jackpots 30).
 
-**2. Phase 19, art direction lock, is next to build** (the owner's friend is picking it up). It's the first of the art, sound and release phases (19 to 24). Nothing about the look is decided beyond [GDD section 8](docs/GDD.md), so it starts with questions, not code: see the handover below.
+**2. Phase 19.2, shaders and lighting, is next.** The art direction was decided on 2026-12-14 (polished toon with real-feeling materials, the mint mascot as it is, art built in code and Blender, no bought packs): see GDD 8 "The locked direction", the palettes there and [docs/art/palette.html](docs/art/palette.html). The parts are in the ROADMAP's Phase 19 section.
 
 **Still open** (decide before building the part that needs it, then write the answer into the docs; see section 13 of [docs/GDD.md](docs/GDD.md)):
 - The minimum level for each organ gate after the heart (the heart gate needs level 5)
@@ -75,7 +76,7 @@ Read this section before writing any code.
 
 - **Last commit:** `fix: space out jackpot rings and lift golden patches off the wall` (Phase 18.4). Everything is pushed.
 - **Tests:** 167 edit-mode and 132 play-mode tests, all passing. The browser build (14.1 MB) builds with no errors.
-- **Next:** Phase 19, art direction lock (the first of the art, sound and release phases, 19 to 24). It's a different kind of phase from the grey-box ones: read its section in [docs/ROADMAP.md](docs/ROADMAP.md) and GDD section 8, split it into parts and ask the owner about direction before making anything. The Phase 14 to 18 playtests are still to run, and their results may change what comes first.
+- **Next:** Phase 19.2, shaders and lighting. Phase 19 is split into 19.1 to 19.5 in [docs/ROADMAP.md](docs/ROADMAP.md); 19.1 (direction, palettes, tools) is done and its answers are in GDD 8. Models are made in Blender 5.3 through the Blender MCP (`mcp-for-blender` 2.5.2, telemetry off) and the Unity MCP; both live in the owner's local `.mcp.json`, which stays uncommitted. The Phase 14 to 18 playtests are still to run.
 
 ### First steps (Phase 19)
 
