@@ -44,7 +44,7 @@ namespace Lysogenic.EditorTools
         {
             Name = "Lungs",
             TissueLit = ZoneLook.Hex(0xF7C4C9), TissueShadow = ZoneLook.Hex(0xB86A82), Backlight = ZoneLook.Hex(0xFFE0CC), GlowThrough = ZoneLook.Hex(0xFF8A7A),
-            Fluid = ZoneLook.Hex(0xA8DBFF), Fog = ZoneLook.Hex(0x5C87D6), FogDensity = 0.065f,
+            Fluid = ZoneLook.Hex(0xA8DBFF), Fog = ZoneLook.Hex(0x5C87D6), FogDensity = 0.042f,
             Sky = ZoneLook.Hex(0xA8CCF0), Equator = ZoneLook.Hex(0xC98C9E), Ground = ZoneLook.Hex(0x6A3550),
             Key = ZoneLook.Hex(0xFFF1E6), KeyIntensity = 0.95f, KeyAngles = new Vector3(50f, -30f, 0f),
             Glow = 1f, Pulse = ZoneLook.Pulse.Breath, PulseDepth = 0.3f, Bloom = 0.55f, Saturation = 18f, Vignette = 0.26f,
@@ -65,7 +65,7 @@ namespace Lysogenic.EditorTools
         private static readonly HashSet<string> TissueMaterials = new()
         {
             "Greybox_Tube", "Greybox_Airway", "Greybox_AirSacs", "Greybox_Junction", "Greybox_Sac",
-            "Greybox_Wall", "Greybox_Floor", "Greybox_Ceiling",
+            "Greybox_Wall", "Greybox_Floor", "Greybox_Ceiling", "Tissue_Cartilage", "Tissue_Alveoli",
         };
 
         // Flat things on walls: no outline.
@@ -124,10 +124,58 @@ namespace Lysogenic.EditorTools
 
             if (name == "Greybox_CellBody")
             {
-                // Host cells are the zone's tissue too, a little deeper, but outlined and wobbling.
+                // Host cells are the zone's tissue too, a little deeper, but outlined and wobbling. More of each cell
+                // sits in the light than a wall does, so a cell seen from its shadow side isn't a dark blot.
                 m.SetFloat("_ZoneTissue", 1f);
                 m.SetColor("_BaseColor", new Color(0.92f, 0.76f, 0.82f));
                 m.SetFloat("_Backlight", 0.5f);
+                m.SetFloat("_RampOffset", 0.3f);
+                m.SetFloat("_RampSoftness", 0.25f);
+            }
+
+            if (name == "Tissue_Cartilage")
+            {
+                // Cartilage is firmer and paler: fewer glow patches, a stronger wet shine on its ridges.
+                m.SetColor("_BaseColor", new Color(1f, 0.95f, 0.93f));
+                m.SetFloat("_GlowPatches", 0.5f);
+                m.SetFloat("_WetStrength", 0.8f);
+                m.SetFloat("_RampOffset", 0.5f);
+            }
+
+            if (name == "Tissue_BreathDoor")
+            {
+                // The right air sacs' breathing doors: the zone's tissue, deeper, outlined and glossy.
+                m.SetFloat("_ZoneTissue", 1f);
+                m.SetColor("_BaseColor", new Color(0.82f, 0.62f, 0.74f));
+                m.SetFloat("_Backlight", 0.45f);
+                m.SetFloat("_GlowPatches", 0.6f);
+                m.SetFloat("_PatchScale", 0.8f);
+                m.SetFloat("_WetStrength", 0.9f);
+                m.SetFloat("_RampOffset", 0.35f);
+            }
+
+            if (name == "Greybox_Cilia")
+            {
+                // Cilia are the airway's own lining: the zone's tissue, a little paler and glossier, their stripes
+                // (the travelling wave, from the base map the builder sets) shading it rather than painting it grey.
+                m.SetFloat("_ZoneTissue", 1f);
+                m.SetColor("_BaseColor", new Color(1f, 0.97f, 0.98f));
+                m.SetFloat("_Backlight", 0.3f);
+                m.SetFloat("_GlowPatches", 0.35f);
+                m.SetFloat("_PatchScale", 0.55f);
+                m.SetFloat("_WetStrength", 0.9f);
+                m.SetFloat("_FluidRim", 0.12f);
+                m.SetFloat("_RampOffset", 0.45f);
+                m.SetFloat("_RampSoftness", 0.22f);
+            }
+
+            if (name == "Tissue_Alveoli")
+            {
+                // Thin-walled air sacs: light comes through them more than anywhere else.
+                m.SetFloat("_GlowPatches", 1.5f);
+                m.SetFloat("_PatchScale", 0.7f);
+                m.SetFloat("_Backlight", 0.6f);
+                m.SetFloat("_WetStrength", 0.7f);
             }
 
             if (name == "Greybox_Player")

@@ -327,6 +327,8 @@ These are the version 2 rules. They get checked against the mascot direction (ch
 
 **Light through tissue (Phase 19.2, 2026-12-14):** where light shines through, tissue turns towards a deeper glow-through colour instead of getting whiter: coral `#FF8A7A` in the lungs, amber `#EE5A2C` in the bloodstream (where it covers less of the wall, 0.7 of the lungs' amount, so the vessels stay red). The lungs' fog in-engine is `#5C87D6`, a stronger blue than the fluid colour, so distance reads as cold air. The target picture is [art/lookdev-reference-airway.png](art/lookdev-reference-airway.png).
 
+**Style frames (Phase 19.3, 2026-12-14):** the lungs' shapes come from a small Blender kit placed by the builder: C-shaped cartilage rings down every airway, soft lumps between them, bubble clusters over the air sacs (the alveoli), and a larynx closing the throat with cold outside light glowing through its slit, so looking back up reads as the way out. Cilia are the airway's own tissue, paler and glossier, not a separate colour. The fog is light enough to see about 30 m. Frames are in [art/frames](art/frames).
+
 Shared across the body: plum ink `#24122E` (outlines and UI text), the virus mint `#3FE0B5` (light `#9FF3D9`, dark `#1FAE8A`), jackpot gold `#FFD23F`, danger coral `#FF6B5B`. Immune cells get their own family in 19.4.
 
 ### Interface

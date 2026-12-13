@@ -25,7 +25,8 @@ Material:
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
-  m_InvalidKeywords: []
+  m_InvalidKeywords:
+  - _ZONETISSUE_ON
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
@@ -47,7 +48,7 @@ Material:
     - _AddPrecomputedVelocity: 0
     - _AlphaClip: 0
     - _AlphaToMask: 0
-    - _Backlight: 0.55
+    - _Backlight: 0.3
     - _Blend: 0
     - _BlendModePreserveSpecular: 1
     - _BumpScale: 1
@@ -60,19 +61,19 @@ Material:
     - _DstBlend: 0
     - _DstBlendAlpha: 0
     - _EnvironmentReflections: 1
-    - _FluidRim: 0.35
+    - _FluidRim: 0.12
     - _GlossMapScale: 0
     - _Glossiness: 0
     - _GlossyReflections: 0
-    - _GlowPatches: 0
+    - _GlowPatches: 0.35
     - _Metallic: 0
     - _OcclusionStrength: 1
     - _OutlineWidth: 4
     - _Parallax: 0.005
-    - _PatchScale: 0.22
+    - _PatchScale: 0.55
     - _QueueOffset: 0
-    - _RampOffset: 0.42
-    - _RampSoftness: 0.14
+    - _RampOffset: 0.45
+    - _RampSoftness: 0.22
     - _ReceiveShadows: 1
     - _RimPower: 2.5
     - _ScreenSpaceReflections: 1
@@ -83,7 +84,7 @@ Material:
     - _SrcBlend: 1
     - _SrcBlendAlpha: 1
     - _Surface: 0
-    - _WetStrength: 0.7
+    - _WetStrength: 0.9
     - _Wobble: 0
     - _WobbleAmp: 0.025
     - _WobbleFreq: 3
@@ -91,9 +92,9 @@ Material:
     - _WorkflowMode: 1
     - _XRMotionVectorsPass: 1
     - _ZWrite: 1
-    - _ZoneTissue: 0
+    - _ZoneTissue: 1
     m_Colors:
-    - _BaseColor: {r: 0.86, g: 0.8, b: 0.74, a: 1}
+    - _BaseColor: {r: 1, g: 0.97, b: 0.98, a: 1}
     - _Color: {r: 0.86, g: 0.8, b: 0.74, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _OutlineColor: {r: 0.14117648, g: 0.07058824, b: 0.18039216, a: 1}

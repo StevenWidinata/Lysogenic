@@ -59,3 +59,21 @@ The project includes [MCP for Unity](https://github.com/CoplayDev/unity-mcp), pi
 3. `.mcp.json` in the repo already points Claude Code at that address. Start Claude Code in the project folder and approve the `UnityMCP` server when asked.
 
 Unity has to be open with the project loaded for the tools to work.
+
+## 6. Blender and the Blender MCP (art, from Phase 19)
+
+Models are made in Blender and exported as FBX into `Assets/_Project/Art`; the source scene is `docs/art/lookdev-reference.blend` (collections `LungsKit` for the lungs' pieces; the look-dev models are in the same file).
+
+1. Install **Blender 5.3** and the **MCP for Blender** add-on (v2.5.2), then in Blender open the sidebar (N) → **MCP** tab and press **Connect**.
+2. Add this entry next to `UnityMCP` under `mcpServers` in your local `.mcp.json` (keep that change uncommitted, as the owner does):
+
+   ```json
+   "blender": {
+     "command": "uvx",
+     "args": ["--from", "mcp-for-blender==2.5.2", "mcp-for-blender"],
+     "env": { "BLENDER_MCP_DISABLE_TELEMETRY": "true", "DISABLE_TELEMETRY": "true" }
+   }
+   ```
+3. Restart Claude Code in the project folder and approve the `blender` server.
+
+**Exporting a model so it lands right in Unity** (what every model so far used): FBX, selected objects only, `axis_forward='-Z'`, `axis_up='Y'`, `bake_space_transform=True`, `apply_scale_options='FBX_SCALE_ALL'`, no materials. It then imports at rotation 0 and scale 1, Blender's +Z becomes Unity's +Y and Blender's +Y becomes Unity's -Z. Materials never come from the file: the builder assigns them by name (`SandboxBuilder.Look.cs`).

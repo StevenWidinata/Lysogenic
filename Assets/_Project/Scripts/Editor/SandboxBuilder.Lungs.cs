@@ -276,6 +276,7 @@ namespace Lysogenic.EditorTools
                 CloudSize = Vector3.one * 20f,
             });
             WireDustKeeper(r, arena);
+            DressLungs(r, tracheaTube, rightTube, leftTube, membraneAxis);
 
             EditorSceneManager.SaveScene(scene, ProjectSetup.LungsScene);
             Debug.Log($"[Lysogenic] Lungs: trachea {tl:0} m, bronchi {rightTube.Path.Length:0} / {leftTube.Path.Length:0} m, " +
@@ -393,6 +394,8 @@ namespace Lysogenic.EditorTools
             membrane.SetPositionAndRotation(chamber.position, Quaternion.LookRotation(axis));
             (int x, int y)[] doorHoles = { (1, 3), (4, 3) };
             (int x, int y) swellHole = (2, 1);
+            // The doors are tissue too (19.3), a deeper shade and outlined like the cells, so they read as moving parts.
+            Material doorMat = GetMaterial("Tissue_BreathDoor", Color.white, 0.6f);
             for (int ix = 0; ix < 6; ix++)
             for (int iy = 0; iy < 6; iy++)
             {
@@ -410,7 +413,7 @@ namespace Lysogenic.EditorTools
                 {
                     Vector3 shut = new(c.x + side * cell * 0.25f, c.y, 0f);
                     Vector3 open = new(c.x + side * cell * 0.75f, c.y, 0f);
-                    GameObject door = Mover($"Breath Door {h.x},{h.y} {(side < 0 ? "A" : "B")}", membrane, shut, new Vector3(cell * 0.5f, cell, thick * 0.8f), pal.Dark);
+                    GameObject door = Mover($"Breath Door {h.x},{h.y} {(side < 0 ? "A" : "B")}", membrane, shut, new Vector3(cell * 0.5f, cell, thick * 0.8f), doorMat);
                     var slide = door.AddComponent<RhythmSlide>();
                     slide.SetRhythm(RhythmChannel.BreathFullness);
                     slide.Configure(shut, open);

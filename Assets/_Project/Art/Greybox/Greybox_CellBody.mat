@@ -72,8 +72,8 @@ Material:
     - _Parallax: 0.005
     - _PatchScale: 0.22
     - _QueueOffset: 0
-    - _RampOffset: 0.42
-    - _RampSoftness: 0.14
+    - _RampOffset: 0.3
+    - _RampSoftness: 0.25
     - _ReceiveShadows: 1
     - _RimPower: 2.5
     - _ScreenSpaceReflections: 1

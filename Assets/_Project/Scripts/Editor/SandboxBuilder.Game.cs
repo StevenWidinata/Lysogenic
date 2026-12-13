@@ -59,7 +59,7 @@ namespace Lysogenic.EditorTools
             Object.DestroyImmediate(holding.gameObject);
             BuildDevUi(rig, null, null, null, null);
             // The tutorial teaches the controls here, so the dev readout starts hidden (F1 shows it).
-            Object.FindFirstObjectByType<Lysogenic.Dev.DevOverlay>().SetStartVisible(false);
+            Object.FindAnyObjectByType<Lysogenic.Dev.DevOverlay>().SetStartVisible(false);
 
             var sessionGo = new GameObject("Game Session");
             var session = sessionGo.AddComponent<GameSession>();

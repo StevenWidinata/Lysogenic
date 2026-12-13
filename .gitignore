@@ -61,3 +61,6 @@ Thumbs.db
 
 # Burst/WebGL build leftovers written next to the project
 /Data/Plugins/lib_burst_generated*
+
+# Blender backup files
+*.blend1
