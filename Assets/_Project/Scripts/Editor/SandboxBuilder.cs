@@ -63,6 +63,7 @@ namespace Lysogenic.EditorTools
             Palette pal = LoadPalette();
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             SetupAtmosphere();
+            AddZoneLook(LungsLook);
 
             ProceduralTube tube = BuildVessel(pal, out Transform vesselSpawn);
             Transform courseSpawn = BuildCrawlCourse(pal.Floor, pal.Wall, pal.Ceiling, pal.Marker, pal.MarkerOn);
@@ -93,7 +94,7 @@ namespace Lysogenic.EditorTools
             var p = new Palette
             {
                 Tube = GetMaterial("Greybox_Tube", new Color(0.62f, 0.6f, 0.6f), 0.35f),
-                Player = GetMaterial("Greybox_Player", new Color(0.92f, 0.92f, 0.9f), 0.5f),
+                Player = GetMaterial("Greybox_Player", Mint, 0.6f),
                 Dark = GetMaterial("Greybox_Dark", new Color(0.12f, 0.12f, 0.13f), 0.6f),
                 Cell = GetMaterial("Greybox_Cell", new Color(0.78f, 0.74f, 0.74f), 0.45f),
                 Jet = GetMaterial("Greybox_Jet", new Color(0.5f, 0.55f, 0.6f), 0.2f),
@@ -107,14 +108,7 @@ namespace Lysogenic.EditorTools
                 Swim = GetAsset<SwimSettings>("SwimSettings"),
                 Crawl = GetAsset<CrawlSettings>("CrawlSettings"),
             };
-            // A faint grid on the vessel wall and room surfaces so speed and direction read at a glance.
-            p.Tube.SetTexture("_BaseMap", GetGridTexture());
-            p.Tube.SetTextureScale("_BaseMap", new Vector2(10f, 8f));
-            foreach (Material m in new[] { p.Floor, p.Ceiling, p.Wall })
-            {
-                m.SetTexture("_BaseMap", GetGridTexture());
-                m.SetTextureScale("_BaseMap", new Vector2(8f, 8f));
-            }
+            // Walls and rooms are zone tissue now (Phase 19.2): the glow patches show speed and direction instead of a grid.
             p.Cells = new CellMaterials
             {
                 Body = GetMaterial("Greybox_CellBody", new Color(0.8f, 0.76f, 0.72f), 0.45f),
@@ -142,16 +136,20 @@ namespace Lysogenic.EditorTools
             var lightGo = new GameObject("Key Light");
             var light = lightGo.AddComponent<Light>();
             light.type = LightType.Directional;
-            light.intensity = 1.1f;
-            light.color = new Color(1f, 0.95f, 0.9f);
+            light.intensity = LungsLook.KeyIntensity;
+            light.color = LungsLook.Key;
             light.shadows = LightShadows.None;
-            lightGo.transform.rotation = Quaternion.Euler(55f, -30f, 0f);
-            RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.42f, 0.4f, 0.4f);
+            lightGo.transform.rotation = Quaternion.Euler(LungsLook.KeyAngles);
+            RenderSettings.sun = light;
+            // The lungs' fog and ambient until a zone loads and applies its own (ZoneLook).
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = LungsLook.Sky;
+            RenderSettings.ambientEquatorColor = LungsLook.Equator;
+            RenderSettings.ambientGroundColor = LungsLook.Ground;
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
-            RenderSettings.fogDensity = 0.025f;
-            RenderSettings.fogColor = new Color(0.16f, 0.13f, 0.13f);
+            RenderSettings.fogDensity = LungsLook.FogDensity;
+            RenderSettings.fogColor = LungsLook.Fog;
         }
 
         /// <summary>The vessel loop with its heartbeat surge, red blood cells to ride and an updraft jet.</summary>
@@ -239,8 +237,9 @@ namespace Lysogenic.EditorTools
             cam.nearClipPlane = 0.05f;
             cam.farClipPlane = 200f;
             cam.clearFlags = CameraClearFlags.SolidColor;
-            cam.backgroundColor = RenderSettings.fogColor;
+            cam.backgroundColor = LungsLook.Fog;
             cam.fieldOfView = 65f;
+            EnablePostProcessing(cam);
             camGo.AddComponent<AudioListener>();
 
             var player = new GameObject("Player") { tag = "Player" };
@@ -924,6 +923,8 @@ namespace Lysogenic.EditorTools
             m.SetFloat("_ZWrite", 0f);
             m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
             m.renderQueue = (int)RenderQueue.Transparent;
+            // See-through things get no outline: the inverted hull would draw a solid plum shell behind them.
+            m.SetShaderPassEnabled(OutlinePass, false);
             EditorUtility.SetDirty(m);
         }
 
@@ -972,7 +973,7 @@ namespace Lysogenic.EditorTools
             return go;
         }
 
-        private static Material GetMaterial(string name, Color color, float smoothness, string shader = "Universal Render Pipeline/Lit")
+        private static Material GetMaterial(string name, Color color, float smoothness, string shader = ToonShader)
         {
             string path = $"{GreyboxDir}/{name}.mat";
             var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -984,34 +985,9 @@ namespace Lysogenic.EditorTools
             }
             mat.SetColor("_BaseColor", color);
             mat.SetFloat("_Smoothness", smoothness);
+            if (shader == ToonShader) StyleToon(mat, name);
             EditorUtility.SetDirty(mat);
             return mat;
-        }
-
-        private static Texture2D GetGridTexture()
-        {
-            string path = $"{GreyboxDir}/Greybox_Grid.png";
-            var existing = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
-            if (existing != null) return existing;
-            const int size = 64;
-            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
-            for (int y = 0; y < size; y++)
-            for (int x = 0; x < size; x++)
-            {
-                bool line = x < 2 || y < 2;
-                bool minor = x == 32 || y == 32;
-                float g = line ? 0.72f : minor ? 0.9f : 1f;
-                tex.SetPixel(x, y, new Color(g, g, g, 1f));
-            }
-            System.IO.File.WriteAllBytes(path, tex.EncodeToPNG());
-            Object.DestroyImmediate(tex);
-            AssetDatabase.ImportAsset(path);
-            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
-            importer.wrapMode = TextureWrapMode.Repeat;
-            importer.filterMode = FilterMode.Trilinear;
-            importer.anisoLevel = 4;
-            importer.SaveAndReimport();
-            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         }
 
         private static T GetAsset<T>(string name) where T : ScriptableObject

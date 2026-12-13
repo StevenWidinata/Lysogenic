@@ -325,6 +325,8 @@ These are the version 2 rules. They get checked against the mascot direction (ch
 | Cool accent | `#6FE3FF` oxygen glint | `#6FE3FF` oxygen glint |
 | Zone detail | `#E3E67A` mucus green-gold | `#E8473F` red blood cells |
 
+**Light through tissue (Phase 19.2, 2026-12-14):** where light shines through, tissue turns towards a deeper glow-through colour instead of getting whiter: coral `#FF8A7A` in the lungs, amber `#EE5A2C` in the bloodstream (where it covers less of the wall, 0.7 of the lungs' amount, so the vessels stay red). The lungs' fog in-engine is `#5C87D6`, a stronger blue than the fluid colour, so distance reads as cold air. The target picture is [art/lookdev-reference-airway.png](art/lookdev-reference-airway.png).
+
 Shared across the body: plum ink `#24122E` (outlines and UI text), the virus mint `#3FE0B5` (light `#9FF3D9`, dark `#1FAE8A`), jackpot gold `#FFD23F`, danger coral `#FF6B5B`. Immune cells get their own family in 19.4.
 
 ### Interface

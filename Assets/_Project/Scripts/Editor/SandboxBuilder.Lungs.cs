@@ -41,11 +41,10 @@ namespace Lysogenic.EditorTools
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             Material lockedMat = GetMaterial("Greybox_GateLocked", new Color(0.93f, 0.38f, 0.34f, 0.45f), 0.8f);
             MakeTransparent(lockedMat);
-            Material airwayMat = GetMaterial("Greybox_Airway", new Color(0.74f, 0.66f, 0.68f), 0.4f);
-            airwayMat.SetTexture("_BaseMap", GetGridTexture());
-            airwayMat.SetTextureScale("_BaseMap", new Vector2(10f, 8f));
-            Material sacMat = GetMaterial("Greybox_AirSacs", new Color(0.8f, 0.68f, 0.7f), 0.45f);
-            sacMat.SetTexture("_BaseMap", GetGridTexture());
+            // Zone tissue (Phase 19.2): the lungs' palette comes from the Zone Look below.
+            Material airwayMat = GetMaterial("Greybox_Airway", Color.white, 0.55f);
+            Material sacMat = GetMaterial("Greybox_AirSacs", Color.white, 0.6f);
+            AddZoneLook(LungsLook);
 
             var root = new GameObject("Lungs");
             Transform r = root.transform;

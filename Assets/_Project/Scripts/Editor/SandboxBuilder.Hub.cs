@@ -38,8 +38,9 @@ namespace Lysogenic.EditorTools
         private static void BuildBloodstreamZone(Palette pal, Material gateMat)
         {
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            Material junctionMat = GetMaterial("Greybox_Junction", new Color(0.68f, 0.6f, 0.6f), 0.35f);
-            junctionMat.SetTexture("_BaseMap", GetGridTexture());
+            // Zone tissue (Phase 19.2): the bloodstream's palette comes from the Zone Look below.
+            Material junctionMat = GetMaterial("Greybox_Junction", Color.white, 0.55f);
+            AddZoneLook(BloodstreamLook);
             Material lockedMat = GetMaterial("Greybox_GateLocked", new Color(0.93f, 0.38f, 0.34f, 0.45f), 0.8f);
             MakeTransparent(lockedMat);
             var root = new GameObject("Bloodstream").transform;

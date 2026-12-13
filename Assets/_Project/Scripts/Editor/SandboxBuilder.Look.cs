@@ -1,0 +1,259 @@
+using System.Collections.Generic;
+using Lysogenic.World;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+
+namespace Lysogenic.EditorTools
+{
+    /// <summary>
+    /// Phase 19.2, the look: every lit grey-box material uses the Lysogenic/Toon shader, styled by what it is
+    /// (zone tissue, soft bodies that wobble, characters with plum outlines), and every zone gets its palette
+    /// (a ZoneLook) and its own post-processing (bloom, gentle grading, a plum vignette, soft far depth of field).
+    /// Colours are the locked palettes from GDD 8.
+    /// </summary>
+    public static partial class SandboxBuilder
+    {
+        private const string ToonShader = "Lysogenic/Toon";
+        private const string OutlinePass = "SRPDefaultUnlit";
+        private const string LookProfileDir = "Assets/_Project/Settings/Rendering";
+
+        private static readonly Color Ink = ZoneLook.Hex(0x24122E);
+        private static readonly Color Mint = ZoneLook.Hex(0x3FE0B5);
+
+        /// <summary>One zone's colours and light, from the GDD 8 palettes.</summary>
+        private sealed class LookPalette
+        {
+            public string Name;
+            public Color TissueLit, TissueShadow, Backlight, GlowThrough, Fluid, Fog;
+            public float FogDensity;
+            public Color Sky, Equator, Ground, Key;
+            public float KeyIntensity;
+            public Vector3 KeyAngles;
+            public float Glow;
+            public ZoneLook.Pulse Pulse;
+            public float PulseDepth;
+            public float Bloom;
+            public float Saturation;
+            public float Vignette;
+        }
+
+        // The lungs lean cool: pale pink tissue, peach light behind it, cold air blue fading to night blue.
+        private static readonly LookPalette LungsLook = new()
+        {
+            Name = "Lungs",
+            TissueLit = ZoneLook.Hex(0xF7C4C9), TissueShadow = ZoneLook.Hex(0xB86A82), Backlight = ZoneLook.Hex(0xFFE0CC), GlowThrough = ZoneLook.Hex(0xFF8A7A),
+            Fluid = ZoneLook.Hex(0xA8DBFF), Fog = ZoneLook.Hex(0x5C87D6), FogDensity = 0.065f,
+            Sky = ZoneLook.Hex(0xA8CCF0), Equator = ZoneLook.Hex(0xC98C9E), Ground = ZoneLook.Hex(0x6A3550),
+            Key = ZoneLook.Hex(0xFFF1E6), KeyIntensity = 0.95f, KeyAngles = new Vector3(50f, -30f, 0f),
+            Glow = 1f, Pulse = ZoneLook.Pulse.Breath, PulseDepth = 0.3f, Bloom = 0.55f, Saturation = 18f, Vignette = 0.26f,
+        };
+
+        // The bloodstream leans warm: vessel red, amber light behind the walls, warm plasma fading to near black.
+        private static readonly LookPalette BloodstreamLook = new()
+        {
+            Name = "Bloodstream",
+            TissueLit = ZoneLook.Hex(0xC2283F), TissueShadow = ZoneLook.Hex(0x5A0F2A), Backlight = ZoneLook.Hex(0xFF9F45), GlowThrough = ZoneLook.Hex(0xEE5A2C),
+            Fluid = ZoneLook.Hex(0x6FE3FF) * 0.45f, Fog = ZoneLook.Hex(0x7A1C3A), FogDensity = 0.022f,
+            Sky = ZoneLook.Hex(0xE07A88), Equator = ZoneLook.Hex(0x8A2A40), Ground = ZoneLook.Hex(0x3A0C20),
+            Key = ZoneLook.Hex(0xFFD8BE), KeyIntensity = 1.0f, KeyAngles = new Vector3(55f, -20f, 0f),
+            Glow = 0.7f, Pulse = ZoneLook.Pulse.Heart, PulseDepth = 0.35f, Bloom = 0.6f, Saturation = -5f, Vignette = 0.3f,
+        };
+
+        // Walls, floors and chambers: coloured by the zone, glowing through in patches, no outline.
+        private static readonly HashSet<string> TissueMaterials = new()
+        {
+            "Greybox_Tube", "Greybox_Airway", "Greybox_AirSacs", "Greybox_Junction", "Greybox_Sac",
+            "Greybox_Wall", "Greybox_Floor", "Greybox_Ceiling",
+        };
+
+        // Flat things on walls: no outline.
+        private static readonly HashSet<string> FlatMaterials = new()
+        {
+            "Greybox_Cilia", "Greybox_Marker", "Greybox_MarkerOn", "Greybox_Jet", "Greybox_Dark",
+        };
+
+        // Soft things that wobble: (depth, ripples, speed).
+        private static readonly Dictionary<string, Vector3> SoftMaterials = new()
+        {
+            { "Greybox_Player", new Vector3(0.012f, 3.5f, 2.2f) },
+            { "Greybox_ShapeShifter", new Vector3(0.016f, 3.5f, 2.4f) },
+            { "Greybox_Bacterium", new Vector3(0.014f, 4f, 1.6f) },
+            { "Greybox_ImmuneBody", new Vector3(0.022f, 3f, 1.3f) },
+            { "Greybox_CellBody", new Vector3(0.012f, 2.5f, 0.8f) },
+            { "Greybox_CellInfected", new Vector3(0.016f, 2.5f, 1.4f) },
+            { "Greybox_Colony", new Vector3(0.02f, 4f, 1.1f) },
+            { "Greybox_Slime", new Vector3(0.03f, 3f, 1f) },
+            { "Greybox_Mucus", new Vector3(0.04f, 2.5f, 0.9f) },
+        };
+
+        /// <summary>Give a toon material its role's settings. Called for every material GetMaterial makes.</summary>
+        private static void StyleToon(Material m, string name)
+        {
+            bool tissue = TissueMaterials.Contains(name);
+            m.SetFloat("_ZoneTissue", tissue ? 1f : 0f);
+            DropStaleTextures(m);
+            m.SetColor("_OutlineColor", Ink);
+            m.SetFloat("_OutlineWidth", 4f);
+            m.SetColor("_ShadeColor", new Color(0.62f, 0.5f, 0.68f));
+            m.SetFloat("_Backlight", 0.55f);
+            m.SetFloat("_RimPower", 2.5f);
+            m.SetFloat("_FluidRim", 0.35f);
+            m.SetFloat("_GlowPatches", 0f);
+            m.SetFloat("_WetStrength", 0.7f);
+            m.SetColor("_EmissionColor", Color.black);
+            m.SetShaderPassEnabled(OutlinePass, !tissue && !FlatMaterials.Contains(name));
+
+            if (tissue)
+            {
+                // The zone sets the colour; the material keeps a faint tint so chambers differ a little from tubes.
+                Color tint = name is "Greybox_AirSacs" or "Greybox_Sac" ? new Color(1f, 0.97f, 0.98f) : Color.white;
+                m.SetColor("_BaseColor", tint);
+                m.SetTexture("_BaseMap", null);
+                m.SetFloat("_Backlight", 0.35f);
+                m.SetFloat("_RimPower", 2f);
+                m.SetFloat("_FluidRim", 0.12f);
+                m.SetFloat("_GlowPatches", 1.2f);
+                m.SetFloat("_PatchScale", 0.55f);
+                m.SetFloat("_WetStrength", 0.45f);
+                // More of the wall in its mauve shadow, so the light-through patches have something to glow against.
+                m.SetFloat("_RampOffset", 0.6f);
+                m.SetFloat("_RampSoftness", 0.22f);
+            }
+
+            if (name == "Greybox_CellBody")
+            {
+                // Host cells are the zone's tissue too, a little deeper, but outlined and wobbling.
+                m.SetFloat("_ZoneTissue", 1f);
+                m.SetColor("_BaseColor", new Color(0.92f, 0.76f, 0.82f));
+                m.SetFloat("_Backlight", 0.5f);
+            }
+
+            if (name == "Greybox_Player")
+            {
+                // The mascot's mint, with its own darker mint in shadow rather than plum.
+                m.SetColor("_BaseColor", Mint);
+                m.SetColor("_ShadeColor", new Color(0.5f, 0.74f, 0.78f));
+                m.SetFloat("_Backlight", 0.35f);
+                m.SetFloat("_FluidRim", 0.45f);
+                m.SetFloat("_WetStrength", 0.9f);
+            }
+
+            if (SoftMaterials.TryGetValue(name, out Vector3 wobble))
+            {
+                m.EnableKeyword("_WOBBLE");
+                m.SetFloat("_Wobble", 1f);
+                m.SetFloat("_WobbleAmp", wobble.x);
+                m.SetFloat("_WobbleFreq", wobble.y);
+                m.SetFloat("_WobbleSpeed", wobble.z);
+            }
+            else
+            {
+                m.DisableKeyword("_WOBBLE");
+                m.SetFloat("_Wobble", 0f);
+            }
+            EditorUtility.SetDirty(m);
+        }
+
+        /// <summary>
+        /// Remove texture slots the shader doesn't have, left from URP Lit (the old grid sat in _MainTex), so a
+        /// material never drags an unused texture into the build.
+        /// </summary>
+        private static void DropStaleTextures(Material m)
+        {
+            var so = new SerializedObject(m);
+            SerializedProperty texEnvs = so.FindProperty("m_SavedProperties.m_TexEnvs");
+            bool changed = false;
+            for (int i = texEnvs.arraySize - 1; i >= 0; i--)
+            {
+                string slot = texEnvs.GetArrayElementAtIndex(i).FindPropertyRelative("first").stringValue;
+                if (m.HasProperty(slot)) continue;
+                texEnvs.DeleteArrayElementAtIndex(i);
+                changed = true;
+            }
+            if (changed) so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        /// <summary>The zone's look and its post-processing, placed in the active scene, and its fog and ambient.</summary>
+        private static ZoneLook AddZoneLook(LookPalette p, Transform parent = null)
+        {
+            var go = new GameObject($"Zone Look ({p.Name})");
+            if (parent != null) go.transform.SetParent(parent, false);
+            var look = go.AddComponent<ZoneLook>();
+            look.Configure(p.TissueLit, p.TissueShadow, p.Backlight, p.GlowThrough, p.Fluid, p.Fog, p.FogDensity,
+                p.Sky, p.Equator, p.Ground, p.Key, p.KeyIntensity, p.KeyAngles, p.Glow, p.Pulse, p.PulseDepth);
+            look.ApplySceneSettings();
+            var volume = go.AddComponent<Volume>();
+            volume.isGlobal = true;
+            volume.priority = 1f;
+            volume.sharedProfile = GetLookProfile(p);
+            return look;
+        }
+
+        /// <summary>The zone's post-processing profile: rebuilt in place so its asset (and GUID) stays the same.</summary>
+        private static VolumeProfile GetLookProfile(LookPalette p)
+        {
+            string path = $"{LookProfileDir}/Look_{p.Name}.asset";
+            var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(path);
+            if (profile == null)
+            {
+                profile = ScriptableObject.CreateInstance<VolumeProfile>();
+                AssetDatabase.CreateAsset(profile, path);
+            }
+            foreach (Object sub in AssetDatabase.LoadAllAssetsAtPath(path))
+                if (sub != null && sub != profile) Object.DestroyImmediate(sub, true);
+            profile.components.Clear();
+
+            var bloom = Add<Bloom>(profile);
+            bloom.threshold.Override(0.9f);
+            bloom.intensity.Override(p.Bloom);
+            bloom.scatter.Override(0.62f);
+            bloom.tint.Override(Color.Lerp(Color.white, p.Backlight, 0.4f));
+
+            // No tonemapper: the shader keeps colours in range, and Neutral greyed the palette out.
+            var tone = Add<Tonemapping>(profile);
+            tone.mode.Override(TonemappingMode.None);
+
+            var grade = Add<ColorAdjustments>(profile);
+            grade.postExposure.Override(0f);
+            grade.contrast.Override(14f);
+            grade.saturation.Override(p.Saturation);
+
+            var vignette = Add<Vignette>(profile);
+            vignette.color.Override(Ink);
+            vignette.intensity.Override(p.Vignette);
+            vignette.smoothness.Override(0.5f);
+
+            // Soft far focus: the near world stays sharp, the deep distance melts into the fog.
+            var dof = Add<DepthOfField>(profile);
+            dof.mode.Override(DepthOfFieldMode.Gaussian);
+            dof.gaussianStart.Override(16f);
+            dof.gaussianEnd.Override(48f);
+            dof.gaussianMaxRadius.Override(0.9f);
+            dof.highQualitySampling.Override(false);
+
+            EditorUtility.SetDirty(profile);
+            AssetDatabase.SaveAssets();
+            return profile;
+        }
+
+        private static T Add<T>(VolumeProfile profile) where T : VolumeComponent
+        {
+            T c = profile.Add<T>(false);
+            c.name = typeof(T).Name;
+            c.hideFlags = HideFlags.HideInInspector | HideFlags.HideInHierarchy;
+            AssetDatabase.AddObjectToAsset(c, profile);
+            return c;
+        }
+
+        /// <summary>Post-processing on for the game camera (bloom, grading and focus come from the zone's volume).</summary>
+        private static void EnablePostProcessing(Camera cam)
+        {
+            var data = cam.GetUniversalAdditionalCameraData();
+            data.renderPostProcessing = true;
+            data.antialiasing = AntialiasingMode.FastApproximateAntialiasing;
+            cam.allowHDR = true;
+        }
+    }
+}
