@@ -44,8 +44,8 @@ namespace Lysogenic.EditorTools
             Model("LD_CellBlob", root, new Vector3(1.15f, -2.05f, -3.3f), Quaternion.Euler(-4f, 20f, 6f), pal.Cells.Body);
 
             // Grey-box shapes for materials that have no model yet.
-            Shape(PrimitiveType.Sphere, "Immune Body", root, new Vector3(-1.2f, -1.4f, -6.4f), Vector3.one * 1.5f, pal.Immune.Body);
-            Shape(PrimitiveType.Sphere, "Immune Nucleus", root, new Vector3(-1.05f, -1.3f, -5.95f), Vector3.one * 0.55f, pal.Immune.Nucleus);
+            DisplayImmune(NeutrophilModel, "Neutrophil", root, new Vector3(-1.2f, -1.4f, -6.4f), new Vector3(0.3f, 0.3f, 0.9f),
+                Quaternion.Euler(0f, 15f, 0f), 0.75f, pal);
             Shape(PrimitiveType.Capsule, "Bacterium", root, new Vector3(1.0f, -1.2f, -7.4f), new Vector3(0.5f, 0.6f, 0.5f), bacterium)
                 .transform.localRotation = Quaternion.Euler(0f, 0f, 70f);
             Shape(PrimitiveType.Sphere, "Mucus", root, new Vector3(-0.4f, -2.35f, -8.6f), new Vector3(1.4f, 0.55f, 1.4f), mucus);

@@ -28,6 +28,7 @@ namespace Lysogenic.EditorTools
             BuildAirwayFrame();
             BuildAirSacsFrame();
             BuildCharactersFrame();
+            BuildImmuneFrame();
         }
 
         // ---------------------------------------------------------------- the airway
@@ -104,7 +105,6 @@ namespace Lysogenic.EditorTools
             Material airway = GetMaterial("Greybox_Airway", Color.white, 0.55f);
             Material alveoli = GetMaterial("Tissue_Alveoli", Color.white, 0.65f);
             Material cartilage = GetMaterial("Tissue_Cartilage", Color.white, 0.7f);
-            Material bacterium = GetMaterial("Greybox_Bacterium", ZoneLook.Hex(0x3D999E), 0.6f);
 
             // A chamber the size of the right air sacs, entered from a bronchus behind the camera.
             const float radius = 13f;
@@ -128,7 +128,7 @@ namespace Lysogenic.EditorTools
             SacCell("Host Cell", root, cellA, pal.Cells.Body, 2f, 10f);
             SacCell("Host Cell (2)", root, cellB, pal.Cells.Body, 1.8f, 80f);
             SacCell("Infected Cell", root, cellC, pal.Cells.Infected, 2.1f, 140f);
-            Macrophage(root, macrophage, cellB + Vector3.up * 1.5f, pal, bacterium);
+            Macrophage(root, macrophage, cellB + Vector3.up * 1.5f, sacsCamera, pal);
 
             var dressing = new GameObject("Dressing").transform;
             dressing.SetParent(root, false);
@@ -142,49 +142,19 @@ namespace Lysogenic.EditorTools
         }
 
         /// <summary>
-        /// A macrophage in grey-box: a big soft body with its nucleus, and three thick arms (pseudopods), one of them
-        /// stretched out towards <paramref name="reachFor"/> where a bacterium is about to be swallowed.
+        /// A macrophage (the 19.4b model, about twice the virus's height) about to swallow a bacterium on its way to
+        /// <paramref name="reachFor"/>: turned half towards it and half towards <paramref name="camera"/>, so its
+        /// hungry face shows.
         /// </summary>
-        private static void Macrophage(Transform parent, Vector3 at, Vector3 reachFor, Palette pal, Material bacterium)
+        private static void Macrophage(Transform parent, Vector3 at, Vector3 reachFor, Vector3 camera, Palette pal)
         {
-            var go = new GameObject("Macrophage").transform;
-            go.SetParent(parent, false);
-            go.position = at;
-            // A big, ruffled body (about twice the virus's height), its nucleus showing through on the near side.
-            Shape(PrimitiveType.Sphere, "Body", go, at, new Vector3(6.2f, 5f, 5.8f), pal.Immune.Body);
-            var rng = new System.Random(17);
-            for (int i = 0; i < 9; i++)
-            {
-                Vector3 d = RandomDirection(rng);
-                float s = 1.4f + (float)rng.NextDouble() * 1.4f;
-                Shape(PrimitiveType.Sphere, $"Ruffle {i + 1}", go, at + Vector3.Scale(d, new Vector3(2.8f, 2.2f, 2.6f)),
-                    new Vector3(s, s * 0.8f, s), pal.Immune.Body);
-            }
-            Shape(PrimitiveType.Sphere, "Nucleus", go, at + new Vector3(-0.9f, 0.6f, 1.6f), new Vector3(2.2f, 1.6f, 1.9f), pal.Immune.Nucleus);
-
-            // Pseudopods: the longest stretched at its prey, the rest splayed low and wide, feeling along the floor.
-            Vector3 toPrey = reachFor - at;
-            Vector3[] arms =
-            {
-                toPrey.normalized, new Vector3(-0.9f, -0.35f, 0.3f).normalized, new Vector3(0.85f, -0.4f, 0.4f).normalized,
-                new Vector3(-0.3f, -0.5f, -0.9f).normalized, new Vector3(0.6f, 0.1f, -0.8f).normalized,
-            };
-            float[] lengths = { toPrey.magnitude - 1.5f, 4.2f, 3.6f, 3.8f, 3f };
-            for (int i = 0; i < arms.Length; i++)
-            {
-                float len = Mathf.Max(2.5f, lengths[i]);
-                float w = i == 0 ? 1.3f : 1f;
-                GameObject arm = Shape(PrimitiveType.Capsule, $"Arm {i + 1}", go, at + arms[i] * (len * 0.5f + 1.8f),
-                    new Vector3(w, len * 0.5f + 0.8f, w * 0.9f), pal.Immune.Body);
-                arm.transform.rotation = Quaternion.FromToRotation(Vector3.up, arms[i]);
-                // A blunt, splayed tip.
-                Shape(PrimitiveType.Sphere, $"Arm {i + 1} Tip", go, at + arms[i] * (len + 2.2f), Vector3.one * (w * 1.35f), pal.Immune.Body);
-            }
-            Vector3 prey = at + toPrey.normalized * (toPrey.magnitude + 0.9f);
-            Shape(PrimitiveType.Capsule, "Bacterium", go, prey, new Vector3(0.7f, 0.9f, 0.7f), bacterium)
-                .transform.rotation = Quaternion.Euler(20f, 0f, 70f);
-            Shape(PrimitiveType.Capsule, "Bacterium (2)", go, prey + new Vector3(1.6f, 0.9f, 0.4f), new Vector3(0.6f, 0.8f, 0.6f), bacterium)
-                .transform.rotation = Quaternion.Euler(-30f, 40f, 15f);
+            // Upright: it turns round, never tips over.
+            Vector3 toPrey = Vector3.ProjectOnPlane(reachFor - at, Vector3.up).normalized;
+            Vector3 toCamera = Vector3.ProjectOnPlane(camera - at, Vector3.up).normalized;
+            Vector3 prey = at + toPrey * 2.4f + toCamera * 2.6f + Vector3.down * 0.8f;
+            DisplayImmune(MacrophageModel, "Macrophage", parent, at, at + toPrey * 0.4f + toCamera, Quaternion.identity, 2.6f, pal);
+            // Side-on to the camera, so it reads as a rod.
+            DisplayBacterium(parent, prey, camera, Quaternion.Euler(8f, 75f, 15f), 1.2f, pal);
         }
 
         // ---------------------------------------------------------------- helpers
@@ -268,7 +238,7 @@ namespace Lysogenic.EditorTools
         {
             Directory.CreateDirectory(FramesDir);
             var written = new List<string>();
-            foreach (string path in new[] { StyleAirwayScene, StyleAirSacsScene, StyleCharactersScene, ProjectSetup.LungsScene })
+            foreach (string path in new[] { StyleAirwayScene, StyleAirSacsScene, StyleCharactersScene, StyleImmuneScene, ProjectSetup.LungsScene })
                 written.AddRange(ShootScene(path, 1920, 1080));
             Debug.Log($"[Lysogenic] Style frames written: {string.Join(", ", written)}");
         }

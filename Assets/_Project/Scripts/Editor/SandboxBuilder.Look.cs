@@ -74,6 +74,8 @@ namespace Lysogenic.EditorTools
             "Greybox_Cilia", "Greybox_Marker", "Greybox_MarkerOn", "Greybox_Jet", "Greybox_Dark",
             // Face parts: pupils, mouth and blush are ink or flat colour already; an outline would only fatten them.
             "Character_Ink", "Character_Blush",
+            // The dust keeper's dust: flecks pressed into its body.
+            "Character_Dust",
         };
 
         // Soft things that wobble: (depth, ripples, speed).
@@ -83,11 +85,24 @@ namespace Lysogenic.EditorTools
             { "Greybox_ShapeShifter", new Vector3(0.016f, 3.5f, 2.4f) },
             { "Greybox_Bacterium", new Vector3(0.014f, 4f, 1.6f) },
             { "Greybox_ImmuneBody", new Vector3(0.022f, 3f, 1.3f) },
+            { "Character_Macrophage", new Vector3(0.022f, 3f, 1.3f) },
+            { "Character_Neutrophil", new Vector3(0.018f, 3.5f, 1.6f) },
+            { "Character_TCell", new Vector3(0.016f, 3f, 1.4f) },
+            { "Character_DustKeeper", new Vector3(0.012f, 2.5f, 0.9f) },
             { "Greybox_CellBody", new Vector3(0.012f, 2.5f, 0.8f) },
             { "Greybox_CellInfected", new Vector3(0.016f, 2.5f, 1.4f) },
             { "Greybox_Colony", new Vector3(0.02f, 4f, 1.1f) },
             { "Greybox_Slime", new Vector3(0.03f, 3f, 1f) },
             { "Greybox_Mucus", new Vector3(0.04f, 2.5f, 0.9f) },
+        };
+
+        // The immune characters' shade colours.
+        private static readonly Dictionary<string, Color> ImmuneShades = new()
+        {
+            { "Character_Macrophage", new Color(0.88f, 0.76f, 0.66f) },
+            { "Character_Neutrophil", new Color(0.8f, 0.7f, 0.86f) },
+            { "Character_TCell", new Color(0.58f, 0.7f, 0.9f) },
+            { "Character_DustKeeper", new Color(0.86f, 0.74f, 0.62f) },
         };
 
         /// <summary>Give a toon material its role's settings. Called for every material GetMaterial makes.</summary>
@@ -210,6 +225,17 @@ namespace Lysogenic.EditorTools
                 m.SetFloat("_RampOffset", 0.3f);
             }
 
+            if (ImmuneShades.TryGetValue(name, out Color immuneShade))
+            {
+                // The immune characters (19.4b) keep their own colour in shadow, like the species: a plum shade would
+                // turn the cream macrophage and the blue T cell all the same lilac.
+                m.SetColor("_ShadeColor", immuneShade);
+                m.SetFloat("_Backlight", 0.35f);
+                m.SetFloat("_FluidRim", 0.4f);
+                m.SetFloat("_WetStrength", 0.8f);
+                m.SetFloat("_RampOffset", 0.3f);
+            }
+
             if (name == "Character_Mint")
             {
                 // The collar: the head's mint, without its wobble so it stays joined to the head.
@@ -229,16 +255,16 @@ namespace Lysogenic.EditorTools
                 m.SetFloat("_OutlineWidth", 3f);
             }
 
-            if (name is "Character_Ink" or "Character_Blush")
+            if (name is "Character_Ink" or "Character_Blush" or "Character_Dust")
             {
                 m.SetColor("_ShadeColor", new Color(0.85f, 0.82f, 0.88f));
                 m.SetFloat("_Backlight", 0f);
                 m.SetFloat("_FluidRim", 0f);
-                m.SetFloat("_WetStrength", name == "Character_Ink" ? 0.8f : 0f);
+                m.SetFloat("_WetStrength", name == "Character_Ink" ? 0.8f : name == "Character_Dust" ? 0.2f : 0f);
             }
 
             if (name is "Character_MintDark" or "Character_Gold" or "Character_ApricotDark" or "Character_TealDark"
-                or "Character_SpikeWedge" or "Character_SpikeBlock" or "Character_SpikeStar")
+                or "Character_SpikeWedge" or "Character_SpikeBlock" or "Character_SpikeStar" or "Character_Receptor")
             {
                 // Trim: legs, feet, bands, nubs, hoops and spike tips. Glossy, a little rim, a thinner outline.
                 m.SetColor("_ShadeColor", new Color(0.66f, 0.6f, 0.74f));

@@ -38,6 +38,8 @@ namespace Lysogenic.EditorTools
             public Material Mint, MintTrim, MintDark, Gold, EyeWhite, Shine, Ink, Blush;
             public Material Apricot, ApricotDark, Teal, TealDark;
             public Material Wedge, Block, Star;
+            // The immune characters' extras (19.4b): the T cell's receptors and the dust keeper's dust.
+            public Material Receptor, Dust;
         }
 
         private static CharacterLook GetCharacterLook(Palette pal)
@@ -59,16 +61,19 @@ namespace Lysogenic.EditorTools
                 Wedge = GetMaterial("Character_SpikeWedge", ZoneLook.Hex(0xFF6B5B), 0.6f),
                 Block = GetMaterial("Character_SpikeBlock", ZoneLook.Hex(0x8B6CFF), 0.6f),
                 Star = GetMaterial("Character_SpikeStar", ZoneLook.Hex(0xFFD23F), 0.6f),
+                Receptor = GetMaterial("Character_Receptor", ZoneLook.Hex(0x4A6FB5), 0.6f),
+                Dust = GetMaterial("Character_Dust", ZoneLook.Hex(0x6B5B4E), 0.2f),
             };
         }
 
-        /// <summary>A part's material, from its name in the model (prefix dropped: VR_, SS_, BA_).</summary>
+        /// <summary>A part's material, from its name in the model (prefix dropped: VR_, SS_, BA_, and MA_, NE_, TC_, DK_ for the immune cells).</summary>
         private static Material CharacterMaterial(string partName, CharacterLook look)
         {
             string n = partName.Length > 3 && partName[2] == '_' ? partName.Substring(3) : partName;
             string species = partName.Length > 3 ? partName.Substring(0, 2) : "";
             if (n.StartsWith("Eye")) return look.EyeWhite;
-            if (n.StartsWith("Pupil") || n == "Mouth") return look.Ink;
+            if (n.StartsWith("Pupil") || n.StartsWith("Brow") || n == "Mouth") return look.Ink;
+            if (n == "Tongue") return look.Blush;
             if (n.StartsWith("Shine")) return look.Shine;
             if (n.StartsWith("Blush")) return look.Blush;
             switch (n)
@@ -83,6 +88,8 @@ namespace Lysogenic.EditorTools
                 case "TipWedge": return look.Wedge;
                 case "TipBlock": return look.Block;
                 case "TipStar": return look.Star;
+                case "Receptors": return look.Receptor;
+                case "Dust": return look.Dust;
             }
             return look.Mint;
         }

@@ -125,6 +125,7 @@ namespace Lysogenic.EditorTools
                 Nucleus = GetMaterial("Greybox_ImmuneNucleus", new Color(0.42f, 0.36f, 0.55f), 0.3f),
                 Cone = GetMaterial("Greybox_SightCone", new Color(1f, 1f, 0.9f, 0.06f), 0f, "Universal Render Pipeline/Unlit"),
                 Antibody = GetMaterial("Greybox_Antibody", new Color(0.98f, 0.9f, 0.55f), 0.6f),
+                Faces = GetCharacterLook(p),
             };
             MakeTransparent(p.Immune.Cone);
             return p;
@@ -565,6 +566,8 @@ namespace Lysogenic.EditorTools
         private struct ImmuneMaterials
         {
             public Material Body, Nucleus, Cone, Antibody;
+            // The face, brows, receptors and dust on the immune characters' models (Phase 19.4b).
+            public CharacterLook Faces;
         }
 
         /// <summary>Where a room's immune cells go, in the room's local space.</summary>
@@ -618,31 +621,31 @@ namespace Lysogenic.EditorTools
             {
                 // The lungs boss: the same look, four times the size, a little dustier.
                 DustKeeper keeper = ImmuneCellObject<DustKeeper>("The Dust Keeper", group, at.Macrophage, Vector3.back, DustKeeperRadius,
-                    new Color(0.8f, 0.74f, 0.6f), mats, lobes: 1);
+                    DustKeeperCalm, mats, DustKeeperModel);
                 keeper.Configure("The dust keeper", macroEntry, DustKeeperRadius, room.TransformPoint(at.Macrophage), at.BossArena);
             }
             else
             {
                 Macrophage macro = ImmuneCellObject<Macrophage>("Macrophage", group, at.Macrophage, Vector3.back, 1.3f,
-                    new Color(0.86f, 0.84f, 0.7f), mats, lobes: 1);
+                    MacrophageCalm, mats, MacrophageModel);
                 macro.Configure("Macrophage", macroEntry, 1.3f, at.MacrophageWander);
             }
 
             if (at.HighPatrol != null)
             {
                 Neutrophil high = ImmuneCellObject<Neutrophil>("Neutrophil 1", group, at.HighPatrol[0], Vector3.right, 0.7f,
-                    new Color(0.86f, 0.82f, 0.9f), mats, lobes: 3);
+                    NeutrophilCalm, mats, NeutrophilModel);
                 high.Configure("Neutrophil", neutroEntry, 0.7f, Route(room, at.HighPatrol));
             }
             if (at.LowPatrol != null)
             {
                 Neutrophil low = ImmuneCellObject<Neutrophil>("Neutrophil 2", group, at.LowPatrol[0], Vector3.back, 0.7f,
-                    new Color(0.86f, 0.82f, 0.9f), mats, lobes: 3);
+                    NeutrophilCalm, mats, NeutrophilModel);
                 low.Configure("Neutrophil", neutroEntry, 0.7f, Route(room, at.LowPatrol));
             }
 
             Neutrophil extra = ImmuneCellObject<Neutrophil>("Neutrophil (template)", group, at.Entrance, Vector3.forward, 0.7f,
-                new Color(0.9f, 0.74f, 0.82f), mats, lobes: 3);
+                new Color(0.9f, 0.74f, 0.82f), mats, NeutrophilModel);
             extra.Configure("Neutrophil", neutroEntry, 0.7f, Route(room, at.ExtraPatrol));
             extra.gameObject.SetActive(false);
 
@@ -661,7 +664,7 @@ namespace Lysogenic.EditorTools
                 whatItMeansForYou = "It destroys cells you've infected, sleeping ones too, but only ones opened by a spike the body has learned, and it only fights you while you wear a learned spike. Watch for its thin aiming line and step aside. Its weak spot is open while it checks one of your cells: hit it then to save the cell.",
             };
             TCell tCell = ImmuneCellObject<TCell>("T Cell (template)", group, at.Entrance, Vector3.forward, 0.75f,
-                new Color(0.7f, 0.82f, 0.95f), mats, lobes: 1);
+                TCellCalm, mats, TCellModel);
             tCell.ConfigureBase("Killer T cell", tEntry, 0.75f);
             tCell.gameObject.SetActive(false);
             room.gameObject.AddComponent<StageArrivals>().Configure(tCell, entrance, BodyStage.TCells, 1);
@@ -675,7 +678,7 @@ namespace Lysogenic.EditorTools
         }
 
         private static T ImmuneCellObject<T>(string name, Transform parent, Vector3 localPos, Vector3 facing, float radius, Color calm,
-            ImmuneMaterials mats, int lobes) where T : ImmuneAgent
+            ImmuneMaterials mats, ImmuneModel model) where T : ImmuneAgent
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
@@ -684,19 +687,8 @@ namespace Lysogenic.EditorTools
             rb.isKinematic = true;
             go.AddComponent<SphereCollider>().radius = radius;
 
-            GameObject bodyGo = Primitive(PrimitiveType.Sphere, "Body", go.transform, Vector3.zero, Vector3.one * radius * 2f, mats.Body);
-            Object.DestroyImmediate(bodyGo.GetComponent<Collider>());
-            // A nucleus showing through: one big blob for the macrophage, three linked lobes for the neutrophil.
-            for (int i = 0; i < lobes; i++)
-            {
-                float x = lobes == 1 ? 0f : (i - 1) * 0.28f;
-                var lobe = Primitive(PrimitiveType.Sphere, $"Nucleus {i + 1}", bodyGo.transform, new Vector3(x, 0.12f, 0.18f),
-                    Vector3.one * (lobes == 1 ? 0.45f : 0.3f), mats.Nucleus);
-                Object.DestroyImmediate(lobe.GetComponent<Collider>());
-            }
-            // Front marker so you can tell which way it faces.
-            var front = Primitive(PrimitiveType.Sphere, "Front", bodyGo.transform, new Vector3(0f, 0.05f, 0.47f), new Vector3(0.22f, 0.12f, 0.08f), mats.Nucleus);
-            Object.DestroyImmediate(front.GetComponent<Collider>());
+            // The Blender model (19.4b): its face looks along +Z, and its nucleus on the back is the weak spot.
+            Renderer bodyRenderer = ImmuneBodyModel(model, go.transform, radius, mats);
 
             var sight = new GameObject("Sight");
             sight.transform.SetParent(go.transform, false);
@@ -718,7 +710,7 @@ namespace Lysogenic.EditorTools
             }
 
             T agent = go.AddComponent<T>();
-            go.AddComponent<AgentLook>().Configure(agent, bodyGo.GetComponent<Renderer>(), filter, calm);
+            go.AddComponent<AgentLook>().Configure(agent, bodyRenderer, filter, calm);
             return agent;
         }
 

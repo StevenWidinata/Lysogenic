@@ -1,4 +1,5 @@
 using System.Linq;
+using Lysogenic.Immune;
 using Lysogenic.Infection;
 using Lysogenic.Species;
 using NUnit.Framework;
@@ -10,13 +11,15 @@ using UnityEngine.SceneManagement;
 namespace Lysogenic.Tests
 {
     /// <summary>
-    /// Phase 19.4a: the three playable species are Blender models (Art/Characters), not grey-box primitives. The models
-    /// carry every part the builder looks up by name, and the player in the game is built from them.
+    /// Phase 19.4a and 19.4b: the three playable species and the four immune characters are Blender models
+    /// (Art/Characters), not grey-box primitives. The models carry every part the builder looks up by name, and the
+    /// player and the immune cells in the game are built from them.
     /// </summary>
     public class CharacterModelTests
     {
         private const string Dir = "Assets/_Project/Art/Characters";
         private const string GameScene = "Assets/_Project/Scenes/Game.unity";
+        private const string LungsScene = "Assets/_Project/Scenes/Zone_Lungs.unity";
 
         private static string[] Meshes(string file) =>
             AssetDatabase.LoadAllAssetsAtPath($"{Dir}/{file}.fbx").OfType<Mesh>().Select(m => m.name).ToArray();
@@ -27,6 +30,10 @@ namespace Lysogenic.Tests
         [TestCase("CH_ShapeShifter", "SS_Body", "SS_EyeL", "SS_Mouth")]
         [TestCase("CH_ShifterNub", "SS_Nub")]
         [TestCase("CH_Bacterium", "BA_Body", "BA_Hoops", "BA_Motor", "BA_Pili")]
+        [TestCase("CH_Macrophage", "MA_Body", "MA_Nucleus", "MA_EyeL", "MA_PupilL", "MA_ShineL", "MA_Mouth", "MA_Tongue", "MA_BlushL")]
+        [TestCase("CH_Neutrophil", "NE_Body", "NE_Nucleus", "NE_EyeL", "NE_BrowL", "NE_Mouth")]
+        [TestCase("CH_TCell", "TC_Body", "TC_Nucleus", "TC_Receptors", "TC_EyeL", "TC_BrowL", "TC_Mouth")]
+        [TestCase("CH_DustKeeper", "DK_Body", "DK_Nucleus", "DK_Dust", "DK_EyeL", "DK_BrowL", "DK_Mouth", "DK_Tongue")]
         public void EachModelHasItsParts(string file, params string[] parts)
         {
             string[] meshes = Meshes(file);
@@ -64,6 +71,31 @@ namespace Lysogenic.Tests
                 Assert.IsNotNull(visual.GetComponent<SpikeLook>());
                 Assert.IsNotNull(player.transform.Find("Swarm Copy Model"), "the swarm's mini virus");
                 Assert.IsEmpty(visual.GetComponentsInChildren<Collider>(true), "the look must never collide");
+            }
+            finally
+            {
+                EditorSceneManager.CloseScene(scene, true);
+            }
+        }
+
+        [Test]
+        public void TheImmuneCellsAreBuiltFromTheModels()
+        {
+            Scene scene = EditorSceneManager.OpenScene(LungsScene, OpenSceneMode.Additive);
+            try
+            {
+                ImmuneAgent[] agents = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<ImmuneAgent>(true)).ToArray();
+                Assert.That(agents.Length, Is.GreaterThanOrEqualTo(4), "the lungs' macrophage or dust keeper, neutrophils and T cell");
+                foreach (ImmuneAgent agent in agents)
+                {
+                    Transform body = agent.transform.Find("Model/Body");
+                    Assert.IsNotNull(body, $"{agent.name} has no model body");
+                    // AgentLook lights the nucleus as the weak spot: it must sit right under the body.
+                    Assert.IsNotNull(body.Find("Nucleus"), $"{agent.name} has no nucleus under its body");
+                    Assert.IsTrue(body.GetComponentsInChildren<Renderer>(true).Any(r => r.name.EndsWith("_EyeL")), $"{agent.name} has no face");
+                    Assert.IsEmpty(agent.transform.Find("Model").GetComponentsInChildren<Collider>(true), $"{agent.name}'s look must never collide");
+                }
+                Assert.IsTrue(agents.Any(a => a.transform.Find("Model/Body/DK_EyeL") != null), "the dust keeper wears its own model");
             }
             finally
             {
