@@ -27,6 +27,7 @@ namespace Lysogenic.EditorTools
         {
             BuildAirwayFrame();
             BuildAirSacsFrame();
+            BuildCharactersFrame();
         }
 
         // ---------------------------------------------------------------- the airway
@@ -60,8 +61,9 @@ namespace Lysogenic.EditorTools
             Vector3 infected = TubeWallToward(tube, 24f, down + right * 0.15f, 0.35f);
             avoid.AddRange(new[] { virus, cellA, cellB, infected });
 
-            Model("LD_MascotStandIn", root, virus, Quaternion.LookRotation(tube.Path.Evaluate(10f).Tangent, Vector3.up) *
-                Quaternion.Euler(8f, 180f, -10f), pal.Player).transform.localScale = Vector3.one * 1.6f;
+            // Swimming up towards the camera, turned a little so its face and its trailing legs both show.
+            Vector3 airwayCamera = tube.Path.Evaluate(3.5f).Position + Vector3.up * 1.4f - right * 0.6f;
+            DisplayVirus(root, virus, airwayCamera, Quaternion.Euler(-12f, -32f, 8f), 1.6f, pal);
             WallCell("Host Cell", root, tube, 15f, cellA, pal.Cells.Body, 1.7f, 20f);
             WallCell("Host Cell (2)", root, tube, 19.5f, cellB, pal.Cells.Body, 1.5f, -35f);
             WallCell("Infected Cell", root, tube, 24f, infected, pal.Cells.Infected, 1.6f, 60f);
@@ -102,7 +104,7 @@ namespace Lysogenic.EditorTools
             Material airway = GetMaterial("Greybox_Airway", Color.white, 0.55f);
             Material alveoli = GetMaterial("Tissue_Alveoli", Color.white, 0.65f);
             Material cartilage = GetMaterial("Tissue_Cartilage", Color.white, 0.7f);
-            Material bacterium = GetMaterial("Greybox_Bacterium", new Color(0.24f, 0.6f, 0.62f), 0.45f);
+            Material bacterium = GetMaterial("Greybox_Bacterium", ZoneLook.Hex(0x3D999E), 0.6f);
 
             // A chamber the size of the right air sacs, entered from a bronchus behind the camera.
             const float radius = 13f;
@@ -121,8 +123,8 @@ namespace Lysogenic.EditorTools
             Vector3 macrophage = new Vector3(3f, -3.2f, 0.5f);
             var avoid = new List<Vector3> { virus, cellA, cellB, cellC, macrophage, entry * radius };
 
-            Model("LD_MascotStandIn", root, virus, Quaternion.LookRotation(-entry, Vector3.up) * Quaternion.Euler(12f, 180f, 8f),
-                pal.Player).transform.localScale = Vector3.one * 1.6f;
+            Vector3 sacsCamera = entry * (radius + 0.5f) + Vector3.up * 1.2f + Vector3.left * 0.5f;
+            DisplayVirus(root, virus, sacsCamera, Quaternion.Euler(-8f, 38f, -6f), 1.6f, pal);
             SacCell("Host Cell", root, cellA, pal.Cells.Body, 2f, 10f);
             SacCell("Host Cell (2)", root, cellB, pal.Cells.Body, 1.8f, 80f);
             SacCell("Infected Cell", root, cellC, pal.Cells.Infected, 2.1f, 140f);
@@ -266,7 +268,7 @@ namespace Lysogenic.EditorTools
         {
             Directory.CreateDirectory(FramesDir);
             var written = new List<string>();
-            foreach (string path in new[] { StyleAirwayScene, StyleAirSacsScene, ProjectSetup.LungsScene })
+            foreach (string path in new[] { StyleAirwayScene, StyleAirSacsScene, StyleCharactersScene, ProjectSetup.LungsScene })
                 written.AddRange(ShootScene(path, 1920, 1080));
             Debug.Log($"[Lysogenic] Style frames written: {string.Join(", ", written)}");
         }

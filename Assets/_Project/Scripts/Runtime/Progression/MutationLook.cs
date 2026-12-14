@@ -29,6 +29,10 @@ namespace Lysogenic.Progression
         [SerializeField] private Mesh blockMesh, starMesh;
         [Tooltip("1 on the player; a copy's body is smaller.")]
         [SerializeField] private float size = 1f;
+        [Tooltip("Where the body's centre is, before size. The parts' layout is for a 0.9 m ball at the origin; a model's head can sit higher.")]
+        [SerializeField] private Vector3 partOrigin = Vector3.zero;
+        [Tooltip("The body's radius as a share of that 0.45 m ball: the parts' layout is scaled by it.")]
+        [SerializeField] private float partReach = 1f;
 
         private readonly Dictionary<string, List<Transform>> parts = new();
         private readonly Dictionary<Transform, Vector3> partScale = new();
@@ -37,6 +41,23 @@ namespace Lysogenic.Progression
         private bool built;
 
         public float Size => size;
+        public Renderer Body => body;
+
+        /// <summary>Lay the parts out on a body centred at <paramref name="origin"/>, <paramref name="reach"/> times the grey-box ball's size.</summary>
+        public void PlaceOn(Vector3 origin, float reach)
+        {
+            partOrigin = origin;
+            partReach = Mathf.Max(0.01f, reach);
+        }
+
+        /// <summary>The shell a Slick coat or Faint tints: the body of the species you're playing.</summary>
+        public void SetBody(Renderer bodyRenderer)
+        {
+            if (body == bodyRenderer) return;
+            if (body != null) body.SetPropertyBlock(null);
+            body = bodyRenderer;
+            PaintShell();
+        }
 
         public void Configure(Renderer bodyRenderer, Transform[] fiberMeshes, Material parts, Material buds, Mesh blockShape, Mesh starShape, float scale = 1f)
         {
@@ -63,6 +84,7 @@ namespace Lysogenic.Progression
             var look = copy.AddComponent<MutationLook>();
             Material part = template != null && template.partMaterial != null ? template.partMaterial : fallbackPart;
             Material bud = template != null && template.budMaterial != null ? template.budMaterial : part;
+            if (template != null) look.PlaceOn(template.partOrigin, template.partReach);
             look.Configure(copyBody, null, part, bud, template != null ? template.blockMesh : null, template != null ? template.starMesh : null, scale);
             return look;
         }
@@ -301,8 +323,8 @@ namespace Lysogenic.Progression
                 {
                     var cap = new GameObject("Shape");
                     cap.transform.SetParent(g, false);
-                    cap.transform.SetLocalPositionAndRotation(tip * size, Quaternion.Euler(0f, 180f, 0f));
-                    cap.transform.localScale = Vector3.one * 0.065f * size;
+                    cap.transform.SetLocalPositionAndRotation(At(tip), Quaternion.Euler(0f, 180f, 0f));
+                    cap.transform.localScale = Vector3.one * 0.065f * size * partReach;
                     cap.AddComponent<MeshFilter>().sharedMesh = shape;
                     cap.AddComponent<MeshRenderer>().sharedMaterial = budMaterial;
                 }
@@ -318,6 +340,9 @@ namespace Lysogenic.Progression
             Add(id, g);
         }
 
+        /// <summary>A point of the grey-box layout, placed on this body.</summary>
+        private Vector3 At(Vector3 layout) => (partOrigin + layout * partReach) * size;
+
         /// <summary>A collider-free primitive. Positions and sizes are for the player's body; <see cref="size"/> scales them.</summary>
         private void Piece(Transform parent, PrimitiveType type, Vector3 pos, Vector3 scale, Quaternion rot, Material mat, bool unscaledPosition = false)
         {
@@ -325,8 +350,8 @@ namespace Lysogenic.Progression
             DestroyImmediate(go.GetComponent<Collider>());
             go.name = type.ToString();
             go.transform.SetParent(parent, false);
-            go.transform.SetLocalPositionAndRotation(unscaledPosition ? pos : pos * size, rot);
-            go.transform.localScale = scale * size;
+            go.transform.SetLocalPositionAndRotation(unscaledPosition ? pos : At(pos), rot);
+            go.transform.localScale = scale * size * partReach;
             Renderer r = go.GetComponent<Renderer>();
             if (mat != null) r.sharedMaterial = mat;
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;

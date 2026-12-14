@@ -72,6 +72,8 @@ namespace Lysogenic.EditorTools
         private static readonly HashSet<string> FlatMaterials = new()
         {
             "Greybox_Cilia", "Greybox_Marker", "Greybox_MarkerOn", "Greybox_Jet", "Greybox_Dark",
+            // Face parts: pupils, mouth and blush are ink or flat colour already; an outline would only fatten them.
+            "Character_Ink", "Character_Blush",
         };
 
         // Soft things that wobble: (depth, ripples, speed).
@@ -186,6 +188,63 @@ namespace Lysogenic.EditorTools
                 m.SetFloat("_Backlight", 0.35f);
                 m.SetFloat("_FluidRim", 0.45f);
                 m.SetFloat("_WetStrength", 0.9f);
+            }
+
+            if (name == "Greybox_ShapeShifter")
+            {
+                // Apricot falls into a warm rose shadow, never a muddy brown.
+                m.SetColor("_ShadeColor", new Color(0.9f, 0.66f, 0.7f));
+                m.SetFloat("_Backlight", 0.35f);
+                m.SetFloat("_FluidRim", 0.4f);
+                m.SetFloat("_WetStrength", 0.85f);
+                m.SetFloat("_RampOffset", 0.3f);
+            }
+
+            if (name == "Greybox_Bacterium")
+            {
+                // Its blue-green stays blue-green in shadow (a plum shade turns it navy).
+                m.SetColor("_ShadeColor", new Color(0.62f, 0.84f, 0.88f));
+                m.SetFloat("_Backlight", 0.35f);
+                m.SetFloat("_FluidRim", 0.45f);
+                m.SetFloat("_WetStrength", 0.85f);
+                m.SetFloat("_RampOffset", 0.3f);
+            }
+
+            if (name == "Character_Mint")
+            {
+                // The collar: the head's mint, without its wobble so it stays joined to the head.
+                m.SetColor("_ShadeColor", new Color(0.5f, 0.74f, 0.78f));
+                m.SetFloat("_Backlight", 0.35f);
+                m.SetFloat("_FluidRim", 0.45f);
+                m.SetFloat("_WetStrength", 0.9f);
+            }
+
+            if (name == "Character_EyeWhite")
+            {
+                // Eyes stay bright in shadow (a cool grey, never mauve), with a crisp wet shine.
+                m.SetColor("_ShadeColor", new Color(0.82f, 0.84f, 0.92f));
+                m.SetFloat("_Backlight", 0f);
+                m.SetFloat("_FluidRim", 0.1f);
+                m.SetFloat("_WetStrength", 1f);
+                m.SetFloat("_OutlineWidth", 3f);
+            }
+
+            if (name is "Character_Ink" or "Character_Blush")
+            {
+                m.SetColor("_ShadeColor", new Color(0.85f, 0.82f, 0.88f));
+                m.SetFloat("_Backlight", 0f);
+                m.SetFloat("_FluidRim", 0f);
+                m.SetFloat("_WetStrength", name == "Character_Ink" ? 0.8f : 0f);
+            }
+
+            if (name is "Character_MintDark" or "Character_Gold" or "Character_ApricotDark" or "Character_TealDark"
+                or "Character_SpikeWedge" or "Character_SpikeBlock" or "Character_SpikeStar")
+            {
+                // Trim: legs, feet, bands, nubs, hoops and spike tips. Glossy, a little rim, a thinner outline.
+                m.SetColor("_ShadeColor", new Color(0.66f, 0.6f, 0.74f));
+                m.SetFloat("_Backlight", 0.2f);
+                m.SetFloat("_WetStrength", 0.85f);
+                m.SetFloat("_OutlineWidth", 3f);
             }
 
             if (SoftMaterials.TryGetValue(name, out Vector3 wobble))

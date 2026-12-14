@@ -277,45 +277,11 @@ namespace Lysogenic.EditorTools
 
             var visual = new GameObject("Visual");
             visual.transform.SetParent(player.transform, false);
-            GameObject bodyMesh = Primitive(PrimitiveType.Sphere, "Body", visual.transform, Vector3.zero, Vector3.one * 0.9f, pal.Player);
-            GameObject eyeL = Primitive(PrimitiveType.Sphere, "Eye L", visual.transform, new Vector3(-0.17f, 0.1f, 0.38f), Vector3.one * 0.16f, pal.Dark);
-            GameObject eyeR = Primitive(PrimitiveType.Sphere, "Eye R", visual.transform, new Vector3(0.17f, 0.1f, 0.38f), Vector3.one * 0.16f, pal.Dark);
-            GameObject spikeStalk = Primitive(PrimitiveType.Cylinder, "Spike", visual.transform, new Vector3(0f, 0.55f, 0f), new Vector3(0.06f, 0.15f, 0.06f), pal.Dark);
-            var legs = new Transform[4];
-            var fibers = new Transform[4];
-            Vector3[] hips = { new(0.18f, -0.2f, -0.25f), new(-0.18f, -0.2f, -0.25f), new(0.18f, 0.12f, -0.3f), new(-0.18f, 0.12f, -0.3f) };
-            for (int i = 0; i < 4; i++)
-            {
-                var hip = new GameObject($"Leg {i + 1}");
-                hip.transform.SetParent(visual.transform, false);
-                hip.transform.localPosition = hips[i];
-                // capsule pointing along the hip's local +Z, so rotating the hip swings the leg
-                fibers[i] = Primitive(PrimitiveType.Capsule, "Fiber", hip.transform, new Vector3(0f, 0f, 0.32f), new Vector3(0.09f, 0.32f, 0.09f), pal.Dark).transform;
-                fibers[i].localRotation = Quaternion.Euler(90f, 0f, 0f);
-                legs[i] = hip.transform;
-            }
-            visual.AddComponent<PlayerVisual>().Configure(rig.Swim, rig.Crawl, legs);
-            // The spike's shape sits flat on its tip, facing the camera behind you.
-            var tip = new GameObject("Spike Tip");
-            tip.transform.SetParent(visual.transform, false);
-            tip.transform.SetLocalPositionAndRotation(new Vector3(0f, 0.78f, 0f), Quaternion.Euler(0f, 180f, 0f));
-            tip.transform.localScale = Vector3.one * 0.13f;
-            var tipFilter = tip.AddComponent<MeshFilter>();
-            tip.AddComponent<MeshRenderer>().sharedMaterial = pal.MarkerOn;
-            visual.AddComponent<SpikeLook>().Configure(rig.Docker, tipFilter, GetPolygonMesh(3), GetPolygonMesh(4), GetPolygonMesh(5));
-            // Every mutation you grow shows on the body (Phase 13.2).
-            visual.AddComponent<MutationLook>().Configure(bodyMesh.GetComponent<Renderer>(), fibers, pal.Dark, pal.MarkerOn, GetPolygonMesh(4), GetPolygonMesh(5));
-            // Phase 16.2: the shape-shifter is a longer apricot bean with a coat of short nubs (flu's dense spikes).
-            Material shifterLook = GetMaterial("Greybox_ShapeShifter", new Color(0.96f, 0.66f, 0.47f), 0.35f);
-            // Phase 16.3: the bacterium is a blue-green rod (Pseudomonas aeruginosa's colour) with one long flagellum
-            // and no spike or legs; its slime shield and its colonies are biofilm.
-            Material bacteriumLook = GetMaterial("Greybox_Bacterium", new Color(0.24f, 0.6f, 0.62f), 0.45f);
+            // Phase 16.3: the bacterium's slime shield and its colonies are biofilm.
             Material slimeLook = GetMaterial("Greybox_Slime", new Color(0.62f, 0.84f, 0.66f), 0.9f);
             Material colonyLook = GetMaterial("Greybox_Colony", new Color(0.32f, 0.55f, 0.5f), 0.85f);
-            var virusOnly = new System.Collections.Generic.List<GameObject> { spikeStalk, tip };
-            foreach (Transform leg in legs) virusOnly.Add(leg.gameObject);
-            visual.AddComponent<Lysogenic.Species.SpeciesLook>().Configure(bodyMesh.GetComponent<Renderer>(), pal.Player, shifterLook, bacteriumLook,
-                new[] { eyeL.transform, eyeR.transform }, virusOnly.ToArray(), pal.Dark, pal.MarkerOn, slimeLook);
+            // Phase 19.4a: the virus, the shape-shifter and the bacterium as models (SandboxBuilder.Characters.cs).
+            BuildPlayerVisual(rig, visual.transform, pal, slimeLook);
             rig.Docker.ConfigureColonies(colonyLook);
 
             var follow = camGo.AddComponent<ThirdPersonCamera>();

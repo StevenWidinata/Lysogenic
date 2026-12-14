@@ -26,9 +26,9 @@ The bloodstream is the hub that joins seven organs (lungs, heart, stomach, intes
 
 ---
 
-## Where the project is (2026-12-14)
+## Where the project is (2026-12-15)
 
-The bloodstream and the lungs are playable in the browser and in the editor. The lungs and bloodstream now have the final look (toon shader, zone lighting, the lungs dressed with Blender-made pieces); the characters are still grey box until Phase 19.4.
+The bloodstream and the lungs are playable in the browser and in the editor. The lungs and bloodstream now have the final look (toon shader, zone lighting, the lungs dressed with Blender-made pieces); the three playable species (the virus, the shape-shifter and the bacterium) are now Blender models; the immune characters are still grey box until Phase 19.4b.
 
 | Phase | What it is | State |
 |---|---|---|
@@ -43,7 +43,7 @@ The bloodstream and the lungs are playable in the browser and in the editor. The
 | **16** | **Playable species** (built: 16.1 the species system, the skill and ultimate keys, the virus's Decoys and Lytic storm; 16.2 the shape-shifter; 16.3 the bacterium and its colonies; 16.4 colonies that grow, spread, take organs and get scraped, and Bloom; 16.5 each species' own mutation branch and notebook page) | **Built, waiting on its playtest** |
 | **17** | **The lungs boss, the dust keeper**: its air sac, the dust keeper and its three stages, its slam and big breath, and a job for every kit (17.1 to 17.5) | **Built, waiting on its playtest** |
 | **18** | **The lungs infection minigame**: receptor rings that open on the breath in, three golden jackpot cells, and the bacterium's faster planting and golden patches (18.1 to 18.4) | **Built, waiting on its playtest** |
-| **19** | **Art direction lock**: direction and palettes locked (19.1); the toon shader, zone lighting and post-processing (19.2); style frames with the lungs dressed in Blender-made pieces (19.3); characters and the UI style sheet to come (19.4, 19.5) | **19.3 done, 19.4 next** |
+| **19** | **Art direction lock**: direction and palettes locked (19.1); the toon shader, zone lighting and post-processing (19.2); style frames with the lungs dressed in Blender-made pieces (19.3); the three species modelled (19.4a); the immune characters and the UI style sheet to come (19.4b, 19.5) | **19.4a done, 19.4b next** |
 | 20–24 | Art production, sound, final UI, performance, slice release | Planned |
 | 25–38 | The other six organs, story and endings, the whole human, more modes, desktop and mobile | Planned |
 | 39 | The learning layer: discovery cards, real-or-game tags, bonus questions and the host's healthy habits ([GDD 6.13](docs/GDD.md)) | Planned, last |
@@ -54,7 +54,7 @@ The bloodstream and the lungs are playable in the browser and in the editor. The
 
 **1. Playtest Phases 14 to 18.** All five are built, their tests pass and the browser build runs (rechecked 2026-12-14: a bot run of the browser build gave no console errors). What's left is each phase's "done when" test, which needs people. Each has a script with a results table in [docs/PLAYTEST.md](docs/PLAYTEST.md): "Phase 14 check" (fighting), "Phase 15 check" (exp and levels), "Phase 16 check" (which species players prefer), "Phase 17 check" (beating the dust keeper as each species) and "Phase 18 check" (whether players go after the jackpot cells). Watch one thing in particular: reaching level 5 for the heart gate. On paper a full fighting run now holds about 213 exp against the 140 needed (the dust keeper pays 60, the three jackpots 30).
 
-**2. Phase 19.4, characters, is next.** The art direction was decided on 2026-12-14 (polished toon with real-feeling materials, the mint mascot as it is, art built in code and Blender, no bought packs): see GDD 8 "The locked direction", the palettes there and [docs/art/palette.html](docs/art/palette.html). 19.2 put the toon shader, the zone looks and post-processing into the game; its target picture is [docs/art/lookdev-reference-airway.png](docs/art/lookdev-reference-airway.png) and the look-dev room is `Scenes/LookDev.unity`. 19.3 dressed the lungs with a Blender kit and shot style frames to [docs/art/frames](docs/art/frames) (staged scenes `Scenes/StyleFrame_*.unity`, menu **Lysogenic → Shoot Style Frames**). The parts are in the ROADMAP's Phase 19 section.
+**2. Phase 19.4b, the immune characters, is next.** 19.4a put the virus, the shape-shifter and the bacterium into the game as Blender models (`docs/art/characters.blend`, `Art/Characters`, `SandboxBuilder.Characters.cs`); see them side by side in [docs/art/frames/characters-line-up.png](docs/art/frames/characters-line-up.png). The art direction was decided on 2026-12-14 (polished toon with real-feeling materials, the mint mascot as it is, art built in code and Blender, no bought packs): see GDD 8 "The locked direction", the palettes there and [docs/art/palette.html](docs/art/palette.html). 19.2 put the toon shader, the zone looks and post-processing into the game; its target picture is [docs/art/lookdev-reference-airway.png](docs/art/lookdev-reference-airway.png) and the look-dev room is `Scenes/LookDev.unity`. 19.3 dressed the lungs with a Blender kit and shot style frames to [docs/art/frames](docs/art/frames) (staged scenes `Scenes/StyleFrame_*.unity`, menu **Lysogenic → Shoot Style Frames**). The parts are in the ROADMAP's Phase 19 section.
 
 **Still open** (decide before building the part that needs it, then write the answer into the docs; see section 13 of [docs/GDD.md](docs/GDD.md)):
 - The minimum level for each organ gate after the heart (the heart gate needs level 5)
@@ -64,24 +64,24 @@ Already decided and in the docs: the heart gate's level (5), the species unlock 
 
 ### Picking up later (with Claude or anyone else)
 
-Everything needed to carry on is in this repo: this page for the state, [docs/ROADMAP.md](docs/ROADMAP.md) for every part's plan and what was built (the **Built** notes record the exact numbers), [docs/GDD.md](docs/GDD.md) for the design and every decision with its date, and [docs/PLAYTEST.md](docs/PLAYTEST.md) for controls and what to try. To continue with Claude Code, open it in the project folder and say **"continue with Phase 19.4"**.
+Everything needed to carry on is in this repo: this page for the state, [docs/ROADMAP.md](docs/ROADMAP.md) for every part's plan and what was built (the **Built** notes record the exact numbers), [docs/GDD.md](docs/GDD.md) for the design and every decision with its date, and [docs/PLAYTEST.md](docs/PLAYTEST.md) for controls and what to try. To continue with Claude Code, open it in the project folder and say **"continue with Phase 19.4b"**.
 
 ---
 
-## For the next Claude session (handover, 2026-12-14)
+## For the next Claude session (handover, 2026-12-15)
 
 Read this section before writing any code. If you are a new person (or a new Claude) picking this up, start with [docs/SETUP.md](docs/SETUP.md), including section 6 for Blender.
 
 ### Where things stand
 
-- **Last commit:** Phase 19.3, the lungs dressed and the style frames. Everything is pushed.
-- **Tests:** 172 edit-mode and 132 play-mode tests, all passing. The browser build (14.0 MB) builds with no errors.
-- **Next:** Phase 19.4, characters. Phase 19 is split into 19.1 to 19.5 in [docs/ROADMAP.md](docs/ROADMAP.md); 19.1 (direction, palettes, tools), 19.2 (the `Lysogenic/Toon` shader, `ZoneLook`, per-zone post-processing, the look-dev room) and 19.3 (the lungs dressed with a Blender kit, style frames in `docs/art/frames`) are done. The look lives in `SandboxBuilder.Look.cs` (palettes and material styles by name) and `Art/Shaders/LysogenicToon.shader`. Models are made in Blender 5.3 through the Blender MCP (`mcp-for-blender` 2.5.2, telemetry off) and the Unity MCP; both live in the owner's local `.mcp.json`, which stays uncommitted. The Phase 14 to 18 playtests are still to run.
+- **Last commit:** Phase 19.4a, the three playable species as Blender models. Everything is pushed.
+- **Tests:** 180 edit-mode and 132 play-mode tests, all passing. The browser build (14.0 MB) builds with no errors.
+- **Next:** Phase 19.4b, the macrophage, neutrophil, T cell and dust keeper (19.4a, the three species, is done: see its **Built** note). Phase 19 is split into 19.1 to 19.5 in [docs/ROADMAP.md](docs/ROADMAP.md); 19.1 (direction, palettes, tools), 19.2 (the `Lysogenic/Toon` shader, `ZoneLook`, per-zone post-processing, the look-dev room) and 19.3 (the lungs dressed with a Blender kit, style frames in `docs/art/frames`) are done. The look lives in `SandboxBuilder.Look.cs` (palettes and material styles by name) and `Art/Shaders/LysogenicToon.shader`. Models are made in Blender 5.3 through the Blender MCP (`mcp-for-blender` 2.5.2, telemetry off) and the Unity MCP; both live in the owner's local `.mcp.json`, which stays uncommitted. The Phase 14 to 18 playtests are still to run.
 
-### First steps (Phase 19.4, characters)
+### First steps (Phase 19.4b, the immune characters)
 
 1. Read this README, sections 4 (story and tone) and 8 (look and sound, with "The locked direction" and the palettes) of [docs/GDD.md](docs/GDD.md), and the Phase 19 section of [docs/ROADMAP.md](docs/ROADMAP.md), especially the **19.2 Built** and **19.3 Built** notes. Look at the frames in [docs/art/frames](docs/art/frames) and the mascot sheet: that is the bar.
-2. 19.4 is: the virus modelled in Blender from the mascot sheet, then the shape-shifter and the bacterium as its siblings; the macrophage, neutrophil, T cell and dust keeper designed and modelled. Before modelling, ask the owner (AskUserQuestion, 2 to 4 options, the suggested one first) about anything the docs don't settle, for example how far each immune cell may stray from its real shape, and whether characters get rigs or wobble only.
+2. 19.4b is: the macrophage, neutrophil, T cell and dust keeper designed and modelled, in the style of the three species from 19.4a (`docs/art/characters.blend`, `SandboxBuilder.Characters.cs`). Already decided (GDD 8, 2026-12-15): they keep their real shape and get the mascot's kind of face; no rigs, wobble and code squash only. Ask the owner about anything else the docs don't settle.
 3. How the art goes in, so far:
    - **Blender** (through the Blender MCP, setup in [docs/SETUP.md](docs/SETUP.md) section 6) makes the meshes; export FBX with the settings in SETUP.md into `Assets/_Project/Art/<Something>/`. Keep the `.blend` in `docs/art/`.
    - **The builder** places them: `SandboxBuilder*.cs` (see `SandboxBuilder.LungsDressing.cs` `KitPiece` and `SandboxBuilder.LookDev.cs` `Model`). Materials come from `GetMaterial(name, ...)`, styled by name in `SandboxBuilder.Look.cs` (`StyleToon`): soft characters wobble (`SoftMaterials`), tissue takes the zone's colours (`TissueMaterials`, or `_ZoneTissue` = 1).

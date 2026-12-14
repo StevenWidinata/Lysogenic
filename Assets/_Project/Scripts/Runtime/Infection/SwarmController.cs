@@ -55,6 +55,12 @@ namespace Lysogenic.Infection
         [SerializeField] private Transform cameraTransform;
         [SerializeField] private Material copyMaterial;
         [SerializeField] private Material spikeMaterial;
+        [Tooltip("A mini virus each copy is made from (inactive, kept under the player). Empty: a grey-box ball.")]
+        [SerializeField] private GameObject copyModel;
+        [Tooltip("The copy model's shell, by name, for the mutation look's tint.")]
+        [SerializeField] private string copyShellName = "VR_Head";
+        [Tooltip("A copy's size against yours.")]
+        [SerializeField] private float copyScale = 0.4f;
         [SerializeField] private int maxCopies = 30;
         [Tooltip("Seconds a copy lasts before it falls apart.")]
         [SerializeField] private float lifetime = 120f;
@@ -104,6 +110,13 @@ namespace Lysogenic.Infection
             cameraTransform = cam;
             copyMaterial = body;
             spikeMaterial = spike;
+        }
+
+        /// <summary>Make copies from <paramref name="model"/>, a full-size virus kept inactive: each copy is a small clone of it.</summary>
+        public void ConfigureModel(GameObject model, string shellName)
+        {
+            copyModel = model;
+            copyShellName = shellName;
         }
 
         private void Awake()
@@ -550,6 +563,7 @@ namespace Lysogenic.Infection
 
         private Transform MakeBody()
         {
+            if (copyModel != null) return MakeModelCopy();
             var root = new GameObject("Swarm Copy");
             var body = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             Destroy(body.GetComponent<Collider>());
@@ -564,6 +578,22 @@ namespace Lysogenic.Infection
             if (spikeMaterial != null) spike.GetComponent<Renderer>().sharedMaterial = spikeMaterial;
             // Copies are clones: they wear the same mutations, at their size (a copy's body is 0.4 of yours).
             MutationLook.Dress(root, body.GetComponent<Renderer>(), look, spikeMaterial, 0.4f);
+            return root.transform;
+        }
+
+        /// <summary>A mini virus: the model at a copy's size, wearing the same mutations.</summary>
+        private Transform MakeModelCopy()
+        {
+            var root = new GameObject("Swarm Copy");
+            GameObject model = Instantiate(copyModel, root.transform);
+            model.name = "Model";
+            model.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            model.transform.localScale = Vector3.one * copyScale;
+            model.SetActive(true);
+            Renderer shell = null;
+            foreach (Renderer r in model.GetComponentsInChildren<Renderer>(true))
+                if (r.name == copyShellName) shell = r;
+            MutationLook.Dress(root, shell, look, spikeMaterial, copyScale);
             return root.transform;
         }
     }

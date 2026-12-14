@@ -31,7 +31,7 @@ namespace Lysogenic.EditorTools
 
             Material airway = GetMaterial("Greybox_Airway", Color.white, 0.55f);
             Material junction = GetMaterial("Greybox_Junction", Color.white, 0.55f);
-            Material bacterium = GetMaterial("Greybox_Bacterium", new Color(0.24f, 0.6f, 0.62f), 0.45f);
+            Material bacterium = GetMaterial("Greybox_Bacterium", ZoneLook.Hex(0x3D999E), 0.6f);
             Material mucus = GetMaterial("Greybox_Mucus", new Color(0.8f, 0.84f, 0.46f, 0.72f), 0.9f);
             MakeTransparent(mucus);
 
@@ -40,7 +40,7 @@ namespace Lysogenic.EditorTools
             Model("LD_RefTube", root, Vector3.zero, Quaternion.identity, airway);
             // A chunk of wall in a side niche, to see the tissue glow on a convex surface too.
             Model("LD_TissueWall", root, new Vector3(0f, 2.2f, -11f), Quaternion.Euler(180f, 0f, 0f), junction);
-            Model("LD_MascotStandIn", root, new Vector3(-0.5f, -0.15f, -1.4f), Quaternion.Euler(10f, 145f, -12f), pal.Player);
+            DisplayVirus(root, new Vector3(-0.5f, -0.15f, -1.4f), new Vector3(0.3f, 0.3f, 0.9f), Quaternion.Euler(-6f, -30f, 6f), 1f, pal);
             Model("LD_CellBlob", root, new Vector3(1.15f, -2.05f, -3.3f), Quaternion.Euler(-4f, 20f, 6f), pal.Cells.Body);
 
             // Grey-box shapes for materials that have no model yet.

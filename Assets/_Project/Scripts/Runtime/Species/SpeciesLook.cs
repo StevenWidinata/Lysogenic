@@ -32,6 +32,18 @@ namespace Lysogenic.Species
         [Tooltip("How far forward the eyes sit on the longer fronts, m.")]
         [SerializeField] private float shifterEyesForward = 0.12f, bacteriumEyesForward = 0.2f;
 
+        [Header("Models (Phase 19.4)")]
+        [Tooltip("Each species' own body model (body, face and trim), shown one at a time. Empty: the grey-box sphere above.")]
+        [SerializeField] private GameObject[] bodyModels = new GameObject[0];
+        [Tooltip("The renderer a Slick coat or Faint tints on each model.")]
+        [SerializeField] private Renderer[] modelShells = new Renderer[0];
+        [SerializeField] private Mesh nubMesh;
+        [SerializeField] private Material tailMaterial;
+        [Tooltip("The shape-shifter model's centre, for its coat of nubs.")]
+        [SerializeField] private Vector3 shifterCentre = Vector3.zero;
+        [Tooltip("Where the bacterium model's flagellum starts, behind its motor.")]
+        [SerializeField] private float tailStart = -0.6f;
+
         private Vector3[] eyeRest = new Vector3[0];
         private Transform coat, tail, shield;
         private Transform[] tailJoints = new Transform[0];
@@ -48,6 +60,27 @@ namespace Lysogenic.Species
         public bool TailShown => tail != null && tail.gameObject.activeSelf;
         public bool ShieldShown => shield != null && shield.gameObject.activeSelf;
         public bool Glowing => glowing;
+        public bool UsesModels => bodyModels.Length == 3;
+
+        /// <summary>
+        /// Use a model per species (virus, shape-shifter, bacterium) in place of the grey-box sphere. Each model is drawn
+        /// at its own size; <paramref name="shells"/> are the renderers a Slick coat or Faint tints. Call before Awake
+        /// (the builder does), so the coat and the flagellum are built to fit the models.
+        /// </summary>
+        public void UseModels(GameObject virus, GameObject shifter, GameObject bacterium, Renderer[] shells, Mesh nub,
+            Vector3 shifterSize, Vector3 shifterCentrePoint, float flagellumStart, Material flagellum)
+        {
+            bodyModels = new[] { virus, shifter, bacterium };
+            modelShells = shells ?? new Renderer[0];
+            nubMesh = nub;
+            shifterBody = shifterSize;
+            shifterCentre = shifterCentrePoint;
+            tailStart = flagellumStart;
+            tailMaterial = flagellum;
+            if (tail != null) Paint(tail.GetComponentsInChildren<Renderer>(true), TailMaterial);
+        }
+
+        private Material TailMaterial => tailMaterial != null ? tailMaterial : nubMaterial;
 
         public void Configure(Renderer bodyRenderer, Material virus, Material shifter, Material bacterium, Transform[] eyeTransforms,
             GameObject[] virusParts, Material nubs, Material glow, Material slime)
@@ -64,7 +97,7 @@ namespace Lysogenic.Species
             glowMaterial = glow;
             slimeMaterial = slime;
             Paint(nubRenderers, nubMaterial);
-            if (tail != null) Paint(tail.GetComponentsInChildren<Renderer>(true), nubMaterial);
+            if (tail != null) Paint(tail.GetComponentsInChildren<Renderer>(true), TailMaterial);
             if (shield != null) Paint(shield.GetComponentsInChildren<Renderer>(true), slimeMaterial);
         }
 
@@ -112,6 +145,25 @@ namespace Lysogenic.Species
             string id = PlayerSpecies.CurrentId;
             bool shifter = id == SpeciesCatalog.ShapeShifter, bacterium = id == SpeciesCatalog.Bacterium;
             shownId = id;
+            if (UsesModels)
+            {
+                int shown = bacterium ? 2 : shifter ? 1 : 0;
+                for (int i = 0; i < bodyModels.Length; i++)
+                    if (bodyModels[i] != null) bodyModels[i].SetActive(i == shown);
+                body = shown < modelShells.Length ? modelShells[shown] : null;
+                if (bodyModels[1] != null) bodyModels[1].transform.localScale = Vector3.one;
+                foreach (GameObject g in virusOnly) if (g != null) g.SetActive(!bacterium);
+                if (coat != null) coat.gameObject.SetActive(shifter);
+                if (tail != null) tail.gameObject.SetActive(bacterium);
+                if (shield != null && !bacterium) shield.gameObject.SetActive(false);
+                MutationLook mutations = GetComponent<MutationLook>();
+                if (mutations != null)
+                {
+                    mutations.SetBody(body);
+                    mutations.Refresh();
+                }
+                return;
+            }
             if (body != null)
             {
                 Material m = bacterium ? bacteriumMaterial : shifter ? shifterMaterial : virusMaterial;
@@ -153,7 +205,9 @@ namespace Lysogenic.Species
             // A Shift: a quick squeeze and pop. New shape: the coat turns slowly round the body.
             float k = Mathf.Clamp01((Time.time - poppedAt) / PopTime);
             float squeeze = k < 1f ? 1f - 0.25f * Mathf.Sin(k * Mathf.PI) : 1f;
-            body.transform.localScale = new Vector3(shifterBody.x * squeeze, shifterBody.y * squeeze, shifterBody.z / Mathf.Max(0.5f, squeeze));
+            Vector3 size = UsesModels ? Vector3.one : shifterBody;
+            Transform squeezed = UsesModels && bodyModels[1] != null ? bodyModels[1].transform : body.transform;
+            squeezed.localScale = new Vector3(size.x * squeeze, size.y * squeeze, size.z / Mathf.Max(0.5f, squeeze));
             coat.localScale = Vector3.one * squeeze;
             coat.localRotation = glowing ? Quaternion.Euler(0f, 0f, Time.time * 40f) : Quaternion.identity;
         }
@@ -192,8 +246,11 @@ namespace Lysogenic.Species
                 if (dir.z > 0.55f || dir.y > 0.8f) continue;
                 Vector3 at = Vector3.Scale(dir, half);
                 Vector3 normal = new Vector3(dir.x / half.x, dir.y / half.y, dir.z / half.z).normalized;
-                list.Add(Piece(coat, PrimitiveType.Cylinder, at + normal * 0.03f, Quaternion.FromToRotation(Vector3.up, normal),
-                    new Vector3(0.05f, 0.04f, 0.05f), nubMaterial));
+                if (nubMesh != null)
+                    list.Add(MeshPiece(coat, nubMesh, shifterCentre + at - normal * 0.012f, Quaternion.FromToRotation(Vector3.up, normal), nubMaterial));
+                else
+                    list.Add(Piece(coat, PrimitiveType.Cylinder, at + normal * 0.03f, Quaternion.FromToRotation(Vector3.up, normal),
+                        new Vector3(0.05f, 0.04f, 0.05f), nubMaterial));
             }
             nubRenderers = list.ToArray();
             coat.gameObject.SetActive(false);
@@ -204,7 +261,7 @@ namespace Lysogenic.Species
         {
             if (tail != null) return;
             tail = Group("Bacterium Flagellum");
-            tail.localPosition = new Vector3(0f, 0f, -bacteriumBody.z * 0.5f + 0.05f);
+            tail.localPosition = new Vector3(0f, 0f, UsesModels ? tailStart : -bacteriumBody.z * 0.5f + 0.05f);
             tailJoints = new Transform[TailSegments];
             Transform parent = tail;
             const float length = 0.26f;
@@ -217,7 +274,7 @@ namespace Lysogenic.Species
                 float thick = Mathf.Lerp(0.07f, 0.035f, i / (float)(TailSegments - 1));
                 // A capsule lies along Y: turn it to point back along -Z, centred half a segment behind the joint.
                 Piece(joint, PrimitiveType.Capsule, new Vector3(0f, 0f, -length * 0.5f), Quaternion.Euler(90f, 0f, 0f),
-                    new Vector3(thick, length * 0.5f, thick), nubMaterial);
+                    new Vector3(thick, length * 0.5f, thick), TailMaterial);
                 parent = joint;
             }
             tail.gameObject.SetActive(false);
@@ -249,6 +306,18 @@ namespace Lysogenic.Species
             p.transform.SetLocalPositionAndRotation(at, rotation);
             p.transform.localScale = size;
             Renderer r = p.GetComponent<Renderer>();
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            if (m != null) r.sharedMaterial = m;
+            return r;
+        }
+
+        private static Renderer MeshPiece(Transform parent, Mesh mesh, Vector3 at, Quaternion rotation, Material m)
+        {
+            var p = new GameObject(mesh.name);
+            p.transform.SetParent(parent, false);
+            p.transform.SetLocalPositionAndRotation(at, rotation);
+            p.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var r = p.AddComponent<MeshRenderer>();
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             if (m != null) r.sharedMaterial = m;
             return r;
