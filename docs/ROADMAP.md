@@ -229,6 +229,13 @@ Built to final quality. This is the part shown to the world.
 - **Goal:** the slice looks finished.
 - **Delivers:** final models and materials for both zones, virus animations (swim, crawl, dock, squeeze, freeze), immune cell animations, effects (burst, alarm, scan, cough), and the virus visibly changing with mutations.
 - **Done when:** the art fits the locked style and the slice runs at target framerate in the browser.
+- **Parts** (the owner's answers, 2026-12-15: this order; characters move by code only, fights included, no rigs; the target is 60 fps on an ordinary laptop with integrated graphics in Chrome, never under 30 in busy moments like the cough; the bloodstream gets a full Blender kit):
+  - **20.1 The bloodstream dressed:** a Blender kit for the vessels like the lungs' (ridged walls, valve flaps at the junctions, red blood cells as dimpled discs), and the last grey-box world pieces (resting cells, the membrane's doors, food chests, gates).
+  - **20.2 Mutations made real:** every mutation's part modelled to match the mascot, and the cells' receptor locks in the spike colours.
+  - **20.3 The player moving:** swim, crawl, dock, squeeze and freeze for all three species; the ram's wind-up and lunge, the dash, getting hit and knocked back; blinks and mood faces.
+  - **20.4 The immune cells moving:** the macrophage reaching for prey and bulging round you when it swallows, the neutrophil's twitch and charge, the T cell's receptors, dizzy eyes in the stall, the dust keeper rearing up for its slam and its big breath.
+  - **20.5 Effects:** cell burst, alarm, scan, the cough, ram hits, exp bits.
+  - **20.6 Check:** framerate in the browser against the target, tests, the build, new frames.
 
 ### Phase 21: Sound and music
 - **Goal:** the body sounds alive.
