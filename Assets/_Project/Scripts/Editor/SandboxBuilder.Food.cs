@@ -81,6 +81,7 @@ namespace Lysogenic.EditorTools
 
             Material full = kind == FoodChest.Nutrient.Sugar ? look.Sugar : kind == FoodChest.Nutrient.Iron ? look.Iron : look.Fat;
             GameObject husk = Primitive(PrimitiveType.Sphere, "Husk", go.transform, Vector3.zero, Vector3.one * ChestRadius * 2f, look.Husk);
+            UseKitMesh(husk, "WK_ChestHusk");
             var mouth = new GameObject("Mouth").transform;
             mouth.SetParent(go.transform, false);
             mouth.localPosition = new Vector3(0f, 0f, ChestRadius);
@@ -127,6 +128,9 @@ namespace Lysogenic.EditorTools
             bit.transform.localPosition = localPos;
             bit.transform.localRotation = rotation;
             bit.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+            // Sugar as hexagonal crystals and iron as angular nuggets from the kit (20.1); fat stays round.
+            if (type == PrimitiveType.Cube)
+                UseKitMesh(bit, mat.name == "Greybox_FoodIron" ? "WK_IronNugget" : "WK_SugarCrystal");
         }
     }
 }

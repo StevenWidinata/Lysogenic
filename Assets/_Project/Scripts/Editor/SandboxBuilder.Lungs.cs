@@ -413,11 +413,24 @@ namespace Lysogenic.EditorTools
                 {
                     Vector3 shut = new(c.x + side * cell * 0.25f, c.y, 0f);
                     Vector3 open = new(c.x + side * cell * 0.75f, c.y, 0f);
-                    GameObject door = Mover($"Breath Door {h.x},{h.y} {(side < 0 ? "A" : "B")}", membrane, shut, new Vector3(cell * 0.5f, cell, thick * 0.8f), doorMat);
+                    var doorSize = new Vector3(cell * 0.5f, cell, thick * 0.8f);
+                    GameObject door = Mover($"Breath Door {h.x},{h.y} {(side < 0 ? "A" : "B")}", membrane, shut, doorSize, doorMat);
+                    // A soft pillow modelled at its real size (20.1); the collider keeps the old box.
+                    UseKitMesh(door, "WK_BreathDoor");
+                    door.transform.localScale = Vector3.one;
+                    door.GetComponent<BoxCollider>().size = doorSize;
                     var slide = door.AddComponent<RhythmSlide>();
                     slide.SetRhythm(RhythmChannel.BreathFullness);
                     slide.Configure(shut, open);
                 }
+            }
+            // A soft rim round each hole (20.1), so the openings read as tissue rather than square cut-outs; the
+            // doors slide into it as if into a pocket.
+            Material rimMat = GetMaterial("Tissue_Sphincter", Color.white, 0.7f);
+            foreach ((int x, int y) h in new[] { doorHoles[0], doorHoles[1], swellHole })
+            {
+                Vector3 at = membrane.TransformPoint(new Vector3(-12.5f + h.x * cell, -12.5f + h.y * cell, 0f));
+                KitPiece("WK_HoleRim", membrane, at, membrane.rotation, Vector3.one, rimMat, WorldKitDir).name = $"Hole Rim {h.x},{h.y}";
             }
             {
                 var c = new Vector2(-12.5f + swellHole.x * cell, -12.5f + swellHole.y * cell);

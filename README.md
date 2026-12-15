@@ -28,7 +28,7 @@ The bloodstream is the hub that joins seven organs (lungs, heart, stomach, intes
 
 ## Where the project is (2026-12-15)
 
-The bloodstream and the lungs are playable in the browser and in the editor. The lungs and bloodstream now have the final look (toon shader, zone lighting, the lungs dressed with Blender-made pieces); every character (the three playable species, the macrophage, neutrophil, T cell and the dust keeper) is now a Blender model; the UI has its style sheet (19.5), so Phase 19, the art direction, is locked. Phase 20, art production, is next.
+The bloodstream and the lungs are playable in the browser and in the editor. The lungs and bloodstream now have the final look (toon shader, zone lighting, the lungs dressed with Blender-made pieces); every character (the three playable species, the macrophage, neutrophil, T cell and the dust keeper) is now a Blender model; the UI has its style sheet (19.5), so Phase 19, the art direction, is locked. Phase 20, art production, has started: the bloodstream is dressed with its own Blender kit and the last grey-box world pieces are models (20.1); the mutation parts are next (20.2).
 
 | Phase | What it is | State |
 |---|---|---|
@@ -44,7 +44,8 @@ The bloodstream and the lungs are playable in the browser and in the editor. The
 | **17** | **The lungs boss, the dust keeper**: its air sac, the dust keeper and its three stages, its slam and big breath, and a job for every kit (17.1 to 17.5) | **Built, waiting on its playtest** |
 | **18** | **The lungs infection minigame**: receptor rings that open on the breath in, three golden jackpot cells, and the bacterium's faster planting and golden patches (18.1 to 18.4) | **Built, waiting on its playtest** |
 | **19** | **Art direction lock**: direction and palettes locked (19.1); the toon shader, zone lighting and post-processing (19.2); style frames with the lungs dressed in Blender-made pieces (19.3); the three species and the immune characters modelled (19.4a, 19.4b); the UI style sheet (19.5) | **Done, waiting on the owner's look at the frames** |
-| 20–24 | Art production, sound, final UI, performance, slice release | Planned |
+| **20** | **Art production** (20.1 the bloodstream dressed and the last grey-box world pieces modelled; 20.2 mutation parts; 20.3 and 20.4 the player and immune cells moving, by code; 20.5 effects; 20.6 the 60 fps check) | **20.1 done, 20.2 next** |
+| 21–24 | Sound, final UI, performance, slice release | Planned |
 | 25–38 | The other six organs, story and endings, the whole human, more modes, desktop and mobile | Planned |
 | 39 | The learning layer: discovery cards, real-or-game tags, bonus questions and the host's healthy habits ([GDD 6.13](docs/GDD.md)) | Planned, last |
 
@@ -64,7 +65,7 @@ Already decided and in the docs: the heart gate's level (5), the species unlock 
 
 ### Picking up later (with Claude or anyone else)
 
-Everything needed to carry on is in this repo: this page for the state, [docs/ROADMAP.md](docs/ROADMAP.md) for every part's plan and what was built (the **Built** notes record the exact numbers), [docs/GDD.md](docs/GDD.md) for the design and every decision with its date, and [docs/PLAYTEST.md](docs/PLAYTEST.md) for controls and what to try. To continue with Claude Code, open it in the project folder and say **"continue with Phase 20"**.
+Everything needed to carry on is in this repo: this page for the state, [docs/ROADMAP.md](docs/ROADMAP.md) for every part's plan and what was built (the **Built** notes record the exact numbers), [docs/GDD.md](docs/GDD.md) for the design and every decision with its date, and [docs/PLAYTEST.md](docs/PLAYTEST.md) for controls and what to try. To continue with Claude Code, open it in the project folder and say **"continue with Phase 20.2"**.
 
 ---
 
@@ -74,14 +75,14 @@ Read this section before writing any code. If you are a new person (or a new Cla
 
 ### Where things stand
 
-- **Last commit:** Phase 19.5, the UI style sheet. Everything is pushed.
-- **Tests:** 185 edit-mode and 132 play-mode tests, all passing. The browser build (14.9 MB) builds with no errors.
-- **Next:** the owner's look at the 19.5 frames ([docs/art/frames/ui-done-when.png](docs/art/frames/ui-done-when.png) and the other `ui-*.png`), then Phase 20, art production. Phase 19 is done; every screen draws through `Runtime/Game/UiStyle.cs` (the style sheet is [docs/art/ui-style.html](docs/art/ui-style.html)). Phase 19 was split into 19.1 to 19.5 in [docs/ROADMAP.md](docs/ROADMAP.md); 19.1 (direction, palettes, tools), 19.2 (the `Lysogenic/Toon` shader, `ZoneLook`, per-zone post-processing, the look-dev room) and 19.3 (the lungs dressed with a Blender kit, style frames in `docs/art/frames`) are done. The look lives in `SandboxBuilder.Look.cs` (palettes and material styles by name) and `Art/Shaders/LysogenicToon.shader`. Models are made in Blender 5.3 through the Blender MCP (`mcp-for-blender` 2.5.2, telemetry off) and the Unity MCP; both live in the owner's local `.mcp.json`, which stays uncommitted. The Phase 14 to 18 playtests are still to run.
+- **Last commit:** Phase 20.1, the bloodstream's Blender kit and the world kit. Everything is pushed.
+- **Tests:** 190 edit-mode and 132 play-mode tests, all passing. The browser build (15.3 MB) builds with no errors.
+- **Next:** Phase 20.2, the mutation parts modelled and the receptor locks in the spike colours (see the ROADMAP's Phase 20 parts and the **20.1 Built** note). The 19.5 frames are [docs/art/frames/ui-done-when.png](docs/art/frames/ui-done-when.png) and the other `ui-*.png`. Phase 19 is done; every screen draws through `Runtime/Game/UiStyle.cs` (the style sheet is [docs/art/ui-style.html](docs/art/ui-style.html)). Phase 19 was split into 19.1 to 19.5 in [docs/ROADMAP.md](docs/ROADMAP.md); 19.1 (direction, palettes, tools), 19.2 (the `Lysogenic/Toon` shader, `ZoneLook`, per-zone post-processing, the look-dev room) and 19.3 (the lungs dressed with a Blender kit, style frames in `docs/art/frames`) are done. The look lives in `SandboxBuilder.Look.cs` (palettes and material styles by name) and `Art/Shaders/LysogenicToon.shader`. Models are made in Blender 5.3 through the Blender MCP (`mcp-for-blender` 2.5.2, telemetry off) and the Unity MCP; both live in the owner's local `.mcp.json`, which stays uncommitted. The Phase 14 to 18 playtests are still to run.
 
 ### First steps (Phase 20, art production)
 
 1. Read this README, sections 4 (story and tone) and 8 (look and sound, with "The locked direction" and the palettes) of [docs/GDD.md](docs/GDD.md), and the Phase 19 section of [docs/ROADMAP.md](docs/ROADMAP.md), especially the **19.2 Built** and **19.3 Built** notes. Look at the frames in [docs/art/frames](docs/art/frames) and the mascot sheet: that is the bar.
-2. Phase 20 is art production: see its part in the ROADMAP (split it into parts with the owner first). UI changes go through `UiStyle.cs` and follow [docs/art/ui-style.html](docs/art/ui-style.html). Ask the owner about anything the docs don't settle (AskUserQuestion, 2 to 4 options, the suggested one first).
+2. Phase 20 is art production, split into 20.1 to 20.6 in the ROADMAP (decided with the owner on 2026-12-15: characters move by code only, the target is 60 fps on an ordinary laptop); 20.1 is done, 20.2 is next. UI changes go through `UiStyle.cs` and follow [docs/art/ui-style.html](docs/art/ui-style.html). Ask the owner about anything the docs don't settle (AskUserQuestion, 2 to 4 options, the suggested one first).
 3. How the art goes in, so far:
    - **Blender** (through the Blender MCP, setup in [docs/SETUP.md](docs/SETUP.md) section 6) makes the meshes; export FBX with the settings in SETUP.md into `Assets/_Project/Art/<Something>/`. Keep the `.blend` in `docs/art/`.
    - **The builder** places them: `SandboxBuilder*.cs` (see `SandboxBuilder.LungsDressing.cs` `KitPiece` and `SandboxBuilder.LookDev.cs` `Model`). Materials come from `GetMaterial(name, ...)`, styled by name in `SandboxBuilder.Look.cs` (`StyleToon`): soft characters wobble (`SoftMaterials`), tissue takes the zone's colours (`TissueMaterials`, or `_ZoneTissue` = 1).
@@ -190,7 +191,7 @@ To push changes you need write access to the GitHub repo: ask the owner to add y
   - `Dev`: prototype HUDs and dev keys.
 - **Scenes are generated by code.** `Assets/_Project/Scripts/Editor/SandboxBuilder*.cs` builds every scene (`Game`, `Zone_Lungs`, `Zone_Bloodstream`, `Sandbox`). To change a level, change the builder and run **Lysogenic → Rebuild Game Scenes**. Don't hand-edit those scenes: the next rebuild overwrites them.
 - **Tuning data:** `Assets/_Project/Data` (swim and crawl feel, cell types). [docs/PLAYTEST.md](docs/PLAYTEST.md) lists what each number does.
-- **Tests:** `Assets/_Project/Tests` (185 edit-mode, 132 play-mode, all passing). Run them in **Window → General → Test Runner**, or headless with Unity closed:
+- **Tests:** `Assets/_Project/Tests` (190 edit-mode, 132 play-mode, all passing). Run them in **Window → General → Test Runner**, or headless with Unity closed:
   ```
   "C:\Program Files\Unity\Hub\Editor\6000.6.12f1\Editor\Unity.exe" -batchmode -projectPath . -runTests -testPlatform EditMode -testResults edit.xml
   "C:\Program Files\Unity\Hub\Editor\6000.6.12f1\Editor\Unity.exe" -batchmode -projectPath . -runTests -testPlatform PlayMode -testResults play.xml

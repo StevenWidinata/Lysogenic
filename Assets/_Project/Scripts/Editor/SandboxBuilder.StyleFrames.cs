@@ -238,7 +238,7 @@ namespace Lysogenic.EditorTools
         {
             Directory.CreateDirectory(FramesDir);
             var written = new List<string>();
-            foreach (string path in new[] { StyleAirwayScene, StyleAirSacsScene, StyleCharactersScene, StyleImmuneScene, ProjectSetup.LungsScene })
+            foreach (string path in new[] { StyleAirwayScene, StyleAirSacsScene, StyleCharactersScene, StyleImmuneScene, ProjectSetup.LungsScene, ProjectSetup.BloodstreamScene })
                 written.AddRange(ShootScene(path, 1920, 1080));
             Debug.Log($"[Lysogenic] Style frames written: {string.Join(", ", written)}");
         }

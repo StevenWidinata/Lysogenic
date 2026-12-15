@@ -795,10 +795,11 @@ namespace Lysogenic.EditorTools
             Vector3 up = Mathf.Abs(Vector3.Dot(facing, Vector3.up)) > 0.95f ? Vector3.forward : Vector3.up;
             go.transform.SetPositionAndRotation(position, Quaternion.LookRotation(facing, up));
             GameObject body = Primitive(PrimitiveType.Sphere, "Body", go.transform, Vector3.zero, Vector3.one * radius * 2f, look.Unlit);
+            UseKitMesh(body, "WK_RestingCell");
             var door = new GameObject("Door").transform;
             door.SetParent(go.transform, false);
             door.localPosition = new Vector3(0f, 0f, radius);
-            Flat("Door Mark", door, GetPolygonMesh(6), 0.03f, 0.6f, look.Door);
+            Flat("Door Mark", door, KitMesh("WK_RestingDoor"), 0.03f, 0.6f, look.Door);
             GameObject glow = Primitive(PrimitiveType.Sphere, "Glow", go.transform, Vector3.zero, Vector3.one * radius * 2.7f, look.Glow);
             Object.DestroyImmediate(glow.GetComponent<Collider>());
             glow.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;

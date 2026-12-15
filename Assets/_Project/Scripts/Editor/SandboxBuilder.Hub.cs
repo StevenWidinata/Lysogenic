@@ -46,12 +46,12 @@ namespace Lysogenic.EditorTools
             var root = new GameObject("Bloodstream").transform;
 
             // ---- Junctions ----
-            Junction("Heart Junction", root, HeartJunction, HeartJunctionRadius, junctionMat,
+            JunctionChamber heartJ = Junction("Heart Junction", root, HeartJunction, HeartJunctionRadius, junctionMat,
                 Port(HeartArteryOut, ArteryRadius, JunctionChamber.PortFlow.Out),
                 Port(HeartVeinIn, VeinRadius, JunctionChamber.PortFlow.In),
                 Port(HeartGateDir, StubRadius, JunctionChamber.PortFlow.None),
                 PocketPort(HeartPocketDir));
-            Junction("Lung Junction", root, LungJunction, LungJunctionRadius, junctionMat,
+            JunctionChamber lungJ = Junction("Lung Junction", root, LungJunction, LungJunctionRadius, junctionMat,
                 Port(LungArteryIn, ArteryRadius, JunctionChamber.PortFlow.In),
                 Port(LungVeinOut, VeinRadius, JunctionChamber.PortFlow.Out),
                 Port(LungGateDir, StubRadius, JunctionChamber.PortFlow.None),
@@ -69,7 +69,7 @@ namespace Lysogenic.EditorTools
                 Mouth(LungJunction, LungJunctionRadius, LungArteryIn, ArteryRadius),
             };
             float[] arteryR = { ArteryRadius, ArteryRadius, 5f, 4.2f, ArteryRadius, ArteryRadius };
-            Vessel("Pulmonary Artery", root, artery, arteryR, pal.Tube, 4.5f, 9f, pulse: true);
+            ProceduralTube arteryTube = Vessel("Pulmonary Artery", root, artery, arteryR, pal.Tube, 4.5f, 9f, pulse: true);
 
             // The vein drops away the other side: out wide into a slow pool, then through a narrow rush home.
             Vector3[] vein =
@@ -83,7 +83,7 @@ namespace Lysogenic.EditorTools
                 Mouth(HeartJunction, HeartJunctionRadius, HeartVeinIn, VeinRadius),
             };
             float[] veinR = { VeinRadius, VeinRadius, 4.5f, 9f, 2.6f, VeinRadius, VeinRadius };
-            Vessel("Pulmonary Vein", root, vein, veinR, pal.Tube, 3f, 8f, pulse: true);
+            ProceduralTube veinTube = Vessel("Pulmonary Vein", root, vein, veinR, pal.Tube, 3f, 8f, pulse: true);
 
             // ---- Gates ----
             ZoneGate lungsGate = GateStub("Lungs", root, LungJunction, LungJunctionRadius, LungGateDir, pal, gateMat, lockedMat,
@@ -103,7 +103,7 @@ namespace Lysogenic.EditorTools
             RideLane rideLane = laneGo.AddComponent<RideLane>();
             rideLane.Configure(lane.ToArray(), laneR.ToArray(), 1.8f, 3f);
             var path = new TubePath(lane.ToArray(), laneR.ToArray(), 16);
-            RedBloodCells(root, rideLane, path, 26, pal.Cell);
+            RedBloodCells(root, rideLane, path, 26, GetMaterial("Blood_RedCell", ZoneLook.Hex(0xE8473F), 0.7f));
 
             // ---- Resting cells (14.1): one by the start, one by the lungs gate ----
             RestingLook restLook = LoadRestingLook(pal);
@@ -129,6 +129,9 @@ namespace Lysogenic.EditorTools
             fromLungs.SetParent(root, false);
             fromLungs.SetPositionAndRotation(lungsMouth, Quaternion.LookRotation(-LungGateDir));
             fromLungs.gameObject.AddComponent<ZoneEntrance>().Configure("from-lungs");
+
+            // ---- Dressing (20.1): folds, lips, the valve and lumps from the Blender kit ----
+            DressBloodstream(root, arteryTube, veinTube, heartJ, lungJ);
 
             var zoneGo = new GameObject("Zone: Bloodstream");
             zoneGo.transform.position = new Vector3(25f, 6f, 85f);
@@ -212,9 +215,13 @@ namespace Lysogenic.EditorTools
             ZoneGate gate = go.AddComponent<ZoneGate>();
             gate.Configure(zone, entrance, label);
 
-            var disc = Primitive(PrimitiveType.Cylinder, "Membrane", go.transform, Vector3.zero, new Vector3(diameter, 0.05f, diameter), openMat);
+            var disc = Primitive(PrimitiveType.Cylinder, "Membrane", go.transform, Vector3.zero, Vector3.one * diameter, openMat);
             disc.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
             Object.DestroyImmediate(disc.GetComponent<Collider>());
+            UseKitMesh(disc, "WK_GateMembrane");
+            // A puckered ring of tissue round the gate (20.1), so it reads as a way through, not a floating disc.
+            KitPiece("WK_GateRing", go.transform, go.transform.position, go.transform.rotation, Vector3.one * StubRadius,
+                GetMaterial("Tissue_Sphincter", Color.white, 0.7f), WorldKitDir).name = "Gate Ring";
             Renderer look = disc.GetComponent<Renderer>();
             look.shadowCastingMode = ShadowCastingMode.Off;
 
@@ -247,9 +254,17 @@ namespace Lysogenic.EditorTools
                 rbc.AddComponent<PathRider>().Configure(lane, at, i * 137f, 0.2f + 0.35f * ((i * 7) % 5) / 4f);
                 rbc.AddComponent<Rideable>();
                 rbc.AddComponent<NotebookScanTarget>().Configure(NotebookCatalog.RedBloodCell);
-                var disc = Primitive(PrimitiveType.Cylinder, "Disc", rbc.transform, Vector3.zero, new Vector3(1.5f, 0.2f, 1.5f), mat);
+                // The dimpled disc from the kit (20.1), 1.5 m across; its collider is the disc's convex hull.
+                var disc = Primitive(PrimitiveType.Cylinder, "Disc", rbc.transform, Vector3.zero, Vector3.one * 1.5f, mat);
                 Object.DestroyImmediate(disc.GetComponent<Collider>());
-                var mc = disc.AddComponent<MeshCollider>();
+                UseKitMesh(disc, "BK_RedBloodCell", BloodKitDir);
+                // The collider stays the old flat cylinder (1.5 m across, 0.4 m thick): the dimpled mesh has too many
+                // faces for a convex hull.
+                var hull = new GameObject("Hull");
+                hull.transform.SetParent(disc.transform, false);
+                hull.transform.localScale = new Vector3(1f, 0.135f, 1f);
+                var mc = hull.AddComponent<MeshCollider>();
+                mc.sharedMesh = Resources.GetBuiltinResource<Mesh>("Cylinder.fbx");
                 mc.convex = true;
                 rbc.transform.position = path.Evaluate(at).Position;
             }

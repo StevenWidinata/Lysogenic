@@ -62,7 +62,7 @@ Unity has to be open with the project loaded for the tools to work.
 
 ## 6. Blender and the Blender MCP (art, from Phase 19)
 
-Models are made in Blender and exported as FBX into `Assets/_Project/Art`; the source scene is `docs/art/lookdev-reference.blend` (collections `LungsKit` for the lungs' pieces; the look-dev models are in the same file).
+Models are made in Blender and exported as FBX into `Assets/_Project/Art`; the source scene is `docs/art/lookdev-reference.blend` (collections `LungsKit` for the lungs' pieces, `BloodstreamKit` for the bloodstream's and `WorldKit` for pieces both zones share, such as resting cells, food chests and gates; the look-dev models are in the same file; the characters are in `docs/art/characters.blend`).
 
 1. Install **Blender 5.3** and the **MCP for Blender** add-on (v2.5.2), then in Blender open the sidebar (N) → **MCP** tab and press **Connect**.
 2. Add this entry next to `UnityMCP` under `mcpServers` in your local `.mcp.json` (keep that change uncommitted, as the owner does):

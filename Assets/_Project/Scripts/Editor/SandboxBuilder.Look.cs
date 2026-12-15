@@ -66,6 +66,7 @@ namespace Lysogenic.EditorTools
         {
             "Greybox_Tube", "Greybox_Airway", "Greybox_AirSacs", "Greybox_Junction", "Greybox_Sac",
             "Greybox_Wall", "Greybox_Floor", "Greybox_Ceiling", "Tissue_Cartilage", "Tissue_Alveoli",
+            "Tissue_VesselFold", "Tissue_Valve",
         };
 
         // Flat things on walls: no outline.
@@ -94,6 +95,7 @@ namespace Lysogenic.EditorTools
             { "Greybox_Colony", new Vector3(0.02f, 4f, 1.1f) },
             { "Greybox_Slime", new Vector3(0.03f, 3f, 1f) },
             { "Greybox_Mucus", new Vector3(0.04f, 2.5f, 0.9f) },
+            { "Blood_RedCell", new Vector3(0.012f, 2f, 1.2f) },
         };
 
         // The immune characters' shade colours.
@@ -169,6 +171,57 @@ namespace Lysogenic.EditorTools
                 m.SetFloat("_PatchScale", 0.8f);
                 m.SetFloat("_WetStrength", 0.9f);
                 m.SetFloat("_RampOffset", 0.35f);
+            }
+
+            if (name is "Greybox_Tube" or "Greybox_Junction")
+            {
+                // The vessels (20.1): fewer, broader light-through patches. The bloodstream's amber against its
+                // deep red is far stronger than the lungs' peach on pink, and small patches read as camouflage.
+                m.SetFloat("_GlowPatches", 0.7f);
+                m.SetFloat("_PatchScale", 0.3f);
+                m.SetFloat("_RampOffset", 0.5f);
+            }
+
+            if (name == "Tissue_VesselFold")
+            {
+                // Folds and lips: the vessel's own wall, a little paler and glossier so each band catches the light.
+                m.SetColor("_BaseColor", new Color(1f, 0.9f, 0.9f));
+                m.SetFloat("_GlowPatches", 0.4f);
+                m.SetFloat("_WetStrength", 0.85f);
+                m.SetFloat("_RampOffset", 0.4f);
+            }
+
+            if (name == "Tissue_Valve")
+            {
+                // The valve's leaflets are thin: light comes straight through them.
+                m.SetColor("_BaseColor", new Color(1f, 0.92f, 0.9f));
+                m.SetFloat("_Backlight", 0.7f);
+                m.SetFloat("_GlowPatches", 0.3f);
+                m.SetFloat("_WetStrength", 0.8f);
+                m.SetFloat("_RampOffset", 0.35f);
+            }
+
+            if (name == "Tissue_Sphincter")
+            {
+                // The ring round a gate: the zone's tissue, deeper, outlined and glossy, like the breath doors.
+                m.SetFloat("_ZoneTissue", 1f);
+                m.SetColor("_BaseColor", new Color(0.84f, 0.6f, 0.7f));
+                m.SetFloat("_Backlight", 0.45f);
+                m.SetFloat("_GlowPatches", 0.5f);
+                m.SetFloat("_PatchScale", 0.8f);
+                m.SetFloat("_WetStrength", 0.9f);
+                m.SetFloat("_RampOffset", 0.35f);
+            }
+
+            if (name == "Blood_RedCell")
+            {
+                // Red blood cells (GDD 8: #E8473F): they stay red in shadow, a deep wine rather than plum.
+                m.SetColor("_BaseColor", ZoneLook.Hex(0xE8473F));
+                m.SetColor("_ShadeColor", new Color(0.62f, 0.3f, 0.38f));
+                m.SetFloat("_Backlight", 0.5f);
+                m.SetFloat("_FluidRim", 0.4f);
+                m.SetFloat("_WetStrength", 0.9f);
+                m.SetFloat("_RampOffset", 0.3f);
             }
 
             if (name == "Greybox_Cilia")
