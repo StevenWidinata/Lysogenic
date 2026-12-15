@@ -1,5 +1,6 @@
 using Lysogenic.Combat;
 using Lysogenic.Immune;
+using Lysogenic.Game;
 using UnityEngine;
 
 namespace Lysogenic.Dev
@@ -11,8 +12,8 @@ namespace Lysogenic.Dev
     /// </summary>
     public sealed class CombatHud : MonoBehaviour
     {
-        private static readonly Color Mint = new(0.55f, 0.95f, 0.78f);
-        private static readonly Color Picked = new(1f, 0.86f, 0.45f);
+        private static readonly Color Mint = UiStyle.Mint;
+        private static readonly Color Picked = UiStyle.Gold;
         private static readonly Color Spent = new(0.25f, 0.22f, 0.25f, 0.85f);
         private const float ToastTime = 2.5f;
 
@@ -44,6 +45,7 @@ namespace Lysogenic.Dev
 
         private void OnGUI()
         {
+            UiStyle.Begin();
             if (softLock == null || !softLock.isActiveAndEnabled) return;
             if (viewCamera == null) viewCamera = Camera.main;
             if (viewCamera == null) return;
@@ -61,8 +63,8 @@ namespace Lysogenic.Dev
             {
                 float w = Mathf.Min(520f, Screen.width - 40f);
                 var r = new Rect((Screen.width - w) * 0.5f, Screen.height * 0.34f, w, 30f);
-                Fill(r, new Color(0f, 0f, 0f, 0.6f));
-                Fill(new Rect(r.x, r.y, 4f, r.height), Picked);
+                UiStyle.PlateAt(r);
+                UiStyle.Rounded(new Rect(r.x + 6f, r.y + 6f, 4f, r.height - 12f), Picked, 2f);
                 GUI.Label(r, toast, centred);
             }
 
@@ -108,7 +110,7 @@ namespace Lysogenic.Dev
 
         private void Ready(Rect r, string label, float share)
         {
-            Fill(r, new Color(0f, 0f, 0f, 0.45f));
+            UiStyle.PlateAt(r);
             Fill(new Rect(r.x, r.yMax - 3f, r.width * share, 3f), share >= 1f ? Mint : Spent);
             GUI.Label(r, label, centred);
         }
@@ -121,12 +123,6 @@ namespace Lysogenic.Dev
             centred = new GUIStyle(small) { alignment = TextAnchor.MiddleCenter };
         }
 
-        private static void Fill(Rect r, Color c)
-        {
-            Color was = GUI.color;
-            GUI.color = c;
-            GUI.DrawTexture(r, Texture2D.whiteTexture);
-            GUI.color = was;
-        }
+        private static void Fill(Rect r, Color c) => UiStyle.Fill(r, c);
     }
 }

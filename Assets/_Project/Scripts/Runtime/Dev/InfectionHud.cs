@@ -1,5 +1,6 @@
 using Lysogenic.Infection;
 using Lysogenic.Progression;
+using Lysogenic.Game;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -11,10 +12,10 @@ namespace Lysogenic.Dev
     /// </summary>
     public sealed class InfectionHud : MonoBehaviour
     {
-        private static readonly Color Paper = new(0.96f, 0.94f, 0.88f, 0.97f);
-        private static readonly Color Ink = new(0.16f, 0.13f, 0.18f);
-        private static readonly Color Mint = new(0.55f, 0.95f, 0.78f);
-        private static readonly Color Plum = new(0.62f, 0.26f, 0.42f);
+        private static readonly Color Paper = UiStyle.Paper;
+        private static readonly Color Ink = UiStyle.Ink;
+        private static readonly Color Mint = UiStyle.Mint;
+        private static readonly Color Plum = UiStyle.Hex(0xC4508A);
 
         [SerializeField] private Scanner scanner;
         [SerializeField] private DockingController docker;
@@ -43,6 +44,7 @@ namespace Lysogenic.Dev
 
         private void OnGUI()
         {
+            UiStyle.Begin();
             if (docker == null) return;
             MakeStyles();
             float cx = Screen.width * 0.5f, cy = Screen.height * 0.5f;
@@ -92,7 +94,7 @@ namespace Lysogenic.Dev
             float y = Screen.height - 194f;
             float w = Mathf.Min(620f, Screen.width - 40f);
             var box = new Rect((Screen.width - w) * 0.5f, y, w, 148f);
-            Fill(box, new Color(0f, 0f, 0f, 0.6f));
+            UiStyle.PlateAt(box);
             float left = c.WarningTimeLeft;
             string clock = left >= 0f
                 ? $"The cell will warn its neighbours in <b>{left:0.0} s</b>."
@@ -127,7 +129,7 @@ namespace Lysogenic.Dev
             if (lines.Count == 0 && docker.WakeAllProgress <= 0f) return;
             float h = 10f + lines.Count * 20f + (docker.WakeAllProgress > 0f ? 14f : 0f);
             var r = new Rect(16f, Screen.height - h - 16f, 560f, h);
-            Fill(r, new Color(0f, 0f, 0f, 0.5f));
+            UiStyle.PlateAt(r);
             for (int i = 0; i < lines.Count; i++)
                 GUI.Label(new Rect(r.x + 10f, r.y + 5f + i * 20f, r.width - 20f, 20f), lines[i], small);
             if (docker.WakeAllProgress > 0f) Bar(new Rect(r.x + 10f, r.yMax - 12f, r.width - 20f, 6f), docker.WakeAllProgress, Plum);
@@ -135,7 +137,7 @@ namespace Lysogenic.Dev
 
         private void Reticle(float cx, float cy)
         {
-            Fill(new Rect(cx - 3f, cy - 3f, 6f, 6f), new Color(0f, 0f, 0f, 0.6f));
+            UiStyle.Rounded(new Rect(cx - 3f, cy - 3f, 6f, 6f), UiStyle.Plate, 3f);
             Fill(new Rect(cx - 2f, cy - 2f, 4f, 4f), Color.white);
         }
 
@@ -147,8 +149,12 @@ namespace Lysogenic.Dev
             string line = known
                 ? $"{target.ScanName}   (scanned, <b>Tab</b> notebook)"
                 : $"{target.ScanName}   hold <b>right mouse</b> to scan";
-            GUI.Label(new Rect(cx - 220f, cy + 16f, 440f, 22f), line, centred);
-            if (scanner.Progress > 0f) Bar(new Rect(cx - 80f, cy + 40f, 160f, 6f), scanner.Progress, Mint);
+            // On a plate sized to the words: tissue behind it can be as light as the text.
+            float tw = Mathf.Min(centred.CalcSize(new GUIContent(line)).x + 24f, 460f);
+            var plate = new Rect(cx - tw * 0.5f, cy + 14f, tw, 26f);
+            UiStyle.PlateAt(plate);
+            GUI.Label(plate, line, centred);
+            if (scanner.Progress > 0f) Bar(new Rect(cx - 80f, cy + 46f, 160f, 6f), scanner.Progress, Mint);
         }
 
         /// <summary>What planting is doing: a golden patch's rings, or the walls helping on the breath in (18.3).</summary>
@@ -167,7 +173,7 @@ namespace Lysogenic.Dev
         {
             float y = Screen.height - 150f;
             var box = new Rect(cx - 190f, y, 380f, 104f);
-            Fill(box, new Color(0f, 0f, 0f, 0.55f));
+            UiStyle.PlateAt(box);
             string fit = docker.Fits ? "<b>It fits.</b> Hold it there." : "Turn your spike to fit the receptor.";
             // A lung cell's ring open wide on the breath in (18.1).
             HostCell docking = docker.Cell;
@@ -196,7 +202,8 @@ namespace Lysogenic.Dev
         private void Card(EncyclopediaEntry e, Rect r)
         {
             r.height = EntryHeight(e, r.width - 32f) + 44f;
-            Fill(r, Paper);
+            UiStyle.Rounded(r, Paper, UiStyle.ControlRadius + 4f);
+            UiStyle.Outline(r, UiStyle.Ink, 2.5f, UiStyle.ControlRadius + 4f);
             GUI.Label(new Rect(r.x + 16f, r.y + 8f, r.width - 32f, 20f), "New notebook page   (<b>Tab</b> to open the notebook)", inkSmall);
             DrawEntry(e, new Rect(r.x + 16f, r.y + 30f, r.width - 32f, r.height - 40f));
         }
@@ -250,7 +257,7 @@ namespace Lysogenic.Dev
             World.Colony c = docker.InColony;
             float w = Mathf.Min(620f, Screen.width - 40f);
             var box = new Rect((Screen.width - w) * 0.5f, Screen.height - 152f, w, 106f);
-            Fill(box, new Color(0f, 0f, 0f, 0.6f));
+            UiStyle.PlateAt(box);
             GUI.Label(new Rect(box.x + 14f, box.y + 8f, box.width - 28f, 22f), "Inside your colony. Nothing can see you here, and your plates slowly grow back.", text);
             if (c != null)
             {
@@ -305,23 +312,16 @@ namespace Lysogenic.Dev
         {
             float w = Mathf.Min(720f, Screen.width - 40f);
             var r = new Rect((Screen.width - w) * 0.5f, y, w, 34f);
-            Fill(r, new Color(0f, 0f, 0f, 0.55f));
+            UiStyle.PlateAt(r);
             GUI.Label(r, message, centred);
         }
 
         private static void Bar(Rect r, float value, Color color)
         {
-            Fill(r, new Color(0f, 0f, 0f, 0.5f));
-            Fill(new Rect(r.x, r.y, r.width * Mathf.Clamp01(value), r.height), color);
+            UiStyle.Bar(r, value, color);
         }
 
-        private static void Fill(Rect r, Color c)
-        {
-            Color old = GUI.color;
-            GUI.color = c;
-            GUI.DrawTexture(r, Texture2D.whiteTexture);
-            GUI.color = old;
-        }
+        private static void Fill(Rect r, Color c) => UiStyle.Fill(r, c);
 
         private void MakeStyles()
         {
@@ -337,7 +337,7 @@ namespace Lysogenic.Dev
             ink.normal.textColor = Ink;
             inkSmall = new GUIStyle(small);
             inkSmall.normal.textColor = new Color(Ink.r, Ink.g, Ink.b, 0.7f);
-            title = new GUIStyle(ink) { fontSize = 17, fontStyle = FontStyle.Bold };
+            title = new GUIStyle(ink) { fontSize = 18, font = UiStyle.Display };
         }
     }
 }

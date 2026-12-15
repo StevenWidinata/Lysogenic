@@ -1,6 +1,7 @@
 using Lysogenic.Core;
 using Lysogenic.Immune;
 using Lysogenic.Infection;
+using Lysogenic.Game;
 using UnityEngine;
 
 namespace Lysogenic.Dev
@@ -12,9 +13,9 @@ namespace Lysogenic.Dev
     /// </summary>
     public sealed class ImmuneHud : MonoBehaviour
     {
-        private static readonly Color Calm = new(0.55f, 0.95f, 0.78f);
-        private static readonly Color Wary = new(0.97f, 0.78f, 0.4f);
-        private static readonly Color Alarmed = new(0.93f, 0.38f, 0.34f);
+        private static readonly Color Calm = UiStyle.Mint;
+        private static readonly Color Wary = UiStyle.Amber;
+        private static readonly Color Alarmed = UiStyle.Coral;
 
         [SerializeField] private Camera viewCamera;
         [SerializeField] private ImmuneTarget player;
@@ -29,6 +30,7 @@ namespace Lysogenic.Dev
 
         private void OnGUI()
         {
+            UiStyle.Begin();
             if (viewCamera == null || player == null) return;
             MakeStyles();
             foreach (ImmuneAgent a in ImmuneAgent.All) Indicator(a);
@@ -62,7 +64,7 @@ namespace Lysogenic.Dev
             {
                 float w = Mathf.Min(560f, Screen.width - 40f);
                 var r = new Rect((Screen.width - w) * 0.5f, Screen.height * 0.28f, w, 34f);
-                Fill(r, new Color(0f, 0f, 0f, 0.65f));
+                UiStyle.PlateAt(r);
                 GUI.Label(r, note, small);
             }
         }
@@ -80,12 +82,12 @@ namespace Lysogenic.Dev
             {
                 // A T cell checking an infected cell: a bar fills until it destroys it.
                 var bar = new Rect(x - 40f, y - 14f, 80f, 8f);
-                Fill(bar, new Color(0f, 0f, 0f, 0.55f));
-                Fill(new Rect(bar.x, bar.y, bar.width * inspect, bar.height), Alarmed);
+                UiStyle.PlateAt(bar);
+                UiStyle.Bar(bar, inspect, Alarmed, Color.clear);
                 return;
             }
             var r = new Rect(x - 14f, y - 30f, 28f, 30f);
-            Fill(r, new Color(0f, 0f, 0f, 0.55f));
+            UiStyle.PlateAt(r);
             if (!chase)
             {
                 // The "?" fills from the bottom as it gets sure.
@@ -109,19 +111,19 @@ namespace Lysogenic.Dev
             if (m == null) return;
             float w = Mathf.Min(480f, Screen.width - 40f);
             var r = new Rect((Screen.width - w) * 0.5f, Screen.height * 0.6f, w, 84f);
-            Fill(r, new Color(0f, 0f, 0f, 0.7f));
+            UiStyle.PlateAt(r);
             string how = GameSettings.HoldToBreakFree ? "<b>Hold</b> ram (click)" : "<b>Mash</b> ram (click)";
             string help = player.StruggleHelpers > 0
                 ? $"  ·  {player.StruggleHelpers} cop{(player.StruggleHelpers == 1 ? "y" : "ies")} pushing" : "";
             GUI.Label(new Rect(r.x, r.y + 6f, r.width, 24f), $"Swallowed! {how} to break out{help}", small);
             var bar = new Rect(r.x + 10f, r.y + 34f, r.width - 20f, 16f);
-            Fill(bar, new Color(1f, 1f, 1f, 0.12f));
-            Fill(new Rect(bar.x, bar.y, bar.width * m.Progress, bar.height), Calm);
+            UiStyle.Rounded(bar, UiStyle.PlateTrack, bar.height * 0.5f);
+            UiStyle.Bar(bar, m.Progress, Calm, Color.clear);
             // Time left drains from full to nothing; it turns red near the end.
             float left = m.TimeLeft / m.TimeLimit;
             var time = new Rect(r.x + 10f, r.y + 60f, r.width - 20f, 6f);
-            Fill(time, new Color(1f, 1f, 1f, 0.12f));
-            Fill(new Rect(time.x, time.y, time.width * left, time.height), left < 0.3f ? Alarmed : Wary);
+            UiStyle.Rounded(time, UiStyle.PlateTrack, time.height * 0.5f);
+            UiStyle.Bar(time, left, left < 0.3f ? Alarmed : Wary, Color.clear);
         }
 
         private void DrawAlert()
@@ -131,11 +133,11 @@ namespace Lysogenic.Dev
             Color c = z.AlertLevel == AlertLevel.Alarmed ? Alarmed : z.AlertLevel == AlertLevel.Wary ? Wary : Calm;
             // Bottom right: the dev readout owns the top, the swarm hints the bottom left.
             var r = new Rect(Screen.width - 236f, Screen.height - 62f, 220f, 46f);
-            Fill(r, new Color(0f, 0f, 0f, 0.55f));
+            UiStyle.PlateAt(r);
             GUI.Label(new Rect(r.x + 10f, r.y + 4f, r.width - 20f, 20f), $"{z.DisplayName}: <b>{z.AlertLevel}</b>", small);
             var bar = new Rect(r.x + 10f, r.y + 28f, r.width - 20f, 8f);
-            Fill(bar, new Color(1f, 1f, 1f, 0.12f));
-            Fill(new Rect(bar.x, bar.y, bar.width * z.Alert, bar.height), c);
+            UiStyle.Rounded(bar, UiStyle.PlateTrack, bar.height * 0.5f);
+            UiStyle.Bar(bar, z.Alert, c, Color.clear);
             // Ticks where it turns Wary and Alarmed.
             Fill(new Rect(bar.x + bar.width * AlertMeter.WaryAt, bar.y - 2f, 1f, bar.height + 4f), Color.white);
             Fill(new Rect(bar.x + bar.width * AlertMeter.AlarmedAt, bar.y - 2f, 1f, bar.height + 4f), Color.white);
@@ -149,12 +151,6 @@ namespace Lysogenic.Dev
             small.normal.textColor = Color.white;
         }
 
-        private static void Fill(Rect r, Color c)
-        {
-            Color was = GUI.color;
-            GUI.color = c;
-            GUI.DrawTexture(r, Texture2D.whiteTexture);
-            GUI.color = was;
-        }
+        private static void Fill(Rect r, Color c) => UiStyle.Fill(r, c);
     }
 }

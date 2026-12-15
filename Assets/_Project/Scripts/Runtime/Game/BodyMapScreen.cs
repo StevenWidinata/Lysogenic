@@ -14,24 +14,24 @@ namespace Lysogenic.Game
     /// </summary>
     public sealed class BodyMapScreen : MonoBehaviour
     {
-        private static readonly Color Paper = new(0.96f, 0.94f, 0.88f);
-        private static readonly Color Ink = new(0.16f, 0.13f, 0.18f);
-        private static readonly Color FadedInk = new(0.16f, 0.13f, 0.18f, 0.55f);
-        private static readonly Color Line = new(0.16f, 0.13f, 0.18f, 0.15f);
-        private static readonly Color Mint = new(0.55f, 0.95f, 0.78f);
-        private static readonly Color Coral = new(0.93f, 0.38f, 0.34f);
-        private static readonly Color Skin = new(0.92f, 0.86f, 0.8f);
-        private static readonly Color Vessel = new(0.8f, 0.36f, 0.38f, 0.4f);
-        private static readonly Color OpenFill = new(0.99f, 0.97f, 0.93f);
-        private static readonly Color LockedFill = new(0.72f, 0.69f, 0.68f);
-        private static readonly Color HubFill = new(0.86f, 0.42f, 0.42f);
+        // The anatomy chart's colours (UiStyle for the shared ones): skin the lungs' tissue pink, the hub vessel red.
+        private static readonly Color Ink = UiStyle.Ink;
+        private static readonly Color FadedInk = UiStyle.InkSoft;
+        private static readonly Color Line = UiStyle.InkLine;
+        private static readonly Color Mint = UiStyle.Mint;
+        private static readonly Color Coral = UiStyle.Coral;
+        private static readonly Color Skin = UiStyle.Hex(0xF8D5CF);
+        private static readonly Color Vessel = new(0.76f, 0.16f, 0.25f, 0.45f);
+        private static readonly Color OpenFill = UiStyle.Paper;
+        private static readonly Color LockedFill = UiStyle.Hex(0xC9C1D3);
+        private static readonly Color HubFill = UiStyle.Hex(0xC2283F);
 
         private InputAction pause;
         private InputActionMap playerMap;
         private int closedFrame = -10;
         private string selected;
         private Texture2D figure, blob, ring;
-        private GUIStyle head, title, body, small, smallRight, label;
+        private GUIStyle head, title, body, small, smallRight, label, tipStyle;
 
         public static BodyMapScreen Current { get; private set; }
         public bool IsOpen { get; private set; }
@@ -128,14 +128,15 @@ namespace Lysogenic.Game
         private void OnGUI()
         {
             if (!IsOpen) return;
+            UiStyle.Begin();
             MakeStyles();
             GUI.depth = -10;
-            Fill(new Rect(0f, 0f, Screen.width, Screen.height), new Color(0f, 0f, 0f, 0.55f));
+            UiStyle.DimScreen();
             float w = Mathf.Min(960f, Screen.width - 30f), h = Mathf.Min(620f, Screen.height - 30f);
             var panel = new Rect((Screen.width - w) * 0.5f, (Screen.height - h) * 0.5f, w, h);
-            Fill(panel, Paper);
-            GUI.Label(new Rect(panel.x + 24f, panel.y + 16f, w - 48f, 32f), "The body", head);
-            GUI.Label(new Rect(panel.x + 24f, panel.y + 22f, w - 48f, 26f), "Click a part.   <b>M</b> or <b>Esc</b> to close", smallRight);
+            UiStyle.Sheet(panel);
+            GUI.Label(new Rect(panel.x + 28f, panel.y + 18f, w - 56f, 36f), "The body", head);
+            GUI.Label(new Rect(panel.x + 28f, panel.y + 24f, w - 56f, 26f), "Click a part.   <b>M</b> or <b>Esc</b> to close", smallRight);
 
             const float clockH = 84f;
             float figH = h - 64f - clockH - 12f;
@@ -143,7 +144,8 @@ namespace Lysogenic.Game
             var fig = new Rect(panel.x + 40f, panel.y + 58f, BodyAtlas.FigureWidth * scale, figH);
             DrawFigure(fig, scale);
 
-            float detailX = fig.xMax + 48f;
+            // A gutter for the "You are here" callout, so it never runs into the details.
+            float detailX = fig.xMax + 150f;
             DrawDetails(new Rect(detailX, panel.y + 64f, panel.xMax - detailX - 28f, figH - 10f));
             DrawClock(new Rect(panel.x + 28f, panel.yMax - clockH - 8f, w - 56f, clockH));
         }
@@ -173,16 +175,17 @@ namespace Lysogenic.Game
             BodyPart here = BodyAtlas.ForZone(GameSession.Current?.ZoneName);
             if (here != null)
             {
-                // A dot on the part, and a line out to the label beside the figure so it covers nothing.
+                // A hand-lettered callout, out beside the figure so it covers nothing (the anatomy chart's labels).
                 Rect r = ShapeRect(fig, scale, here.Shapes[here.Shapes.Length - 1]);
-                var dot = new Rect(r.center.x - 4f, r.center.y - 4f, 8f, 8f);
-                Tint(dot, blob, Coral, 1f);
-                float lineX = dot.xMax, labelX = fig.xMax + 8f;
-                Fill(new Rect(lineX, dot.center.y - 0.5f, labelX - lineX - 2f, 1f), Coral);
-                GUI.Label(new Rect(labelX, dot.center.y - 10f, 110f, 20f), "You are here", label);
+                UiStyle.Callout(r.center, new Vector2(fig.xMax + 16f, r.center.y - 14f), "You are here", Coral, UiStyle.Large + 2);
             }
             if (hover != null)
-                GUI.Label(new Rect(e.mousePosition.x + 14f, e.mousePosition.y - 8f, 160f, 20f), $"<b>{hover.Name}</b>", label);
+            {
+                GUIContent name = new($"<b>{hover.Name}</b>");
+                var tip = new Rect(e.mousePosition.x + 14f, e.mousePosition.y - 12f, tipStyle.CalcSize(name).x + 20f, 26f);
+                UiStyle.PlateAt(tip);
+                GUI.Label(tip, name, tipStyle);
+            }
 
             if (e.type == EventType.MouseDown && e.button == 0)
             {
@@ -250,8 +253,7 @@ namespace Lysogenic.Game
             {
                 GUI.Label(new Rect(r.x, y, r.width, 22f), progress, body);
                 var bar = new Rect(r.x, y + 26f, Mathf.Min(260f, r.width), 8f);
-                Fill(bar, Line);
-                Fill(new Rect(bar.x, bar.y, bar.width * Mathf.Clamp01(Taken(p) / (float)Mathf.Max(1, Total(p))), bar.height), Mint);
+                UiStyle.Bar(bar, Taken(p) / (float)Mathf.Max(1, Total(p)), Mint, Line);
                 y += 44f;
             }
             y += 8f;
@@ -282,9 +284,8 @@ namespace Lysogenic.Game
             GUI.Label(new Rect(r.x, r.y + 8f, r.width, 22f), $"<b>Day {today}</b>   {StageLine(clock.Stage)}{next}", body);
 
             var bar = new Rect(r.x, r.y + 46f, r.width, 6f);
-            Fill(bar, Line);
             float X(float day) => bar.x + bar.width * Mathf.Clamp01((day - 1f) / (lastDay - 1f));
-            Fill(new Rect(bar.x, bar.y, X(clock.Day) - bar.x, bar.height), Coral);
+            UiStyle.Bar(bar, (X(clock.Day) - bar.x) / bar.width, Coral, Line);
             foreach ((BodyStage stage, float day) in new[] { (BodyStage.Fever, clock.FeverDay), (BodyStage.Antibodies, clock.AntibodyDay), (BodyStage.TCells, clock.TCellDay) })
             {
                 float x = X(day);
@@ -418,34 +419,21 @@ namespace Lysogenic.Game
                 r.size *= grow;
                 r.center = centre;
             }
-            Color was = GUI.color;
-            GUI.color = c;
-            GUI.DrawTexture(r, tex, ScaleMode.StretchToFill);
-            GUI.color = was;
+            UiStyle.Tinted(r, tex, c);
         }
 
         private void MakeStyles()
         {
             if (head != null) return;
-            head = new GUIStyle(GUI.skin.label) { fontSize = 24, fontStyle = FontStyle.Bold, richText = true };
-            head.normal.textColor = Ink;
-            title = new GUIStyle(head) { fontSize = 22 };
-            body = new GUIStyle(GUI.skin.label) { fontSize = 15, richText = true, wordWrap = true };
-            body.normal.textColor = Ink;
-            small = new GUIStyle(GUI.skin.label) { fontSize = 13, richText = true };
-            small.normal.textColor = FadedInk;
-            smallRight = new GUIStyle(small) { alignment = TextAnchor.UpperRight };
-            smallRight.normal.textColor = Ink;
-            label = new GUIStyle(small);
-            label.normal.textColor = Ink;
+            head = UiStyle.Headline(UiStyle.Title, Ink);
+            title = UiStyle.Headline(UiStyle.Heading, Ink);
+            body = UiStyle.Label(UiStyle.Body, Ink, wrap: true);
+            small = UiStyle.Label(UiStyle.Small, FadedInk);
+            smallRight = UiStyle.Label(UiStyle.Small, Ink, TextAnchor.UpperRight);
+            label = UiStyle.Label(UiStyle.Small, Ink);
+            tipStyle = UiStyle.Label(UiStyle.Small, UiStyle.PlateText, TextAnchor.MiddleCenter);
         }
 
-        private static void Fill(Rect r, Color c)
-        {
-            Color was = GUI.color;
-            GUI.color = c;
-            GUI.DrawTexture(r, Texture2D.whiteTexture);
-            GUI.color = was;
-        }
+        private static void Fill(Rect r, Color c) => UiStyle.Fill(r, c);
     }
 }

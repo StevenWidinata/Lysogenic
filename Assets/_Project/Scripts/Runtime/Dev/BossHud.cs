@@ -14,8 +14,8 @@ namespace Lysogenic.Dev
     /// </summary>
     public sealed class BossHud : MonoBehaviour
     {
-        private static readonly Color Bar = new(0.93f, 0.55f, 0.3f);
-        private static readonly Color Gold = new(1f, 0.86f, 0.42f);
+        private static readonly Color Bar = UiStyle.Amber;
+        private static readonly Color Gold = UiStyle.Gold;
         private const float ToastTime = 3.5f;
 
         private GUIStyle title, small;
@@ -84,6 +84,7 @@ namespace Lysogenic.Dev
 
         private void OnGUI()
         {
+            UiStyle.Begin();
             GameSession session = GameSession.Current;
             if (session != null && session.State != GameSession.Mode.Playing) return;
             MakeStyles();
@@ -92,12 +93,12 @@ namespace Lysogenic.Dev
 
             if (Showing != null && k != null)
             {
-                Fill(new Rect(x - 10f, y - 6f, w + 20f, 62f), new Color(0f, 0f, 0f, 0.5f));
+                UiStyle.PlateAt(new Rect(x - 10f, y - 6f, w + 20f, 62f));
                 string open = k.WeakSpotOpen ? "   <color=#ffe36b><b>nucleus open!</b></color>" : "";
                 GUI.Label(new Rect(x, y, w, 22f), $"<b>The dust keeper</b>   stage {k.Stage} of {DustKeeperMath.Stages}{open}", title);
                 var bar = new Rect(x, y + 28f, w, 16f);
                 Fill(bar, new Color(0.15f, 0.1f, 0.1f, 0.9f));
-                Fill(new Rect(bar.x, bar.y, bar.width * k.Health / Mathf.Max(1f, k.MaxHealth), bar.height), k.WeakSpotOpen ? Gold : Bar);
+                UiStyle.Bar(bar, k.Health / Mathf.Max(1f, k.MaxHealth), k.WeakSpotOpen ? Gold : Bar, Color.clear);
                 // The three stages, marked.
                 for (int s = 1; s < DustKeeperMath.Stages; s++)
                     Fill(new Rect(bar.x + bar.width * s / DustKeeperMath.Stages - 1.5f, bar.y - 3f, 3f, bar.height + 6f), Color.white);
@@ -113,14 +114,14 @@ namespace Lysogenic.Dev
             }
             else if (k != null && !k.IsBeaten && LungsCough.Current != null && LungsCough.Current.WaitingForBoss)
             {
-                Fill(new Rect(x - 10f, y - 6f, w + 20f, 30f), new Color(0f, 0f, 0f, 0.5f));
+                UiStyle.PlateAt(new Rect(x - 10f, y - 6f, w + 20f, 30f));
                 GUI.Label(new Rect(x, y, w, 22f), "Enough of the lungs is yours, but the cough waits: beat the dust keeper (through the neck past the right air sacs).", small);
                 y += 36f;
             }
 
             if (toast != null && Time.unscaledTime - toastAt < ToastTime)
             {
-                Fill(new Rect(x - 10f, y - 4f, w + 20f, 28f), new Color(0f, 0f, 0f, 0.5f));
+                UiStyle.PlateAt(new Rect(x - 10f, y - 4f, w + 20f, 28f));
                 GUI.Label(new Rect(x, y, w, 22f), toast, small);
             }
         }
@@ -145,12 +146,6 @@ namespace Lysogenic.Dev
             small.normal.textColor = Color.white;
         }
 
-        private static void Fill(Rect r, Color c)
-        {
-            Color was = GUI.color;
-            GUI.color = c;
-            GUI.DrawTexture(r, Texture2D.whiteTexture);
-            GUI.color = was;
-        }
+        private static void Fill(Rect r, Color c) => UiStyle.Fill(r, c);
     }
 }

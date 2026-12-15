@@ -1,0 +1,284 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace Lysogenic.Game
+{
+    /// <summary>
+    /// The UI style sheet in code (Phase 19.5, docs/art/ui-style.html). Every screen and HUD piece draws through this,
+    /// so the game has one look: menus, the notebook and the body map are sheets of blue-ruled lab graph paper drawn
+    /// with the same plum ink outline the characters wear; the HUD is rounded plum plates with paper-white text.
+    /// Mint means you and the main action, gold exp, jackpots and a ready ultimate, coral danger. Type: Grandstander
+    /// (chunky, for titles, numbers and buttons), Atkinson Hyperlegible (for reading), Gochi Hand (the hand-lettered
+    /// callouts with a leader line and a dot, like labels on an anatomy chart; only there).
+    /// Call <see cref="Begin"/> at the top of OnGUI.
+    /// </summary>
+    public static class UiStyle
+    {
+        // ---- Colours (GDD 8: plum ink #24122E, mint #3FE0B5, gold #FFD23F, coral #FF6B5B)
+
+        public static readonly Color Ink = Hex(0x24122E);
+        public static readonly Color InkSoft = new(Ink.r, Ink.g, Ink.b, 0.64f);
+        public static readonly Color InkLine = new(Ink.r, Ink.g, Ink.b, 0.14f);
+        /// <summary>Lab paper: a cool white, so it stands off the pink and red of the body behind it.</summary>
+        public static readonly Color Paper = Hex(0xF7F8FB);
+        public static readonly Color PaperHover = Hex(0xE8EEF7);
+        public static readonly Color Rule = new(0.55f, 0.69f, 0.88f, 0.32f);
+        public static readonly Color RuleStrong = new(0.55f, 0.69f, 0.88f, 0.55f);
+        public static readonly Color Plate = new(Ink.r, Ink.g, Ink.b, 0.86f);
+        public static readonly Color PlateText = Paper;
+        public static readonly Color PlateTextSoft = new(Paper.r, Paper.g, Paper.b, 0.68f);
+        public static readonly Color PlateTrack = new(Paper.r, Paper.g, Paper.b, 0.16f);
+        public static readonly Color Mint = Hex(0x3FE0B5);
+        public static readonly Color MintDark = Hex(0x1FAE8A);
+        public static readonly Color MintLight = Hex(0x9FF3D9);
+        public static readonly Color Gold = Hex(0xFFD23F);
+        public static readonly Color Coral = Hex(0xFF6B5B);
+        public static readonly Color Amber = Hex(0xFFA94D);
+        public static readonly Color Veil = new(Ink.r * 0.5f, Ink.g * 0.5f, Ink.b * 0.5f, 0.6f);
+
+        // ---- Sizes (px): the type scale and the radii
+
+        public const int Tiny = 11, Small = 13, Body = 15, Large = 18, Heading = 24, Title = 30, Hero = 64;
+        public const float PlateRadius = 10f, SheetRadius = 18f, ControlRadius = 10f, InkWidth = 3f, RuleStep = 20f;
+
+        // ---- Fonts (Resources/Fonts, SIL Open Font License)
+
+        private static Font display, text, textBold, hand;
+        public static Font Display => display != null ? display : display = Load("Fonts/Grandstander-ExtraBold");
+        public static Font Text => text != null ? text : text = Load("Fonts/AtkinsonHyperlegible-Regular");
+        public static Font TextBold => textBold != null ? textBold : textBold = Load("Fonts/AtkinsonHyperlegible-Bold");
+        public static Font Hand => hand != null ? hand : hand = Load("Fonts/GochiHand-Regular");
+
+        private static Font Load(string path)
+        {
+            var f = Resources.Load<Font>(path);
+            if (f == null) Debug.LogWarning($"[Lysogenic] UI font missing: {path}");
+            return f;
+        }
+
+        private static GUISkin skin;
+        private static GUIStyle clickArea;
+
+        /// <summary>Use the game's skin for the rest of this OnGUI: every label is set in the reading face.</summary>
+        public static void Begin()
+        {
+            if (skin == null)
+            {
+                skin = Object.Instantiate(GUI.skin);
+                skin.hideFlags = HideFlags.DontSave;
+                skin.font = Text;
+                skin.label.font = Text;
+                skin.button.font = Display;
+                // A thin ink scrollbar on paper, not the default grey one.
+                skin.verticalScrollbar = new GUIStyle(skin.verticalScrollbar)
+                    { fixedWidth = 6f, border = new RectOffset(0, 0, 0, 0), margin = new RectOffset(6, 0, 0, 0) };
+                skin.verticalScrollbar.normal.background = Solid(InkLine);
+                skin.verticalScrollbarThumb = new GUIStyle(skin.verticalScrollbarThumb) { fixedWidth = 6f, border = new RectOffset(0, 0, 0, 0) };
+                skin.verticalScrollbarThumb.normal.background = Solid(new Color(Ink.r, Ink.g, Ink.b, 0.4f));
+            }
+            GUI.skin = skin;
+        }
+
+        // ---- Text styles
+
+        /// <summary>Reading text: Atkinson Hyperlegible.</summary>
+        public static GUIStyle Label(int size, Color colour, TextAnchor align = TextAnchor.UpperLeft, bool wrap = false, bool bold = false)
+        {
+            var s = new GUIStyle(GUIStyle.none)
+            {
+                font = bold ? TextBold : Text, fontSize = size, alignment = align, wordWrap = wrap, richText = true,
+                clipping = TextClipping.Clip,
+            };
+            s.normal.textColor = colour;
+            return s;
+        }
+
+        /// <summary>Titles, numbers and buttons: Grandstander ExtraBold.</summary>
+        public static GUIStyle Headline(int size, Color colour, TextAnchor align = TextAnchor.UpperLeft)
+        {
+            GUIStyle s = Label(size, colour, align);
+            s.font = Display;
+            return s;
+        }
+
+        /// <summary>Hand lettering, for callouts only.</summary>
+        public static GUIStyle Lettering(int size, Color colour, TextAnchor align = TextAnchor.MiddleLeft)
+        {
+            GUIStyle s = Label(size, colour, align);
+            s.font = Hand;
+            return s;
+        }
+
+        /// <summary>Headline lettering in <paramref name="fill"/> with a thick ink outline round it, like the characters.</summary>
+        public static void InkedHeadline(Rect r, string label, int size, Color fill, TextAnchor align = TextAnchor.MiddleCenter)
+        {
+            GUIStyle s = Headline(size, Ink, align);
+            float o = Mathf.Max(2f, size * 0.06f);
+            for (int i = 0; i < 16; i++)
+            {
+                float a = i / 16f * Mathf.PI * 2f;
+                GUI.Label(new Rect(r.x + Mathf.Cos(a) * o, r.y + Mathf.Sin(a) * o, r.width, r.height), label, s);
+            }
+            // A drop of ink under it, so it sits on the world like a sticker.
+            GUI.Label(new Rect(r.x, r.y + o * 1.6f, r.width, r.height), label, s);
+            s.normal.textColor = fill;
+            GUI.Label(r, label, s);
+        }
+
+        // ---- Surfaces
+
+        /// <summary>Darkens the game behind a sheet.</summary>
+        public static void DimScreen(float alpha = 1f)
+        {
+            Fill(new Rect(0f, 0f, Screen.width, Screen.height), new Color(Veil.r, Veil.g, Veil.b, Veil.a * alpha));
+        }
+
+        /// <summary>
+        /// A sheet of lab paper: blue rules every 20 px (every fifth a little stronger) inside a margin, outlined in
+        /// plum ink like the characters.
+        /// </summary>
+        public static void Sheet(Rect r, bool ruled = true)
+        {
+            Rounded(r, Paper, SheetRadius);
+            if (ruled && Event.current.type == EventType.Repaint)
+            {
+                Rect inner = new Rect(r.x + SheetRadius, r.y + SheetRadius, r.width - SheetRadius * 2f, r.height - SheetRadius * 2f);
+                int n = 0;
+                for (float x = inner.x; x <= inner.xMax; x += RuleStep, n++)
+                    Fill(new Rect(Mathf.Round(x), inner.y, 1f, inner.height), n % 5 == 0 ? RuleStrong : Rule);
+                n = 0;
+                for (float y = inner.y; y <= inner.yMax; y += RuleStep, n++)
+                    Fill(new Rect(inner.x, Mathf.Round(y), inner.width, 1f), n % 5 == 0 ? RuleStrong : Rule);
+            }
+            Outline(r, Ink, InkWidth, SheetRadius);
+        }
+
+        /// <summary>A plum HUD plate.</summary>
+        public static void PlateAt(Rect r, float alpha = 1f) =>
+            Rounded(r, new Color(Plate.r, Plate.g, Plate.b, Plate.a * alpha), PlateRadius);
+
+        /// <summary>A plate with a coloured tab down its left edge (a toast or a prompt): the tab says what kind it is.</summary>
+        public static void Toast(Rect r, Color accent)
+        {
+            PlateAt(r);
+            Rounded(new Rect(r.x + 6f, r.y + 6f, 4f, r.height - 12f), accent, 2f);
+        }
+
+        /// <summary>A rounded meter: a faint track and a coloured fill.</summary>
+        public static void Bar(Rect r, float value, Color fill, Color? track = null)
+        {
+            float radius = r.height * 0.5f;
+            Rounded(r, track ?? PlateTrack, radius);
+            float v = Mathf.Clamp01(value);
+            if (v <= 0f) return;
+            Rounded(new Rect(r.x, r.y, Mathf.Max(r.height, r.width * v), r.height), fill, radius);
+        }
+
+        /// <summary>
+        /// A button: paper with an ink outline, or mint for the main action; it lightens under the pointer and dips
+        /// when pressed. Returns true when clicked.
+        /// </summary>
+        public static bool Button(Rect r, string label, bool primary = false, int size = Large, bool enabled = true)
+        {
+            bool hover = enabled && r.Contains(Event.current.mousePosition);
+            bool down = hover && Mouse.current != null && Mouse.current.leftButton.isPressed;
+            Color fill = !enabled ? PaperHover : primary ? (hover ? MintLight : Mint) : (hover ? PaperHover : Paper);
+            Rect face = down ? new Rect(r.x, r.y + 2f, r.width, r.height - 2f) : r;
+            Rounded(face, fill, ControlRadius);
+            Outline(face, enabled ? Ink : InkLine, 2.5f, ControlRadius);
+            GUIStyle text = Headline(size, enabled ? Ink : InkSoft, TextAnchor.MiddleCenter);
+            GUI.Label(face, label, text);
+            if (clickArea == null) clickArea = new GUIStyle(GUIStyle.none);
+            bool was = GUI.enabled;
+            GUI.enabled = was && enabled;
+            bool clicked = GUI.Button(r, GUIContent.none, clickArea);
+            GUI.enabled = was;
+            return clicked;
+        }
+
+        /// <summary>
+        /// The signature: a hand-lettered label joined to what it names by a leader line ending in a dot, like an
+        /// anatomy chart's. <paramref name="dot"/> is the point named, <paramref name="at"/> where the label starts.
+        /// </summary>
+        public static void Callout(Vector2 dot, Vector2 at, string label, Color ink, int size = Large)
+        {
+            Rounded(new Rect(dot.x - 3.5f, dot.y - 3.5f, 7f, 7f), ink, 3.5f);
+            Line(dot, at, ink, 1.5f);
+            GUIStyle s = Lettering(size, ink, at.x >= dot.x ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight);
+            float w = s.CalcSize(new GUIContent(label)).x + 4f;
+            Rect r = at.x >= dot.x ? new Rect(at.x + 4f, at.y - size, w, size * 2f) : new Rect(at.x - 4f - w, at.y - size, w, size * 2f);
+            GUI.Label(r, label, s);
+        }
+
+        // ---- Primitives
+
+        public static void Fill(Rect r, Color c)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            Color was = GUI.color;
+            GUI.color = Gpu(c);
+            GUI.DrawTexture(r, Texture2D.whiteTexture);
+            GUI.color = was;
+        }
+
+        /// <summary>A texture tinted with <paramref name="c"/> (the colour converted like every other fill).</summary>
+        public static void Tinted(Rect r, Texture tex, Color c)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            Color was = GUI.color;
+            GUI.color = Gpu(c);
+            GUI.DrawTexture(r, tex, ScaleMode.StretchToFill);
+            GUI.color = was;
+        }
+
+        /// <summary>
+        /// The project renders in linear colour space, where IMGUI uses DrawTexture's tint as it is: a style-sheet
+        /// (sRGB) colour has to be made linear first or it comes out much lighter (mint turns pale, plum ink mauve).
+        /// Text colours don't need it. Alpha is kept.
+        /// </summary>
+        public static Color Gpu(Color c) => QualitySettings.activeColorSpace == ColorSpace.Linear ? c.linear : c;
+
+        public static void Rounded(Rect r, Color c, float radius)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            Color was = GUI.color;
+            GUI.color = Color.white;
+            GUI.DrawTexture(r, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, Gpu(c), 0f, radius);
+            GUI.color = was;
+        }
+
+        public static void Outline(Rect r, Color c, float width, float radius)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            Color was = GUI.color;
+            GUI.color = Color.white;
+            GUI.DrawTexture(r, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, Gpu(c), width, radius);
+            GUI.color = was;
+        }
+
+        public static void Line(Vector2 a, Vector2 b, Color c, float width)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            Vector2 d = b - a;
+            float len = d.magnitude;
+            if (len < 0.5f) return;
+            Matrix4x4 was = GUI.matrix;
+            GUIUtility.RotateAroundPivot(Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg, a);
+            Fill(new Rect(a.x, a.y - width * 0.5f, len, width), c);
+            GUI.matrix = was;
+        }
+
+        public static Texture2D Solid(Color c)
+        {
+            var t = new Texture2D(1, 1) { hideFlags = HideFlags.DontSave };
+            t.SetPixel(0, 0, c);
+            t.Apply();
+            return t;
+        }
+
+        public static string HexOf(Color c) => ColorUtility.ToHtmlStringRGBA(c);
+
+        public static Color Hex(int rgb) =>
+            new(((rgb >> 16) & 255) / 255f, ((rgb >> 8) & 255) / 255f, (rgb & 255) / 255f, 1f);
+    }
+}

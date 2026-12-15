@@ -16,9 +16,8 @@ namespace Lysogenic.Game
     /// </summary>
     public sealed class TutorialHints : MonoBehaviour
     {
-        private static readonly Color Paper = new(0.96f, 0.94f, 0.88f, 0.96f);
-        private static readonly Color Ink = new(0.16f, 0.13f, 0.18f);
-        private static readonly Color Mint = new(0.55f, 0.95f, 0.78f);
+        private static readonly Color Paper = UiStyle.Paper;
+        private static readonly Color Ink = UiStyle.Ink;
 
         private sealed class Hint
         {
@@ -213,22 +212,21 @@ namespace Lysogenic.Game
 
         private void OnGUI()
         {
+            UiStyle.Begin();
             if (showing == null || alpha <= 0.01f) return;
             if (MutationScreen.Current != null && MutationScreen.Current.IsOpen) return;
             if (NotebookScreen.Current != null && NotebookScreen.Current.IsOpen) return;
             if (BodyMapScreen.Current != null && BodyMapScreen.Current.IsOpen) return;
-            style ??= new GUIStyle(GUI.skin.label) { fontSize = 17, richText = true, alignment = TextAnchor.MiddleCenter, wordWrap = true };
+            style ??= UiStyle.Label(UiStyle.Large - 1, UiStyle.Ink, TextAnchor.MiddleCenter, wrap: true);
             style.normal.textColor = new Color(Ink.r, Ink.g, Ink.b, alpha);
             float w = Mathf.Min(560f, Screen.width - 40f);
             // Above the body panel and alert meter at the bottom right, below the player.
-            var r = new Rect((Screen.width - w) * 0.5f, Screen.height * 0.62f, w, 46f);
-            Color was = GUI.color;
-            GUI.color = new Color(Paper.r, Paper.g, Paper.b, Paper.a * alpha);
-            GUI.DrawTexture(r, Texture2D.whiteTexture);
-            GUI.color = new Color(Mint.r, Mint.g, Mint.b, alpha);
-            GUI.DrawTexture(new Rect(r.x, r.y, 4f, r.height), Texture2D.whiteTexture);
-            GUI.color = was;
-            GUI.Label(new Rect(r.x + 12f, r.y, r.width - 24f, r.height), showing.Text, style);
+            var r = new Rect((Screen.width - w) * 0.5f, Screen.height * 0.62f, w, 48f);
+            // A paper card in ink, with a mint tab: the game talking to you.
+            UiStyle.Rounded(r, new Color(Paper.r, Paper.g, Paper.b, alpha), UiStyle.ControlRadius + 4f);
+            UiStyle.Outline(r, new Color(Ink.r, Ink.g, Ink.b, alpha), 2.5f, UiStyle.ControlRadius + 4f);
+            UiStyle.Rounded(new Rect(r.x + 8f, r.y + 9f, 5f, r.height - 18f), new Color(UiStyle.MintDark.r, UiStyle.MintDark.g, UiStyle.MintDark.b, alpha), 2.5f);
+            GUI.Label(new Rect(r.x + 16f, r.y, r.width - 28f, r.height), showing.Text, style);
         }
     }
 }

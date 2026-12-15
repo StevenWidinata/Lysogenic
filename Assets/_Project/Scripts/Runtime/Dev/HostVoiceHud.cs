@@ -10,6 +10,7 @@ namespace Lysogenic.Dev
 
         private void OnGUI()
         {
+            UiStyle.Begin();
             if (!HostVoice.Speaking) return;
             style ??= new GUIStyle(GUI.skin.label)
             {

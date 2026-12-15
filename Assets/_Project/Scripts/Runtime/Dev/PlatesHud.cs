@@ -3,6 +3,7 @@ using Lysogenic.Immune;
 using Lysogenic.Progression;
 using Lysogenic.Species;
 using Lysogenic.World;
+using Lysogenic.Game;
 using UnityEngine;
 
 namespace Lysogenic.Dev
@@ -15,10 +16,10 @@ namespace Lysogenic.Dev
     /// </summary>
     public sealed class PlatesHud : MonoBehaviour
     {
-        private static readonly Color Mint = new(0.55f, 0.95f, 0.78f);
+        private static readonly Color Mint = UiStyle.Mint;
         private static readonly Color Lost = new(0.22f, 0.16f, 0.2f, 0.85f);
-        private static readonly Color Coral = new(0.93f, 0.38f, 0.34f);
-        private static readonly Color Gold = new(1f, 0.86f, 0.42f);
+        private static readonly Color Coral = UiStyle.Coral;
+        private static readonly Color Gold = UiStyle.Gold;
         private const float Size = 30f, Gap = 6f, FlashTime = 0.7f, ToastTime = 3f;
 
         [SerializeField] private ShellPlates plates;
@@ -159,13 +160,14 @@ namespace Lysogenic.Dev
 
         private void OnGUI()
         {
+            UiStyle.Begin();
             if (plates == null || !plates.isActiveAndEnabled) return;
             MakeStyles();
             if (dev == null) dev = GetComponent<DevOverlay>();
             float x = 16f, y = dev != null && dev.Visible ? 124f : 16f;
 
             var panel = new Rect(x, y, plates.Max * (Size + Gap) + 96f, Size + 16f);
-            Fill(panel, new Color(0f, 0f, 0f, 0.45f));
+            UiStyle.PlateAt(panel);
             float sinceHit = Time.time - plates.LastHitAt;
             bool flashing = sinceHit < FlashTime && Mathf.Repeat(sinceHit * 10f, 2f) < 1f;
             for (int i = 0; i < plates.Max; i++)
@@ -185,11 +187,11 @@ namespace Lysogenic.Dev
 
             // Level and exp, just under the plates.
             var row = new Rect(x, panel.yMax, panel.width, 22f);
-            Fill(row, new Color(0f, 0f, 0f, 0.45f));
+            UiStyle.PlateAt(row);
             GUI.Label(new Rect(row.x + 8f, row.y, 52f, row.height), $"<b>Lv {Experience.Level}</b>", small);
             var bar = new Rect(row.x + 58f, row.y + 8f, row.width - 120f, 6f);
-            Fill(bar, new Color(1f, 1f, 1f, 0.14f));
-            Fill(new Rect(bar.x, bar.y, bar.width * Experience.Progress, bar.height), Gold);
+            UiStyle.Rounded(bar, UiStyle.PlateTrack, bar.height * 0.5f);
+            UiStyle.Bar(bar, Experience.Progress, Gold, Color.clear);
             if (Time.unscaledTime - gainedAt < 2f)
                 GUI.Label(new Rect(bar.xMax + 6f, row.y, 56f, row.height), $"<color=#FFDB6B>+{gained}</color>", small);
 
@@ -197,7 +199,7 @@ namespace Lysogenic.Dev
             if (abilities == null) abilities = plates.GetComponent<SpeciesAbilities>();
             SpeciesInfo s = PlayerSpecies.Current;
             var kit = new Rect(x, row.yMax, panel.width, 22f);
-            Fill(kit, new Color(0f, 0f, 0f, 0.45f));
+            UiStyle.PlateAt(kit);
             string skill = target != null && target.ShieldUp ? "<color=#8CF2C7>up</color>"
                 : abilities == null || abilities.SkillReady ? "ready" : $"{Mathf.CeilToInt(abilities.SkillCooldownLeft)} s";
             GUI.Label(new Rect(kit.x + 8f, kit.y, kit.width * 0.52f - 8f, kit.height), $"<b>C</b> {s.Skill} <color=#FFFFFFAA>{skill}</color>", tiny);
@@ -211,8 +213,8 @@ namespace Lysogenic.Dev
             }
             else
             {
-                Fill(charge, new Color(1f, 1f, 1f, 0.14f));
-                Fill(new Rect(charge.x, charge.y, charge.width * PlayerSpecies.Charge, charge.height), PlayerSpecies.UltimateReady ? Gold : Mint);
+                UiStyle.Rounded(charge, UiStyle.PlateTrack, charge.height * 0.5f);
+                UiStyle.Bar(charge, PlayerSpecies.Charge, PlayerSpecies.UltimateReady ? Gold : Mint, Color.clear);
             }
             if (wasFresh && !Disguise.AllFresh) Toast("New shape wore off. The body knows your spikes again.", Coral);
             wasFresh = Disguise.AllFresh;
@@ -223,8 +225,8 @@ namespace Lysogenic.Dev
             {
                 float w = Mathf.Min(520f, Screen.width - 40f);
                 var t = new Rect((Screen.width - w) * 0.5f, Screen.height * 0.22f, w, 32f);
-                Fill(t, new Color(0f, 0f, 0f, 0.6f));
-                Fill(new Rect(t.x, t.y, 4f, t.height), toastColor);
+                UiStyle.PlateAt(t);
+                UiStyle.Rounded(new Rect(t.x + 6f, t.y + 6f, 4f, t.height - 12f), toastColor, 2f);
                 GUI.Label(t, toast, centred);
             }
         }
@@ -232,7 +234,7 @@ namespace Lysogenic.Dev
         private void Hex(Rect r, Color c)
         {
             Color was = GUI.color;
-            GUI.color = c;
+            GUI.color = UiStyle.Gpu(c);
             GUI.DrawTexture(r, HexTexture());
             GUI.color = was;
         }
@@ -243,7 +245,7 @@ namespace Lysogenic.Dev
             amount = Mathf.Clamp01(amount);
             if (amount <= 0f) return;
             Color was = GUI.color;
-            GUI.color = c;
+            GUI.color = UiStyle.Gpu(c);
             var part = new Rect(r.x, r.yMax - r.height * amount, r.width, r.height * amount);
             GUI.DrawTextureWithTexCoords(part, HexTexture(), new Rect(0f, 0f, 1f, amount));
             GUI.color = was;
@@ -254,7 +256,7 @@ namespace Lysogenic.Dev
         {
             Matrix4x4 was = GUI.matrix;
             GUIUtility.RotateAroundPivot(-55f, r.center);
-            Fill(new Rect(r.center.x - r.width * 0.42f, r.center.y - 1f, r.width * 0.84f, 2f), new Color(0f, 0f, 0f, 0.75f));
+            UiStyle.Fill(new Rect(r.center.x - r.width * 0.42f, r.center.y - 1f, r.width * 0.84f, 2f), new Color(0f, 0f, 0f, 0.75f));
             GUI.matrix = was;
         }
 
@@ -291,12 +293,6 @@ namespace Lysogenic.Dev
             tiny = new GUIStyle(small) { fontSize = 11 };
         }
 
-        private static void Fill(Rect r, Color c)
-        {
-            Color was = GUI.color;
-            GUI.color = c;
-            GUI.DrawTexture(r, Texture2D.whiteTexture);
-            GUI.color = was;
-        }
+        private static void Fill(Rect r, Color c) => UiStyle.Fill(r, c);
     }
 }

@@ -7,22 +7,17 @@ namespace Lysogenic.Game
 {
     /// <summary>
     /// The title screen (continue / new game), the pause menu, the fade between zones, the gate prompt and a small
-    /// "saved" note. Plain placeholder look: the real menus come with the UI pass.
+    /// "saved" note, in the game's UI style (<see cref="UiStyle"/>).
     /// </summary>
     public sealed class GameMenus : MonoBehaviour
     {
-        private static readonly Color Paper = new(0.96f, 0.94f, 0.88f);
-        private static readonly Color Ink = new(0.16f, 0.13f, 0.18f);
-        private static readonly Color Mint = new(0.55f, 0.95f, 0.78f);
-        private static readonly Color Coral = new(0.93f, 0.38f, 0.34f);
-
         [SerializeField] private GameSession session;
         [SerializeField] private Transform playerTransform;
 
         private InputAction pause;
         private InputActionMap playerMap;
         private bool confirmNew;
-        private GUIStyle title, button, small, prompt;
+        private GUIStyle heading, small, note, prompt;
 
         public bool Paused { get; private set; }
 
@@ -84,10 +79,11 @@ namespace Lysogenic.Game
         private void OnGUI()
         {
             if (session == null) return;
+            UiStyle.Begin();
             MakeStyles();
             GUI.depth = -10;
 
-            if (session.Fade > 0f) Fill(new Rect(0f, 0f, Screen.width, Screen.height), new Color(0.06f, 0.04f, 0.05f, session.Fade));
+            if (session.Fade > 0f) UiStyle.Fill(new Rect(0f, 0f, Screen.width, Screen.height), new Color(0.06f, 0.03f, 0.08f, session.Fade));
 
             switch (session.State)
             {
@@ -100,7 +96,11 @@ namespace Lysogenic.Game
                     {
                         GatePrompt();
                         if (Time.unscaledTime - session.LastSavedAt < 2f)
-                            GUI.Label(new Rect(Screen.width - 120f, 120f, 104f, 20f), "Saved", small);
+                        {
+                            var r = new Rect(Screen.width - 112f, 120f, 96f, 28f);
+                            UiStyle.PlateAt(r);
+                            GUI.Label(r, "Saved", small);
+                        }
                     }
                     break;
             }
@@ -108,17 +108,17 @@ namespace Lysogenic.Game
 
         private void Title()
         {
-            float w = 320f, x = (Screen.width - w) * 0.5f, y = Screen.height * 0.3f;
-            GUI.Label(new Rect(x - 100f, y, w + 200f, 60f), "Lysogenic", title);
-            y += 90f;
+            float w = 320f, x = (Screen.width - w) * 0.5f, y = Screen.height * 0.26f;
+            UiStyle.InkedHeadline(new Rect(x - 200f, y, w + 400f, 90f), "Lysogenic", UiStyle.Hero, UiStyle.Mint);
+            y += 130f;
             if (session.HasSave)
             {
-                if (GUI.Button(new Rect(x, y, w, 44f), "Continue", button)) session.Continue();
-                y += 56f;
+                if (UiStyle.Button(new Rect(x, y, w, 48f), "Continue", primary: true)) session.Continue();
+                y += 60f;
             }
             if (!confirmNew)
             {
-                if (GUI.Button(new Rect(x, y, w, 44f), "New game", button))
+                if (UiStyle.Button(new Rect(x, y, w, 48f), "New game", primary: !session.HasSave))
                 {
                     if (session.HasSave) confirmNew = true;
                     else session.NewGame();
@@ -126,45 +126,43 @@ namespace Lysogenic.Game
             }
             else
             {
-                GUI.Label(new Rect(x - 40f, y - 2f, w + 80f, 22f), "This replaces your saved game.", small);
-                if (GUI.Button(new Rect(x, y + 22f, w * 0.48f, 40f), "Start over", button)) { confirmNew = false; session.NewGame(); }
-                if (GUI.Button(new Rect(x + w * 0.52f, y + 22f, w * 0.48f, 40f), "Keep it", button)) confirmNew = false;
+                var note = new Rect(x - 40f, y - 6f, w + 80f, 26f);
+                UiStyle.PlateAt(new Rect(x, y - 4f, w, 24f));
+                GUI.Label(note, "This replaces your saved game", small);
+                if (UiStyle.Button(new Rect(x, y + 26f, w * 0.48f, 44f), "Start over")) { confirmNew = false; session.NewGame(); }
+                if (UiStyle.Button(new Rect(x + w * 0.52f, y + 26f, w * 0.48f, 44f), "Keep it", primary: true)) confirmNew = false;
             }
             if (!Application.isEditor && Application.platform != RuntimePlatform.WebGLPlayer)
             {
-                y += 68f;
-                if (GUI.Button(new Rect(x, y, w, 36f), "Quit", button)) Application.Quit();
+                y += 72f;
+                if (UiStyle.Button(new Rect(x, y, w, 40f), "Quit", size: UiStyle.Body + 1)) Application.Quit();
             }
         }
 
         private void PauseMenu()
         {
-            Fill(new Rect(0f, 0f, Screen.width, Screen.height), new Color(0f, 0f, 0f, 0.5f));
-            float w = 340f, h = session.CanRestartOrgan ? 370f : 318f;
+            UiStyle.DimScreen();
+            float w = 360f, h = session.CanRestartOrgan ? 404f : 352f;
             var r = new Rect((Screen.width - w) * 0.5f, (Screen.height - h) * 0.5f, w, h);
-            Fill(r, Paper);
-            var t = new GUIStyle(title) { fontSize = 22 };
-            t.normal.textColor = Ink;
-            GUI.Label(new Rect(r.x, r.y + 14f, r.width, 30f), "Paused", t);
-            float y = r.y + 60f, bx = r.x + 24f, bw = r.width - 48f;
-            if (GUI.Button(new Rect(bx, y, bw, 40f), "Resume", button)) SetPaused(false);
+            UiStyle.Sheet(r);
+            GUI.Label(new Rect(r.x, r.y + 18f, r.width, 40f), "Paused", heading);
+            float y = r.y + 72f, bx = r.x + 28f, bw = r.width - 56f;
+            if (UiStyle.Button(new Rect(bx, y, bw, 42f), "Resume", primary: true)) SetPaused(false);
             y += 52f;
-            if (GUI.Button(new Rect(bx, y, bw, 40f), "Save", button)) session.SaveNow();
+            if (UiStyle.Button(new Rect(bx, y, bw, 42f), "Save")) session.SaveNow();
             y += 52f;
             if (session.CanRestartOrgan)
             {
-                if (GUI.Button(new Rect(bx, y, bw, 40f), "Restart this organ", button)) { SetPaused(false); session.RestartOrgan(); }
+                if (UiStyle.Button(new Rect(bx, y, bw, 42f), "Restart this organ")) { SetPaused(false); session.RestartOrgan(); }
                 y += 52f;
             }
-            if (GUI.Button(new Rect(bx, y, bw, 40f), "Save and quit to title", button)) { SetPaused(false); session.QuitToTitle(); }
+            if (UiStyle.Button(new Rect(bx, y, bw, 42f), "Save and quit to title")) { SetPaused(false); session.QuitToTitle(); }
             y += 52f;
             // Accessibility: breaking out of a macrophage by holding the ram key instead of mashing it.
             string breakFree = GameSettings.HoldToBreakFree ? "Break free: hold the key" : "Break free: mash the key";
-            if (GUI.Button(new Rect(bx, y, bw, 40f), breakFree, button)) GameSettings.HoldToBreakFree = !GameSettings.HoldToBreakFree;
-            y += 52f;
-            var note = new GUIStyle(small) { alignment = TextAnchor.UpperCenter, wordWrap = true, fontSize = 12 };
-            note.normal.textColor = Ink;
-            GUI.Label(new Rect(r.x + 16f, y - 4f, r.width - 32f, 36f), "The game also saves when you leave a zone or enter a cell.", note);
+            if (UiStyle.Button(new Rect(bx, y, bw, 42f), breakFree, size: UiStyle.Body + 1)) GameSettings.HoldToBreakFree = !GameSettings.HoldToBreakFree;
+            y += 54f;
+            GUI.Label(new Rect(r.x + 24f, y, r.width - 48f, 40f), "The game also saves when you leave a zone or enter a cell.", note);
         }
 
         private void GatePrompt()
@@ -177,46 +175,20 @@ namespace Lysogenic.Game
                 : $"Swim through to go to {g.Label}";
             // Wide enough for a locked gate's full reason; wraps on narrow screens.
             float w = Mathf.Min(760f, Screen.width - 40f);
-            float h = Mathf.Max(30f, prompt.CalcHeight(new GUIContent(text), w) + 10f);
+            float h = Mathf.Max(36f, prompt.CalcHeight(new GUIContent(text), w) + 14f);
             var r = new Rect((Screen.width - w) * 0.5f, Screen.height * 0.18f, w, h);
-            Fill(r, new Color(0f, 0f, 0f, 0.6f));
-            Fill(new Rect(r.x, r.y, 3f, r.height), g.IsOpen ? Mint : Coral);
+            UiStyle.Toast(r, g.IsOpen ? UiStyle.Mint : UiStyle.Coral);
             GUI.Label(r, text, prompt);
         }
 
         private void MakeStyles()
         {
-            if (title != null) return;
-            title = new GUIStyle(GUI.skin.label) { fontSize = 46, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
-            title.normal.textColor = Paper;
-            // Solid ink buttons with paper text, mint when pressed: readable on the paper panel and the dark title.
-            button = new GUIStyle(GUI.skin.button) { fontSize = 17, border = new RectOffset(0, 0, 0, 0) };
-            button.normal.background = Solid(Ink);
-            button.hover.background = Solid(new Color(0.27f, 0.22f, 0.3f));
-            button.focused.background = button.hover.background;
-            button.active.background = Solid(Mint);
-            button.normal.textColor = button.hover.textColor = button.focused.textColor = Paper;
-            button.active.textColor = Ink;
-            small = new GUIStyle(GUI.skin.label) { fontSize = 13, alignment = TextAnchor.MiddleCenter };
-            small.normal.textColor = Paper;
-            prompt = new GUIStyle(GUI.skin.label) { fontSize = 14, alignment = TextAnchor.MiddleCenter, richText = true, wordWrap = true, padding = new RectOffset(12, 12, 0, 0) };
-            prompt.normal.textColor = Color.white;
-        }
-
-        private static Texture2D Solid(Color c)
-        {
-            var t = new Texture2D(1, 1) { hideFlags = HideFlags.DontSave };
-            t.SetPixel(0, 0, c);
-            t.Apply();
-            return t;
-        }
-
-        private static void Fill(Rect r, Color c)
-        {
-            Color was = GUI.color;
-            GUI.color = c;
-            GUI.DrawTexture(r, Texture2D.whiteTexture);
-            GUI.color = was;
+            if (heading != null) return;
+            heading = UiStyle.Headline(UiStyle.Title, UiStyle.Ink, TextAnchor.MiddleCenter);
+            small = UiStyle.Label(UiStyle.Small, UiStyle.PlateText, TextAnchor.MiddleCenter);
+            note = UiStyle.Label(UiStyle.Small, UiStyle.InkSoft, TextAnchor.UpperCenter, wrap: true);
+            prompt = UiStyle.Label(UiStyle.Body, UiStyle.PlateText, TextAnchor.MiddleCenter, wrap: true);
+            prompt.padding = new RectOffset(20, 14, 0, 0);
         }
     }
 }

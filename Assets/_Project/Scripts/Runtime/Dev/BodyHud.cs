@@ -1,5 +1,6 @@
 using Lysogenic.Immune;
 using Lysogenic.Infection;
+using Lysogenic.Game;
 using UnityEngine;
 
 namespace Lysogenic.Dev
@@ -10,8 +11,8 @@ namespace Lysogenic.Dev
     /// </summary>
     public sealed class BodyHud : MonoBehaviour
     {
-        private static readonly Color Amber = new(0.97f, 0.78f, 0.4f);
-        private static readonly Color Coral = new(0.93f, 0.38f, 0.34f);
+        private static readonly Color Amber = UiStyle.Amber;
+        private static readonly Color Coral = UiStyle.Coral;
 
         [SerializeField] private float noteSeconds = 9f;
 
@@ -43,6 +44,7 @@ namespace Lysogenic.Dev
 
         private void OnGUI()
         {
+            UiStyle.Begin();
             BodyClock clock = BodyClock.Current;
             ImmuneTarget player = ImmuneTarget.Current;
             if (clock == null || player == null || player.Docker == null) return;
@@ -58,7 +60,7 @@ namespace Lysogenic.Dev
             {
                 float w = Mathf.Min(560f, Screen.width - 40f);
                 var r = new Rect((Screen.width - w) * 0.5f, Screen.height * 0.28f + 44f, w, 42f);
-                Fill(r, new Color(0f, 0f, 0f, 0.6f));
+                UiStyle.PlateAt(r);
                 GUI.Label(r, $"<b>{player.Stuck}</b> antibod{(player.Stuck == 1 ? "y" : "ies")} stuck to you: you're slower and easier to spot. " +
                              (Lysogenic.Progression.PlayerSpecies.BuildsColonies
                                  ? "Your coat can't change, so you can't shake them off: they drop off after a while."
@@ -74,7 +76,7 @@ namespace Lysogenic.Dev
             int rows = coat ? 1 : docker.Spikes.Count;
             const float width = 300f; // wide enough that "Day 12: antibodies, next on day 14" fits on one line
             var r = new Rect(Screen.width - width - 16f, Screen.height - 74f - (34f + rows * 18f), width, 28f + rows * 18f);
-            Fill(r, new Color(0f, 0f, 0f, 0.55f));
+            UiStyle.PlateAt(r);
             string next = clock.NextStageDay > 0f ? $", next on day {clock.NextStageDay:0}" : "";
             GUI.Label(new Rect(r.x, r.y + 4f, r.width, 20f), $"Day <b>{Mathf.FloorToInt(clock.Day)}</b>: {StageName(clock.Stage)}{next}", small);
             for (int i = 0; i < rows; i++)
@@ -88,8 +90,8 @@ namespace Lysogenic.Dev
                 GUI.Label(new Rect(r.x, y - 3f, 90f, 18f), label, small);
                 var bar = new Rect(r.x + 92f, y + 4f, r.width - 102f, 6f);
                 float v = clock.Memory[s];
-                Fill(bar, new Color(1f, 1f, 1f, 0.12f));
-                Fill(new Rect(bar.x, bar.y, bar.width * v, bar.height), v >= SpikeMemory.LearnedAt ? Coral : Amber);
+                UiStyle.Rounded(bar, UiStyle.PlateTrack, bar.height * 0.5f);
+                UiStyle.Bar(bar, v, v >= SpikeMemory.LearnedAt ? Coral : Amber, Color.clear);
                 Fill(new Rect(bar.x + bar.width * SpikeMemory.LearnedAt, bar.y - 2f, 1f, bar.height + 4f), Color.white);
             }
         }
@@ -106,8 +108,8 @@ namespace Lysogenic.Dev
             if (text.Length == 0) return;
             float w = Mathf.Min(600f, Screen.width - 40f);
             var r = new Rect((Screen.width - w) * 0.5f, 120f, w, 48f);
-            Fill(r, new Color(0f, 0f, 0f, 0.65f));
-            Fill(new Rect(r.x, r.y, 3f, r.height), noteStage == BodyStage.Fever ? Amber : Coral);
+            UiStyle.PlateAt(r);
+            UiStyle.Rounded(new Rect(r.x + 6f, r.y + 6f, 4f, r.height - 12f), noteStage == BodyStage.Fever ? Amber : Coral, 2f);
             GUI.Label(new Rect(r.x + 4f, r.y + 4f, r.width - 8f, r.height - 8f), text, small);
         }
 
@@ -119,12 +121,6 @@ namespace Lysogenic.Dev
             _ => "first response",
         };
 
-        private static void Fill(Rect r, Color c)
-        {
-            Color was = GUI.color;
-            GUI.color = c;
-            GUI.DrawTexture(r, Texture2D.whiteTexture);
-            GUI.color = was;
-        }
+        private static void Fill(Rect r, Color c) => UiStyle.Fill(r, c);
     }
 }

@@ -335,6 +335,7 @@ Shared across the body: plum ink `#24122E` (outlines and UI text), the virus min
 ### Interface
 - A small HUD at the edges: health, zone alert, the body clock, swarm count, and the skill and ultimate cooldowns.
 - The menus, map and notebook use one consistent style, set in the art phase. No sci-fi holograms.
+- **The style (locked 2026-12-15, Phase 19.5; [art/ui-style.html](art/ui-style.html), code `UiStyle.cs`):** the virus's field kit. Anything that stops time (pause, notebook, mutations, body map) is a sheet of blue-ruled lab graph paper outlined in plum ink; anything that runs while you play is a small rounded plum plate at the screen's edge. Mint is you and the main action, gold exp, jackpots and a ready ultimate, coral danger. Type: Grandstander (titles, numbers, buttons), Atkinson Hyperlegible (reading), Gochi Hand (hand-lettered callouts with a leader line and a dot, like an anatomy chart's; only there). No glows, gradients or glass in the UI: the 3D world keeps all the glow.
 
 ### Sound
 - The **heartbeat is the metronome**. Music layers come in and drop out with the zone alert, and a fight layer joins during fights.
