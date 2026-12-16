@@ -77,6 +77,8 @@ namespace Lysogenic.EditorTools
             "Character_Ink", "Character_Blush",
             // The dust keeper's dust: flecks pressed into its body.
             "Character_Dust",
+            // Slow alarm's camouflage blotches: markings on the shell, not things stuck to it.
+            "Character_Camo",
         };
 
         // Soft things that wobble: (depth, ripples, speed).
@@ -308,6 +310,25 @@ namespace Lysogenic.EditorTools
                 m.SetFloat("_OutlineWidth", 3f);
             }
 
+            if (name == "Character_Camo")
+            {
+                // Camouflage blotches (Slow alarm): matte, no outline of their own, so they read as markings on the shell.
+                m.SetColor("_ShadeColor", new Color(0.8f, 0.72f, 0.8f));
+                m.SetFloat("_Backlight", 0f);
+                m.SetFloat("_FluidRim", 0.1f);
+                m.SetFloat("_WetStrength", 0.15f);
+            }
+
+            if (name == "Character_Drop")
+            {
+                // Slick coat's drips: pale and very wet, bright in shadow like the eyes.
+                m.SetColor("_ShadeColor", new Color(0.8f, 0.88f, 0.96f));
+                m.SetFloat("_Backlight", 0.3f);
+                m.SetFloat("_FluidRim", 0.6f);
+                m.SetFloat("_WetStrength", 1f);
+                m.SetFloat("_OutlineWidth", 2f);
+            }
+
             if (name is "Character_Ink" or "Character_Blush" or "Character_Dust")
             {
                 m.SetColor("_ShadeColor", new Color(0.85f, 0.82f, 0.88f));
@@ -317,7 +338,8 @@ namespace Lysogenic.EditorTools
             }
 
             if (name is "Character_MintDark" or "Character_Gold" or "Character_ApricotDark" or "Character_TealDark"
-                or "Character_SpikeWedge" or "Character_SpikeBlock" or "Character_SpikeStar" or "Character_Receptor")
+                or "Character_SpikeWedge" or "Character_SpikeBlock" or "Character_SpikeStar" or "Character_Receptor"
+                or "Character_Bud" or "Receptor_Wedge" or "Receptor_Block" or "Receptor_Star")
             {
                 // Trim: legs, feet, bands, nubs, hoops and spike tips. Glossy, a little rim, a thinner outline.
                 m.SetColor("_ShadeColor", new Color(0.66f, 0.6f, 0.74f));

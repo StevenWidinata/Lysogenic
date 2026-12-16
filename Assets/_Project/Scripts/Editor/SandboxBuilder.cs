@@ -115,6 +115,10 @@ namespace Lysogenic.EditorTools
                 Infected = GetMaterial("Greybox_CellInfected", new Color(0.5f, 0.86f, 0.7f), 0.5f),
                 Socket = p.Dark,
                 Key = p.MarkerOn,
+                LockWedge = GetMaterial("Receptor_Wedge", ZoneLook.Hex(0xFF6B5B), 0.6f),
+                LockBlock = GetMaterial("Receptor_Block", ZoneLook.Hex(0x8B6CFF), 0.6f),
+                LockStar = GetMaterial("Receptor_Star", ZoneLook.Hex(0xFFD23F), 0.6f),
+                Rim = p.Dark,
                 Shield = GetMaterial("Greybox_Shield", new Color(0.62f, 0.8f, 1f, 0.22f), 0.8f),
                 Burst = GetMaterial("Greybox_CellBurst", new Color(0.36f, 0.27f, 0.3f), 0.2f),
             };
@@ -470,6 +474,8 @@ namespace Lysogenic.EditorTools
         private struct CellMaterials
         {
             public Material Body, Infected, Socket, Key, Shield, Burst;
+            // The receptor locks (20.2): a plate in the spike's colour per shape, and the plum rim round it.
+            public Material LockWedge, LockBlock, LockStar, Rim;
         }
 
         /// <summary>
@@ -514,8 +520,6 @@ namespace Lysogenic.EditorTools
         private static Transform BuildInfectionRoom(Material floor, Material wall, Material ceiling, CellMaterials mats, ImmuneMaterials immune)
         {
             (CellType lining, CellType ciliated, CellType goblet, CellType basal, CellType club) = LungCellTypes();
-            Mesh wedge = GetPolygonMesh(3), block = GetPolygonMesh(4), star = GetPolygonMesh(5);
-
             var root = new GameObject("Infection Room");
             root.transform.position = Infection;
             root.AddComponent<CrawlSurface>();
@@ -557,7 +561,7 @@ namespace Lysogenic.EditorTools
                 ("Club Cell 2", club, new Vector3(-10f, 4f, -17.4f), Vector3.forward, 0f, 0f),
             };
             foreach (var c in layout)
-                HostCellObject(c.name, cells, c.pos, c.normal, c.type, c.type.receptor == ReceptorShape.Block ? block : c.type.receptor == ReceptorShape.Star ? star : wedge, mats, c.spin, c.bob);
+                HostCellObject(c.name, cells, c.pos, c.normal, c.type, mats, c.spin, c.bob);
 
             BuildImmuneCells(r, immune, InfectionRoomImmune);
             return spawn;
@@ -714,7 +718,7 @@ namespace Lysogenic.EditorTools
             return agent;
         }
 
-        private static void HostCellObject(string name, Transform parent, Vector3 localPos, Vector3 normal, CellType type, Mesh shape,
+        private static void HostCellObject(string name, Transform parent, Vector3 localPos, Vector3 normal, CellType type,
             CellMaterials mats, float spin, float bob, Material breathRing = null, Material jackpotBody = null)
         {
             bool jackpot = jackpotBody != null;
@@ -729,8 +733,14 @@ namespace Lysogenic.EditorTools
             var receptor = new GameObject("Receptor").transform;
             receptor.SetParent(cell.transform, false);
             receptor.localPosition = new Vector3(0f, 0f, radius);
-            Transform socket = Flat("Socket", receptor, shape, 0.02f, 0.55f, mats.Socket);
-            Transform key = Flat("Key", receptor, shape, 0.06f, 0.42f, mats.Key);
+            // The lock (20.2): a plate in the colour of the spike that opens it, its shape sunk into it, in a plum rim.
+            // The key, the shape standing proud, shows while you dock and turns with your spike.
+            string shape = type.receptor == ReceptorShape.Block ? "Block" : type.receptor == ReceptorShape.Star ? "Star" : "Wedge";
+            Material plate = type.receptor == ReceptorShape.Block ? mats.LockBlock : type.receptor == ReceptorShape.Star ? mats.LockStar : mats.LockWedge;
+            Flat("Rim", receptor, ReceptorMesh("WK_LockRim"), 0f, 1f, mats.Rim).GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+            Transform socket = Flat("Socket", receptor, ReceptorMesh("WK_Lock" + shape), 0f, 1f, plate);
+            Transform key = Flat("Key", receptor, ReceptorMesh("WK_Key" + shape), 0.03f, 1f, mats.Key);
+            key.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
             var dock = new GameObject("Dock Point").transform;
             dock.SetParent(receptor, false);
             dock.localPosition = new Vector3(1.0f, 0f, 0.85f);
@@ -842,6 +852,22 @@ namespace Lysogenic.EditorTools
             t.entry = new EncyclopediaEntry { id = id, title = title, whatItIs = what, whatItDoes = does, whatItMeansForYou = forYou };
             EditorUtility.SetDirty(t);
             return t;
+        }
+
+        /// <summary>A receptor lock piece from the world kit's lock file (Phase 20.2).</summary>
+        private static Mesh ReceptorMesh(string meshName)
+        {
+            const string path = WorldKitDir + "/WK_ReceptorLocks.fbx";
+            var importer = (ModelImporter)AssetImporter.GetAtPath(path);
+            if (importer == null) throw new System.InvalidOperationException($"Missing model {path}");
+            if (importer.materialImportMode != ModelImporterMaterialImportMode.None)
+            {
+                importer.materialImportMode = ModelImporterMaterialImportMode.None;
+                importer.SaveAndReimport();
+            }
+            foreach (Object o in AssetDatabase.LoadAllAssetsAtPath(path))
+                if (o is Mesh m && m.name == meshName) return m;
+            throw new System.InvalidOperationException($"No mesh {meshName} in {path}");
         }
 
         /// <summary>A flat regular polygon in the XY plane, one corner pointing up, facing +Z. Saved as an asset so scenes keep it.</summary>

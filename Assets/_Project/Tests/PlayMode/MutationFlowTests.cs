@@ -157,7 +157,10 @@ namespace Lysogenic.Tests
             Genome.Earn(20, "test");
             Assert.That(Genome.Buy(MutationTree.QuickLock), Is.True);
             Assert.That(preview.Shows(MutationTree.QuickLock), Is.True);
-            Transform collar = preview.transform.Find("Mutation: " + MutationTree.QuickLock);
+            Transform collar = null;
+            foreach (Transform part in preview.GetComponentsInChildren<Transform>(true))
+                if (MutationLook.ModelPartId(part.name) == MutationTree.QuickLock) collar = part;
+            Assert.That(collar, Is.Not.Null, "the preview wears the Blender clamp");
             Assert.That(collar.localScale.magnitude, Is.LessThan(0.2f), "it starts small and pops in");
             float t = 0f;
             while (t < 0.8f) { t += Time.unscaledDeltaTime; yield return null; }

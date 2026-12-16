@@ -40,6 +40,8 @@ namespace Lysogenic.EditorTools
             public Material Wedge, Block, Star;
             // The immune characters' extras (19.4b): the T cell's receptors and the dust keeper's dust.
             public Material Receptor, Dust;
+            // The mutation parts' own colours (20.2): camouflage blotches, Slick coat's drips, Fast growth's buds.
+            public Material Camo, Drop, Bud;
         }
 
         private static CharacterLook GetCharacterLook(Palette pal)
@@ -63,12 +65,16 @@ namespace Lysogenic.EditorTools
                 Star = GetMaterial("Character_SpikeStar", ZoneLook.Hex(0xFFD23F), 0.6f),
                 Receptor = GetMaterial("Character_Receptor", ZoneLook.Hex(0x4A6FB5), 0.6f),
                 Dust = GetMaterial("Character_Dust", ZoneLook.Hex(0x6B5B4E), 0.2f),
+                Camo = GetMaterial("Character_Camo", ZoneLook.Hex(0xB3707F), 0.35f),
+                Drop = GetMaterial("Character_Drop", ZoneLook.Hex(0xDDF3FF), 0.95f),
+                Bud = GetMaterial("Character_Bud", ZoneLook.Hex(0x6CC9BA), 0.6f),
             };
         }
 
         /// <summary>A part's material, from its name in the model (prefix dropped: VR_, SS_, BA_, and MA_, NE_, TC_, DK_ for the immune cells).</summary>
         private static Material CharacterMaterial(string partName, CharacterLook look)
         {
+            if (MutationLook.ModelPartId(partName) != null) return MutationPartMaterial(partName.Split('_')[3], look);
             string n = partName.Length > 3 && partName[2] == '_' ? partName.Substring(3) : partName;
             string species = partName.Length > 3 ? partName.Substring(0, 2) : "";
             if (n.StartsWith("Eye")) return look.EyeWhite;
@@ -94,6 +100,25 @@ namespace Lysogenic.EditorTools
             return look.Mint;
         }
 
+        /// <summary>A mutation piece's material, from the colour named in it (<c>MU_VR_quick-lock_Gold_1</c> → gold).</summary>
+        private static Material MutationPartMaterial(string colour, CharacterLook look)
+        {
+            switch (colour)
+            {
+                case "Gold": case "Star": return look.Gold;
+                case "MintDark": return look.MintDark;
+                case "Trim": return look.MintTrim;
+                case "Cream": return look.EyeWhite;
+                case "Ink": return look.Ink;
+                case "Violet": return look.Block;
+                case "TealDark": return look.TealDark;
+                case "Camo": return look.Camo;
+                case "Drop": return look.Drop;
+                case "Bud": return look.Bud;
+            }
+            throw new System.InvalidOperationException($"No mutation colour {colour}");
+        }
+
         /// <summary>A character model, unpacked so its parts can be moved about, every part given its material.</summary>
         private static GameObject CharacterModel(string file, Transform parent, CharacterLook look, string name = null)
         {
@@ -117,6 +142,8 @@ namespace Lysogenic.EditorTools
                 // Only the bodies throw shadows; little face parts would only speckle them.
                 bool shell = r.name.EndsWith("_Head") || r.name.EndsWith("_Body");
                 r.shadowCastingMode = shell ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
+                // Mutation parts (20.2) stay hidden until a MutationLook shows the ones you've grown.
+                if (MutationLook.ModelPartId(r.name) != null) r.gameObject.SetActive(false);
             }
             return go;
         }
@@ -310,6 +337,9 @@ namespace Lysogenic.EditorTools
             spike.SetParent(visual, false);
             Child(virus, "VR_Stalk").SetParent(spike, true);
             Child(virus, "VR_Socket").SetParent(spike, true);
+            // Quick lock's clamp sits on the stalk, so it goes where the spike goes (off for the bacterium).
+            foreach (Transform t in virus.GetComponentsInChildren<Transform>(true))
+                if (MutationLook.ModelPartId(t.name) == MutationTree.QuickLock) t.SetParent(spike, true);
 
             // The spike's shape sits on top of the stalk: a coral wedge, a violet block or a gold star.
             var tip = new GameObject("Spike Tip");

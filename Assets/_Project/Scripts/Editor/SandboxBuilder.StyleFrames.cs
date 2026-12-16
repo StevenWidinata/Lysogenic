@@ -29,6 +29,7 @@ namespace Lysogenic.EditorTools
             BuildAirSacsFrame();
             BuildCharactersFrame();
             BuildImmuneFrame();
+            BuildMutationsFrame();
         }
 
         // ---------------------------------------------------------------- the airway
@@ -238,7 +239,7 @@ namespace Lysogenic.EditorTools
         {
             Directory.CreateDirectory(FramesDir);
             var written = new List<string>();
-            foreach (string path in new[] { StyleAirwayScene, StyleAirSacsScene, StyleCharactersScene, StyleImmuneScene, ProjectSetup.LungsScene, ProjectSetup.BloodstreamScene })
+            foreach (string path in new[] { StyleAirwayScene, StyleAirSacsScene, StyleCharactersScene, StyleImmuneScene, StyleMutationsScene, ProjectSetup.LungsScene, ProjectSetup.BloodstreamScene })
                 written.AddRange(ShootScene(path, 1920, 1080));
             Debug.Log($"[Lysogenic] Style frames written: {string.Join(", ", written)}");
         }

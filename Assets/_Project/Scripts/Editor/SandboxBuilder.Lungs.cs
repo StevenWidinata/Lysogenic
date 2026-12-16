@@ -111,10 +111,8 @@ namespace Lysogenic.EditorTools
 
             // ---- Cells ----
             (CellType lining, CellType ciliated, CellType goblet, CellType basal, CellType club) = LungCellTypes();
-            Mesh wedge = GetPolygonMesh(3), block = GetPolygonMesh(4), star = GetPolygonMesh(5);
             var cells = new GameObject("Host Cells").transform;
             cells.SetParent(r, false);
-            Mesh ShapeOf(CellType t) => t.receptor == ReceptorShape.Block ? block : t.receptor == ReceptorShape.Star ? star : wedge;
             // Every lung cell's receptor ring opens on the breath in (18.1).
             Material ringMat = GetMaterial("Greybox_BreathRing", Color.white, 0f, "Universal Render Pipeline/Unlit");
             MakeTransparent(ringMat);
@@ -128,12 +126,12 @@ namespace Lysogenic.EditorTools
                 TubePath.Sample s = tube.Path.Evaluate(along);
                 float a = angle * Mathf.Deg2Rad;
                 Vector3 dir = s.Normal * Mathf.Cos(a) + s.Binormal * Mathf.Sin(a);
-                HostCellObject(name, cells, s.Position + dir * (s.Radius - 0.6f), -dir, t, ShapeOf(t), pal.Cells, 0f, 0f, ringMat);
+                HostCellObject(name, cells, s.Position + dir * (s.Radius - 0.6f), -dir, t, pal.Cells, 0f, 0f, ringMat);
             }
             void OnChamber(string name, CellType t, Vector3 centre, float radius, Vector3 dir)
             {
                 dir = dir.normalized;
-                HostCellObject(name, cells, centre + dir * (radius - 0.6f), -dir, t, ShapeOf(t), pal.Cells, 0f, 0f, ringMat);
+                HostCellObject(name, cells, centre + dir * (radius - 0.6f), -dir, t, pal.Cells, 0f, 0f, ringMat);
             }
 
             // The tutorial pair, low in the trachea: one that fits your spike, and one that doesn't.
@@ -145,10 +143,10 @@ namespace Lysogenic.EditorTools
             // The jackpots (18.2): golden, three rings, a bonus that doesn't count towards the lungs. An easy one in the
             // opening airway just past the tutorial pair (so you've learned to dock first), one in the left bronchus
             // clear of its cilia and mucus, and one hidden on the far underside of the left air sacs, away from the way in.
-            HostCellObject("Jackpot Cell 1", cells, TubeWall(tracheaTube, tl * 0.7f, 320f), -TubeDir(tracheaTube, tl * 0.7f, 320f), lining, ShapeOf(lining), pal.Cells, 0f, 0f, ringMat, gold);
-            HostCellObject("Jackpot Cell 2", cells, TubeWall(leftTube, leftTube.Path.Length * 0.3f, 330f), -TubeDir(leftTube, leftTube.Path.Length * 0.3f, 330f), ciliated, ShapeOf(ciliated), pal.Cells, 0f, 0f, ringMat, gold);
+            HostCellObject("Jackpot Cell 1", cells, TubeWall(tracheaTube, tl * 0.7f, 320f), -TubeDir(tracheaTube, tl * 0.7f, 320f), lining, pal.Cells, 0f, 0f, ringMat, gold);
+            HostCellObject("Jackpot Cell 2", cells, TubeWall(leftTube, leftTube.Path.Length * 0.3f, 330f), -TubeDir(leftTube, leftTube.Path.Length * 0.3f, 330f), ciliated, pal.Cells, 0f, 0f, ringMat, gold);
             Vector3 hidden = new Vector3(-0.44f, -0.58f, -0.69f).normalized;
-            HostCellObject("Jackpot Cell 3", cells, LeftSacs + hidden * (LeftSacsRadius - 0.6f), -hidden, basal, ShapeOf(basal), pal.Cells, 0f, 0f, ringMat, gold);
+            HostCellObject("Jackpot Cell 3", cells, LeftSacs + hidden * (LeftSacsRadius - 0.6f), -hidden, basal, pal.Cells, 0f, 0f, ringMat, gold);
             // The bacterium's jackpots (18.3): a golden patch on the wall about 3 m from each jackpot cell.
             var patches = new GameObject("Golden Patches").transform;
             patches.SetParent(r, false);

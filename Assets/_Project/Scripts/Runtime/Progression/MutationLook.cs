@@ -4,15 +4,20 @@ using UnityEngine;
 namespace Lysogenic.Progression
 {
     /// <summary>
-    /// Shows every mutation the virus has grown, so a build reads at a glance. Grey-box parts until the art pass:
-    /// spike buds for the spikes you can grow, a collar and nubs for the other Entry mutations, a band, spots, a glossy
-    /// and a fainter shell for Stealth, and thicker fibers, grip pads and fins for Mobility. A part pops in when it's
-    /// bought. The player, every swarm copy and the mutation screen's preview each carry one; copies are the same
-    /// layout scaled down (<see cref="Dress"/>).
+    /// Shows every mutation the germ has grown, so a build reads at a glance. Since Phase 20.2 the parts are Blender
+    /// models that come inside each species' model file (docs/art/characters.blend), one piece per object named
+    /// <c>MU_&lt;species&gt;_&lt;mutation id&gt;_&lt;material&gt;_&lt;n&gt;</c>, fitted to that body: spare spikes as buds, a
+    /// clamp on the spike, docking hands, ear muffs, camouflage blotches, drips, springs, a fin, a domino mask, a
+    /// stitched seam, roots, buds, armour plates and a spore pod; grip pads come on the legs. Each piece's origin is
+    /// where it meets the body, so it pops in from there when bought. A piece ending <c>_copy</c> (the virus's little
+    /// tail) shows only on a body with no legs: the player's Strong tail thickens the legs instead. Slick coat also
+    /// glosses the shell and Faint fades it. A body with no model pieces (a grey-box copy) still gets the old
+    /// primitive parts. The player, every swarm copy and the mutation screen's preview each carry one.
     /// </summary>
     public sealed class MutationLook : MonoBehaviour
     {
         private const string PartPrefix = "Mutation: ";
+        private const string ModelPrefix = "MU_";
         private const float PopTime = 0.45f;
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private static readonly int SmoothnessId = Shader.PropertyToID("_Smoothness");
@@ -37,6 +42,7 @@ namespace Lysogenic.Progression
         private readonly Dictionary<string, List<Transform>> parts = new();
         private readonly Dictionary<Transform, Vector3> partScale = new();
         private readonly Dictionary<string, float> popStart = new();
+        private readonly HashSet<string> modelled = new();
         private MaterialPropertyBlock props;
         private bool built;
 
@@ -200,8 +206,9 @@ namespace Lysogenic.Progression
                 Vector3 s = fiberBaseScale[i];
                 fibers[i].localScale = new Vector3(s.x * thick, s.y * length, s.z * thick);
                 fibers[i].localPosition = fiberBasePos[i] * length;
-                // The capsule's centre is half way along the fiber, so its tip is twice as far out.
-                if (pads != null && i < pads.Count && pads[i] != null) pads[i].localPosition = fiberBasePos[i] * length * 2f;
+                // The capsule's centre is half way along the fiber, so its tip is twice as far out. Model pads ride the feet.
+                if (pads != null && !modelled.Contains(MutationTree.SureGrip) && i < pads.Count && pads[i] != null)
+                    pads[i].localPosition = fiberBasePos[i] * length * 2f;
             }
         }
 
@@ -214,13 +221,38 @@ namespace Lysogenic.Progression
             // A clone (the mutation screen's preview) already carries the parts: reuse them.
             foreach (Transform t in GetComponentsInChildren<Transform>(true))
             {
-                if (!t.name.StartsWith(PartPrefix)) continue;
-                string id = t.name.Substring(PartPrefix.Length);
-                Add(id, t);
+                if (t.name.StartsWith(PartPrefix))
+                {
+                    Add(t.name.Substring(PartPrefix.Length), t);
+                    continue;
+                }
+                string modelId = ModelPartId(t.name);
+                if (modelId == null) continue;
+                if (t.name.EndsWith("_copy") && fibers.Length > 0)
+                {
+                    // The legless copy's tail: the player shows Strong tail on its legs.
+                    t.gameObject.SetActive(false);
+                    continue;
+                }
+                Add(modelId, t);
+                modelled.Add(modelId);
             }
             foreach (Mutation m in MutationTree.All)
                 if (!parts.ContainsKey(m.Id)) Make(m.Id);
         }
+
+        /// <summary>The mutation a model piece belongs to (<c>MU_VR_quick-lock_Gold_1</c> → quick-lock), or null.</summary>
+        public static string ModelPartId(string objectName)
+        {
+            if (objectName == null || !objectName.StartsWith(ModelPrefix)) return null;
+            string[] bits = objectName.Split('_');
+            if (bits.Length < 4) return null;
+            string id = bits[2];
+            return MutationTree.Find(id) != null ? id : null;
+        }
+
+        /// <summary>True if <paramref name="id"/> is shown by Blender pieces on this body rather than grey-box shapes.</summary>
+        public bool IsModelled(string id) => modelled.Contains(id);
 
         private void Add(string id, Transform t)
         {
