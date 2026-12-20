@@ -31,6 +31,9 @@ namespace Lysogenic.Immune
         public override bool SwallowsWhole => true;
         private float unseenFor;
         private bool huntingCopy;
+        /// <summary>After one of your copies rather than you.</summary>
+        public bool HuntingCopy => huntingCopy && State != Mode.Digest && State != Mode.Hold;
+        public override Vector3? Prey => HuntingCopy ? Interest : base.Prey;
 
         public void Configure(string scanName, EncyclopediaEntry notebook, float radius, float wander)
         {

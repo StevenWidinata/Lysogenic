@@ -61,6 +61,7 @@ namespace Lysogenic.Immune
         /// <summary>When your ram last stopped it checking one of your cells.</summary>
         public float SavedCellAt { get; private set; } = -100f;
         public float AimTime => aimTime;
+        public override Vector3? Prey => State == Mode.Inspect && target != null ? target.transform.position : base.Prey;
         public override bool WeakSpotOpen => (State == Mode.Inspect || IsRecovering) && !IsPopped;
         public override Vector3 AttackDirection => aim;
         public override float AttackLength => jabDistance;

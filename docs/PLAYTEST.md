@@ -52,6 +52,18 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 
 You start in the infection room. **F2** is the Phase 3 vessel, **F3** the Phase 4 crawl course, **F4** the Phase 5 breathing room, **F6** brings you back.
 
+## Phase 20.4: what to try (about ten minutes)
+
+The immune cells move and pull faces now. Nothing about how they play has changed, so this is about reading them.
+
+1. In the lungs, watch a neutrophil on its patrol, then let it spot you. Can you tell from its body when the lunge is coming, before you notice the line?
+2. Ram one. Are the swirl eyes enough to say "dizzy, hit me again"?
+3. Let a T cell check one of your cells. Do its receptors say what it's doing?
+4. The dust keeper's air sac: can you tell the slam (rearing up, arms over its head) from the big breath (leaning back, mouth open) at a glance?
+5. Get swallowed and mash. Do you see yourself bulging it out, and more so as you get close?
+
+`docs/art/frames/motion-cells.png` has all of these side by side.
+
 ## Phase 20.3b: what to try (about five minutes)
 
 Your germ has faces now. The game camera sits behind you, so turn it round (or look at `docs/art/frames/motion-faces.png` first).

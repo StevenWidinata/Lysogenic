@@ -248,6 +248,128 @@ namespace Lysogenic.Tests
             Write("motion-faces");
         }
 
+#if UNITY_EDITOR
+        /// <summary>
+        /// Phase 20.4: the immune cells, a row each, posed in each of their modes by the real look: motion-cells.png. The
+        /// macrophage, neutrophil and T cell come from the sandbox (the lungs have no plain macrophage), the dust keeper
+        /// from the lungs.
+        /// </summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator ShootTheCells()
+        {
+            yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/_Project/Scenes/Sandbox.unity",
+                new LoadSceneParameters(LoadSceneMode.Single));
+            yield return Wait(0.5f);
+            FindPlayer();
+            foreach (ImmuneAgent a in new List<ImmuneAgent>(ImmuneAgent.All)) a.gameObject.SetActive(false);
+            Vector3 at = player.transform.position + Vector3.up * 3f;
+
+            var m = (Macrophage)Cast(Object.FindAnyObjectByType<Macrophage>(FindObjectsInactive.Include), at);
+            yield return Act(m, ImmuneAgent.Mode.Patrol, 0f, 1f, null);
+            yield return Act(m, ImmuneAgent.Mode.Suspicious, 0f, 0.6f, at + Side(m, 5f));
+            swim.Teleport(at + Side(m, 4.5f)); // after you, over there
+            yield return Act(m, ImmuneAgent.Mode.Chase, 0f, 0.9f, null);
+            yield return Act(m, ImmuneAgent.Mode.Digest, 0f, 0.7f, null);
+            // For real: it swallows you and you shove.
+            Vector3 facing = m.transform.forward;
+            m.enabled = true;
+            yield return Wait(2.6f);
+            swim.Teleport(m.transform.position);
+            for (int i = 0; i < 120 && !target.IsSwallowed; i++) { target.Swallow(m); yield return null; }
+            typeof(ImmuneAgent).GetMethod("SetMode", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(m, new object[] { ImmuneAgent.Mode.Hold });
+            for (int i = 0; i < 5; i++) { target.PushOut(); yield return Wait(0.12f); }
+            ShootCell(m);
+            for (int i = 0; i < 3; i++) { target.PushOut(); yield return null; }
+            yield return Wait(0.5f);
+            m.enabled = false;
+            m.Place(at, facing);
+            yield return null;
+            ShootCell(m); // out you came: dizzy
+            EndRow(m);
+
+            ImmuneAgent n = Cast(Object.FindAnyObjectByType<Neutrophil>(FindObjectsInactive.Include), at);
+            yield return Act(n, ImmuneAgent.Mode.Patrol, 0f, 1.1f, null);
+            yield return Act(n, ImmuneAgent.Mode.Suspicious, 0f, 0.5f, at + Side(n, 5f));
+            yield return Act(n, ImmuneAgent.Mode.Windup, 0.3f, 0.3f, null);
+            yield return Act(n, ImmuneAgent.Mode.Windup, 0.8f, 0.3f, null);
+            yield return Act(n, ImmuneAgent.Mode.Lunge, 0.1f, 0.3f, null);
+            yield return Act(n, ImmuneAgent.Mode.Stall, 0.5f, 0.6f, null);
+            EndRow(n);
+
+            ImmuneAgent t = Cast(Object.FindAnyObjectByType<TCell>(FindObjectsInactive.Include), at);
+            yield return Act(t, ImmuneAgent.Mode.Patrol, 0f, 0.6f, null);
+            yield return Act(t, ImmuneAgent.Mode.Inspect, 0.5f, 0.7f, null);
+            yield return Act(t, ImmuneAgent.Mode.Windup, 0.6f, 0.3f, null);
+            yield return Act(t, ImmuneAgent.Mode.Windup, 1f, 0.3f, null);
+            yield return Act(t, ImmuneAgent.Mode.Lunge, 0.1f, 0.3f, null);
+            yield return Act(t, ImmuneAgent.Mode.Stall, 0.5f, 0.6f, null);
+            EndRow(t);
+
+            yield return NewGame();
+            ImmuneAgent k = Object.FindAnyObjectByType<DustKeeper>(FindObjectsInactive.Include);
+            k = Cast(k, k.transform.position);
+            FieldInfo move = typeof(DustKeeper).GetField("move", BindingFlags.NonPublic | BindingFlags.Instance);
+            move.SetValue(k, DustKeeperMath.Move.Slam);
+            yield return Act(k, ImmuneAgent.Mode.Patrol, 0f, 0.8f, null);
+            yield return Act(k, ImmuneAgent.Mode.Windup, DustKeeperMath.SlamWarn, 0.4f, null);
+            yield return Act(k, ImmuneAgent.Mode.Lunge, 0.2f, 0.3f, null);
+            move.SetValue(k, DustKeeperMath.Move.Breath);
+            yield return Act(k, ImmuneAgent.Mode.Windup, DustKeeperMath.BreathWarn, 0.4f, null);
+            yield return Act(k, ImmuneAgent.Mode.Lunge, 1f, 0.6f, null);
+            yield return Act(k, ImmuneAgent.Mode.Stall, 0.5f, 0.6f, null);
+            EndRow(k);
+            Write("motion-cells");
+        }
+
+        private static Vector3 Side(ImmuneAgent a, float far) => a.transform.right * far + a.transform.forward * far * 0.6f;
+
+        /// <summary>Bring a cell on, its brain off.</summary>
+        private static ImmuneAgent Cast(ImmuneAgent a, Vector3 at)
+        {
+            Assert.That(a, Is.Not.Null);
+            a.gameObject.SetActive(true);
+            a.enabled = false;
+            // Face whichever way has most room for the camera.
+            Vector3 facing = Vector3.back;
+            float most = 0f;
+            for (int i = 0; i < 12; i++)
+            {
+                Vector3 d = Quaternion.Euler(0f, i * 30f, 0f) * Vector3.forward, eye = Quaternion.Euler(-15f, 26f, 0f) * d;
+                float room = 30f;
+                foreach (RaycastHit h in Physics.SphereCastAll(at, 0.5f, eye, 30f, ~0, QueryTriggerInteraction.Ignore))
+                    if (h.distance > 0f && !h.collider.transform.IsChildOf(a.transform)) room = Mathf.Min(room, h.distance);
+                if (room > most) { most = room; facing = d; }
+            }
+            a.Place(at, facing);
+            return a;
+        }
+
+        /// <summary>Hold it in a mode at a moment of it for a while, then take its picture.</summary>
+        private IEnumerator Act(ImmuneAgent a, ImmuneAgent.Mode mode, float since, float hold, Vector3? interest)
+        {
+            typeof(ImmuneAgent).GetMethod("SetMode", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(a, new object[] { mode });
+            SetPrivately(a, nameof(ImmuneAgent.ModeTime), since);
+            if (interest.HasValue) SetPrivately(a, nameof(ImmuneAgent.Interest), interest.Value);
+            yield return Wait(hold);
+            ShootCell(a);
+        }
+
+        private void ShootCell(ImmuneAgent a)
+        {
+            Transform t = a.transform;
+            side.transform.position = t.position + (t.forward * 0.86f + t.right * 0.42f + Vector3.up * 0.28f).normalized * (a.BodyRadius * (a is DustKeeper ? 4f : 5f));
+            side.transform.LookAt(t.position);
+            row.Add(Snap());
+        }
+
+        private void EndRow(ImmuneAgent a)
+        {
+            a.gameObject.SetActive(false);
+            rows.Add(new List<Texture2D>(row));
+            row.Clear();
+        }
+#endif
+
         // ---- Driving the game ----
 
         private IEnumerator NewGame()
@@ -264,6 +386,11 @@ namespace Lysogenic.Tests
             // Nobody to interrupt the shoot.
             foreach (ImmuneAgent a in new List<ImmuneAgent>(ImmuneAgent.All)) a.gameObject.SetActive(false);
 
+            FindPlayer();
+        }
+
+        private void FindPlayer()
+        {
             player = GameObject.FindWithTag("Player");
             swim = player.GetComponent<SwimController>();
             crawl = player.GetComponent<CrawlController>();
@@ -317,8 +444,12 @@ namespace Lysogenic.Tests
             for (float t = 0f; t < seconds; t += 1f / 60f) yield return null;
         }
 
-        private static void SetPrivately(object on, string property, object value) =>
-            on.GetType().GetProperty(property, BindingFlags.Public | BindingFlags.Instance).GetSetMethod(true).Invoke(on, new[] { value });
+        private static void SetPrivately(object on, string property, object value)
+        {
+            // A private setter is only there on the class that declares it.
+            PropertyInfo p = on.GetType().GetProperty(property, BindingFlags.Public | BindingFlags.Instance);
+            p.DeclaringType.GetProperty(property).GetSetMethod(true).Invoke(on, new[] { value });
+        }
 
         private static Neutrophil Passer(Vector3 at, Vector3 facing)
         {
@@ -363,6 +494,11 @@ namespace Lysogenic.Tests
         {
             Vector3 at = player.transform.position + sideAim;
             side.transform.SetPositionAndRotation(at + sideOffset, Quaternion.LookRotation(-sideOffset, sideUp));
+            row.Add(Snap());
+        }
+
+        private Texture2D Snap()
+        {
             var rt = RenderTexture.GetTemporary(Size, Size, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB, 4);
             side.targetTexture = rt;
             side.Render();
@@ -373,7 +509,7 @@ namespace Lysogenic.Tests
             RenderTexture.active = null;
             side.targetTexture = null;
             RenderTexture.ReleaseTemporary(rt);
-            row.Add(t);
+            return t;
         }
 
         private void Write(string name)

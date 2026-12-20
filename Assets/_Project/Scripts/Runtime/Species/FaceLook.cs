@@ -21,21 +21,11 @@ namespace Lysogenic.Species
         private static readonly string[] MoodParts = { "MouthGrin", "MouthGrinTongue", "MouthLine", "MouthO", "MouthWobble", "ShutL", "ShutR" };
 
         [Serializable]
-        private sealed class Eye
-        {
-            public Transform ball, pupil, shine, lidHolder, lid;
-            public Renderer lidSkin;
-            /// <summary>1 or -1: which side of the nose.</summary>
-            public float side;
-            public Vector3 radii, ballScale, pupilRest, pupilScale, shineRest, lidSize;
-        }
-
-        [Serializable]
         private sealed class Face
         {
             public GameObject model;
             public Renderer shell;
-            public Eye[] eyes = new Eye[0];
+            public EyeRig[] eyes = new EyeRig[0];
             public GameObject[] mouths = new GameObject[0], shut = new GameObject[0];
             public Vector3[] mouthScale = new Vector3[0];
         }
@@ -98,36 +88,8 @@ namespace Lysogenic.Species
             Show(Mood.Calm);
         }
 
-        private static Eye MakeEye(Dictionary<string, Transform> parts, string side, Renderer shell, Mesh lid, Mesh lidEdge, Material ink)
-        {
-            Transform ball = parts["Eye" + side], pupil = parts["Pupil" + side], shine = parts["Shine" + side];
-            Vector3 radii = ball.GetComponent<MeshFilter>().sharedMesh.bounds.extents;
-            var holder = new GameObject("Lid " + side).transform;
-            holder.SetParent(ball.parent, false);
-            holder.localPosition = ball.localPosition;
-            // A little proud of the eye, and deep enough to pass over the pupil and its shine.
-            Vector3 size = Vector3.Scale(Vector3.Scale(radii, ball.localScale), new Vector3(1.07f, 1.07f, 1.38f));
-            holder.localScale = size;
-            var skin = new GameObject("Lid Skin");
-            skin.transform.SetParent(holder, false);
-            skin.AddComponent<MeshFilter>().sharedMesh = lid;
-            var r = skin.AddComponent<MeshRenderer>();
-            r.sharedMaterial = shell.sharedMaterial;
-            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            var edge = new GameObject("Lid Edge");
-            edge.transform.SetParent(skin.transform, false);
-            edge.AddComponent<MeshFilter>().sharedMesh = lidEdge;
-            var e = edge.AddComponent<MeshRenderer>();
-            e.sharedMaterial = ink;
-            e.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            holder.gameObject.SetActive(false);
-            return new Eye
-            {
-                ball = ball, pupil = pupil, shine = shine, lidHolder = holder, lid = skin.transform, lidSkin = r,
-                side = ball.localPosition.x >= 0f ? 1f : -1f, radii = radii, ballScale = ball.localScale,
-                pupilRest = pupil.localPosition, pupilScale = pupil.localScale, shineRest = shine.localPosition, lidSize = size,
-            };
-        }
+        private static EyeRig MakeEye(Dictionary<string, Transform> parts, string side, Renderer shell, Mesh lid, Mesh lidEdge, Material ink) =>
+            EyeRig.Make(side, parts["Eye" + side], parts["Pupil" + side], parts["Shine" + side], shell, lid, lidEdge, ink);
 
         private void Awake()
         {
@@ -227,13 +189,13 @@ namespace Lysogenic.Species
                     m.SetActive(part == mouth || (mood == Mood.Grin && part == "MouthGrinTongue"));
                 }
                 foreach (GameObject s in f.shut) s.SetActive(hurt);
-                foreach (Eye e in f.eyes) e.ball.gameObject.SetActive(!hurt);
+                foreach (EyeRig e in f.eyes) e.ball.gameObject.SetActive(!hurt);
                 if (f.shell != null && Application.isPlaying)
                 {
                     // Slick coat and Faint tint the shell: the lids are the same skin.
                     tint ??= new MaterialPropertyBlock();
                     f.shell.GetPropertyBlock(tint);
-                    foreach (Eye e in f.eyes) e.lidSkin.SetPropertyBlock(tint);
+                    foreach (EyeRig e in f.eyes) e.lidSkin.SetPropertyBlock(tint);
                 }
             }
         }
@@ -246,21 +208,7 @@ namespace Lysogenic.Species
 
             bool hurt = Mood == Mood.Hurt;
             LidsShut = hurt ? 1f : Mathf.Max(pose.Lid, blink);
-            bool lids = !hurt && LidsShut > 0.02f;
-            foreach (Eye e in f.eyes)
-            {
-                e.ball.localScale = e.ballScale * pose.Eye;
-                e.pupil.localPosition = FaceMath.PupilAt(e.pupilRest, e.radii, look);
-                e.pupil.localScale = Vector3.Scale(e.pupilScale, new Vector3(pose.Pupil, pose.Pupil, 1f));
-                // The shine rides along, a little less, as a reflection does.
-                Vector3 slid = e.pupil.localPosition - e.pupilRest;
-                e.shine.localPosition = e.shineRest + new Vector3(slid.x * 0.8f, slid.y * 0.8f, slid.z);
-                if (e.lidHolder.gameObject.activeSelf != lids) e.lidHolder.gameObject.SetActive(lids);
-                if (!lids) continue;
-                e.lidHolder.localRotation = Quaternion.Euler(0f, 0f, pose.Slope * e.side);
-                e.lidHolder.localScale = e.lidSize * pose.Eye;
-                e.lid.localRotation = Quaternion.Euler(FaceMath.LidAngle(LidsShut), 0f, 0f);
-            }
+            foreach (EyeRig e in f.eyes) e.Pose(pose, blink, look, !hurt);
         }
 
         private static void Munch(Face f, float now)

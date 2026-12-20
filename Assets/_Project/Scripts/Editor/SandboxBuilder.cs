@@ -714,7 +714,11 @@ namespace Lysogenic.EditorTools
             }
 
             T agent = go.AddComponent<T>();
-            go.AddComponent<AgentLook>().Configure(agent, bodyRenderer, filter, calm);
+            var look = go.AddComponent<AgentLook>();
+            look.Configure(agent, bodyRenderer, filter, calm);
+            // Blinks, dizzy swirls, a mouth that opens (20.4).
+            look.ConfigureFace(CharacterMesh("CH_FaceParts", "FA_Lid"), CharacterMesh("CH_FaceParts", "FA_LidEdge"),
+                CharacterMesh("CH_FaceParts", "FA_Swirl"), mats.Faces.Ink);
             return agent;
         }
 

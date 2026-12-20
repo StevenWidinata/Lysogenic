@@ -101,6 +101,16 @@ namespace Lysogenic.Immune
         public bool IsHunting => State == Mode.Chase || State == Mode.Windup || State == Mode.Lunge;
         /// <summary>In a fight with you: hunting you, getting over an attack, holding you, or dizzy from your ram.</summary>
         public bool IsAfterYou => IsHunting || IsRecovering || IsHolding || IsStunned;
+        /// <summary>What it has its eye on (and its arms out for), or null when it's only drifting about. Looks only.</summary>
+        public virtual Vector3? Prey
+        {
+            get
+            {
+                ImmuneTarget player = ImmuneTarget.Current;
+                if (player != null && (SeesPlayer || IsHunting)) return player.transform.position;
+                return State is Mode.Investigate or Mode.Suspicious ? Interest : (Vector3?)null;
+            }
+        }
         /// <summary>Its weak spot is showing: rams do <see cref="WeakSpotMultiplier"/> times the damage.</summary>
         public virtual bool WeakSpotOpen => false;
         public virtual int WeakSpotMultiplier => 2;

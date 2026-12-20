@@ -272,6 +272,18 @@ Built to final quality. This is the part shown to the world.
   - **Picture sheet:** `docs/art/frames/motion-faces` (every face on every species); the other `motion-*` strips are re-shot with their faces on.
   - **Checked:** all 221 edit-mode tests (15 new in `FaceTests`) and all 141 play-mode tests (1 new in `FaceFlowTests`: in the real lungs it smiles, blinks, squeezes its eyes shut when hit and gets over it, frowns for the ram, and looks at a passing cell), and the browser build (15.8 MB, no errors; a new game starts in the browser with no console errors).
   - **Left for later:** swarm copies keep the small smile; the immune cells' faces are 20.4.
+- **20.4 Built (2026-12-21)** (looks only: no rule, timing, number or collider changed):
+  - **How it works:** `Immune/AgentMotion.cs` holds each kind's poses as pure maths, from what the cell is doing (its mode, how far through a warning, the dust keeper's move, how close you are to breaking out); `AgentLook` eases between them on top of the colours, swelling and nucleus it already drew. Each cell has its own clock, so two never move in step.
+  - **Arms and bulges:** the bodies are one mesh each, so the toon shader gained three settings that only `AgentLook` sets: `_Reach` stretches the arms (what's more than about half a metre from the middle of the model) and leaves the face alone, `_Bulge` swells one side, `_Bristle` grows what stands proud of the body with its foot staying put. All are 0 for everything else.
+  - **The macrophage** oozes from side to side with its arms paddling, reaches for you (or a copy of yours) with its mouth wide as it chases, and chews with its eyes half shut as it digests. With you inside it hugs its arms in, clamps its jaw and strains, and your shoving bulges it out, harder the closer you are to getting out (never through its face).
+  - **The neutrophil** twitches at uneven moments, coils back through its warning, goes long in the lunge, and scrubs at colonies.
+  - **The T cell** hangs calm; its receptors stand out and dab at a cell it's checking, lie flat as it takes aim, and stand on end just before the jab.
+  - **The dust keeper** heaves about; rears right up with its arms over its head for the slam and comes down flat on the wall; leans back and opens wide for the big breath, then pulls everything towards its mouth.
+  - **Faces** (`Immune/AgentFace.cs`): they all blink, frown and watch what they're after with the player's own eye and lid (now shared, `Species/EyeRig.cs`); mouths open and shut; dazed or stalled, their pupils turn to swirls (`FA_Swirl` in `CH_FaceParts`, made in Blender).
+  - **Also:** the dust keeper's dust moves with its skin, and the T cell's cap no longer lifts off its head when its weak spot opens.
+  - **Picture sheet:** `docs/art/frames/motion-cells` (a row each: macrophage, neutrophil, T cell, dust keeper).
+  - **Checked:** all 230 edit-mode tests (9 new in `AgentMotionTests`) and all 142 play-mode tests (1 new in `AgentLookTests`: a real neutrophil goes swirl-eyed when rammed, gets over it, and pops with nothing left behind), and the browser build (15.8 MB, no errors; a new game starts in the browser with no console errors).
+  - **Left for later:** what hits, bursts and alarms throw off is 20.5; the cost of it all is measured in 20.6.
 
 ### Phase 21: Sound and music
 - **Goal:** the body sounds alive.

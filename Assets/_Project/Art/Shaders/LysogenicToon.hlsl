@@ -30,6 +30,9 @@ CBUFFER_START(UnityPerMaterial)
     half _WobbleFreq;
     half _WobbleSpeed;
     half _Surface;
+    float4 _Reach;
+    float4 _Bulge;
+    float _Bristle;
 CBUFFER_END
 
 // Set by ZoneLook. Defaults (lungs) are pushed before the first frame, so they are never black.
@@ -40,9 +43,24 @@ half4 _LysoGlowThrough;
 half4 _LysoFluid;
 half _LysoGlowPulse;
 
+// The immune cells' bodies (20.4) are one mesh each; AgentLook moves parts of it through these two, in the model's own
+// space (the round of the body is about 0.5 across the radius, arm tips about 0.75). Off (w = 0) for everything else.
+// _Reach: the arms, and only them, stretch along xyz by w. _Bulge: the side facing xyz swells out by w.
+// _Bristle: whatever stands proud of the round body grows by this share of its height, its foot staying put (the T
+// cell's receptors; below 0 they lie flatter).
+float3 LysoStretch(float3 p)
+{
+    float r = length(p);
+    float arm = smoothstep(0.5, 0.78, r);
+    float facing = dot(p / max(r, 1e-4), _Bulge.xyz);
+    p += p / max(r, 1e-4) * (max(0.0, r - 0.44) * _Bristle);
+    return p + _Reach.xyz * (_Reach.w * arm) + p / max(r, 1e-4) * (_Bulge.w * exp(-7.0 * (1.0 - facing)));
+}
+
 // Soft-body wobble: two slow waves across the object push its surface in and out along the normal.
 float3 LysoWobble(float3 positionOS, float3 normalOS)
 {
+    positionOS = LysoStretch(positionOS);
 #if defined(_WOBBLE)
     float3 origin = TransformObjectToWorld(float3(0, 0, 0));
     float phase = dot(origin, float3(0.37, 0.71, 0.53));

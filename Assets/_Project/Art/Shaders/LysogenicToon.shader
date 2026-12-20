@@ -41,6 +41,9 @@ Shader "Lysogenic/Toon"
         _WobbleFreq("Wobble ripples", Range(0.1, 12)) = 3
         _WobbleSpeed("Wobble speed", Range(0, 8)) = 1.6
 
+        [HideInInspector] _Reach("Arms stretch along xyz by w (set by AgentLook)", Vector) = (0, 0, 0, 0)
+        [HideInInspector] _Bulge("Side facing xyz swells by w (set by AgentLook)", Vector) = (0, 0, 0, 0)
+        [HideInInspector] _Bristle("What stands proud grows by this share (set by AgentLook)", Float) = 0
         [HideInInspector] _Surface("__surface", Float) = 0
         [HideInInspector] _Blend("__blend", Float) = 0
         [HideInInspector] _SrcBlend("__src", Float) = 1
