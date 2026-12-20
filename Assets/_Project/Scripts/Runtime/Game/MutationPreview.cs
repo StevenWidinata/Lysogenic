@@ -44,6 +44,8 @@ namespace Lysogenic.Game
                 float side = leg++ % 2 == 0 ? 1f : -1f;
                 t.localRotation = Quaternion.Euler(145f, side * 22f, 0f);
             }
+            // Whatever face you were pulling when you opened the screen, the model smiles.
+            if (clone.TryGetComponent(out Species.FaceLook face)) face.Show(Species.Mood.Calm);
             preview.model = clone.transform;
             preview.Look = clone.GetComponent<MutationLook>();
 

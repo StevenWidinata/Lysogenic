@@ -310,7 +310,8 @@ namespace Lysogenic.Movement
             if (bacterium)
             {
                 // Real ones turn about their length as the flagellum spins. Stop, and it rolls back the right way up.
-                if (swim > 0.05f) roll = Mathf.Repeat(roll + 360f * corkscrew * swim * dt, 360f);
+                bool trying = swimmer.Intent.sqrMagnitude > 0.01f || Since(steeredAt) < CoastShown;
+                if (trying && swim > 0.05f) roll = Mathf.Repeat(roll + 360f * corkscrew * swim * dt, 360f);
                 else roll = Mathf.MoveTowardsAngle(roll, 0f, 260f * dt);
                 turn = new Vector3(after * 3f, pulse * 3f, 0f) * swim;
                 float snap = MotionMath.TwitchSnap(stride);

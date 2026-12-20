@@ -10,6 +10,7 @@ using Lysogenic.Immune;
 using Lysogenic.Infection;
 using Lysogenic.Movement;
 using Lysogenic.Progression;
+using Lysogenic.Species;
 using Lysogenic.World;
 using NUnit.Framework;
 using UnityEngine;
@@ -219,6 +220,32 @@ namespace Lysogenic.Tests
             yield return Film(10);
             docker.KeepPlanting = false;
             Write("motion-quiet");
+        }
+
+        /// <summary>Phase 20.3b: every face on every species, from the front: motion-faces.png, a column per mood.</summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator ShootTheFaces()
+        {
+            yield return NewGame();
+            Vector3 open = player.transform.position - Camera.main.transform.forward * 4f;
+            var face = visual.GetComponent<FaceLook>();
+            foreach (string species in AllSpecies)
+            {
+                yield return At(open, species);
+                foreach (Mood m in new[] { Mood.Calm, Mood.Grin, Mood.Determined, Mood.Focused, Mood.Scared, Mood.Hurt })
+                {
+                    face.Hold(m);
+                    yield return Wait(0.5f);
+                    sideUp = Vector3.up;
+                    sideAim = Vector3.up * 0.08f;
+                    sideOffset = visual.transform.forward * 1.75f + visual.transform.right * 0.45f + Vector3.up * 0.2f;
+                    Shoot();
+                }
+                face.Hold(null);
+                rows.Add(new List<Texture2D>(row));
+                row.Clear();
+            }
+            Write("motion-faces");
         }
 
         // ---- Driving the game ----

@@ -234,7 +234,7 @@ Built to final quality. This is the part shown to the world.
   - **20.2 Mutations made real:** every mutation's part modelled to match the mascot, and the cells' receptor locks in the spike colours.
   - **20.3 The player moving:** swim, crawl, dock, squeeze and freeze for all three species; the ram's wind-up and lunge, the dash, getting hit and knocked back; blinks and mood faces. Split in two (2026-12-17):
     - **20.3a Body motion:** everything but the face, by code, for all three species. Built.
-    - **20.3b Faces:** blinks; mouths and eye shapes modelled in Blender and swapped by code (a grin getting into a cell, a squint for the ram and dash, eyes shut when hit, wide eyes when swallowed or frozen, concentration while docking); pupils that follow the nearest threat or the receptor; one rule for which face wins when several things happen at once.
+    - **20.3b Faces:** blinks; mouths and eye shapes modelled in Blender and swapped by code (a grin getting into a cell, a squint for the ram and dash, eyes shut when hit, wide eyes when swallowed or frozen, concentration while docking); pupils that follow the nearest threat or the receptor; one rule for which face wins when several things happen at once. Built.
   - **20.4 The immune cells moving:** the macrophage reaching for prey and bulging round you when it swallows, the neutrophil's twitch and charge, the T cell's receptors, dizzy eyes in the stall, the dust keeper rearing up for its slam and its big breath.
   - **20.5 Effects:** cell burst, alarm, scan, the cough, ram hits, exp bits.
   - **20.6 Check:** framerate in the browser against the target, tests, the build, new frames.
@@ -262,7 +262,16 @@ Built to final quality. This is the part shown to the world.
   - **Freezing (a rule):** `FreezeMeter` and `ImmuneTarget.IsFrozen`: 0.35 s of no steering, within 10 m of an immune cell that isn't after you and with none after you within 30 m, makes you 0.75 times as visible.
   - **Picture strips:** `docs/art/frames/motion-swim`, `-crawl`, `-attack`, `-react` and `-quiet`, six frames a move, shot from the running game by the test `MotionStrips` (run by name).
   - **Checked:** all 206 edit-mode tests (10 new in `MotionMathTests`) and all 140 play-mode tests (8 new in `BodyMotionTests`: the ram winds up before it hits, a dash or a hit calls it off, the jab doesn't wait, freezing and what breaks it, the tumble, the squeeze, being swallowed shows over everything), and the browser build (15.7 MB, no errors). Run in a copy of the project, as the owner's editor was open.
-  - **Left for later:** faces are 20.3b; a swallower's body is opaque, so you can't see yourself thrash inside it, only its wobble; the macrophage bulging round you is 20.4.
+  - **Left for later:** a swallower's body is opaque, so you can't see yourself thrash inside it, only its wobble; the macrophage bulging round you is 20.4.
+- **20.3b Built (2026-12-21):**
+  - **Blender** (`docs/art/characters.blend`): for each species, fitted onto its own body by casting rays at it, an open grin with a tongue, a flat line, a little "o", a wobbly mouth, and eyes squeezed shut as "> <" (`<species>_MouthGrin`, `_MouthGrinTongue`, `_MouthLine`, `_MouthO`, `_MouthWobble`, `_ShutL`, `_ShutR`, inside each species' model file). One eyelid for everyone, a half-ball with a lash line (collection `FaceKit`, `CH_FaceParts.fbx`).
+  - **In the game** (`Species/FaceLook.cs`, its numbers and rules in `FaceMath.cs`): the lid is fitted over each eye by the builder and turned by code, so a blink, a squint and a frown are the same lid and every mood eases into the next. Six moods: the small smile; a grin getting into a cell, eating, and for a moment after coming out of a cell or breaking free; determined (lids sloping in) for the ram, jab, lash and dash; focused while docking and planting; wide eyes with small pupils and an "o" when swallowed or frozen; eyes squeezed shut with a wobbly mouth when hit or stuck in mucus.
+  - **Which face wins:** the body decides (`PlayerVisual.Move`), so face and body always agree. Being pleased shows only when nothing else is going on.
+  - **Blinks and looking around:** a blink every 2 to 5.5 s, now and then twice, never while wide-eyed. The pupils slide round the eyeball towards the receptor you're docking with, or the nearest immune cell within 14 m (one that's after you counts as nearer), or else glance about.
+  - **Also:** mouths and blush stand a centimetre proud of the soft, wobbling skin (the shape-shifter's smile used to sink into it); lids take the shell's Slick coat and Faint tint; the mutation screen's model always smiles; the bacterium no longer rolls while only drifting.
+  - **Picture sheet:** `docs/art/frames/motion-faces` (every face on every species); the other `motion-*` strips are re-shot with their faces on.
+  - **Checked:** all 221 edit-mode tests (15 new in `FaceTests`) and all 141 play-mode tests (1 new in `FaceFlowTests`: in the real lungs it smiles, blinks, squeezes its eyes shut when hit and gets over it, frowns for the ram, and looks at a passing cell), and the browser build (15.8 MB, no errors; a new game starts in the browser with no console errors).
+  - **Left for later:** swarm copies keep the small smile; the immune cells' faces are 20.4.
 
 ### Phase 21: Sound and music
 - **Goal:** the body sounds alive.

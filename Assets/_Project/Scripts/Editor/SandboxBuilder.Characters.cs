@@ -78,8 +78,9 @@ namespace Lysogenic.EditorTools
             string n = partName.Length > 3 && partName[2] == '_' ? partName.Substring(3) : partName;
             string species = partName.Length > 3 ? partName.Substring(0, 2) : "";
             if (n.StartsWith("Eye")) return look.EyeWhite;
-            if (n.StartsWith("Pupil") || n.StartsWith("Brow") || n == "Mouth") return look.Ink;
-            if (n == "Tongue") return look.Blush;
+            // (The mood mouths and the squeezed-shut eyes too, 20.3b.)
+            if (n == "Tongue" || n == "MouthGrinTongue") return look.Blush;
+            if (n.StartsWith("Pupil") || n.StartsWith("Brow") || n.StartsWith("Mouth") || n.StartsWith("Shut")) return look.Ink;
             if (n.StartsWith("Shine")) return look.Shine;
             if (n.StartsWith("Blush")) return look.Blush;
             switch (n)
@@ -144,6 +145,8 @@ namespace Lysogenic.EditorTools
                 r.shadowCastingMode = shell ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
                 // Mutation parts (20.2) stay hidden until a MutationLook shows the ones you've grown.
                 if (MutationLook.ModelPartId(r.name) != null) r.gameObject.SetActive(false);
+                // So do the mood faces (20.3b): everyone starts with the small smile.
+                if (Lysogenic.Species.FaceLook.IsMoodPart(r.name)) r.gameObject.SetActive(false);
             }
             return go;
         }
@@ -393,6 +396,10 @@ namespace Lysogenic.EditorTools
             species.UseModels(virus, shifter, bacterium,
                 new[] { virusShell, Child(shifter, "SS_Body").GetComponent<Renderer>(), Child(bacterium, "BA_Body").GetComponent<Renderer>() },
                 CharacterMesh("CH_ShifterNub", "SS_Nub"), ShifterSize, ShifterCentre, FlagellumStart, look.TealDark);
+            // Phase 20.3b: blinks, mood faces and eyes that look around, on all three.
+            visual.gameObject.AddComponent<Lysogenic.Species.FaceLook>().Configure(new[] { virus, shifter, bacterium },
+                new[] { virusShell, Child(shifter, "SS_Body").GetComponent<Renderer>(), Child(bacterium, "BA_Body").GetComponent<Renderer>() },
+                CharacterMesh("CH_FaceParts", "FA_Lid"), CharacterMesh("CH_FaceParts", "FA_LidEdge"), look.Ink);
             shifter.SetActive(false);
             bacterium.SetActive(false);
 

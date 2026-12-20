@@ -52,6 +52,14 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 
 You start in the infection room. **F2** is the Phase 3 vessel, **F3** the Phase 4 crawl course, **F4** the Phase 5 breathing room, **F6** brings you back.
 
+## Phase 20.3b: what to try (about five minutes)
+
+Your germ has faces now. The game camera sits behind you, so turn it round (or look at `docs/art/frames/motion-faces.png` first).
+
+1. Float still with the camera in front. It blinks, glances about, and watches any immune cell that comes near. Does it feel alive, or twitchy?
+2. Ram, dash, get hit, freeze by a patrol, dock with a cell. Can you read each face at a glance? Do you ever see them in normal play, or is the camera always behind?
+3. Switch species and do the same. Is each still the same cute family?
+
 ## Phase 20.3a: what to try (about ten minutes)
 
 The body acts out what you do now. Two of the changes also change how the game plays: the **ram's wind-up** and **freezing**.
