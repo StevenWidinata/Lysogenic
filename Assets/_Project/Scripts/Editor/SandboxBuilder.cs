@@ -72,6 +72,7 @@ namespace Lysogenic.EditorTools
 
             BuildBodyRhythm();
             PlayerRig rig = BuildPlayerRig(pal, infectionSpawn);
+            BuildEffects(rig, pal);
             BuildDevUi(rig, vesselSpawn, courseSpawn, breathingSpawn, infectionSpawn);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -273,8 +274,8 @@ namespace Lysogenic.EditorTools
             rig.Dash = player.AddComponent<Dash>();
             rig.Dash.Configure(camGo.transform);
             // Phase 15.1: popped immune cells burst into exp bits that drift to you.
-            Material expLook = GetMaterial("Greybox_ExpBit", new Color(1f, 0.86f, 0.42f), 0f, "Universal Render Pipeline/Unlit");
-            player.AddComponent<ExpDrops>().Configure(expLook);
+            // (Little gold gems since 20.5.)
+            player.AddComponent<ExpDrops>().Configure(GetCharacterLook(pal).Gold, EffectMesh("FX_Gem"));
             // Phase 15.2: slipping past an immune cell unseen pays a little.
             player.AddComponent<SneakExp>();
             // Phase 16.1: your species' skill and ultimate, and switching species at resting cells.

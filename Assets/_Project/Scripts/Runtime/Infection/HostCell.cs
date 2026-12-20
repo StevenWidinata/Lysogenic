@@ -43,6 +43,8 @@ namespace Lysogenic.Infection
         public static event Action<HostCell, ReceptorShape> Taken;
         /// <summary>A cell sent out the interferon alarm (the first cell of a warning, not each one it reaches).</summary>
         public static event Action<HostCell> AlarmRaised;
+        /// <summary>An alarm reached a healthy cell: the one that warned it, and the one warned.</summary>
+        public static event System.Action<HostCell, HostCell> Warned;
 
         [SerializeField] private CellType type;
         [Tooltip("A golden jackpot cell (18.2): three rings, a lock that fills only on breaths in, a bonus, and it doesn't count towards taking a zone.")]
@@ -159,6 +161,7 @@ namespace Lysogenic.Infection
             All.Clear();
             BurstOpen = null;
             Taken = null;
+            Warned = null;
         }
 
         public void Configure(CellType cellType, Transform receptorPoint, Transform socketPart, Transform keyPart, Transform dock,
@@ -447,6 +450,7 @@ namespace Lysogenic.Infection
                 if (other == this || other.IsTaken || other.State == CellState.Cleared) continue;
                 if ((other.transform.position - transform.position).sqrMagnitude > r2) continue;
                 bool wasHealthy = other.State == CellState.Healthy;
+                if (wasHealthy) Warned?.Invoke(this, other);
                 other.RaiseShield();
                 if (wasHealthy && hop < hops) other.StartCoroutine(other.Alarm(hopDelay, hop + 1, warnRadius, hops, false));
             }

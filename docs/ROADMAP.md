@@ -284,6 +284,18 @@ Built to final quality. This is the part shown to the world.
   - **Picture sheet:** `docs/art/frames/motion-cells` (a row each: macrophage, neutrophil, T cell, dust keeper).
   - **Checked:** all 230 edit-mode tests (9 new in `AgentMotionTests`) and all 142 play-mode tests (1 new in `AgentLookTests`: a real neutrophil goes swirl-eyed when rammed, gets over it, and pops with nothing left behind), and the browser build (15.8 MB, no errors; a new game starts in the browser with no console errors).
   - **Left for later:** what hits, bursts and alarms throw off is 20.5; the cost of it all is measured in 20.6.
+- **20.5 Built (2026-12-21)** (looks only: nothing that happens has changed):
+  - **Blender, the effects kit** (`docs/art/effects.blend`, exported to `Assets/_Project/Art/Effects/FX_Kit.fbx`): a droplet, a streak of air, a bead, a shred of membrane, a nine-pointed impact star, a twinkle, a chip of shell plate and an exp gem, in the same toon look and plum outline as everything else. Nothing glows or fades: bits shrink away, rings thin to nothing.
+  - **How it works** (`World/Effects.cs`, curves in `EffectMath.cs`, built by `SandboxBuilder.Effects.cs`): one object in the Game scene listens to what already happens and throws bits: ten small particle systems (one per kind of bit, at most 160 each) and a pool of ten stars and ten rings that face the camera.
+  - **A cell bursting:** shreds of green membrane, its pink juice and drops of mint along the way out, with two rings.
+  - **The alarm:** gold beads fly from the cell that raised it to each neighbour it warns, hop by hop, so you can see who's been told (`HostCell.Warned`).
+  - **Scanning:** a mint ring runs up and down the thing, hugging it, and spreads out when the scan lands.
+  - **Hits:** an impact star where your ram lands, in your spike's colour, bigger and gold on a weak spot; a ring for hits that reach further. Hit yourself, chips of your shell fly off (more for a harder hit). The slime shield splashes, breaking out of a macrophage bursts outward, a perfect dodge rings mint.
+  - **Pops and exp:** an immune cell goes like a bubble, and its exp is now little gold gems that turn as they hang, spin as they fly to you, and twinkle when you catch them.
+  - **The cough:** streaks of air and flecks of mucus tear past the camera along the real airflow, as hard as it's blowing.
+  - **Picture sheet:** `docs/art/frames/motion-effects` (a row each: burst, alarm, scan, ram, pop and gems, cough).
+  - **Checked:** all 237 edit-mode tests (7 new in `EffectTests`) and all 144 play-mode tests (2 new in `EffectsFlowTests`: in the real lungs a burst, its alarm, a hit, a pop and its gems each throw off their bits and clear away, and the cough's streaks stop when it does), and the browser build (16.1 MB, up 0.3 MB, no errors; the game loads in the browser with no console errors).
+  - **Left for later:** copies' own little hits have no star; what it all costs is measured in 20.6.
 
 ### Phase 21: Sound and music
 - **Goal:** the body sounds alive.

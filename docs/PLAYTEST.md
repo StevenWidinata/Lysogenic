@@ -52,6 +52,16 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 
 You start in the infection room. **F2** is the Phase 3 vessel, **F3** the Phase 4 crawl course, **F4** the Phase 5 breathing room, **F6** brings you back.
 
+## Phase 20.5: what to try (about ten minutes)
+
+Things throw off bits now when something happens. `docs/art/frames/motion-effects.png` has them side by side.
+
+1. Burst a cell, then watch its neighbours: gold beads fly to each one the alarm reaches. **Do you now understand the alarm better than before?**
+2. Scan something new. Is it clear that the scan is running, and when it's done?
+3. Ram with each spike, and hit a weak spot. Can you tell them apart by the star alone? Does the star ever hide something you needed to see?
+4. Get hit. Do the flying chips tell you that you lost plates without looking at the corner?
+5. Set off the cough (**F10** in the lungs). Does the air feel strong? Is it too much with the camera shaking?
+
 ## Phase 20.4: what to try (about ten minutes)
 
 The immune cells move and pull faces now. Nothing about how they play has changed, so this is about reading them.

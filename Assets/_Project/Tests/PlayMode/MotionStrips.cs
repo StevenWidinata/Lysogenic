@@ -248,6 +248,128 @@ namespace Lysogenic.Tests
             Write("motion-faces");
         }
 
+        /// <summary>
+        /// Phase 20.5: each effect as it runs, a row each, in the real lungs: motion-effects.png. A burst, the alarm
+        /// spreading from it, a scan, a ram landing, a pop and its gems, the cough.
+        /// </summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator ShootTheEffects()
+        {
+            yield return NewGame();
+            Vector3 open = player.transform.position - Camera.main.transform.forward * 4f;
+
+            HostCell cell = null;
+            foreach (HostCell c in HostCell.Cells) if (c.name == "Lining Cell 1") cell = c;
+            Effects.Current.Viewer = side;
+            Vector3 over = Inside(cell.transform.position + cell.Receptor.forward * 1.5f, cell.Receptor.forward, 6f);
+            swim.Teleport(over);
+            yield return Wait(0.3f);
+            cell.InfectBySwarm();
+            yield return Wait(0.3f);
+            swim.Teleport(open);
+            Aim(over, cell.transform.position, 75f);
+            cell.Burst();
+            yield return Wait(0.02f);
+            yield return Film(7);
+
+            // Wait for its alarm, then watch from further back as the beads go over to the neighbours.
+            bool warned = false;
+            HostCell heard = null;
+            void OnWarned(HostCell from, HostCell to) { if (warned) return; warned = true; heard = to; }
+            HostCell.Warned += OnWarned;
+            for (int i = 0; i < 400 && !warned; i++) yield return null;
+            HostCell.Warned -= OnWarned;
+            Assert.That(heard, Is.Not.Null, "a neighbour to warn");
+            Vector3 mid = (cell.transform.position + heard.transform.position) * 0.5f;
+            Vector3 eye = Inside(cell.transform.position + cell.Receptor.forward * 1.5f, cell.Receptor.forward, 8f);
+            Aim(eye, mid, 90f);
+            yield return Film(5);
+
+            // A scan, held on a cell (the scanner is told how far along it is).
+            Scanner scanner = player.GetComponent<Scanner>();
+            scanner.enabled = false;
+            HostCell look = heard;
+            Aim(look.transform.position + look.Receptor.forward * 5f + Vector3.up * 1f, look.transform.position, 50f);
+            SetPrivately(scanner, nameof(Scanner.Target), look);
+            SetPrivately(scanner, nameof(Scanner.TargetCentre), look.transform.position);
+            SetPrivately(scanner, nameof(Scanner.TargetRadius), 1.2f);
+            scanner.enabled = true;
+            float through = 0.04f;
+            System.Action hold = () =>
+            {
+                through += 1f / 66f;
+                SetPrivately(scanner, nameof(Scanner.Target), look);
+                SetPrivately(scanner, nameof(Scanner.Progress), through % 1f);
+                SetPrivately(scanner, nameof(Scanner.TargetCentre), look.transform.position);
+                SetPrivately(scanner, nameof(Scanner.TargetRadius), 1.2f);
+            };
+            hold();
+            yield return null;
+            yield return Film(8, 1, hold);
+
+            // A ram landing, then the pop and its gems.
+            yield return At(open, SpeciesCatalog.Virus);
+            Vector3 ahead = Camera.main.transform.forward;
+            Neutrophil n = null;
+            foreach (Neutrophil x in Object.FindObjectsByType<Neutrophil>(FindObjectsInactive.Include)) n = x;
+            n.gameObject.SetActive(true);
+            n.ConfigureFight(6, 60f);
+            n.Place(player.transform.position + ahead * 3f, -ahead);
+            Vector3 hitAt = n.transform.position - ahead * 0.8f;
+            Aim(hitAt + (Vector3.Cross(Vector3.up, ahead) * 1f - ahead * 0.35f + Vector3.up * 0.25f).normalized * 5f, hitAt, 50f);
+            ram.TryRam();
+            yield return Wait(0.2f);
+            yield return Film(3);
+
+            // Popped a way off, so the gems hang there.
+            swim.Teleport(Inside(open, -ahead, 9f));
+            n.Place(Inside(open, ahead, 6f), -ahead);
+            Vector3 gone = n.transform.position;
+            Aim(Vector3.Lerp(open, gone, 0.15f) + Vector3.up * 0.4f, gone, 55f);
+            yield return Wait(0.1f);
+            n.Pop();
+            yield return Wait(0.03f);
+            yield return Film(8);
+
+            // The cough.
+            yield return At(open, SpeciesCatalog.Virus);
+            CoughBlast air = LungsCough.Current.Blast;
+            System.Action blow = () => air.Strength = 20f;
+            blow();
+            yield return Wait(0.35f);
+            side.transform.SetPositionAndRotation(Camera.main.transform.position, Camera.main.transform.rotation);
+            side.fieldOfView = 65f;
+            for (int f = 0; f < Frames; f++)
+            {
+                side.transform.SetPositionAndRotation(Camera.main.transform.position, Camera.main.transform.rotation);
+                row.Add(Snap());
+                for (int i = 0; i < 4; i++) { blow(); yield return null; }
+            }
+            rows.Add(new List<Texture2D>(row));
+            row.Clear();
+            air.Strength = 0f;
+            Write("motion-effects");
+        }
+
+        private bool fixedShot;
+
+        /// <summary>A point up to <paramref name="far"/> from <paramref name="from"/> that way, short of any wall.</summary>
+        private static Vector3 Inside(Vector3 from, Vector3 way, float far)
+        {
+            way.Normalize();
+            foreach (RaycastHit h in Physics.SphereCastAll(from, 0.4f, way, far, ~0, QueryTriggerInteraction.Ignore))
+                if (h.distance > 0f && !h.collider.CompareTag("Player")) far = Mathf.Min(far, h.distance);
+            return from + way * (far * 0.9f);
+        }
+
+        /// <summary>Stand the camera somewhere and leave it there.</summary>
+        private void Aim(Vector3 from, Vector3 at, float fov)
+        {
+            fixedShot = true;
+            side.fieldOfView = fov;
+            side.transform.SetPositionAndRotation(from, Quaternion.LookRotation(at - from, Vector3.up));
+        }
+
 #if UNITY_EDITOR
         /// <summary>
         /// Phase 20.4: the immune cells, a row each, posed in each of their modes by the real look: motion-cells.png. The
@@ -493,7 +615,7 @@ namespace Lysogenic.Tests
         private void Shoot()
         {
             Vector3 at = player.transform.position + sideAim;
-            side.transform.SetPositionAndRotation(at + sideOffset, Quaternion.LookRotation(-sideOffset, sideUp));
+            if (!fixedShot) side.transform.SetPositionAndRotation(at + sideOffset, Quaternion.LookRotation(-sideOffset, sideUp));
             row.Add(Snap());
         }
 

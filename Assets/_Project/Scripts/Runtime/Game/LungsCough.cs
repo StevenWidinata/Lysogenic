@@ -39,6 +39,8 @@ namespace Lysogenic.Game
         /// <summary>Enough of the lungs is taken, but the dust keeper isn't beaten yet: the cough waits for it (Phase 17).</summary>
         public bool WaitingForBoss { get; private set; }
         public int Blasts => blasts;
+        /// <summary>The air it moves.</summary>
+        public CoughBlast Blast => blast;
         public float WarningTime => warningTime;
         /// <summary>The cough ended a moment ago (not when the lungs were already taken from a save).</summary>
         public bool JustFinished => State == Phase.Done && Time.time - finishedAt < 10f;

@@ -15,6 +15,8 @@ namespace Lysogenic.Progression
     public sealed class ExpDrops : MonoBehaviour
     {
         [SerializeField] private Material look;
+        [Tooltip("A bit's model (a little gold gem). Empty: a plain ball.")]
+        [SerializeField] private Mesh shape;
         [Tooltip("Bits start drifting to you within this distance, m.")]
         [SerializeField] private float attractRange = 7f;
         [Tooltip("Picked up within this distance, m.")]
@@ -34,17 +36,28 @@ namespace Lysogenic.Progression
             public float Phase;
         }
 
+        private const float Size = 0.27f;
         private readonly List<Bit> bits = new();
 
         /// <summary>Bits waiting to be picked up.</summary>
         public int Count => bits.Count;
         /// <summary>A cell popped and paid this much exp (0: it's been popped too often here to pay).</summary>
         public static event Action<ImmuneAgent, int> Rewarded;
+        /// <summary>You picked one up: where it was.</summary>
+        public static event Action<Vector3> Collected;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics() => Rewarded = null;
+        private static void ResetStatics()
+        {
+            Rewarded = null;
+            Collected = null;
+        }
 
-        public void Configure(Material bitLook) => look = bitLook;
+        public void Configure(Material bitLook, Mesh bitShape = null)
+        {
+            look = bitLook;
+            shape = bitShape;
+        }
 
         private void OnEnable()
         {
@@ -79,10 +92,22 @@ namespace Lysogenic.Progression
             int each = exp / n, extra = exp - each * n;
             for (int i = 0; i < n; i++)
             {
-                GameObject go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-                go.name = "Exp Bit";
-                Destroy(go.GetComponent<Collider>());
-                go.transform.localScale = Vector3.one * 0.22f;
+                GameObject go;
+                if (shape != null)
+                {
+                    go = new GameObject("Exp Bit");
+                    go.AddComponent<MeshFilter>().sharedMesh = shape;
+                    go.AddComponent<MeshRenderer>();
+                    go.transform.localScale = Vector3.one * Size;
+                    go.transform.rotation = UnityEngine.Random.rotation;
+                }
+                else
+                {
+                    go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                    go.name = "Exp Bit";
+                    Destroy(go.GetComponent<Collider>());
+                    go.transform.localScale = Vector3.one * 0.22f;
+                }
                 go.transform.position = at;
                 var r = go.GetComponent<Renderer>();
                 r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -112,6 +137,7 @@ namespace Lysogenic.Progression
                 if (d <= collectRange)
                 {
                     Experience.Gain(b.Value, b.Why);
+                    Collected?.Invoke(b.Body.position);
                     Destroy(b.Body.gameObject);
                     bits.RemoveAt(i);
                     continue;
@@ -128,6 +154,8 @@ namespace Lysogenic.Progression
                     b.Velocity = Vector3.Lerp(b.Velocity, Vector3.up * (0.25f * Mathf.Sin(Time.time * 2f + b.Phase)), 1f - Mathf.Exp(-3f * dt));
                 }
                 b.Body.position += b.Velocity * dt;
+                // Turning, so its faces catch the light; quicker as it flies to you.
+                if (shape != null) b.Body.Rotate(new Vector3(0.3f, 1f, 0f), (90f + 60f * b.Velocity.magnitude) * dt, Space.World);
             }
         }
 

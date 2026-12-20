@@ -56,6 +56,7 @@ namespace Lysogenic.EditorTools
             BodyClock clock = BuildBodyRhythm();
             var holding = new GameObject("Player Holding Point").transform;
             PlayerRig rig = BuildPlayerRig(pal, holding);
+            BuildEffects(rig, pal);
             Object.DestroyImmediate(holding.gameObject);
             BuildDevUi(rig, null, null, null, null);
             // The tutorial teaches the controls here, so the dev readout starts hidden (F1 shows it).

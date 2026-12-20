@@ -16,6 +16,9 @@ namespace Lysogenic.Infection
         [SerializeField] private float scanTime = 1.1f;
         [SerializeField] private float aimRadius = 0.35f;
 
+        /// <summary>Anything bigger than this across its half is scanned a patch at a time, as far as the eye can tell, m.</summary>
+        private const float BiggestWhole = 4f;
+
         private InputAction scan;
         private Rigidbody ownBody;
         private DockingController docker;
@@ -25,6 +28,11 @@ namespace Lysogenic.Infection
         /// <summary>What's under the reticle right now, or null.</summary>
         public IScannable Target { get; private set; }
         public float Progress { get; private set; }
+        /// <summary>The middle of what's under the reticle and how big it is (a patch of it, for walls and other big things).</summary>
+        public Vector3 TargetCentre { get; private set; }
+        public float TargetRadius { get; private set; }
+        /// <summary>A scan finished and taught you something: what, its middle, its size.</summary>
+        public event System.Action<IScannable, Vector3, float> Scanned;
 
         public void Configure(Transform cam) => cameraTransform = cam;
 
@@ -50,7 +58,9 @@ namespace Lysogenic.Infection
             if (Progress >= 1f)
             {
                 Progress = 0f;
-                if (Encyclopedia.Learn(Target.Entry)) PlaceholderSfx.Play(Sfx.Scanned, 0.5f);
+                if (!Encyclopedia.Learn(Target.Entry)) return;
+                PlaceholderSfx.Play(Sfx.Scanned, 0.5f);
+                Scanned?.Invoke(Target, TargetCentre, TargetRadius);
             }
         }
 
@@ -72,7 +82,13 @@ namespace Lysogenic.Infection
                 nearest = hits[i].collider;
                 point = hits[i].point;
             }
-            return nearest != null ? NotebookScanTarget.Resolve(nearest.GetComponentInParent<IScannable>(), point) : null;
+            if (nearest == null) return null;
+            Bounds b = nearest.bounds;
+            float size = Mathf.Max(b.extents.x, Mathf.Max(b.extents.y, b.extents.z));
+            bool whole = size <= BiggestWhole;
+            TargetCentre = whole ? b.center : point;
+            TargetRadius = whole ? size : 0.8f;
+            return NotebookScanTarget.Resolve(nearest.GetComponentInParent<IScannable>(), point);
         }
     }
 }
