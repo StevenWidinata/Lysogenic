@@ -126,6 +126,12 @@ namespace Lysogenic.Infection
             }
         }
         public bool IsInside => State == Phase.Inside;
+        /// <summary>0..1 through slipping into a cell.</summary>
+        public float EntryProgress => State == Phase.Entering ? entryT : 0f;
+        /// <summary>0..1 through slipping into a resting cell or a colony.</summary>
+        public float SlipInProgress => resting != null ? restT : colony != null ? colonyT : 0f;
+        /// <summary>How fast you're turning your spike while docking, -1 to 1.</summary>
+        public float SpikeTurning => State == Phase.Docking ? Mathf.Clamp(keyVelocity / Mathf.Max(1f, turnSpeed), -1f, 1f) : 0f;
         /// <summary>Which way the body should face while held.</summary>
         public Vector3 Facing { get; private set; } = Vector3.forward;
         /// <summary>A sleeping cell under the reticle, which Burst would wake.</summary>

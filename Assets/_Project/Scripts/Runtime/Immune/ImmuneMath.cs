@@ -26,6 +26,32 @@ namespace Lysogenic.Immune
         }
     }
 
+    /// <summary>
+    /// Holding still while an immune cell drifts by (decided 2026-12-17). Stay still for a moment near one that isn't
+    /// after you and you freeze, which makes you harder to spot. Moving, or anything coming after you, breaks it at once.
+    /// </summary>
+    public sealed class FreezeMeter
+    {
+        private readonly float delay;
+        private float stillFor;
+
+        public bool IsFrozen { get; private set; }
+
+        public FreezeMeter(float delay = 0.35f) => this.delay = Mathf.Max(0f, delay);
+
+        public void Step(float dt, bool still, bool calmCellNear, bool hunted)
+        {
+            if (!still || !calmCellNear || hunted)
+            {
+                stillFor = 0f;
+                IsFrozen = false;
+                return;
+            }
+            stillFor += Mathf.Max(0f, dt);
+            IsFrozen = stillFor >= delay;
+        }
+    }
+
     public enum AlertLevel { Calm, Wary, Alarmed }
 
     /// <summary>

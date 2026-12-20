@@ -29,6 +29,20 @@ namespace Lysogenic.Immune
         [SerializeField] private float radius = 0.45f;
         [Tooltip("How visible you are while crawling on tissue, compared with swimming in the open.")]
         [SerializeField, Range(0f, 1f)] private float crawlVisibility = 0.5f;
+        [Header("Freezing")]
+        [Tooltip("How visible you are while frozen, compared with moving: 0.75 is a quarter harder to spot.")]
+        [SerializeField, Range(0f, 1f)] private float frozenVisibility = 0.75f;
+        [Tooltip("You freeze when you stop this near an immune cell that isn't after you, m (from its edge).")]
+        [SerializeField] private float freezeRange = 10f;
+        [Tooltip("An immune cell after you within this distance keeps you from freezing, m.")]
+        [SerializeField] private float huntedRange = 30f;
+        [Tooltip("Seconds of keeping still before you freeze.")]
+        [SerializeField] private float freezeDelay = 0.35f;
+        [Tooltip("Drifting slower than this through the fluid counts as still, m/s.")]
+        [SerializeField] private float stillSpeed = 1.5f;
+        [Tooltip("Once frozen, a gust has to push you past this to break it, m/s, so breathing air doesn't flicker it.")]
+        [SerializeField] private float gustSpeed = 3.5f;
+        [Header("Being caught")]
         [Tooltip("Seconds you can't be caught after coming back.")]
         [SerializeField] private float grace = 2.5f;
         [Tooltip("At full alert the heart beats this much faster.")]
@@ -71,6 +85,7 @@ namespace Lysogenic.Immune
         private InputAction ram;
         private ImmuneAgent swallower;
         private BreakFreeMeter struggle;
+        private FreezeMeter freeze;
 
         public float Radius => radius;
         public DockingController Docker => docker;
@@ -105,7 +120,9 @@ namespace Lysogenic.Immune
         public bool Unnoticed { get; set; }
         public float Visibility => IsHidden || IsSwallowed || Unnoticed ? 0f
             : (swimmer.IsCrawling ? crawlVisibility : 1f) * (1f + visibilityPerAntibody * Genome.AntibodyEffect * Stuck)
-              * (InMucus ? mucusVisibility : 1f) * Genome.Visibility;
+              * (InMucus ? mucusVisibility : 1f) * (IsFrozen ? frozenVisibility : 1f) * Genome.Visibility;
+        /// <summary>Keeping still near an immune cell that isn't after you: a little harder to spot.</summary>
+        public bool IsFrozen => freeze != null && freeze.IsFrozen;
         public bool CanBeCaught => !IsHidden && !IsSwallowed && Time.time >= safeUntil;
         /// <summary>Inside a macrophage, struggling to get out.</summary>
         public bool IsSwallowed => !ReferenceEquals(swallower, null);
@@ -127,6 +144,8 @@ namespace Lysogenic.Immune
 
         public string LastStruckBy { get; private set; }
         public float LastStruckAt { get; private set; } = -100f;
+        /// <summary>Which way the last hit (or being spat out) sent you, for the body to tumble.</summary>
+        public Vector3 LastKnock { get; private set; } = Vector3.back;
 
         /// <summary>An attack knocked plates off you (not a swallow).</summary>
         public event Action Struck;
@@ -150,6 +169,7 @@ namespace Lysogenic.Immune
             // Scenes built before plates existed: grow them now.
             if (plates == null) plates = gameObject.AddComponent<ShellPlates>();
             body = GetComponent<Rigidbody>();
+            freeze = new FreezeMeter(freezeDelay);
             ram = InputSystem.actions != null ? InputSystem.actions.FindAction("Player/Ram", false) : null;
             startPosition = transform.position;
             if (docker != null) docker.SpikeChanged += _ => Shed();
@@ -212,11 +232,42 @@ namespace Lysogenic.Immune
         private void Update()
         {
             if (IsSwallowed) StruggleStep(Time.deltaTime);
+            FreezeStep(Time.deltaTime);
             Zone z = Zone.At(transform.position);
             float a = z != null ? z.Alert : 0f;
             if (BodyRhythm.Current != null)
                 BodyRhythm.Current.SetModifier(this, Mathf.Lerp(1f, heartAtFullAlert, a), Mathf.Lerp(1f, breathAtFullAlert, a));
             swimmer.SpeedMultiplier = Mathf.Max(slowestSpeed, 1f - slowPerAntibody * Genome.AntibodyEffect * Stuck);
+        }
+
+        private void FreezeStep(float dt)
+        {
+            bool still = IsStill;
+            bool calmNear = false, hunted = false;
+            if (still)
+            {
+                Vector3 at = transform.position;
+                foreach (ImmuneAgent a in ImmuneAgent.All)
+                {
+                    if (a == null || !a.CanBeHit) continue;
+                    float d = Vector3.Distance(at, a.transform.position) - a.BodyRadius;
+                    if (a.IsAfterYou) hunted |= d <= huntedRange;
+                    else calmNear |= d <= freezeRange;
+                }
+            }
+            freeze.Step(dt, still, calmNear, hunted);
+        }
+
+        /// <summary>Not steering, and not carried along by anything but the fluid.</summary>
+        private bool IsStill
+        {
+            get
+            {
+                if (IsHidden || IsSwallowed || swimmer.IsHeld || swimmer.Riding != null || swimmer.IsBursting) return false;
+                if (swimmer.Intent.sqrMagnitude > 0.01f) return false;
+                float most = IsFrozen ? gustSpeed : stillSpeed;
+                return swimmer.IsCrawling || (swimmer.Velocity - swimmer.Flow).sqrMagnitude <= most * most;
+            }
         }
 
         /// <summary>
@@ -294,6 +345,7 @@ namespace Lysogenic.Immune
             Vector3 dir = OutwardFrom(by, false);
             by.SpatOut();
             LastSpatOutAt = Time.time;
+            LastKnock = dir;
             int popsBefore = Pops;
             plates.TakeHit(failDamage, by.ScanName);
             safeUntil = Time.time + grace;
@@ -336,10 +388,11 @@ namespace Lysogenic.Immune
             LastStruckBy = by;
             LastStruckAt = Time.time;
             safeUntil = Time.time + 0.8f;
-            Struck?.Invoke();
-            if (Pops != popsBefore) return true;
             Vector3 away = transform.position - from;
             if (away.sqrMagnitude < 1e-4f) away = -transform.forward;
+            LastKnock = away.normalized;
+            Struck?.Invoke();
+            if (Pops != popsBefore) return true;
             swimmer.Burst(away.normalized * push, 0.15f);
             return true;
         }

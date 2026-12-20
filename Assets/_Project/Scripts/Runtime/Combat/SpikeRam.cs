@@ -13,13 +13,17 @@ namespace Lysogenic.Combat
     /// The current virus's basic attack: a short dash that hits with your spike, at the soft-locked cell (or straight
     /// ahead). The first cell it meets is knocked back and left dizzy, and you bounce off. How it hits depends on the
     /// spike you're wearing (<see cref="CombatMath.Ram"/>): the Wedge pierces, the Block shoves, the Star spreads.
+    /// The ram winds up for a tenth of a second first (decided 2026-12-17): you pull back, then lunge at wherever the
+    /// cell is by then. A dash, a hit or anything grabbing you during the wind-up calls it off, with no cooldown.
     /// The shape-shifter does a <b>quick jab</b> instead: faster, shorter and quicker to repeat, for a point of
-    /// damage with any spike (<see cref="CombatMath.Jab"/>).
+    /// damage with any spike (<see cref="CombatMath.Jab"/>). The jab and the bacterium's tail lash go off at once.
     /// </summary>
     [RequireComponent(typeof(SwimController))]
     public sealed class SpikeRam : MonoBehaviour
     {
         [SerializeField] private Transform cameraTransform;
+        [Tooltip("Seconds the ram pulls back before it goes (the jab and the tail lash don't).")]
+        [SerializeField] private float windUp = 0.1f;
         [Tooltip("How fast the ram carries you, m/s.")]
         [SerializeField] private float speed = 14f;
         [Tooltip("How long the ram lasts if it hits nothing, s.")]
@@ -49,9 +53,22 @@ namespace Lysogenic.Combat
         private Vector3 direction;
         private float endsAt = -1f;
         private float readyAt;
+        private bool winding;
+        private float windStartedAt = -100f;
 
         public bool IsRamming => Time.time < endsAt;
-        public bool IsReady => Time.time >= readyAt && !IsRamming;
+        /// <summary>Pulling back, about to lunge (the ram only).</summary>
+        public bool IsWindingUp => winding;
+        public float WindUpTime => windUp;
+        /// <summary>0..1 through the wind-up, or 0 when there isn't one.</summary>
+        public float WindUpProgress => winding ? Mathf.Clamp01((Time.time - windStartedAt) / Mathf.Max(0.001f, windUp)) : 0f;
+        /// <summary>How long the lunge (or jab) under way lasts if it hits nothing, s.</summary>
+        public float LungeTime => QuickJab ? jabDuration : duration;
+        /// <summary>Which way you're ramming, or last did.</summary>
+        public Vector3 Direction => direction;
+        /// <summary>1 or -1: which side the last lash whipped round to. It alternates.</summary>
+        public float LashSide { get; private set; } = -1f;
+        public bool IsReady => Time.time >= readyAt && !IsRamming && !winding;
         public float ReadyAt => readyAt;
         public float Cooldown => QuickJab ? jabCooldown : TailLash ? lashCooldown : cooldown;
         /// <summary>You're the shape-shifter: your basic attack is the quick jab.</summary>
@@ -85,8 +102,11 @@ namespace Lysogenic.Combat
             if (ram != null && ram.WasPressedThisFrame()) TryRam();
         }
 
+        private void OnDisable() => winding = false;
+
         private void FixedUpdate()
         {
+            if (winding) WindUpStep();
             if (!IsRamming) return;
             ImmuneAgent first = FirstInReach();
             if (first != null) Land(first);
@@ -96,11 +116,42 @@ namespace Lysogenic.Combat
         public bool TryRam()
         {
             if (!IsReady || Busy) return false;
+            Aim();
+            if (TailLash) return Lash();
+            if (QuickJab || windUp <= 0f) return Launch();
+            if (swimmer.IsBursting) return false;
+            winding = true;
+            windStartedAt = Time.time;
+            readyAt = windStartedAt + windUp + duration + cooldown;
+            return true;
+        }
+
+        /// <summary>At the soft-locked cell, or where the camera looks.</summary>
+        private void Aim()
+        {
             Transform cam = cameraTransform != null ? cameraTransform : transform;
             if (softLock != null) softLock.Refresh();
             ImmuneAgent locked = softLock != null ? softLock.Target : null;
             direction = CombatMath.RamDirection(transform.position, locked != null ? (Vector3?)locked.transform.position : null, cam.forward);
-            if (TailLash) return Lash();
+        }
+
+        private void WindUpStep()
+        {
+            // Something got in first: you dashed, were hit, grabbed or popped, or started docking.
+            bool off = Busy || swimmer.IsBursting
+                || (target != null && (target.LastStruckAt >= windStartedAt || target.LastPoppedAt >= windStartedAt));
+            if (!off && Time.time < windStartedAt + windUp) return;
+            winding = false;
+            if (!off)
+            {
+                Aim();
+                if (Launch()) return;
+            }
+            readyAt = Time.time;
+        }
+
+        private bool Launch()
+        {
             bool jab = QuickJab;
             float howFast = jab ? jabSpeed : speed, howLong = jab ? jabDuration : duration;
             if (swimmer.IsBursting || !swimmer.Burst(direction * howFast, howLong)) return false;
@@ -133,6 +184,7 @@ namespace Lysogenic.Combat
                 float d = (a.transform.position - from).sqrMagnitude;
                 if (d < firstD) { firstD = d; first = a; }
             }
+            LashSide = -LashSide;
             readyAt = Time.time + lashCooldown;
             LastRamAt = LastLashAt = Time.time;
             PlaceholderSfx.Play(Sfx.Ram, 0.45f);

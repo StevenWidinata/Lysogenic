@@ -39,7 +39,9 @@ namespace Lysogenic.Movement
         /// <summary>Steering direction along the surface, length 0 to 1.</summary>
         public Vector3 MoveDirection { get; private set; }
         /// <summary>0..1 position in the walk cycle, for the legs.</summary>
-        public float StridePhase => settings != null ? strideDistance / settings.strideLength % 1f : 0f;
+        public float StridePhase => StrideCount % 1f;
+        /// <summary>Walk cycles taken in all.</summary>
+        public float StrideCount => settings != null ? strideDistance / settings.strideLength : 0f;
         public float SurfaceSpeed { get; private set; }
 
         public Vector3 CameraUp => IsCrawling ? SurfaceNormal : Vector3.up;

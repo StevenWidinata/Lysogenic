@@ -52,6 +52,19 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 
 You start in the infection room. **F2** is the Phase 3 vessel, **F3** the Phase 4 crawl course, **F4** the Phase 5 breathing room, **F6** brings you back.
 
+## Phase 20.3a: what to try (about ten minutes)
+
+The body acts out what you do now. Two of the changes also change how the game plays: the **ram's wind-up** and **freezing**.
+
+1. Swim and crawl as each species (level 5: **Shift+F11** six times, rest in a resting cell, **T**). The virus bobs and walks, the shape-shifter swims in waves, the bacterium turns like a corkscrew and crawls in little jerks. Does each one feel like a different creature? Does the bacterium's turning ever make you dizzy?
+2. Ram something with each spike. You pull back for a tenth of a second first. **Does the ram feel weightier, or just late?** Try dashing out of a wind-up.
+3. Find a macrophage or neutrophil on its patrol, stop near it and let go of everything. You tuck your legs in, go still and shiver. You're a quarter harder to spot while you do. **Did you notice it, and did you use it?**
+4. Dock with a cell (lean, wiggle while it fits, tremble as it gets suspicious, hop in), eat from a food chest, and plant a colony as the bacterium.
+5. Get hit, get swallowed and get stuck in mucus. Can you always tell what just happened to you?
+6. Squeeze through a breath door in the right air sacs as it closes: the body goes long and thin, then pops back.
+
+The wind-up's length is **Wind Up** on the player's **Spike Ram** (0 turns it off). The freeze numbers are under **Freezing** on the player's **Immune Target**.
+
 ## Phase 18 check: the "done when" test (about forty minutes)
 
 Phase 18 is done when **players try the jackpot cells on purpose.** Play the lungs from a **new game** as the virus, without reading the 18.x sections below first. Don't mention the jackpots or the rings: see whether testers notice them and go after them by themselves. Then one short run as the bacterium (level 5: **Shift+F11** six times, rest in a resting cell, **T**).
@@ -465,7 +478,7 @@ The **neutrophil fights back** now, in three beats you can read:
 You can fight back now. **Left click is the spike ram** (docking is **E** only).
 
 - **Soft lock:** corner brackets sit on the immune cell your attacks will go at: the one nearest the middle of your view, then the closest (within 14 m, not behind a wall). **X** (or middle mouse) moves the lock to the next cell to the right; a cell you picked turns the brackets gold and stays locked while you can see it.
-- **Spike ram (left click):** a short dash at the locked cell. The first cell it meets flashes, gets knocked back and is **dizzy** for a moment (it spins, can't see you and can't swallow you), and you bounce off. When it comes round it knows exactly who did that and comes for you. Each spike rams differently:
+- **Spike ram (left click):** you pull back for a tenth of a second (since 20.3a), then make a short dash at the locked cell. The first cell it meets flashes, gets knocked back and is **dizzy** for a moment (it spins, can't see you and can't swallow you), and you bounce off. When it comes round it knows exactly who did that and comes for you. Each spike rams differently:
   - **Wedge** pierces: 2 damage.
   - **Block** shoves: 1 damage, a big knockback and a longer daze.
   - **Star** spreads: 1 damage, and it also hits every cell within a few metres of the one you rammed.

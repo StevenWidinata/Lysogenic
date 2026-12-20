@@ -10,14 +10,14 @@ namespace Lysogenic.Species
     /// (inspired by flu, whose surface is a dense coat of short spikes) is a longer apricot bean covered in stubby
     /// nubs: a Shift makes it squeeze and pop, and while New shape is on its nubs light up and turn. The bacterium
     /// (based on <i>Pseudomonas aeruginosa</i>, a blue-green rod) has no spike or legs, but one long flagellum that
-    /// waves as it swims and whips round on a tail lash; its slime shield is a disc of biofilm in front of it.
-    /// The real art comes in Phase 19.
+    /// turns in a corkscrew as it swims and whips round on a tail lash; its slime shield is a disc of biofilm in front
+    /// of it. Since Phase 20.3 the coat ripples from nose to tail as it swims, and both go quiet when you freeze.
     /// </summary>
     public sealed class SpeciesLook : MonoBehaviour
     {
         private const int Nubs = 22;
         private const int TailSegments = 4;
-        private const float PopTime = 0.3f, LashTime = 0.3f;
+        private const float PopTime = 0.3f, LashTime = 0.4f;
 
         [SerializeField] private Renderer body;
         [SerializeField] private Material virusMaterial, shifterMaterial, bacteriumMaterial;
@@ -48,12 +48,14 @@ namespace Lysogenic.Species
         private Transform coat, tail, shield;
         private Transform[] tailJoints = new Transform[0];
         private Renderer[] nubRenderers = new Renderer[0];
+        private Vector3[] nubRest = new Vector3[0];
         private bool glowing;
         private float poppedAt = -100f, lashedAt = -100f;
-        private float lashSide = 1f;
+        private float lashSide = 1f, tailTurn, coatTime;
         private string shownId;
         private SpikeRam ram;
         private ImmuneTarget target;
+        private Movement.PlayerVisual motion;
 
         public string ShownId => shownId;
         public bool CoatShown => coat != null && coat.gameObject.activeSelf;
@@ -111,6 +113,7 @@ namespace Lysogenic.Species
             BuildShield();
             ram = GetComponentInParent<SpikeRam>();
             target = GetComponentInParent<ImmuneTarget>();
+            motion = GetComponent<Movement.PlayerVisual>();
         }
 
         private void OnEnable()
@@ -136,7 +139,7 @@ namespace Lysogenic.Species
         private void OnLashed(Vector3 direction, int hits)
         {
             lashedAt = Time.time;
-            lashSide = -lashSide;
+            lashSide = ram.LashSide;
         }
 
         /// <summary>Dress the body as the species you're playing now.</summary>
@@ -210,19 +213,36 @@ namespace Lysogenic.Species
             squeezed.localScale = new Vector3(size.x * squeeze, size.y * squeeze, size.z / Mathf.Max(0.5f, squeeze));
             coat.localScale = Vector3.one * squeeze;
             coat.localRotation = glowing ? Quaternion.Euler(0f, 0f, Time.time * 40f) : Quaternion.identity;
+            // A ripple runs back through the nubs, quicker and taller the harder it swims, flat while it's frozen.
+            float effort = motion != null ? motion.SwimEffort : 0f, still = motion != null ? motion.Stillness : 0f;
+            coatTime += Time.deltaTime * Mathf.Lerp(2.5f, 10f, effort);
+            float height = Mathf.Lerp(0.1f, 0.38f, effort) * (1f - still);
+            for (int i = 0; i < nubRest.Length; i++)
+            {
+                if (nubRenderers[i] == null) continue;
+                Vector3 s = nubRest[i];
+                float ripple = 1f + height * Mathf.Sin(coatTime + nubRenderers[i].transform.localPosition.z * 7f) - 0.25f * still;
+                nubRenderers[i].transform.localScale = new Vector3(s.x, s.y * ripple, s.z);
+            }
         }
 
-        /// <summary>A lazy wave down the flagellum, and a big sweep from one side to the other on a lash.</summary>
+        /// <summary>
+        /// The flagellum turns like a corkscrew (faster the harder it swims, barely while frozen), and on a lash coils
+        /// back and sweeps from one side to the other.
+        /// </summary>
         private void AnimateTail()
         {
             float k = Mathf.Clamp01((Time.time - lashedAt) / LashTime);
-            float lash = k < 1f ? Mathf.Lerp(-75f, 75f, Mathf.SmoothStep(0f, 1f, k)) * lashSide : 0f;
+            float lash = 75f * lashSide * Movement.MotionMath.LashSwing(k);
             float blend = k < 1f ? Mathf.Sin(k * Mathf.PI) : 0f;
+            float effort = motion != null ? motion.SwimEffort : 0f, still = motion != null ? motion.Stillness : 0f;
+            tailTurn += Time.deltaTime * Mathf.Lerp(5f, 15f, effort) * (1f - 0.85f * still);
+            float width = Mathf.Lerp(16f, 22f, effort) * (1f - 0.6f * still);
             for (int i = 0; i < tailJoints.Length; i++)
             {
-                float wave = Mathf.Sin(Time.time * 7f - i * 0.9f) * 18f;
+                float wave = Mathf.Sin(tailTurn - i * 0.9f) * width, lift = Mathf.Cos(tailTurn - i * 0.9f) * width;
                 float yaw = Mathf.Lerp(wave, i == 0 ? lash : lash * 0.25f, blend);
-                tailJoints[i].localRotation = Quaternion.Euler(0f, yaw, 0f);
+                tailJoints[i].localRotation = Quaternion.Euler(Mathf.Lerp(lift, 0f, blend), yaw, 0f);
             }
         }
 
@@ -253,6 +273,8 @@ namespace Lysogenic.Species
                         new Vector3(0.05f, 0.04f, 0.05f), nubMaterial));
             }
             nubRenderers = list.ToArray();
+            nubRest = new Vector3[nubRenderers.Length];
+            for (int i = 0; i < nubRest.Length; i++) nubRest[i] = nubRenderers[i].transform.localScale;
             coat.gameObject.SetActive(false);
         }
 
