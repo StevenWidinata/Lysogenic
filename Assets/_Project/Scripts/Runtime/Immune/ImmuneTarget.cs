@@ -282,7 +282,7 @@ namespace Lysogenic.Immune
             LastCaughtAt = Time.time;
             Shed();
             swallower = by;
-            struggle = new BreakFreeMeter(pressesToBreakFree, struggleTime);
+            struggle = new BreakFreeMeter(pressesToBreakFree, DifficultyMath.BreakFreeTime(struggleTime, GameSettings.Difficulty));
             StruggleHelpers = 0;
             swimmer.HoldAt(by.transform);
             Caught?.Invoke();
@@ -347,7 +347,7 @@ namespace Lysogenic.Immune
             LastSpatOutAt = Time.time;
             LastKnock = dir;
             int popsBefore = Pops;
-            plates.TakeHit(failDamage, by.ScanName);
+            plates.TakeHit(DifficultyMath.Plates(failDamage, GameSettings.Difficulty), by.ScanName);
             safeUntil = Time.time + grace;
             SpatOut?.Invoke();
             // Popped: you're already back at a resting cell.
@@ -384,7 +384,7 @@ namespace Lysogenic.Immune
             if (!CanBeCaught) return false;
             if (ShieldStops(from, by)) return false;
             int popsBefore = Pops;
-            if (!plates.TakeHit(damage, by)) return false;
+            if (!plates.TakeHit(DifficultyMath.Plates(damage, GameSettings.Difficulty), by)) return false;
             LastStruckBy = by;
             LastStruckAt = Time.time;
             safeUntil = Time.time + 0.8f;

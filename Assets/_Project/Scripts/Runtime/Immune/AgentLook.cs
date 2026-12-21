@@ -1,3 +1,4 @@
+using Lysogenic.Core;
 using UnityEngine;
 
 namespace Lysogenic.Immune
@@ -139,7 +140,7 @@ namespace Lysogenic.Immune
                 body.transform.localScale = Vector3.Scale(baseScale * swellNow, pose.Body.Scale);
                 body.transform.localRotation = bodyTurn * Quaternion.Euler(pose.Body.Turn);
                 // The warning shakes it, harder as the lunge gets closer.
-                float shake = warn ? 0.02f + 0.05f * agent.WarnProgress : 0f;
+                float shake = warn ? (0.02f + 0.05f * agent.WarnProgress) * (GameSettings.ReduceMotion ? 0.3f : 1f) : 0f;
                 body.transform.localPosition = bodyHome + pose.Body.Offset + (shake > 0f ? Random.insideUnitSphere * shake : Vector3.zero);
 
                 skin.SetColor(BaseColor, c);

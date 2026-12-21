@@ -1,3 +1,4 @@
+using Lysogenic.Core;
 using Lysogenic.Body;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -161,7 +162,9 @@ namespace Lysogenic.World
             float beat = pulse == Pulse.Heart
                 ? BodyRhythm.SampleCurrent(RhythmChannel.HeartPulse)
                 : BodyRhythm.SampleCurrent(RhythmChannel.BreathFullness);
-            Shader.SetGlobalFloat(GlowPulseId, glowAmount * (1f - pulseDepth * 0.5f + pulseDepth * beat));
+            // Reduce motion: the glow barely moves with the breath or the beat.
+            float depth = GameSettings.ReduceMotion ? pulseDepth * 0.15f : pulseDepth;
+            Shader.SetGlobalFloat(GlowPulseId, glowAmount * (1f - depth * 0.5f + depth * beat));
         }
     }
 }

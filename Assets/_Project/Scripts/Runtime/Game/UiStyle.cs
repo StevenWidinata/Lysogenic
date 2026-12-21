@@ -181,7 +181,7 @@ namespace Lysogenic.Game
         /// A slider for a 0..1 setting: its name on the left, an ink track with a mint fill and a paper knob, and the
         /// value as a percentage. Drag or click anywhere on the track. Returns the new value.
         /// </summary>
-        public static float Slider(Rect r, string label, float value)
+        public static float Slider(Rect r, string label, float value, string shown = null)
         {
             int id = GUIUtility.GetControlID(label.GetHashCode(), FocusType.Passive, r);
             float labelW = r.width * 0.36f, numW = 48f;
@@ -208,13 +208,13 @@ namespace Lysogenic.Game
                     e.Use();
                     break;
             }
-            GUI.Label(new Rect(r.x, r.y, labelW - 8f, r.height), label, Label(Body, Ink, TextAnchor.MiddleLeft));
+            GUI.Label(new Rect(r.x + 8f, r.y, labelW - 16f, r.height), label, Label(Body, Ink, TextAnchor.MiddleLeft));
             Rounded(track, InkLine, 5f);
             Rounded(new Rect(track.x, track.y, Mathf.Max(10f, track.width * value), track.height), Mint, 5f);
             var knob = new Rect(track.x + track.width * value - 9f, track.y - 5f, 18f, 20f);
             Rounded(knob, Paper, 9f);
             Outline(knob, Ink, 2f, 9f);
-            GUI.Label(new Rect(r.xMax - numW, r.y, numW, r.height), $"{Mathf.RoundToInt(value * 100f)}%", Label(Body, InkSoft, TextAnchor.MiddleRight));
+            GUI.Label(new Rect(r.xMax - numW, r.y, numW, r.height), shown ?? $"{Mathf.RoundToInt(value * 100f)}%", Label(Body, InkSoft, TextAnchor.MiddleRight));
             return value;
         }
 
@@ -251,6 +251,57 @@ namespace Lysogenic.Game
             }
             if (clicked) Lysogenic.Audio.Sound.Play(Lysogenic.Audio.Sfx.UiConfirm, 0.5f);
             return clicked;
+        }
+
+        /// <summary>
+        /// An on/off setting: its name on the left and a small paper switch on the right (mint and pushed right when on,
+        /// with "On"/"Off" written beside it, so it never relies on colour). Click anywhere on the row. Returns the new value.
+        /// </summary>
+        public static bool Toggle(Rect r, string label, bool value)
+        {
+            bool hover = r.Contains(Event.current.mousePosition);
+            if (hover) Rounded(r, new Color(PaperHover.r, PaperHover.g, PaperHover.b, 0.7f), ControlRadius);
+            GUI.Label(new Rect(r.x + 8f, r.y, r.width - 120f, r.height), label, Label(Body, Ink, TextAnchor.MiddleLeft, wrap: true));
+            var track = new Rect(r.xMax - 60f, r.y + r.height * 0.5f - 11f, 48f, 22f);
+            Rounded(track, value ? Mint : InkLine, 11f);
+            Outline(track, Ink, 2f, 11f);
+            var knob = new Rect(value ? track.xMax - 20f : track.x + 2f, track.y + 2f, 18f, 18f);
+            Rounded(knob, Paper, 9f);
+            Outline(knob, Ink, 2f, 9f);
+            GUI.Label(new Rect(track.x - 44f, r.y, 38f, r.height), value ? "On" : "Off", Label(Small, InkSoft, TextAnchor.MiddleRight));
+            if (clickArea == null) clickArea = new GUIStyle(GUIStyle.none);
+            if (GUI.Button(r, GUIContent.none, clickArea))
+            {
+                Lysogenic.Audio.Sound.Play(Lysogenic.Audio.Sfx.UiConfirm, 0.4f);
+                return !value;
+            }
+            return value;
+        }
+
+        /// <summary>
+        /// One of a few choices: its name on the left and the choices as a row of joined buttons, the chosen one mint and
+        /// bold. Returns the chosen index.
+        /// </summary>
+        public static int Choice(Rect r, string label, string[] options, int index)
+        {
+            float labelW = r.width * 0.36f;
+            GUI.Label(new Rect(r.x + 8f, r.y, labelW - 8f, r.height), label, Label(Body, Ink, TextAnchor.MiddleLeft, wrap: true));
+            float x = r.x + labelW, w = (r.width - labelW) / options.Length;
+            if (clickArea == null) clickArea = new GUIStyle(GUIStyle.none);
+            for (int i = 0; i < options.Length; i++)
+            {
+                var b = new Rect(x + i * w, r.y + 3f, w - 4f, r.height - 6f);
+                bool on = i == index, hover = b.Contains(Event.current.mousePosition);
+                Rounded(b, on ? Mint : hover ? PaperHover : Paper, ControlRadius);
+                Outline(b, Ink, on ? 2.5f : 1.5f, ControlRadius);
+                GUI.Label(b, options[i], on ? Headline(Body, Ink, TextAnchor.MiddleCenter) : Label(Body, Ink, TextAnchor.MiddleCenter));
+                if (!on && GUI.Button(b, GUIContent.none, clickArea))
+                {
+                    Lysogenic.Audio.Sound.Play(Lysogenic.Audio.Sfx.UiConfirm, 0.4f);
+                    index = i;
+                }
+            }
+            return index;
         }
 
         /// <summary>

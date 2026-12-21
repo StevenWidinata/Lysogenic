@@ -56,6 +56,14 @@ namespace Lysogenic.Game
             bool screenHasIt = (MutationScreen.Current != null && MutationScreen.Current.HoldsPause)
                 || (NotebookScreen.Current != null && NotebookScreen.Current.HoldsPause)
                 || (BodyMapScreen.Current != null && BodyMapScreen.Current.HoldsPause);
+            // Esc in the settings goes back to the menu under them (but not the Esc that cancelled a key change).
+            bool back = pause.WasPressedThisFrame() || (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame && !pause.enabled);
+            if (SettingsScreen.IsOpen)
+            {
+                if (back && !Bindings.IsListening && Time.unscaledTime - Bindings.ListenEndedAt > 0.2f) SettingsScreen.Close();
+                if (session.State == GameSession.Mode.Playing && !Paused) SettingsScreen.Close();
+                return;
+            }
             if (session.State == GameSession.Mode.Playing && pause.WasPressedThisFrame() && !screenHasIt) SetPaused(!Paused);
             if (session.State != GameSession.Mode.Playing && Paused) SetPaused(false);
         }
@@ -107,6 +115,7 @@ namespace Lysogenic.Game
                     }
                     break;
             }
+            SettingsScreen.Draw();
         }
 
         private void Title()
@@ -114,6 +123,7 @@ namespace Lysogenic.Game
             float w = 320f, x = (Screen.width - w) * 0.5f, y = Screen.height * 0.26f;
             UiStyle.InkedHeadline(new Rect(x - 200f, y, w + 400f, 90f), "Lysogenic", UiStyle.Hero, UiStyle.Mint);
             y += 130f;
+            if (SettingsScreen.IsOpen) return;
             if (session.HasSave)
             {
                 if (UiStyle.Button(new Rect(x, y, w, 48f), "Continue", primary: true)) session.Continue();
@@ -135,9 +145,11 @@ namespace Lysogenic.Game
                 if (UiStyle.Button(new Rect(x, y + 26f, w * 0.48f, 44f), "Start over")) { confirmNew = false; session.NewGame(); }
                 if (UiStyle.Button(new Rect(x + w * 0.52f, y + 26f, w * 0.48f, 44f), "Keep it", primary: true)) confirmNew = false;
             }
+            y += confirmNew ? 84f : 60f;
+            if (UiStyle.Button(new Rect(x, y, w, 44f), "Settings", size: UiStyle.Large)) SettingsScreen.Open();
             if (!Application.isEditor && Application.platform != RuntimePlatform.WebGLPlayer)
             {
-                y += 72f;
+                y += 56f;
                 if (UiStyle.Button(new Rect(x, y, w, 40f), "Quit", size: UiStyle.Body + 1)) Application.Quit();
             }
         }
@@ -145,12 +157,21 @@ namespace Lysogenic.Game
         private void PauseMenu()
         {
             UiStyle.DimScreen();
-            float w = 400f, h = (session.CanRestartOrgan ? 404f : 352f) + 5 * 34f + 12f;
+            if (SettingsScreen.IsOpen) return;
+            int buttons = 4 + (session.CanRestartOrgan ? 1 : 0) + (BodyMapScreen.Current != null ? 1 : 0);
+            float w = 400f, h = 72f + buttons * 52f + 64f;
             var r = new Rect((Screen.width - w) * 0.5f, (Screen.height - h) * 0.5f, w, h);
             UiStyle.Sheet(r);
             GUI.Label(new Rect(r.x, r.y + 18f, r.width, 40f), "Paused", heading);
             float y = r.y + 72f, bx = r.x + 28f, bw = r.width - 56f;
             if (UiStyle.Button(new Rect(bx, y, bw, 42f), "Resume", primary: true)) SetPaused(false);
+            y += 52f;
+            if (BodyMapScreen.Current != null)
+            {
+                if (UiStyle.Button(new Rect(bx, y, bw, 42f), "Body map")) { SetPaused(false); BodyMapScreen.Current.Open(); }
+                y += 52f;
+            }
+            if (UiStyle.Button(new Rect(bx, y, bw, 42f), "Settings")) SettingsScreen.Open();
             y += 52f;
             if (UiStyle.Button(new Rect(bx, y, bw, 42f), "Save")) session.SaveNow();
             y += 52f;
@@ -160,22 +181,7 @@ namespace Lysogenic.Game
                 y += 52f;
             }
             if (UiStyle.Button(new Rect(bx, y, bw, 42f), "Save and quit to title")) { SetPaused(false); session.QuitToTitle(); }
-            y += 52f;
-            // Accessibility: breaking out of a macrophage by holding the ram key instead of mashing it.
-            string breakFree = GameSettings.HoldToBreakFree ? "Break free: hold the key" : "Break free: mash the key";
-            if (UiStyle.Button(new Rect(bx, y, bw, 42f), breakFree, size: UiStyle.Body + 1)) GameSettings.HoldToBreakFree = !GameSettings.HoldToBreakFree;
-            y += 54f;
-            // Sound: everything, then each group on its own.
-            AudioMix.Master = UiStyle.Slider(new Rect(bx, y, bw, 30f), "Volume", AudioMix.Master);
-            y += 34f;
-            AudioMix.Set(Bus.Music, UiStyle.Slider(new Rect(bx, y, bw, 30f), "Music", AudioMix.Music));
-            y += 34f;
-            AudioMix.Set(Bus.Effects, UiStyle.Slider(new Rect(bx, y, bw, 30f), "Effects", AudioMix.Effects));
-            y += 34f;
-            AudioMix.Set(Bus.Body, UiStyle.Slider(new Rect(bx, y, bw, 30f), "The body", AudioMix.Body));
-            y += 34f;
-            AudioMix.Set(Bus.Voice, UiStyle.Slider(new Rect(bx, y, bw, 30f), "The host", AudioMix.Voice));
-            y += 40f;
+            y += 60f;
             GUI.Label(new Rect(r.x + 24f, y, r.width - 48f, 40f), "The game also saves when you leave a zone or enter a cell.", note);
         }
 

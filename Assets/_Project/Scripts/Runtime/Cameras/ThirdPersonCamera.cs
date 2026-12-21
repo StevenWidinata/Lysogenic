@@ -86,19 +86,20 @@ namespace Lysogenic.Cameras
 
             Vector2 d = look.ReadValue<Vector2>();
             bool fromPointer = look.activeControl != null && look.activeControl.device is Pointer;
-            float ySign = invertY ? 1f : -1f;
+            float ySign = invertY != GameSettings.InvertLook ? 1f : -1f;
+            float speed = GameSettings.LookScale;
             if (fromPointer)
             {
                 if (Cursor.lockState == CursorLockMode.Locked)
                 {
-                    yaw += d.x * mouseSensitivity;
-                    pitch += d.y * mouseSensitivity * ySign;
+                    yaw += d.x * mouseSensitivity * speed;
+                    pitch += d.y * mouseSensitivity * speed * ySign;
                 }
             }
             else
             {
-                yaw += d.x * stickDegreesPerSecond * dt;
-                pitch += d.y * stickDegreesPerSecond * dt * ySign;
+                yaw += d.x * stickDegreesPerSecond * speed * dt;
+                pitch += d.y * stickDegreesPerSecond * speed * dt * ySign;
             }
             if (Time.frameCount - lookRequestFrame <= 1)
             {
@@ -150,7 +151,8 @@ namespace Lysogenic.Cameras
         /// <summary>A small jitter on top of the final pose, while something shakes the body (a cough).</summary>
         private void ApplyShake()
         {
-            float a = CameraShake.Amount;
+            // Reduce motion: none at all.
+            float a = GameSettings.ReduceMotion ? 0f : CameraShake.Amount;
             if (a <= 0.001f) return;
             float t = Time.time * 22f;
             var jitter = new Vector3(Mathf.PerlinNoise(t, 0.3f) - 0.5f, Mathf.PerlinNoise(0.7f, t) - 0.5f, 0f);

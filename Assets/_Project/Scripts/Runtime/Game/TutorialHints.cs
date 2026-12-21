@@ -214,6 +214,8 @@ namespace Lysogenic.Game
         {
             UiStyle.Begin();
             if (showing == null || alpha <= 0.01f) return;
+            // Not under the pause menu or a screen: they all stop time.
+            if (Time.timeScale <= 0f) return;
             if (MutationScreen.Current != null && MutationScreen.Current.IsOpen) return;
             if (NotebookScreen.Current != null && NotebookScreen.Current.IsOpen) return;
             if (BodyMapScreen.Current != null && BodyMapScreen.Current.IsOpen) return;

@@ -1,3 +1,4 @@
+using Lysogenic.Core;
 using System.Collections.Generic;
 using Lysogenic.Audio;
 using Lysogenic.Infection;
@@ -358,7 +359,7 @@ namespace Lysogenic.Immune
             if (SeesPlayer && CaresAboutPlayer)
             {
                 float d = Vector3.Distance(transform.position, player.transform.position);
-                Awareness = Mathf.Min(1f, Awareness + Perception.NoticeRate(d, SightRange, noticeTime / Boost, player.Visibility) * dt);
+                Awareness = Mathf.Min(1f, Awareness + Perception.NoticeRate(d, SightRange, noticeTime / Boost, player.Visibility) * DifficultyMath.Notice(GameSettings.Difficulty) * dt);
                 Interest = player.transform.position;
                 if (State == Mode.Chase && Zone != null) Zone.ReportSeen();
             }
@@ -479,7 +480,7 @@ namespace Lysogenic.Immune
         {
             Vector3 to = target - transform.position;
             float d = to.magnitude;
-            float s = speed * Boost * Mathf.Clamp01(d / Mathf.Max(0.01f, arriveDistance));
+            float s = speed * Boost * DifficultyMath.Speed(GameSettings.Difficulty) * Mathf.Clamp01(d / Mathf.Max(0.01f, arriveDistance));
             Vector3 want = d > 1e-3f ? to / d * s : Vector3.zero;
             velocity = Vector3.Lerp(velocity, want, 1f - Mathf.Exp(-3f * dt));
             Slide(velocity * dt);

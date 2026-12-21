@@ -28,6 +28,7 @@ namespace Lysogenic.Game
         private static readonly Color HubFill = UiStyle.Hex(0xC2283F);
 
         private InputAction pause;
+        private InputAction toggle;
         private InputActionMap playerMap;
         private int closedFrame = -10;
         private string selected;
@@ -46,6 +47,7 @@ namespace Lysogenic.Game
         private void Awake()
         {
             pause = InputSystem.actions.FindAction("Player/Pause", true);
+            toggle = InputSystem.actions.FindAction("Player/Map", true);
             playerMap = pause.actionMap;
         }
 
@@ -67,8 +69,7 @@ namespace Lysogenic.Game
 
         private void Update()
         {
-            Keyboard k = Keyboard.current;
-            bool m = k != null && k.mKey.wasPressedThisFrame;
+            bool m = toggle.WasPressedThisFrame();
             if (IsOpen)
             {
                 if (m || pause.WasPressedThisFrame()) Close();
@@ -85,7 +86,7 @@ namespace Lysogenic.Game
             EverOpened = true;
             Time.timeScale = 0f;
             foreach (InputAction a in playerMap.actions)
-                if (a != pause) a.Disable();
+                if (a != pause && a != toggle) a.Disable();
             PointerGate.Hold();
             // Start on where you are.
             selected = (BodyAtlas.ForZone(GameSession.Current?.ZoneName) ?? BodyAtlas.Find(BodyAtlas.Lungs)).Id;

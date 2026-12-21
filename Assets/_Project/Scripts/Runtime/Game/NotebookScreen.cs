@@ -19,6 +19,7 @@ namespace Lysogenic.Game
         private static readonly Color Coral = UiStyle.Coral;
 
         private InputAction pause;
+        private InputAction toggle;
         private InputActionMap playerMap;
         private string selected;
         private int closedFrame = -10;
@@ -53,6 +54,7 @@ namespace Lysogenic.Game
         private void Awake()
         {
             pause = InputSystem.actions.FindAction("Player/Pause", true);
+            toggle = InputSystem.actions.FindAction("Player/Notebook", true);
             playerMap = pause.actionMap;
         }
 
@@ -71,8 +73,7 @@ namespace Lysogenic.Game
 
         private void Update()
         {
-            Keyboard k = Keyboard.current;
-            bool tab = k != null && k.tabKey.wasPressedThisFrame;
+            bool tab = toggle.WasPressedThisFrame();
             if (IsOpen)
             {
                 if (tab || pause.WasPressedThisFrame()) Close();
@@ -89,7 +90,7 @@ namespace Lysogenic.Game
             EverOpened = true;
             Time.timeScale = 0f;
             foreach (InputAction a in playerMap.actions)
-                if (a != pause) a.Disable();
+                if (a != pause && a != toggle) a.Disable();
             PointerGate.Hold();
             // Open on the newest page you haven't read yet, else where you were.
             string newest = null;
