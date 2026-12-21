@@ -21,6 +21,7 @@ from scipy.io import wavfile
 
 sys.path.insert(0, os.path.dirname(__file__))
 from synth import *  # noqa: E402,F403
+import synth as _synth  # noqa: E402  (for its random source, which seed() replaces)
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", ".."))
 AUDIO = os.path.join(ROOT, "Assets", "_Project", "Resources", "Audio")
@@ -564,6 +565,173 @@ def drum_tom_high(v):
 @sound("drum_hat", folder="Music")
 def drum_hat(v):
     return highpass(noise(0.05), 7000) * perc(0.05, 0.012)
+
+
+# ---------------- Immune cells' own sounds (Phase 21.4): Resources/Audio/Immune ----------------
+# Each kind has a loop that plays while it's near (louder as it comes, from its side) and its own "hm?" and "!".
+
+@sound("macrophage_loop", folder="Immune")
+def macrophage_loop(v):
+    """The macrophage: a big, slow, gurgling belly, wobbling as it oozes."""
+    s = 6.0
+    gurgle = bubbles(40, s + 0.5, 120, 420, 0.16) * 0.8
+    belly = lowpass(brown(s + 0.5), 220) * (0.7 + 0.3 * np.sin(2 * np.pi * 0.7 * time(s + 0.5)))
+    return loopable(mix(gurgle, belly * 0.6), 0.5)
+
+
+@sound("neutrophil_loop", folder="Immune")
+def neutrophil_loop(v):
+    """The neutrophil: nervous ticking in little bursts, like something twitchy and insect-quick."""
+    s = 4.0
+    out = np.zeros(n_of(s + 0.5))
+    t = 0.0
+    while t < s:
+        burst = 3 + int(_synth._rng.random() * 5)
+        for k in range(burst):
+            tick = bandpass(noise(0.012), 2500, 7000) * perc(0.012, 0.002) * (0.6 + 0.4 * _synth._rng.random())
+            i = n_of(t + k * 0.045)
+            out[i:i + len(tick)] += tick[: max(0, len(out) - i)]
+        t += burst * 0.045 + 0.2 + _synth._rng.random() * 0.5
+    return loopable(out + lowpass(noise(s + 0.5), 300) * 0.05, 0.5)
+
+
+@sound("tcell_loop", folder="Immune")
+def tcell_loop(v):
+    """The T cell: a calm, watchful hum that beats slowly against itself."""
+    s = 6.0
+    hum = sine(220, s + 0.5) + sine(221.5, s + 0.5) + 0.3 * sine(440.7, s + 0.5) + 0.15 * sine(662, s + 0.5)
+    air = bandpass(pink(s + 0.5), 1500, 5000) * 0.05
+    return loopable(hum * 0.4 + air, 0.5)
+
+
+@sound("dustkeeper_loop", folder="Immune")
+def dustkeeper_loop(v):
+    """The dust keeper: a deep rumble and slow, wheezing breaths."""
+    s = 8.0
+    rumble = lowpass(brown(s + 1), 120, order=3)
+    breaths = bandpass(pink(s + 1), 200, 1400) * np.clip(np.sin(2 * np.pi * time(s + 1) / 4.0), 0, 1) ** 2 * 0.6
+    return loopable(mix(rumble, breaths), 1.0)
+
+
+@sound("macrophage_notice", folder="Sfx")
+def macrophage_notice(v):
+    """The macrophage's "hm?": a low, wet, rising grumble."""
+    s = 0.5
+    f = glide(90, 140, s, 3.0)
+    voice = formants(saw(f, s, 24), 350, 800, 2200, 6.0) * env(s, 0.04, 0.4, 0.8, 0.1)
+    return mix(lowpass(voice, 1800), bubble(260, 0.15, 1.5) * 0.4)
+
+
+@sound("neutrophil_notice", folder="Sfx")
+def neutrophil_notice(v):
+    """The neutrophil's "hm?": a quick chitter going up."""
+    s = 0.3
+    out = np.zeros(n_of(s))
+    for k in range(5):
+        c = bandpass(noise(0.015), 2000 + 500 * k, 6000 + 500 * k) * perc(0.015, 0.003)
+        i = n_of(k * 0.045)
+        out[i:i + len(c)] += c[: len(out) - i]
+    return out + sine(glide(900, 1500, s), s) * perc(s, 0.08) * 0.3
+
+
+@sound("t_cell_notice", folder="Sfx")
+def tcell_notice(v):
+    """The T cell's "hm?": its hum bending up a fourth, like a raised eyebrow."""
+    s = 0.6
+    f = glide(220, 294, s, 2.0)
+    return (sine(f, s) + 0.3 * sine(f * 2, s)) * env(s, 0.05, 0.3, 0.7, 0.15) * 0.8
+
+
+# ---------------- The outside world (Phase 21.5): Resources/Audio/Host ----------------
+# The host is heard through their own flesh: never words, only the shape of speech, muffled. The game strings these
+# syllables together to the rhythm of each subtitle line and bends their pitch for questions and sighs.
+
+VOWELS = [(730, 1090), (530, 1840), (270, 2290), (570, 840), (300, 870), (660, 1700), (440, 1020), (390, 2000)]
+
+
+@sound("host_syl", variants=8, folder="Host")
+def host_syl(v):
+    """One muffled syllable of the host's voice (a different vowel per variant)."""
+    seed(900 + v)
+    f1, f2 = VOWELS[v - 1]
+    s = 0.2
+    pitch = 125 * (1 + 0.06 * np.sin(np.pi * np.linspace(0, 1, n_of(s))))
+    buzz = saw(pitch, s, 30) + 0.05 * noise(s)
+    vowel = formants(buzz, f1, f2, 2600, 5.0)
+    shape = env(s, 0.025, 0.12, 0.6, 0.06)
+    return through_flesh(vowel * shape, 650, 0.3)
+
+
+@sound("phone_buzz", folder="Host")
+def phone_buzz(v):
+    """The host's phone buzzing on the desk, twice."""
+    one = square(180, 0.4, 6) * (0.6 + 0.4 * square(30, 0.4, 3)) * env(0.4, 0.01, 1, 1, 0.02)
+    rattle = bandpass(noise(0.4), 800, 3000) * 0.2 * env(0.4, 0.01, 1, 1, 0.02)
+    b = mix(one, rattle)
+    return through_flesh(mix(b, at(b, 0.6)), 900, 0.2)
+
+
+@sound("coffee_machine", folder="Host")
+def coffee_machine(v):
+    """A coffee machine: a pump's hum, gurgles and a hiss of steam."""
+    s = 3.2
+    pump = (square(100, s, 8) * 0.25 + sine(50, s) * 0.3) * env(s, 0.1, 1, 1, 0.3)
+    gurgle = bubbles(50, s, 200, 900, 0.1) * 0.5
+    hiss = highpass(noise(s), 2500) * swell(s, 0.8, 2.0) * 0.4
+    return through_flesh(mix(pump, gurgle, hiss), 1100, 0.25)
+
+
+@sound("sip", folder="Host")
+def sip(v):
+    """A slurp of coffee, then a contented "ahh"."""
+    slurp = squelch(0.35, 400, 1400) * 0.7
+    ahh = formants(saw(glide(150, 110, 0.6), 0.6, 24), 730, 1090, 2500, 5.0) * env(0.6, 0.05, 0.4, 0.5, 0.2) * 0.6
+    return through_flesh(mix(slurp, at(ahh, 0.45)), 800, 0.35)
+
+
+@sound("footsteps", folder="Host")
+def footsteps(v):
+    """The host walking across the room: heavy and slow, as felt from inside."""
+    out = np.zeros(n_of(3.0))
+    for k in range(6):
+        step = thump(70 + 8 * (k % 2), 0.3, 0.5, 0.3)
+        i = n_of(0.15 + k * 0.48)
+        out[i:i + len(step)] += step[: len(out) - i] * (0.6 + 0.4 * np.sin(np.pi * (k + 0.5) / 6))
+    return through_flesh(out, 500, 0.5)
+
+
+@sound("door", folder="Host")
+def door(v):
+    """A door shutting somewhere in the host's house."""
+    knock = thump(85, 0.5, 0.4, 0.5)
+    latch = bandpass(noise(0.05), 1500, 5000) * perc(0.05, 0.01) * 0.5
+    return through_flesh(mix(knock, at(latch, 0.04)), 700, 0.5)
+
+
+@sound("tv", folder="Host")
+def tv(v):
+    """The telly on in the next room: a jingle and voices, very muffled."""
+    s = 5.0
+    notes = ["E5", "G5", "C6", "G5", "A5", "G5", "E5", "D5"]
+    jingle = mix(*[at(marimba(hz(n), 0.4) * 0.6, i * 0.25) for i, n in enumerate(notes)])
+    voices = np.zeros(n_of(s))
+    t = 2.2
+    while t < s - 0.3:
+        f1, f2 = VOWELS[int(_synth._rng.random() * len(VOWELS))]
+        syl = formants(saw(180 + 40 * _synth._rng.random(), 0.15, 24), f1, f2, 2600, 5.0) * env(0.15, 0.02, 0.1, 0.5, 0.04)
+        i = n_of(t)
+        voices[i:i + len(syl)] += syl[: len(voices) - i] * 0.5
+        t += 0.17 + (0.4 if _synth._rng.random() < 0.15 else 0)
+    return through_flesh(mix(jingle, voices), 600, 0.2)
+
+
+@sound("yawn", folder="Host")
+def yawn(v):
+    """A long, rising-then-falling yawn."""
+    s = 1.6
+    f = 110 * (1 + 0.5 * np.sin(np.pi * np.linspace(0, 1, n_of(s))) ** 2)
+    x = formants(saw(f, s, 24) + 0.2 * noise(s), 700, 1100, 2500, 4.0) * swell(s, 0.4, 1.2)
+    return through_flesh(x, 700, 0.35)
 
 
 def main(only):
