@@ -75,6 +75,12 @@ namespace Lysogenic.Audio
         CoughBlast,
         /// <summary>The host's chest tightening before the cough.</summary>
         Wheeze,
+        /// <summary>A macrophage's "hm?" (low and wet).</summary>
+        MacrophageNotice,
+        /// <summary>A neutrophil's "hm?" (a quick chitter).</summary>
+        NeutrophilNotice,
+        /// <summary>A T cell's "hm?" (its hum bending up).</summary>
+        TCellNotice,
         UiMove,
         UiConfirm,
         UiBack,

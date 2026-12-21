@@ -16,6 +16,8 @@ namespace Lysogenic.Immune
     /// </summary>
     public sealed class Neutrophil : ImmuneAgent
     {
+        public override Audio.Sfx NoticeSound => Audio.Sfx.NeutrophilNotice;
+
         [Header("Neutrophil")]
         [SerializeField] private Vector3[] route = new Vector3[0];
         [SerializeField] private float patrolSpeed = 3f;

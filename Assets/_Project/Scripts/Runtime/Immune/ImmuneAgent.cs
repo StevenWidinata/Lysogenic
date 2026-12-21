@@ -95,6 +95,8 @@ namespace Lysogenic.Immune
         public int TimesPopped { get; private set; }
         /// <summary>Touching it gets you swallowed whole (and you have to break out), not just knocked away.</summary>
         public virtual bool SwallowsWhole => false;
+        /// <summary>The sound it makes when it notices something (Phase 21.4).</summary>
+        public virtual Sfx NoticeSound => Sfx.Notice;
         /// <summary>You're inside it, struggling.</summary>
         public bool IsHolding => State == Mode.Hold;
         /// <summary>After you, or attacking you right now.</summary>
@@ -339,7 +341,12 @@ namespace Lysogenic.Immune
             State = mode;
             ModeTime = 0f;
             if (mode == Mode.Chase) Sound.PlayNear(Sfx.Spotted, transform.position, 0.6f, 30f);
-            else if (mode == Mode.Suspicious && was == Mode.Patrol) Sound.PlayNear(Sfx.Notice, transform.position, 0.45f, 25f);
+            else if (mode == Mode.Suspicious && was == Mode.Patrol)
+            {
+                // Each kind's own "hm?", over the shared one, so you can tell who noticed you without looking.
+                Sound.PlayNear(Sfx.Notice, transform.position, 0.3f, 25f);
+                if (NoticeSound != Sfx.Notice) Sound.PlayNear(NoticeSound, transform.position, 0.6f, 35f);
+            }
         }
 
         protected void RestartMode() => ModeTime = 0f;

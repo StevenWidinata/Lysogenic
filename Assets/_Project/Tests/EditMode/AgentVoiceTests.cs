@@ -1,0 +1,36 @@
+using Lysogenic.Audio;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace Lysogenic.Tests
+{
+    /// <summary>Phase 21.4: every immune cell has its own voice, carrying further than the fog lets you see.</summary>
+    public sealed class AgentVoiceTests
+    {
+        [Test]
+        public void EveryKindHasItsLoopAndItsOwnHm()
+        {
+            foreach (string n in new[] { "macrophage_loop", "neutrophil_loop", "tcell_loop", "dustkeeper_loop" })
+            {
+                AudioClip c = Resources.Load<AudioClip>("Audio/Immune/" + n);
+                Assert.That(c, Is.Not.Null, n);
+                Assert.That(c.length, Is.GreaterThan(3f), n);
+            }
+            foreach (Sfx s in new[] { Sfx.MacrophageNotice, Sfx.NeutrophilNotice, Sfx.TCellNotice })
+                Assert.That(Sound.Variants(s), Is.GreaterThan(0), s.ToString());
+        }
+
+        [Test]
+        public void TheyCarryPastWhereTheFogHidesThem()
+        {
+            // The lungs' fog (density 0.03) has eaten half of what's there by about 23 m.
+            float halfSeen = Mathf.Log(2f) / 0.03f;
+            foreach (AgentVoices.Kind k in System.Enum.GetValues(typeof(AgentVoices.Kind)))
+            {
+                Assert.That(AgentVoiceMath.Range(k), Is.GreaterThan(halfSeen * 1.5f), k.ToString());
+                Assert.That(AgentVoiceMath.Base(k) * SoundMath.Falloff(halfSeen * 1.3f, AgentVoiceMath.Range(k)), Is.GreaterThan(0.05f), $"{k} is still heard past the fog");
+            }
+            Assert.That(AgentVoiceMath.Range(AgentVoices.Kind.DustKeeper), Is.GreaterThan(AgentVoiceMath.Range(AgentVoices.Kind.Neutrophil)), "the boss carries furthest");
+        }
+    }
+}

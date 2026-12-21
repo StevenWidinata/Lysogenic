@@ -18,6 +18,8 @@ namespace Lysogenic.Immune
     /// </summary>
     public sealed class TCell : ImmuneAgent
     {
+        public override Audio.Sfx NoticeSound => Audio.Sfx.TCellNotice;
+
         [Header("T cell")]
         [SerializeField] private float walkSpeed = 2.6f;
         [SerializeField] private float chaseSpeed = 4.4f;

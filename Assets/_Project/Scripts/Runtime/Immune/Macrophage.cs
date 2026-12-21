@@ -13,6 +13,8 @@ namespace Lysogenic.Immune
     /// </summary>
     public sealed class Macrophage : ImmuneAgent
     {
+        public override Audio.Sfx NoticeSound => Audio.Sfx.MacrophageNotice;
+
         [Header("Macrophage")]
         [SerializeField] private float wanderSpeed = 1.3f;
         [SerializeField] private float chaseSpeed = 3.4f;
