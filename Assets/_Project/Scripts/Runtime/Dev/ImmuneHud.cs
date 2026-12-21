@@ -65,7 +65,7 @@ namespace Lysogenic.Dev
                 float w = Mathf.Min(560f, Screen.width - 40f);
                 var r = new Rect((Screen.width - w) * 0.5f, Screen.height * 0.28f, w, 34f);
                 UiStyle.PlateAt(r);
-                GUI.Label(r, note, small);
+                UiStyle.Print(r, note, small);
             }
         }
 
@@ -94,7 +94,7 @@ namespace Lysogenic.Dev
                 Fill(new Rect(r.x, r.yMax - r.height * a.Awareness, r.width, r.height * a.Awareness), new Color(Wary.r, Wary.g, Wary.b, 0.55f));
             }
             mark.normal.textColor = chase ? Alarmed : Color.white;
-            GUI.Label(r, chase ? "!" : "?", mark);
+            UiStyle.Print(r, chase ? "!" : "?", mark);
         }
 
         private static bool SavedACellJustNow()
@@ -112,10 +112,10 @@ namespace Lysogenic.Dev
             float w = Mathf.Min(480f, Screen.width - 40f);
             var r = new Rect((Screen.width - w) * 0.5f, Screen.height * 0.6f, w, 84f);
             UiStyle.PlateAt(r);
-            string how = GameSettings.HoldToBreakFree ? "<b>Hold</b> ram (click)" : "<b>Mash</b> ram (click)";
+            string how = GameSettings.HoldToBreakFree ? "<b>Hold</b> {Ram}" : "<b>Mash</b> {Ram}";
             string help = player.StruggleHelpers > 0
                 ? $"  ·  {player.StruggleHelpers} cop{(player.StruggleHelpers == 1 ? "y" : "ies")} pushing" : "";
-            GUI.Label(new Rect(r.x, r.y + 6f, r.width, 24f), $"Swallowed! {how} to break out{help}", small);
+            UiStyle.Print(new Rect(r.x, r.y + 6f, r.width, 24f), $"Swallowed! {how} to break out{help}", small);
             var bar = new Rect(r.x + 10f, r.y + 34f, r.width - 20f, 16f);
             UiStyle.Rounded(bar, UiStyle.PlateTrack, bar.height * 0.5f);
             UiStyle.Bar(bar, m.Progress, Calm, Color.clear);
@@ -134,7 +134,7 @@ namespace Lysogenic.Dev
             // Bottom right: the dev readout owns the top, the swarm hints the bottom left.
             var r = new Rect(Screen.width - 236f, Screen.height - 62f, 220f, 46f);
             UiStyle.PlateAt(r);
-            GUI.Label(new Rect(r.x + 10f, r.y + 4f, r.width - 20f, 20f), $"{z.DisplayName}: <b>{z.AlertLevel}</b>", small);
+            UiStyle.Print(new Rect(r.x + 10f, r.y + 4f, r.width - 20f, 20f), $"{z.DisplayName}: <b>{z.AlertLevel}</b>", small);
             var bar = new Rect(r.x + 10f, r.y + 28f, r.width - 20f, 8f);
             UiStyle.Rounded(bar, UiStyle.PlateTrack, bar.height * 0.5f);
             UiStyle.Bar(bar, z.Alert, c, Color.clear);

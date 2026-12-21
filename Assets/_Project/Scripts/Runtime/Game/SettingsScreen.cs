@@ -33,6 +33,7 @@ namespace Lysogenic.Game
         {
             IsOpen = true;
             Current = page;
+            UiNav.Reset();
             scroll = Vector2.zero;
             Sound.Play(Sfx.UiOpen, 0.5f);
         }
@@ -61,7 +62,14 @@ namespace Lysogenic.Game
             UiStyle.Sheet(r);
             GUI.Label(new Rect(r.x, r.y + 14f, r.width, 40f), "Settings", heading);
 
-            // The pages, as tabs along the top.
+            // The pages, as tabs along the top; on a gamepad the shoulder buttons flip them.
+            if (UiNav.PageFlip != 0 && Event.current.type == EventType.Repaint && !Bindings.IsListening)
+            {
+                Bindings.CancelListening();
+                Current = (Page)(((int)Current + UiNav.PageFlip + PageNames.Length) % PageNames.Length);
+                scroll = Vector2.zero;
+                Sound.Play(Sfx.UiMove, 0.5f);
+            }
             float tx = r.x + 24f, tw = (r.width - 48f) / PageNames.Length;
             for (int i = 0; i < PageNames.Length; i++)
             {
@@ -85,6 +93,7 @@ namespace Lysogenic.Game
                 default: AccessibilityPage(cw); break;
             }
             GUI.EndScrollView();
+            UiNav.KeepInView(ref scroll, body);
 
             float by = r.yMax - 58f, bw = (r.width - 60f) * 0.5f;
             if (UiStyle.Button(new Rect(r.x + 24f, by, bw, 40f), "Reset this page", size: UiStyle.Body + 1)) ResetPage();

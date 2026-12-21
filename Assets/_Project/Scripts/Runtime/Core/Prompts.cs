@@ -9,7 +9,8 @@ namespace Lysogenic.Core
     /// On-screen key and button names (Phase 22.2). Text that names a control writes it as a token, <c>{Dock}</c>,
     /// and <see cref="Fill"/> turns it into the control bound to that action now, for whichever device you last
     /// touched: "E" on a keyboard, "RT" on an Xbox pad, "R2" on a PlayStation one. Remapping a key changes every
-    /// prompt at once. <c>{Move}</c>, <c>{Look}</c> and <c>{Pause}</c> name the stick, mouse or keys that do it.
+    /// prompt at once. <c>{Move}</c>, <c>{Turn}</c>, <c>{Look}</c>, <c>{Pause}</c> and <c>{Back}</c> name the stick, mouse or keys that do it;
+    /// <c>{Vertical+}</c> and <c>{Vertical-}</c> are rising and sinking.
     /// </summary>
     public static class Prompts
     {
@@ -96,9 +97,11 @@ namespace Lysogenic.Core
             bool pad = device == Device.Gamepad;
             switch (token)
             {
-                case "Move": return pad ? "left stick" : Keys("Player/Move", "up", "left", "down", "right");
-                case "Look": return pad ? "right stick" : "the mouse";
+                case "Move": return pad ? "the left stick" : Keys("Player/Move", " ", "up", "left", "down", "right");
+                case "Turn": return pad ? "the left stick" : Keys("Player/Move", " / ", "left", "right");
+                case "Look": return pad ? "the right stick" : "the mouse";
                 case "Pause": return pad ? Pad("<Gamepad>/start") : "Esc";
+                case "Back": return pad ? Pad("<Gamepad>/buttonEast") : "Esc";
             }
             InputAction action = InputSystem.actions != null ? InputSystem.actions.FindAction("Player/" + token) : null;
             if (action == null)
@@ -117,16 +120,16 @@ namespace Lysogenic.Core
             return index < 0 ? (pad ? "(unbound)" : "?") : Control(action.bindings[index].effectivePath);
         }
 
-        private static string Keys(string action, params string[] parts)
+        private static string Keys(string action, string between, params string[] parts)
         {
             InputAction a = InputSystem.actions?.FindAction(action);
-            if (a == null) return "W A S D";
+            if (a == null) return "?";
             var sb = new StringBuilder();
             foreach (string p in parts)
             {
                 int i = Bindings.IndexOf(a, p, Bindings.KeyboardGroup);
                 if (i < 0) continue;
-                if (sb.Length > 0) sb.Append(' ');
+                if (sb.Length > 0) sb.Append(between);
                 sb.Append(Control(a.bindings[i].effectivePath));
             }
             return sb.ToString();

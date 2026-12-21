@@ -81,6 +81,13 @@ namespace Lysogenic.Game
 
         // ---- Text styles
 
+        /// <summary>A label whose <c>{Action}</c> tokens are filled with the controls bound to them now (<see cref="Lysogenic.Core.Prompts"/>).</summary>
+        public static void Print(Rect r, string text, GUIStyle style) => GUI.Label(r, Lysogenic.Core.Prompts.Fill(text), style);
+
+        public static void Print(Rect r, GUIContent content, GUIStyle style) => GUI.Label(r, content, style);
+
+        public static void Print(Rect r, string text) => GUI.Label(r, Lysogenic.Core.Prompts.Fill(text));
+
         /// <summary>Reading text: Atkinson Hyperlegible.</summary>
         public static GUIStyle Label(int size, Color colour, TextAnchor align = TextAnchor.UpperLeft, bool wrap = false, bool bold = false)
         {
@@ -215,6 +222,14 @@ namespace Lysogenic.Game
             Rounded(knob, Paper, 9f);
             Outline(knob, Ink, 2f, 9f);
             GUI.Label(new Rect(r.xMax - numW, r.y, numW, r.height), shown ?? $"{Mathf.RoundToInt(value * 100f)}%", Label(Body, InkSoft, TextAnchor.MiddleRight));
+            int nav = UiNav.Register(r);
+            int side = UiNav.Side(nav);
+            if (side != 0)
+            {
+                value = Mathf.Clamp01(Mathf.Round((value + side * 0.05f) * 20f) / 20f);
+                GUI.changed = true;
+                Lysogenic.Audio.Sound.Play(Lysogenic.Audio.Sfx.UiMove, 0.6f);
+            }
             return value;
         }
 
@@ -249,6 +264,9 @@ namespace Lysogenic.Game
                 }
                 drawnFrame = Time.frameCount;
             }
+            // A gamepad or the arrow keys: the focus ring, and A or Enter presses it.
+            int nav = UiNav.Register(r);
+            if (enabled && UiNav.Pressed(nav)) clicked = true;
             if (clicked) Lysogenic.Audio.Sound.Play(Lysogenic.Audio.Sfx.UiConfirm, 0.5f);
             return clicked;
         }
@@ -270,7 +288,8 @@ namespace Lysogenic.Game
             Outline(knob, Ink, 2f, 9f);
             GUI.Label(new Rect(track.x - 44f, r.y, 38f, r.height), value ? "On" : "Off", Label(Small, InkSoft, TextAnchor.MiddleRight));
             if (clickArea == null) clickArea = new GUIStyle(GUIStyle.none);
-            if (GUI.Button(r, GUIContent.none, clickArea))
+            int nav = UiNav.Register(r);
+            if (GUI.Button(r, GUIContent.none, clickArea) || UiNav.Pressed(nav) || UiNav.Side(nav) != 0)
             {
                 Lysogenic.Audio.Sound.Play(Lysogenic.Audio.Sfx.UiConfirm, 0.4f);
                 return !value;
@@ -300,6 +319,16 @@ namespace Lysogenic.Game
                     Lysogenic.Audio.Sound.Play(Lysogenic.Audio.Sfx.UiConfirm, 0.4f);
                     index = i;
                 }
+            }
+            // On a gamepad the row is one stop: left and right pick, A steps round them.
+            int nav = UiNav.Register(new Rect(x, r.y, r.width - labelW, r.height));
+            int side = UiNav.Side(nav);
+            bool press = UiNav.Pressed(nav);
+            if (side != 0 || press)
+            {
+                int next = press ? (index + 1) % options.Length : Mathf.Clamp(index + side, 0, options.Length - 1);
+                if (next != index) Lysogenic.Audio.Sound.Play(Lysogenic.Audio.Sfx.UiConfirm, 0.4f);
+                index = next;
             }
             return index;
         }

@@ -106,12 +106,12 @@ namespace Lysogenic.Infection
                 "Hiding is quiet but slow. Bursting is fast but loud. Every mutation you grow shows on your body, and on your copies."),
             Species(ShapeShifterPage, Progression.SpeciesCatalog.ShapeShifter, "The shape-shifter",
                 "A made-up virus based on the flu virus (influenza).",
-                "Quick jab (left click): a fast, short hit for a point of damage. Shift (C): grow your next spike anywhere, and the antibodies lose you for a few seconds. New shape (V): for a while every spike counts as fresh, so antibodies and T cells don't know you or your cells.",
-                "Playable from level 3: rest in a resting cell and press T. 4 plates and 25% faster than the virus, so it's hard to catch and easy to break. Its own mutations are the Disguise branch, which shares the Block and Star spikes with the virus."),
+                "Quick jab ({Ram}): a fast, short hit for a point of damage. Shift ({Skill}): grow your next spike anywhere, and the antibodies lose you for a few seconds. New shape ({Ultimate}): for a while every spike counts as fresh, so antibodies and T cells don't know you or your cells.",
+                "Playable from level 3: rest in a resting cell and press {SwapSpike}. 4 plates and 25% faster than the virus, so it's hard to catch and easy to break. Its own mutations are the Disguise branch, which shares the Block and Star spikes with the virus."),
             Species(BacteriumPage, Progression.SpeciesCatalog.Bacterium, "The bacterium",
                 "A made-up bacterium based on Pseudomonas aeruginosa, a germ that can infect the lungs.",
-                "Tail lash (left click): a wide sweep that shoves immune cells away. Slime shield (C): stops hits from the front for a moment. Bloom (V): your colonies nearby grow and throw spores that start new ones.",
-                "Playable from level 5. 6 plates and 15% slower. It never gets inside cells: hold E on a wall to plant a colony, which hides you, grows, spreads and counts towards taking the organ. Its own mutations are the Biofilm branch."),
+                "Tail lash ({Ram}): a wide sweep that shoves immune cells away. Slime shield ({Skill}): stops hits from the front for a moment. Bloom ({Ultimate}): your colonies nearby grow and throw spores that start new ones.",
+                "Playable from level 5. 6 plates and 15% slower. It never gets inside cells: hold {Dock} on a wall to plant a colony, which hides you, grows, spreads and counts towards taking the organ. Its own mutations are the Biofilm branch."),
         };
 
         public static IReadOnlyList<NotebookSlot> All => Slots;

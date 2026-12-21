@@ -76,7 +76,9 @@ namespace Lysogenic.Game
             bool tab = toggle.WasPressedThisFrame();
             if (IsOpen)
             {
-                if (tab || pause.WasPressedThisFrame()) Close();
+                if (tab || pause.WasPressedThisFrame() || UiNav.BackPressed) Close();
+                // The right stick reads down the page.
+                pageScroll.y = Mathf.Max(0f, pageScroll.y - UiNav.ScrollStick * 700f * Time.unscaledDeltaTime);
                 return;
             }
             if (tab && CanOpen) Open();
@@ -86,6 +88,7 @@ namespace Lysogenic.Game
         {
             if (IsOpen) return;
             IsOpen = true;
+            UiNav.Reset(focusFirst: false);
             Sound.Play(Sfx.UiOpen, 0.5f);
             EverOpened = true;
             Time.timeScale = 0f;
@@ -137,9 +140,9 @@ namespace Lysogenic.Game
             var panel = new Rect((Screen.width - w) * 0.5f, (Screen.height - h) * 0.5f, w, h);
             UiStyle.Sheet(panel);
 
-            GUI.Label(new Rect(panel.x + 28f, panel.y + 18f, w - 56f, 36f), "Notebook", head);
-            GUI.Label(new Rect(panel.x + 28f, panel.y + 24f, w - 56f, 26f),
-                $"<b>{FoundCount}</b> of {TotalCount} pages found.   <b>Tab</b> or <b>Esc</b> to close", smallRight);
+            UiStyle.Print(new Rect(panel.x + 28f, panel.y + 18f, w - 56f, 36f), "Notebook", head);
+            UiStyle.Print(new Rect(panel.x + 28f, panel.y + 24f, w - 56f, 26f),
+                $"<b>{FoundCount}</b> of {TotalCount} pages found.   {{Notebook}} or {{Back}} to close", smallRight);
 
             float listW = Mathf.Min(270f, w * 0.36f);
             var list = new Rect(panel.x + 20f, panel.y + 68f, listW, h - 88f);
@@ -167,7 +170,7 @@ namespace Lysogenic.Game
             {
                 if (s.Section != last)
                 {
-                    GUI.Label(new Rect(8f, y + 6f, r.width - 26f, 22f), NotebookCatalog.SectionTitle(s.Section), section);
+                    UiStyle.Print(new Rect(8f, y + 6f, r.width - 26f, 22f), NotebookCatalog.SectionTitle(s.Section), section);
                     y += headH;
                     last = s.Section;
                 }
@@ -179,9 +182,12 @@ namespace Lysogenic.Game
                 GUIStyle style = s.Id == selected ? itemSelected : known ? item : blank;
                 if (s.Id == selected) UiStyle.Rounded(new Rect(row.x, row.y + 3f, 4f, row.height - 6f), UiStyle.MintDark, 2f);
                 if (GUI.Button(row, label, style)) Select(s.Id);
+                int nav = UiNav.Register(row);
+                if (UiNav.IsFocused(nav) && selected != s.Id && Event.current.type == EventType.Repaint) Select(s.Id);
                 y += rowH;
             }
             GUI.EndScrollView();
+            UiNav.KeepInView(ref listScroll, r);
         }
 
         private void DrawPage(Rect r)
@@ -190,8 +196,8 @@ namespace Lysogenic.Game
             if (slot == null) return;
             if (!Encyclopedia.IsKnown(slot.Id))
             {
-                GUI.Label(new Rect(r.x, r.y + 4f, r.width, 30f), "?", title);
-                GUI.Label(new Rect(r.x, r.y + 40f, r.width, 60f),
+                UiStyle.Print(new Rect(r.x, r.y + 4f, r.width, 30f), "?", title);
+                UiStyle.Print(new Rect(r.x, r.y + 40f, r.width, 60f),
                     $"Not found yet. {NotebookCatalog.FindHint(slot)}.", body);
                 return;
             }
@@ -205,21 +211,21 @@ namespace Lysogenic.Game
             };
             float textW = r.width - 18f;
             float contentH = 44f;
-            foreach (string p in parts) contentH += body.CalcHeight(new GUIContent(p), textW) + 14f;
+            foreach (string p in parts) contentH += body.CalcHeight(new GUIContent(Prompts.Fill(p)), textW) + 14f;
             pageScroll = GUI.BeginScrollView(r, pageScroll, new Rect(0f, 0f, textW, contentH), false, false, none, GUI.skin.verticalScrollbar);
-            GUI.Label(new Rect(0f, 0f, textW, 34f), e.title, title);
+            UiStyle.Print(new Rect(0f, 0f, textW, 34f), e.title, title);
             // The section, hand-lettered beside the title, like a label on a specimen.
             string sectionName = NotebookCatalog.SectionTitle(slot.Section);
             if (sectionName != e.title)
             {
                 float tw = title.CalcSize(new GUIContent(e.title)).x;
-                GUI.Label(new Rect(Mathf.Min(tw + 14f, textW - 160f), 2f, 200f, 32f), sectionName, lettering);
+                UiStyle.Print(new Rect(Mathf.Min(tw + 14f, textW - 160f), 2f, 200f, 32f), sectionName, lettering);
             }
             float y = 52f;
             foreach (string p in parts)
             {
-                float ph = body.CalcHeight(new GUIContent(p), textW);
-                GUI.Label(new Rect(0f, y, textW, ph), p, body);
+                float ph = body.CalcHeight(new GUIContent(Prompts.Fill(p)), textW);
+                UiStyle.Print(new Rect(0f, y, textW, ph), p, body);
                 y += ph + 14f;
             }
             GUI.EndScrollView();

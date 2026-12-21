@@ -72,7 +72,7 @@ namespace Lysogenic.Game
             bool m = toggle.WasPressedThisFrame();
             if (IsOpen)
             {
-                if (m || pause.WasPressedThisFrame()) Close();
+                if (m || pause.WasPressedThisFrame() || UiNav.BackPressed) Close();
                 return;
             }
             if (m && CanOpen) Open();
@@ -82,6 +82,7 @@ namespace Lysogenic.Game
         {
             if (IsOpen) return;
             IsOpen = true;
+            UiNav.Reset(focusFirst: false);
             Sound.Play(Sfx.UiOpen, 0.5f);
             EverOpened = true;
             Time.timeScale = 0f;
@@ -139,8 +140,8 @@ namespace Lysogenic.Game
             float w = Mathf.Min(960f, Screen.width - 30f), h = Mathf.Min(620f, Screen.height - 30f);
             var panel = new Rect((Screen.width - w) * 0.5f, (Screen.height - h) * 0.5f, w, h);
             UiStyle.Sheet(panel);
-            GUI.Label(new Rect(panel.x + 28f, panel.y + 18f, w - 56f, 36f), "The body", head);
-            GUI.Label(new Rect(panel.x + 28f, panel.y + 24f, w - 56f, 26f), "Click a part.   <b>M</b> or <b>Esc</b> to close", smallRight);
+            UiStyle.Print(new Rect(panel.x + 28f, panel.y + 18f, w - 56f, 36f), "The body", head);
+            UiStyle.Print(new Rect(panel.x + 28f, panel.y + 24f, w - 56f, 26f), Prompts.Fill("Pick a part.   {Map} or {Back} to close"), smallRight);
 
             const float clockH = 84f;
             float figH = h - 64f - clockH - 12f;
@@ -172,6 +173,9 @@ namespace Lysogenic.Game
                     DrawPart(r, p, st);
                     if (p.Id == selected) Tint(r, ring, Coral, 1.18f);
                 }
+                // On a gamepad, the d-pad moves round the parts and whichever is in focus is shown.
+                int nav = UiNav.Register(ShapeRect(fig, scale, p.Shapes[0]));
+                if (UiNav.IsFocused(nav) && e.type == EventType.Repaint) selected = p.Id;
                 if (Hit(p, fig, scale, e.mousePosition)) hover = p;
             }
 
@@ -188,7 +192,7 @@ namespace Lysogenic.Game
                 GUIContent name = new($"<b>{hover.Name}</b>");
                 var tip = new Rect(e.mousePosition.x + 14f, e.mousePosition.y - 12f, tipStyle.CalcSize(name).x + 20f, 26f);
                 UiStyle.PlateAt(tip);
-                GUI.Label(tip, name, tipStyle);
+                UiStyle.Print(tip, name, tipStyle);
             }
 
             if (e.type == EventType.MouseDown && e.button == 0)
@@ -246,23 +250,23 @@ namespace Lysogenic.Game
             if (p == null) return;
             BodyPartState st = StateOf(p);
             float y = r.y;
-            GUI.Label(new Rect(r.x, y, r.width, 32f), p.Name, title);
+            UiStyle.Print(new Rect(r.x, y, r.width, 32f), p.Name, title);
             y += 36f;
             string status = BodyAtlas.StatusLine(p, st, Finished, Progression.Experience.Exp);
             float sh = body.CalcHeight(new GUIContent($"<b>{status}</b>"), r.width);
-            GUI.Label(new Rect(r.x, y, r.width, sh), $"<b>{status}</b>", body);
+            UiStyle.Print(new Rect(r.x, y, r.width, sh), $"<b>{status}</b>", body);
             y += sh + 6f;
             string progress = p.Built ? BodyAtlas.ProgressLine(Cells(p), Total(p), Colonies(p)) : null;
             if (progress != null)
             {
-                GUI.Label(new Rect(r.x, y, r.width, 22f), progress, body);
+                UiStyle.Print(new Rect(r.x, y, r.width, 22f), progress, body);
                 var bar = new Rect(r.x, y + 26f, Mathf.Min(260f, r.width), 8f);
                 UiStyle.Bar(bar, Taken(p) / (float)Mathf.Max(1, Total(p)), Mint, Line);
                 y += 44f;
             }
             y += 8f;
             float bh = body.CalcHeight(new GUIContent(p.Blurb), r.width);
-            GUI.Label(new Rect(r.x, y, r.width, bh), p.Blurb, body);
+            UiStyle.Print(new Rect(r.x, y, r.width, bh), p.Blurb, body);
 
             // The key, at the bottom of the column.
             float ky = r.yMax - 22f, kx = r.x;
@@ -272,7 +276,7 @@ namespace Lysogenic.Game
                 var sw = new Rect(kx, ky + 3f, 14f, 14f);
                 Tint(sw, blob, fill, 1f);
                 Tint(sw, ring, Ink, 1f);
-                GUI.Label(new Rect(sw.xMax + 6f, ky, 70f, 20f), name, label);
+                UiStyle.Print(new Rect(sw.xMax + 6f, ky, 70f, 20f), name, label);
                 kx += 90f;
             }
         }
@@ -285,7 +289,7 @@ namespace Lysogenic.Game
             float lastDay = Mathf.Max(clock.TCellDay + 1f, clock.Day + 0.5f);
             int today = Mathf.FloorToInt(clock.Day);
             string next = clock.NextStageDay > 0f ? $"   Next: {StageName(clock.Stage + 1)} on day {Mathf.CeilToInt(clock.NextStageDay)}" : "   Every defence is out.";
-            GUI.Label(new Rect(r.x, r.y + 8f, r.width, 22f), $"<b>Day {today}</b>   {StageLine(clock.Stage)}{next}", body);
+            UiStyle.Print(new Rect(r.x, r.y + 8f, r.width, 22f), $"<b>Day {today}</b>   {StageLine(clock.Stage)}{next}", body);
 
             var bar = new Rect(r.x, r.y + 46f, r.width, 6f);
             float X(float day) => bar.x + bar.width * Mathf.Clamp01((day - 1f) / (lastDay - 1f));
@@ -295,7 +299,7 @@ namespace Lysogenic.Game
                 float x = X(day);
                 bool arrived = clock.Stage >= stage;
                 Fill(new Rect(x - 1f, bar.y - 6f, 2f, bar.height + 12f), arrived ? Coral : Ink);
-                GUI.Label(new Rect(x - 70f, bar.y + 12f, 140f, 20f), $"{StageName(stage)}, day {Mathf.CeilToInt(day)}", arrived ? small : label);
+                UiStyle.Print(new Rect(x - 70f, bar.y + 12f, 140f, 20f), $"{StageName(stage)}, day {Mathf.CeilToInt(day)}", arrived ? small : label);
             }
             var now = new Rect(X(clock.Day) - 5f, bar.y - 4f, 10f, 14f);
             Tint(now, blob, Coral, 1f);

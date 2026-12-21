@@ -88,7 +88,7 @@ namespace Lysogenic.Game
         {
             if (IsOpen)
             {
-                if (mutate.WasPressedThisFrame() || pause.WasPressedThisFrame()) Close();
+                if (mutate.WasPressedThisFrame() || pause.WasPressedThisFrame() || UiNav.BackPressed) Close();
                 else if (!preview && !InSafeRoom) Close();
                 return;
             }
@@ -99,6 +99,7 @@ namespace Lysogenic.Game
         {
             if (IsOpen) return;
             IsOpen = true;
+            UiNav.Reset();
             Sound.Play(Sfx.UiOpen, 0.5f);
             Time.timeScale = 0f;
             foreach (InputAction a in playerMap.actions)
@@ -166,7 +167,7 @@ namespace Lysogenic.Game
                 {
                     var t = new Rect((Screen.width - 340f) * 0.5f, 16f, 340f, 30f);
                     UiStyle.Toast(t, UiStyle.Gold);
-                    GUI.Label(t, toast, small);
+                    UiStyle.Print(t, toast, small);
                 }
                 return;
             }
@@ -181,9 +182,9 @@ namespace Lysogenic.Game
             var panel = new Rect((Screen.width - w) * 0.5f, (Screen.height - h) * 0.5f, w, h);
             UiStyle.Sheet(panel);
 
-            GUI.Label(new Rect(panel.x + 28f, panel.y + 18f, w - 56f, 36f), "Mutations", head);
-            GUI.Label(new Rect(panel.x + 28f, panel.y + 24f, w - 56f, 30f),
-                $"<b>{Genome.Material}</b> genetic material.   <b>G</b> or <b>Esc</b> to close", bodyRight);
+            UiStyle.Print(new Rect(panel.x + 28f, panel.y + 18f, w - 56f, 36f), "Mutations", head);
+            UiStyle.Print(new Rect(panel.x + 28f, panel.y + 24f, w - 56f, 30f),
+                $"<b>{Genome.Material}</b> genetic material.   {{Mutate}} or {{Back}} to close", bodyRight);
 
             float colW = (treeW - 24f) / 3f;
             float top = panel.y + 64f;
@@ -193,7 +194,7 @@ namespace Lysogenic.Game
                 UiStyle.Rounded(model, Faded, UiStyle.ControlRadius + 4f);
                 GUI.DrawTexture(model, previewRig.Texture, ScaleMode.ScaleToFit, false);
                 UiStyle.Outline(model, Ink, 2.5f, UiStyle.ControlRadius + 4f);
-                GUI.Label(new Rect(model.x, model.yMax + 4f, modelW, 20f), PlayerSpecies.Current.Name, smallInk);
+                UiStyle.Print(new Rect(model.x, model.yMax + 4f, modelW, 20f), PlayerSpecies.Current.Name, smallInk);
             }
             // Your species' own branch first, then the shared Stealth and Mobility.
             Branch[] branches = MutationTree.BranchesFor(PlayerSpecies.CurrentId);
@@ -201,7 +202,7 @@ namespace Lysogenic.Game
             {
                 Branch b = branches[col];
                 float x = panel.x + 24f + col * (colW + 12f);
-                GUI.Label(new Rect(x, top, colW, 22f), BranchTitle(b), column);
+                UiStyle.Print(new Rect(x, top, colW, 22f), BranchTitle(b), column);
                 for (int tier = 0; tier < 4; tier++)
                 {
                     Mutation m = MutationTree.At(b, tier);
@@ -223,6 +224,8 @@ namespace Lysogenic.Game
                     UiStyle.Outline(r, locked ? UiStyle.InkLine : Ink, m.Id == selected ? 3f : 2f, UiStyle.ControlRadius);
                     if (m.Id == selected) UiStyle.Rounded(new Rect(r.x - 8f, r.y + 6f, 4f, r.height - 12f), UiStyle.MintDark, 2f);
                     if (GUI.Button(r, $"<b>{m.Name}</b>\n<size=12>{state}</size>", style)) selected = m.Id;
+                    int nav = UiNav.Register(r);
+                    if (UiNav.IsFocused(nav) && Event.current.type == EventType.Repaint) selected = m.Id;
                 }
             }
 
@@ -234,8 +237,8 @@ namespace Lysogenic.Game
             {
                 Branch shownIn = MutationTree.BranchFor(sel.Id, PlayerSpecies.CurrentId) ?? sel.Branch;
                 string shared = sel.Id == MutationTree.BlockSpike || sel.Id == MutationTree.StarSpike ? ", shared by both viruses" : "";
-                GUI.Label(new Rect(detail.x, detail.y, detail.width - 190f, 24f), $"<b>{sel.Name}</b>   ({BranchTitle(shownIn)}{shared}, costs {sel.Cost})", body);
-                GUI.Label(new Rect(detail.x, detail.y + 26f, detail.width - 190f, detail.height - 26f), sel.Effect, body);
+                UiStyle.Print(new Rect(detail.x, detail.y, detail.width - 190f, 24f), $"<b>{sel.Name}</b>   ({BranchTitle(shownIn)}{shared}, costs {sel.Cost})", body);
+                UiStyle.Print(new Rect(detail.x, detail.y + 26f, detail.width - 190f, detail.height - 26f), sel.Effect, body);
                 Genome.Verdict v = Genome.Check(sel.Id);
                 string label = v switch
                 {
@@ -247,7 +250,7 @@ namespace Lysogenic.Game
                 };
                 if (UiStyle.Button(new Rect(detail.xMax - 176f, detail.y + 4f, 176f, 42f), label, primary: true, size: UiStyle.Body + 1,
                         enabled: v == Genome.Verdict.Ok)) BuySelected();
-                GUI.Label(new Rect(detail.xMax - 176f, detail.y + 48f, 176f, 34f), "Permanent: there are no refunds.", smallInkRight);
+                UiStyle.Print(new Rect(detail.xMax - 176f, detail.y + 48f, 176f, 34f), "Permanent: there are no refunds.", smallInkRight);
             }
         }
 

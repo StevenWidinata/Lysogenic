@@ -4,6 +4,7 @@ using Lysogenic.Progression;
 using Lysogenic.Species;
 using Lysogenic.World;
 using Lysogenic.Game;
+using Lysogenic.Core;
 using UnityEngine;
 
 namespace Lysogenic.Dev
@@ -75,7 +76,7 @@ namespace Lysogenic.Dev
         private ImmuneTarget target;
 
         private void OnPlanted(Colony c) =>
-            Toast("Colony planted. <b>E</b> beside it to slip in: hide, regrow plates and mutate. You come back at the last one you rested in.", Mint);
+            Toast("Colony planted. {Dock} beside it to slip in: hide, regrow plates and mutate. You come back at the last one you rested in.", Mint);
 
         private void OnColonyLost(Colony c, string by) =>
             Toast(by != null && by.ToLowerInvariant().Contains("macrophage") ? $"A {Lower(by)} ate one of your seedling colonies."
@@ -134,7 +135,7 @@ namespace Lysogenic.Dev
             Toast($"Slipped past a {Lower(cell.ScanName)} unseen.", Mint);
 
         private void OnSwitched(SpeciesInfo s) =>
-            Toast($"You're {Lower(s.Name)} now: {s.Feel}, {s.Plates} plates. <b>C</b> {s.Skill}, <b>V</b> {s.Ultimate}.", Mint);
+            Toast($"You're {Lower(s.Name)} now: {s.Feel}, {s.Plates} plates. {{Skill}} {s.Skill}, {{Ultimate}} {s.Ultimate}.", Mint);
 
         private void OnAbsorbed(FoodChest c)
         {
@@ -183,17 +184,17 @@ namespace Lysogenic.Dev
                 }
             }
             string label = plates.IsRegrowing ? "regrowing" : $"{plates.Current}/{plates.Max}";
-            GUI.Label(new Rect(x + 8f + plates.Max * (Size + Gap), y + 8f, 90f, Size), label, small);
+            UiStyle.Print(new Rect(x + 8f + plates.Max * (Size + Gap), y + 8f, 90f, Size), label, small);
 
             // Level and exp, just under the plates.
             var row = new Rect(x, panel.yMax, panel.width, 22f);
             UiStyle.PlateAt(row);
-            GUI.Label(new Rect(row.x + 8f, row.y, 52f, row.height), $"<b>Lv {Experience.Level}</b>", small);
+            UiStyle.Print(new Rect(row.x + 8f, row.y, 52f, row.height), $"<b>Lv {Experience.Level}</b>", small);
             var bar = new Rect(row.x + 58f, row.y + 8f, row.width - 120f, 6f);
             UiStyle.Rounded(bar, UiStyle.PlateTrack, bar.height * 0.5f);
             UiStyle.Bar(bar, Experience.Progress, Gold, Color.clear);
             if (Time.unscaledTime - gainedAt < 2f)
-                GUI.Label(new Rect(bar.xMax + 6f, row.y, 56f, row.height), $"<color=#FFDB6B>+{gained}</color>", small);
+                UiStyle.Print(new Rect(bar.xMax + 6f, row.y, 56f, row.height), $"<color=#FFDB6B>+{gained}</color>", small);
 
             // Species, skill and ultimate, under the exp.
             if (abilities == null) abilities = plates.GetComponent<SpeciesAbilities>();
@@ -202,14 +203,14 @@ namespace Lysogenic.Dev
             UiStyle.PlateAt(kit);
             string skill = target != null && target.ShieldUp ? "<color=#8CF2C7>up</color>"
                 : abilities == null || abilities.SkillReady ? "ready" : $"{Mathf.CeilToInt(abilities.SkillCooldownLeft)} s";
-            GUI.Label(new Rect(kit.x + 8f, kit.y, kit.width * 0.52f - 8f, kit.height), $"<b>C</b> {s.Skill} <color=#FFFFFFAA>{skill}</color>", tiny);
+            UiStyle.Print(new Rect(kit.x + 8f, kit.y, kit.width * 0.52f - 8f, kit.height), Prompts.Fill($"{{Skill}} {s.Skill} <color=#FFFFFFAA>{skill}</color>"), tiny);
             float right = kit.x + kit.width * 0.52f;
-            GUI.Label(new Rect(right, kit.y, 92f, kit.height), $"<b>V</b> {s.Ultimate}", tiny);
+            UiStyle.Print(new Rect(right, kit.y, 92f, kit.height), Prompts.Fill($"{{Ultimate}} {s.Ultimate}"), tiny);
             var charge = new Rect(right + 92f, kit.y + 8f, kit.xMax - right - 102f, 6f);
             if (Disguise.AllFresh)
             {
                 // New shape is on: how long it has left, instead of the charge.
-                GUI.Label(new Rect(charge.x, kit.y, charge.width + 10f, kit.height), $"<color=#FFDB6B>on, {Mathf.CeilToInt(Disguise.FreshLeft)} s</color>", tiny);
+                UiStyle.Print(new Rect(charge.x, kit.y, charge.width + 10f, kit.height), $"<color=#FFDB6B>on, {Mathf.CeilToInt(Disguise.FreshLeft)} s</color>", tiny);
             }
             else
             {
@@ -218,7 +219,7 @@ namespace Lysogenic.Dev
             }
             if (wasFresh && !Disguise.AllFresh) Toast("New shape wore off. The body knows your spikes again.", Coral);
             wasFresh = Disguise.AllFresh;
-            if (PlayerSpecies.UltimateReady && !wasReady) Toast($"{s.Ultimate} is ready: <b>V</b>.", Gold);
+            if (PlayerSpecies.UltimateReady && !wasReady) Toast($"{s.Ultimate} is ready: {{Ultimate}}.", Gold);
             wasReady = PlayerSpecies.UltimateReady;
 
             if (toast != null && Time.unscaledTime - toastAt < ToastTime)
@@ -227,7 +228,7 @@ namespace Lysogenic.Dev
                 var t = new Rect((Screen.width - w) * 0.5f, Screen.height * 0.22f, w, 32f);
                 UiStyle.PlateAt(t);
                 UiStyle.Rounded(new Rect(t.x + 6f, t.y + 6f, 4f, t.height - 12f), toastColor, 2f);
-                GUI.Label(t, toast, centred);
+                UiStyle.Print(t, toast, centred);
             }
         }
 

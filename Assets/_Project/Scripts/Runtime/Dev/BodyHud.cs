@@ -61,10 +61,10 @@ namespace Lysogenic.Dev
                 float w = Mathf.Min(560f, Screen.width - 40f);
                 var r = new Rect((Screen.width - w) * 0.5f, Screen.height * 0.28f + 44f, w, 42f);
                 UiStyle.PlateAt(r);
-                GUI.Label(r, $"<b>{player.Stuck}</b> antibod{(player.Stuck == 1 ? "y" : "ies")} stuck to you: you're slower and easier to spot. " +
+                UiStyle.Print(r, $"<b>{player.Stuck}</b> antibod{(player.Stuck == 1 ? "y" : "ies")} stuck to you: you're slower and easier to spot. " +
                              (Lysogenic.Progression.PlayerSpecies.BuildsColonies
                                  ? "Your coat can't change, so you can't shake them off: they drop off after a while."
-                                 : "Swap spikes inside an infected cell (<b>T</b>) and they fall off."), small);
+                                 : "Swap spikes inside an infected cell ({SwapSpike}) and they fall off."), small);
             }
         }
 
@@ -78,7 +78,7 @@ namespace Lysogenic.Dev
             var r = new Rect(Screen.width - width - 16f, Screen.height - 74f - (34f + rows * 18f), width, 28f + rows * 18f);
             UiStyle.PlateAt(r);
             string next = clock.NextStageDay > 0f ? $", next on day {clock.NextStageDay:0}" : "";
-            GUI.Label(new Rect(r.x, r.y + 4f, r.width, 20f), $"Day <b>{Mathf.FloorToInt(clock.Day)}</b>: {StageName(clock.Stage)}{next}", small);
+            UiStyle.Print(new Rect(r.x, r.y + 4f, r.width, 20f), $"Day <b>{Mathf.FloorToInt(clock.Day)}</b>: {StageName(clock.Stage)}{next}", small);
             for (int i = 0; i < rows; i++)
             {
                 ReceptorShape s = coat ? ReceptorShape.Coat : docker.Spikes[i];
@@ -87,7 +87,7 @@ namespace Lysogenic.Dev
                 // New shape: every spike counts as fresh (gold), whatever the bars say.
                 string label = mine ? $"<b>{s}</b> (you)" : s.ToString();
                 if (Disguise.AllFresh) label = $"<color=#FFDB6B>{label}</color>";
-                GUI.Label(new Rect(r.x, y - 3f, 90f, 18f), label, small);
+                UiStyle.Print(new Rect(r.x, y - 3f, 90f, 18f), label, small);
                 var bar = new Rect(r.x + 92f, y + 4f, r.width - 102f, 6f);
                 float v = clock.Memory[s];
                 UiStyle.Rounded(bar, UiStyle.PlateTrack, bar.height * 0.5f);
@@ -110,7 +110,7 @@ namespace Lysogenic.Dev
             var r = new Rect((Screen.width - w) * 0.5f, 120f, w, 48f);
             UiStyle.PlateAt(r);
             UiStyle.Rounded(new Rect(r.x + 6f, r.y + 6f, 4f, r.height - 12f), noteStage == BodyStage.Fever ? Amber : Coral, 2f);
-            GUI.Label(new Rect(r.x + 4f, r.y + 4f, r.width - 8f, r.height - 8f), text, small);
+            UiStyle.Print(new Rect(r.x + 4f, r.y + 4f, r.width - 8f, r.height - 8f), text, small);
         }
 
         private static string StageName(BodyStage s) => s switch

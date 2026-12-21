@@ -104,7 +104,7 @@ namespace Lysogenic.Infection
             if (ColonyCandidate != null && (ChestCandidate != null || RestingCandidate != null)) ColonyCandidate = null;
             if (ChestCandidate != null)
             {
-                Prompt = $"Hold <b>E</b> absorb the {ChestCandidate.DisplayName.ToLowerInvariant()}: {ChestCandidate.Effect}. You can't move while you do.";
+                Prompt = $"Hold {{Dock}}: absorb the {ChestCandidate.DisplayName.ToLowerInvariant()}: {ChestCandidate.Effect}. You can't move while you do.";
                 return;
             }
             if (RestingCandidate != null)
@@ -114,14 +114,14 @@ namespace Lysogenic.Infection
             }
             if (ColonyCandidate != null)
             {
-                Prompt = "<b>E</b> slip into your colony: hide, regrow plates and mutate (<b>G</b>)";
+                Prompt = "{Dock} slip into your colony: hide, regrow plates and mutate ({Mutate})";
                 return;
             }
 
             HostCell near = HostCell.Nearest(transform.position, reach);
             if (crawler == null || !crawler.IsCrawling)
             {
-                Prompt = near != null ? "Bacteria don't get inside cells. Crawl onto a wall and hold <b>E</b> to plant a colony." : "";
+                Prompt = near != null ? "Bacteria don't get inside cells. Crawl onto a wall and hold {Dock} to plant a colony." : "";
                 return;
             }
             plantNormal = crawler.SurfaceNormal;
@@ -134,7 +134,7 @@ namespace Lysogenic.Infection
                 plantPoint = gold.Point;
                 plantNormal = gold.Normal;
                 CanPlantHere = true;
-                Prompt = "Hold <b>E</b> on the <b>golden patch</b>: it only takes on breaths in. Hold on through three breaths in a row.";
+                Prompt = "Hold {Dock} on the <b>golden patch</b>: it only takes on breaths in. Hold on through three breaths in a row.";
                 return;
             }
             if (!Colony.RoomFor(plantPoint, out Colony tooClose))
@@ -144,7 +144,7 @@ namespace Lysogenic.Infection
                 return;
             }
             CanPlantHere = true;
-            Prompt = "Hold <b>E</b> plant a colony here: a safe room to hide, heal and mutate in. You can't move while you do.";
+            Prompt = "Hold {Dock}: plant a colony here: a safe room to hide, heal and mutate in. You can't move while you do.";
         }
 
         /// <summary>Runs the colony states. True if one is going (the rest of Update is skipped).</summary>

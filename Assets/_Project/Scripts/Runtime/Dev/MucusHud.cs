@@ -20,7 +20,7 @@ namespace Lysogenic.Dev
             float w = 220f;
             var r = new Rect((Screen.width - w) * 0.5f, Screen.height * 0.56f, w, 34f);
             UiStyle.PlateAt(r);
-            GUI.Label(new Rect(r.x, r.y + 2f, r.width, 18f), "Stuck in mucus: wriggle free", style);
+            UiStyle.Print(new Rect(r.x, r.y + 2f, r.width, 18f), "Stuck in mucus: wriggle free", style);
             var bar = new Rect(r.x + 10f, r.y + 23f, r.width - 20f, 5f);
             UiStyle.Rounded(bar, UiStyle.PlateTrack, bar.height * 0.5f);
             UiStyle.Bar(bar, patch.Progress, Mucus, Color.clear);

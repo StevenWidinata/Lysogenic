@@ -95,7 +95,7 @@ namespace Lysogenic.Dev
             {
                 UiStyle.PlateAt(new Rect(x - 10f, y - 6f, w + 20f, 62f));
                 string open = k.WeakSpotOpen ? "   <color=#ffe36b><b>nucleus open!</b></color>" : "";
-                GUI.Label(new Rect(x, y, w, 22f), $"<b>The dust keeper</b>   stage {k.Stage} of {DustKeeperMath.Stages}{open}", title);
+                UiStyle.Print(new Rect(x, y, w, 22f), $"<b>The dust keeper</b>   stage {k.Stage} of {DustKeeperMath.Stages}{open}", title);
                 var bar = new Rect(x, y + 28f, w, 16f);
                 Fill(bar, new Color(0.15f, 0.1f, 0.1f, 0.9f));
                 UiStyle.Bar(bar, k.Health / Mathf.Max(1f, k.MaxHealth), k.WeakSpotOpen ? Gold : Bar, Color.clear);
@@ -108,21 +108,21 @@ namespace Lysogenic.Dev
                 if (tell != null)
                 {
                     Fill(new Rect(x - 10f, y - 4f, w + 20f, 28f), new Color(0.35f, 0.2f, 0f, 0.6f));
-                    GUI.Label(new Rect(x, y, w, 22f), tell, small);
+                    UiStyle.Print(new Rect(x, y, w, 22f), tell, small);
                     y += 34f;
                 }
             }
             else if (k != null && !k.IsBeaten && LungsCough.Current != null && LungsCough.Current.WaitingForBoss)
             {
                 UiStyle.PlateAt(new Rect(x - 10f, y - 6f, w + 20f, 30f));
-                GUI.Label(new Rect(x, y, w, 22f), "Enough of the lungs is yours, but the cough waits: beat the dust keeper (through the neck past the right air sacs).", small);
+                UiStyle.Print(new Rect(x, y, w, 22f), "Enough of the lungs is yours, but the cough waits: beat the dust keeper (through the neck past the right air sacs).", small);
                 y += 36f;
             }
 
             if (toast != null && Time.unscaledTime - toastAt < ToastTime)
             {
                 UiStyle.PlateAt(new Rect(x - 10f, y - 4f, w + 20f, 28f));
-                GUI.Label(new Rect(x, y, w, 22f), toast, small);
+                UiStyle.Print(new Rect(x, y, w, 22f), toast, small);
             }
         }
 

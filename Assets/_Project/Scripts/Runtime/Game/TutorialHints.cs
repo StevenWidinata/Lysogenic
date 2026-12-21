@@ -61,34 +61,34 @@ namespace Lysogenic.Game
             look = InputSystem.actions.FindAction("Player/Look", true);
             move = InputSystem.actions.FindAction("Player/Move", true);
             vertical = InputSystem.actions.FindAction("Player/Vertical", true);
-            Add("look", "Move the mouse to look around.", () => true, () => lookTravel > 250f);
-            Add("swim", "<b>W A S D</b> to swim. You go where you're looking.", () => true, () => swimTime > 1.5f);
-            Add("rise", "<b>Space</b> to rise, <b>Ctrl</b> to sink.", () => true, () => riseTime > 0.6f);
+            Add("look", "Use {Look} to look around.", () => true, () => lookTravel > 250f);
+            Add("swim", "Swim with {Move}. You go where you're looking.", () => true, () => swimTime > 1.5f);
+            Add("rise", "{Vertical+} to rise, {Vertical-} to sink.", () => true, () => riseTime > 0.6f);
             Add("grab", "Swim into the wall to grab on.", () => true, () => crawler != null && crawler.IsCrawling);
-            Add("spring", "You're crawling. <b>Space</b> springs you off the wall.", () => crawler != null && crawler.IsCrawling, () => sprangOff);
-            Add("scan", "A cell. Keep it in the middle of the screen and hold <b>right mouse</b> to scan it.",
+            Add("spring", "You're crawling. {Vertical+} springs you off the wall.", () => crawler != null && crawler.IsCrawling, () => sprangOff);
+            Add("scan", "A cell. Keep it in the middle of the screen and hold {Scan} to scan it.",
                 () => NearCell(10f, needsFit: false) != null, () => NotebookScreen.FoundCount > StartingPages);
-            Add("dock", "Its receptor fits your spike. Get close and press <b>E</b> to dock.",
+            Add("dock", "Its receptor fits your spike. Get close and press {Dock} to dock.",
                 () => NearCell(6f, needsFit: true) != null, () => docker != null && docker.State != DockingController.Phase.None);
-            Add("fit", "Turn your spike with <b>A</b> and <b>D</b> until it lines up with the socket.",
+            Add("fit", "Turn your spike with {Turn} until it lines up with the socket.",
                 () => docker != null && docker.State == DockingController.Phase.Docking, () => docker != null && docker.IsInside);
             Add("inhale", "The ring round its receptor opens on every <b>breath in</b>. Dock while it's wide: it fits more easily, locks faster and the cell notices you less.",
                 () => docker != null && docker.State == DockingController.Phase.Docking && docker.Cell != null && docker.Cell.Breathes,
                 // Read for a moment, then done once you're in (or after a while).
                 () => inhaleTime > 10f || (inhaleTime > 1.5f && docker != null && docker.IsInside && docker.Cell != null && docker.Cell.Breathes));
-            Add("mucus", "Stuck in mucus. Tap the move keys to wriggle free. Your copies help pull you out.",
+            Add("mucus", "Stuck in mucus. Tap {Move} to wriggle free. Your copies help pull you out.",
                 () => MucusPatch.Holding != null, () => MucusPatch.Escapes > 0, anytime: true);
             Add("cilia", "Cilia sweep the wall back up. Swim down the middle of the airway to get past.",
                 () => OnCilia(), () => ciliaTime > 6f, anytime: true);
             Add("cough", "Something's building in the chest. Grab hold of a wall: crawling keeps your place.",
                 () => CoughIs(LungsCough.Phase.Warning), () => CoughIs(LungsCough.Phase.Coughing) || CoughIs(LungsCough.Phase.Done), anytime: true);
-            Add("grow", "You have genetic material. Inside a cell you're safe: press <b>G</b> to grow mutations.",
+            Add("grow", "You have genetic material. Inside a cell you're safe: press {Mutate} to grow mutations.",
                 () => docker != null && docker.State == DockingController.Phase.Inside && Genome.Material >= 2,
                 () => MutationScreen.Current != null && MutationScreen.Current.IsOpen, anytime: true);
-            Add("notebook", "New notebook page. Press <b>Tab</b> to read it.",
+            Add("notebook", "New notebook page. Press {Notebook} to read it.",
                 () => NotebookScreen.FoundCount > StartingPages,
                 () => NotebookScreen.Current != null && NotebookScreen.Current.EverOpened, anytime: true);
-            Add("body-map", "Press <b>M</b> to see the whole body and how far you've spread.",
+            Add("body-map", "Press {Map} to see the whole body and how far you've spread.",
                 () => NotebookScreen.Current != null && NotebookScreen.Current.EverOpened && HostCell.InfectedCount >= 2,
                 () => BodyMapScreen.Current != null && BodyMapScreen.Current.EverOpened, anytime: true);
             Add("lungs-taken", "The lungs are yours. The way out to the bloodstream, off the right air sacs, is open.",
@@ -228,7 +228,7 @@ namespace Lysogenic.Game
             UiStyle.Rounded(r, new Color(Paper.r, Paper.g, Paper.b, alpha), UiStyle.ControlRadius + 4f);
             UiStyle.Outline(r, new Color(Ink.r, Ink.g, Ink.b, alpha), 2.5f, UiStyle.ControlRadius + 4f);
             UiStyle.Rounded(new Rect(r.x + 8f, r.y + 9f, 5f, r.height - 18f), new Color(UiStyle.MintDark.r, UiStyle.MintDark.g, UiStyle.MintDark.b, alpha), 2.5f);
-            GUI.Label(new Rect(r.x + 16f, r.y, r.width - 28f, r.height), showing.Text, style);
+            UiStyle.Print(new Rect(r.x + 16f, r.y, r.width - 28f, r.height), showing.Text, style);
         }
     }
 }

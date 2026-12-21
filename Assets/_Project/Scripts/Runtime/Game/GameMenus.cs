@@ -57,7 +57,8 @@ namespace Lysogenic.Game
                 || (NotebookScreen.Current != null && NotebookScreen.Current.HoldsPause)
                 || (BodyMapScreen.Current != null && BodyMapScreen.Current.HoldsPause);
             // Esc in the settings goes back to the menu under them (but not the Esc that cancelled a key change).
-            bool back = pause.WasPressedThisFrame() || (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame && !pause.enabled);
+            bool back = pause.WasPressedThisFrame() || UiNav.BackPressed
+                        || (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame && !pause.enabled);
             if (SettingsScreen.IsOpen)
             {
                 if (back && !Bindings.IsListening && Time.unscaledTime - Bindings.ListenEndedAt > 0.2f) SettingsScreen.Close();
@@ -65,6 +66,7 @@ namespace Lysogenic.Game
                 return;
             }
             if (session.State == GameSession.Mode.Playing && pause.WasPressedThisFrame() && !screenHasIt) SetPaused(!Paused);
+            else if (Paused && UiNav.BackPressed) SetPaused(false);
             if (session.State != GameSession.Mode.Playing && Paused) SetPaused(false);
         }
 
@@ -84,6 +86,7 @@ namespace Lysogenic.Game
                 if (on) a.Disable(); else a.Enable();
             }
             if (on) PointerGate.Hold(); else PointerGate.Release();
+            if (on) UiNav.Reset();
             confirmNew = false;
         }
 

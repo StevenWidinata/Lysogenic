@@ -1,6 +1,7 @@
 using Lysogenic.Combat;
 using Lysogenic.Immune;
 using Lysogenic.Game;
+using Lysogenic.Core;
 using UnityEngine;
 
 namespace Lysogenic.Dev
@@ -65,13 +66,17 @@ namespace Lysogenic.Dev
                 var r = new Rect((Screen.width - w) * 0.5f, Screen.height * 0.34f, w, 30f);
                 UiStyle.PlateAt(r);
                 UiStyle.Rounded(new Rect(r.x + 6f, r.y + 6f, 4f, r.height - 12f), Picked, 2f);
-                GUI.Label(r, toast, centred);
+                UiStyle.Print(r, toast, centred);
             }
 
             // Ready lights, bottom left.
             float y = Screen.height - 34f;
-            Ready(new Rect(16f, y, 120f, 22f), $"{Lysogenic.Progression.PlayerSpecies.Current.AttackName} (click)", ram != null ? ReadyShare(ram.ReadyAt, ram.Cooldown + 0.25f) : 1f);
-            Ready(new Rect(142f, y, 120f, 22f), "Dash (Shift)", dash != null ? ReadyShare(dash.ReadyAt, dash.Cooldown + 0.18f) : 1f);
+            // Each plate as wide as its words (the key's name changes with the device and any remap).
+            string attack = Prompts.Fill($"{Lysogenic.Progression.PlayerSpecies.Current.AttackName} ({{Ram}})");
+            string dodge = Prompts.Fill("Dodge ({Dash})");
+            float aw = centred.CalcSize(new GUIContent(attack)).x + 20f, dw = centred.CalcSize(new GUIContent(dodge)).x + 20f;
+            Ready(new Rect(16f, y, aw, 22f), attack, ram != null ? ReadyShare(ram.ReadyAt, ram.Cooldown + 0.25f) : 1f);
+            Ready(new Rect(22f + aw, y, dw, 22f), dodge, dash != null ? ReadyShare(dash.ReadyAt, dash.Cooldown + 0.18f) : 1f);
         }
 
         private void Brackets(ImmuneAgent a)
@@ -99,10 +104,10 @@ namespace Lysogenic.Dev
             float w = max * pip + (max - 1) * gap;
             float px = x - w * 0.5f, py = y + half + 6f;
             for (int i = 0; i < max; i++) Fill(new Rect(px + i * (pip + gap), py, pip, pip), i < a.Health ? col : Spent);
-            if (a.WeakSpotOpen) GUI.Label(new Rect(x - 80f, y - half - 24f, 160f, 20f), "<b><color=#FFF08C>weak spot! x2</color></b>", centred);
-            else if (a.IsStunned) GUI.Label(new Rect(x - 60f, y - half - 24f, 120f, 20f), "<b>dizzy</b>", centred);
+            if (a.WeakSpotOpen) UiStyle.Print(new Rect(x - 80f, y - half - 24f, 160f, 20f), "<b><color=#FFF08C>weak spot! x2</color></b>", centred);
+            else if (a.IsStunned) UiStyle.Print(new Rect(x - 60f, y - half - 24f, 120f, 20f), "<b>dizzy</b>", centred);
             if (Time.time - a.LastHitAt < 0.6f && a.LastHitWeakSpot)
-                GUI.Label(new Rect(x - 80f, y - half - 44f, 160f, 20f), "<b>critical!</b>", centred);
+                UiStyle.Print(new Rect(x - 80f, y - half - 44f, 160f, 20f), "<b>critical!</b>", centred);
         }
 
         private static float ReadyShare(float readyAt, float span) =>
@@ -112,7 +117,7 @@ namespace Lysogenic.Dev
         {
             UiStyle.PlateAt(r);
             Fill(new Rect(r.x, r.yMax - 3f, r.width * share, 3f), share >= 1f ? Mint : Spent);
-            GUI.Label(r, label, centred);
+            UiStyle.Print(r, label, centred);
         }
 
         private void MakeStyles()

@@ -1,6 +1,7 @@
 using Lysogenic.Infection;
 using Lysogenic.Progression;
 using Lysogenic.Game;
+using Lysogenic.Core;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -99,39 +100,39 @@ namespace Lysogenic.Dev
             string clock = left >= 0f
                 ? $"The cell will warn its neighbours in <b>{left:0.0} s</b>."
                 : "The cell has warned its neighbours.";
-            GUI.Label(new Rect(box.x + 14f, box.y + 8f, box.width - 28f, 22f), $"Inside the {c.ScanName.ToLowerInvariant()}. {clock}", text);
-            GUI.Label(new Rect(box.x + 14f, box.y + 36f, box.width - 28f, 22f),
-                left >= 0f ? "<b>E  Hide</b>   quiet: slip out, the cell sleeps and the warning never goes out. You can wake it later."
-                           : "<b>E  Hide</b>   slip out, the cell sleeps. You can wake it later.", small);
-            GUI.Label(new Rect(box.x + 14f, box.y + 60f, box.width - 28f, 22f),
-                $"<b>F  Burst</b>   loud: the cell pops into {c.CopiesOnBurst} copies of you, and a bigger alarm goes out.", small);
+            UiStyle.Print(new Rect(box.x + 14f, box.y + 8f, box.width - 28f, 22f), $"Inside the {c.ScanName.ToLowerInvariant()}. {clock}", text);
+            UiStyle.Print(new Rect(box.x + 14f, box.y + 36f, box.width - 28f, 22f),
+                left >= 0f ? "{Dock}  <b>Hide</b>   quiet: slip out, the cell sleeps and the warning never goes out. You can wake it later."
+                           : "{Dock}  <b>Hide</b>   slip out, the cell sleeps. You can wake it later.", small);
+            UiStyle.Print(new Rect(box.x + 14f, box.y + 60f, box.width - 28f, 22f),
+                $"{{Burst}}  <b>Burst</b>   loud: the cell pops into {c.CopiesOnBurst} copies of you, and a bigger alarm goes out.", small);
             bool anotherSpike = Genome.Has(MutationTree.BlockSpike) || Genome.Has(MutationTree.StarSpike);
-            GUI.Label(new Rect(box.x + 14f, box.y + 82f, box.width - 28f, 20f), anotherSpike
-                ? $"<b>T  Swap spike</b>   you're a <b>{docker.Spike}</b>. A fresh spike throws off antibodies that learned the old one."
+            UiStyle.Print(new Rect(box.x + 14f, box.y + 82f, box.width - 28f, 20f), anotherSpike
+                ? $"{{SwapSpike}}  <b>Swap spike</b>   you're a <b>{docker.Spike}</b>. A fresh spike throws off antibodies that learned the old one."
                 : $"You're a <b>{docker.Spike}</b>. Other spike shapes are mutations.", small);
-            GUI.Label(new Rect(box.x + 14f, box.y + 104f, box.width - 28f, 20f),
-                $"<b>G  Mutations</b>   {Genome.Material} genetic material to spend. Time stands still while you choose.", small);
-            GUI.Label(new Rect(box.x + 14f, box.y + 126f, box.width - 28f, 20f), "This is your respawn point until it bursts or is cleared (<b>F7</b>).", small);
+            UiStyle.Print(new Rect(box.x + 14f, box.y + 104f, box.width - 28f, 20f),
+                $"{{Mutate}}  <b>Mutations</b>   {Genome.Material} genetic material to spend. Time stands still while you choose.", small);
+            UiStyle.Print(new Rect(box.x + 14f, box.y + 126f, box.width - 28f, 20f), "This is your respawn point until it bursts or is cleared.", small);
         }
 
         private void WakeAndSwarmHints()
         {
             var lines = new System.Collections.Generic.List<string>();
-            if (docker.AimedSleeping != null) lines.Add("<b>F</b> wake this sleeping cell (it bursts)");
-            if (docker.SleepingInZone > 0) lines.Add($"Hold <b>F</b>: wake all {docker.SleepingInZone} sleeping cells here at once");
+            if (docker.AimedSleeping != null) lines.Add("{Burst} wake this sleeping cell (it bursts)");
+            if (docker.SleepingInZone > 0) lines.Add($"Hold {{Burst}}: wake all {docker.SleepingInZone} sleeping cells here at once");
             if (swarm != null && swarm.Count > 0)
             {
                 string parts = $"Swarm {swarm.Count}";
                 if (swarm.WaitingCount > 0) parts += $" ({swarm.WaitingCount} waiting as decoys)";
                 if (swarm.BusyCount > 0) parts += $" ({swarm.BusyCount} on their way or docking)";
-                lines.Add($"{parts}:  <b>Q</b> send one where you aim, hold <b>Q</b> send all,  <b>R</b> recall");
+                lines.Add($"{parts}:  {{SwarmSend}} send one where you aim, hold {{SwarmSend}} send all,  {{SwarmRecall}} recall");
             }
             if (lines.Count == 0 && docker.WakeAllProgress <= 0f) return;
             float h = 10f + lines.Count * 20f + (docker.WakeAllProgress > 0f ? 14f : 0f);
             var r = new Rect(16f, Screen.height - h - 16f, 560f, h);
             UiStyle.PlateAt(r);
             for (int i = 0; i < lines.Count; i++)
-                GUI.Label(new Rect(r.x + 10f, r.y + 5f + i * 20f, r.width - 20f, 20f), lines[i], small);
+                UiStyle.Print(new Rect(r.x + 10f, r.y + 5f + i * 20f, r.width - 20f, 20f), lines[i], small);
             if (docker.WakeAllProgress > 0f) Bar(new Rect(r.x + 10f, r.yMax - 12f, r.width - 20f, 6f), docker.WakeAllProgress, Plum);
         }
 
@@ -146,14 +147,14 @@ namespace Lysogenic.Dev
             IScannable target = scanner != null ? scanner.Target : null;
             if (target == null) return;
             bool known = Encyclopedia.IsKnown(target.Entry);
-            string line = known
-                ? $"{target.ScanName}   (scanned, <b>Tab</b> notebook)"
-                : $"{target.ScanName}   hold <b>right mouse</b> to scan";
+            string line = Prompts.Fill(known
+                ? $"{target.ScanName}   (scanned, {{Notebook}} notebook)"
+                : $"{target.ScanName}   hold {{Scan}} to scan");
             // On a plate sized to the words: tissue behind it can be as light as the text.
             float tw = Mathf.Min(centred.CalcSize(new GUIContent(line)).x + 24f, 460f);
             var plate = new Rect(cx - tw * 0.5f, cy + 14f, tw, 26f);
             UiStyle.PlateAt(plate);
-            GUI.Label(plate, line, centred);
+            UiStyle.Print(plate, line, centred);
             if (scanner.Progress > 0f) Bar(new Rect(cx - 80f, cy + 46f, 160f, 6f), scanner.Progress, Mint);
         }
 
@@ -161,12 +162,12 @@ namespace Lysogenic.Dev
         private string PlantingLine()
         {
             if (docker.IsGoldenPlanting)
-                return docker.PlantRingsWentOut ? "<b>Missed a breath: the rings went out.</b> Keep holding <b>E</b> for the next breath in."
+                return docker.PlantRingsWentOut ? "<b>Missed a breath: the rings went out.</b> Keep holding {Dock} for the next breath in."
                     : docker.PlantOpenWide ? $"<b>Breathing in: hold on!</b>   ring {docker.PlantRingsLit + 1} of {JackpotMath.Rings}. Nothing notices you while you plant here."
-                    : $"Golden patch: {docker.PlantRingsLit} of {JackpotMath.Rings} rings lit. Keep holding <b>E</b> through the next breath in.";
+                    : $"Golden patch: {docker.PlantRingsLit} of {JackpotMath.Rings} rings lit. Keep holding {{Dock}} through the next breath in.";
             return docker.PlantOpenWide
-                ? "Planting a colony. Keep holding <b>E</b>.   <color=#ffe9a0><b>Breathing in: faster</b></color>"
-                : "Planting a colony. Keep holding <b>E</b>.";
+                ? "Planting a colony. Keep holding {Dock}.   <color=#ffe9a0><b>Breathing in: faster</b></color>"
+                : "Planting a colony. Keep holding {Dock}.";
         }
 
                 private void DockingReadout(float cx)
@@ -186,17 +187,17 @@ namespace Lysogenic.Dev
             }
             else if (docking != null && docking.Breathes)
                 fit += docker.OpenWide ? "   <color=#ffe9a0><b>Ring open: easier</b></color>" : "   <color=#b9a3b0>ring shut: wait for a breath in</color>";
-            GUI.Label(new Rect(box.x + 12f, box.y + 8f, box.width - 24f, 22f), fit, text);
-            GUI.Label(new Rect(box.x + 12f, box.y + 34f, 90f, 20f), "Lock", small);
+            UiStyle.Print(new Rect(box.x + 12f, box.y + 8f, box.width - 24f, 22f), fit, text);
+            UiStyle.Print(new Rect(box.x + 12f, box.y + 34f, 90f, 20f), "Lock", small);
             Bar(new Rect(box.x + 100f, box.y + 40f, 266f, 8f), docker.Lock, Mint);
             if (docker.IsJackpotDock)
-                GUI.Label(new Rect(box.x + 12f, box.y + 56f, box.width - 24f, 20f), "A jackpot never gets suspicious: take your time.", small);
+                UiStyle.Print(new Rect(box.x + 12f, box.y + 56f, box.width - 24f, 20f), "A jackpot never gets suspicious: take your time.", small);
             else
             {
-                GUI.Label(new Rect(box.x + 12f, box.y + 56f, 90f, 20f), "Suspicion", small);
+                UiStyle.Print(new Rect(box.x + 12f, box.y + 56f, 90f, 20f), "Suspicion", small);
                 Bar(new Rect(box.x + 100f, box.y + 62f, 266f, 8f), docker.Suspicion, Plum);
             }
-            GUI.Label(new Rect(box.x + 12f, box.y + 78f, box.width - 24f, 20f), "<b>A</b> / <b>D</b> turn    <b>E</b> back off", small);
+            UiStyle.Print(new Rect(box.x + 12f, box.y + 78f, box.width - 24f, 20f), Prompts.Fill("{Turn} turn    {Dock} back off"), small);
         }
 
         private void Card(EncyclopediaEntry e, Rect r)
@@ -204,25 +205,25 @@ namespace Lysogenic.Dev
             r.height = EntryHeight(e, r.width - 32f) + 44f;
             UiStyle.Rounded(r, Paper, UiStyle.ControlRadius + 4f);
             UiStyle.Outline(r, UiStyle.Ink, 2.5f, UiStyle.ControlRadius + 4f);
-            GUI.Label(new Rect(r.x + 16f, r.y + 8f, r.width - 32f, 20f), "New notebook page   (<b>Tab</b> to open the notebook)", inkSmall);
+            UiStyle.Print(new Rect(r.x + 16f, r.y + 8f, r.width - 32f, 20f), Prompts.Fill("New notebook page   ({Notebook} to open the notebook)"), inkSmall);
             DrawEntry(e, new Rect(r.x + 16f, r.y + 30f, r.width - 32f, r.height - 40f));
         }
 
         private float EntryHeight(EncyclopediaEntry e, float width)
         {
             float h = 26f;
-            foreach (string part in Parts(e)) h += ink.CalcHeight(new GUIContent(part), width) + 6f;
+            foreach (string part in Parts(e)) h += ink.CalcHeight(new GUIContent(Prompts.Fill(part)), width) + 6f;
             return h;
         }
 
         private void DrawEntry(EncyclopediaEntry e, Rect r)
         {
-            GUI.Label(new Rect(r.x, r.y, r.width, 24f), e.title, title);
+            UiStyle.Print(new Rect(r.x, r.y, r.width, 24f), e.title, title);
             float y = r.y + 26f;
             foreach (string part in Parts(e))
             {
-                float h = ink.CalcHeight(new GUIContent(part), r.width);
-                GUI.Label(new Rect(r.x, y, r.width, h), part, ink);
+                float h = ink.CalcHeight(new GUIContent(Prompts.Fill(part)), r.width);
+                UiStyle.Print(new Rect(r.x, y, r.width, h), part, ink);
                 y += h + 6f;
             }
         }
@@ -247,7 +248,7 @@ namespace Lysogenic.Dev
                 else parts.Add(name);
             }
             bool canSwitch = SpeciesCatalog.Next(PlayerSpecies.CurrentId, Experience.Level) != PlayerSpecies.CurrentId;
-            Banner($"Resting. <b>E</b> leave{(canSwitch ? "   <b>T</b> switch species" : "")}", Screen.height - 124f);
+            Banner("Resting. {Dock} leave" + (canSwitch ? "   {SwapSpike} switch species" : ""), Screen.height - 124f);
             Banner(string.Join("   ·   ", parts), Screen.height - 88f);
         }
 
@@ -258,7 +259,7 @@ namespace Lysogenic.Dev
             float w = Mathf.Min(620f, Screen.width - 40f);
             var box = new Rect((Screen.width - w) * 0.5f, Screen.height - 152f, w, 106f);
             UiStyle.PlateAt(box);
-            GUI.Label(new Rect(box.x + 14f, box.y + 8f, box.width - 28f, 22f), "Inside your colony. Nothing can see you here, and your plates slowly grow back.", text);
+            UiStyle.Print(new Rect(box.x + 14f, box.y + 8f, box.width - 28f, 22f), "Inside your colony. Nothing can see you here, and your plates slowly grow back.", text);
             if (c != null)
             {
                 string size = World.ColonyMath.Name(c.Size);
@@ -268,12 +269,12 @@ namespace Lysogenic.Dev
                 string control = c.Zone != null && c.Zone.CellCount > 0
                     ? $"   {c.Zone.DisplayName}: {Mathf.RoundToInt(c.Zone.InfectedShare * 100f)}% taken"
                     : "";
-                GUI.Label(new Rect(box.x + 14f, box.y + 34f, box.width - 28f, 20f),
+                UiStyle.Print(new Rect(box.x + 14f, box.y + 34f, box.width - 28f, 20f),
                     $"A {size}, worth {c.Points} {(c.Points == 1 ? "cell" : "cells")}: it {next}.{control}", small);
             }
-            GUI.Label(new Rect(box.x + 14f, box.y + 56f, box.width - 28f, 20f),
-                $"<b>G  Mutations</b>   {Genome.Material} genetic material to spend.    <b>E</b>  leave", small);
-            GUI.Label(new Rect(box.x + 14f, box.y + 78f, box.width - 28f, 20f), "If you're popped, you come back at this colony.", small);
+            UiStyle.Print(new Rect(box.x + 14f, box.y + 56f, box.width - 28f, 20f),
+                Prompts.Fill($"{{Mutate}}  <b>Mutations</b>   {Genome.Material} genetic material to spend.    {{Dock}}  leave"), small);
+            UiStyle.Print(new Rect(box.x + 14f, box.y + 78f, box.width - 28f, 20f), "If you're popped, you come back at this colony.", small);
         }
 
         /// <summary>One of your colonies is being scraped: where, by what, and how far along.</summary>
@@ -303,7 +304,7 @@ namespace Lysogenic.Dev
             var c = docker.Absorbing;
             if (c == null) return;
             float y = Screen.height - 90f;
-            Banner($"Absorbing the {c.DisplayName.ToLowerInvariant()}. Keep holding <b>E</b>.", y);
+            Banner($"Absorbing the {c.DisplayName.ToLowerInvariant()}. Keep holding {{Dock}}.", y);
             float w = Mathf.Min(720f, Screen.width - 40f);
             Bar(new Rect((Screen.width - w) * 0.5f, y + 36f, w, 6f), docker.AbsorbProgress, Mint);
         }
@@ -313,7 +314,7 @@ namespace Lysogenic.Dev
             float w = Mathf.Min(720f, Screen.width - 40f);
             var r = new Rect((Screen.width - w) * 0.5f, y, w, 34f);
             UiStyle.PlateAt(r);
-            GUI.Label(r, message, centred);
+            UiStyle.Print(r, message, centred);
         }
 
         private static void Bar(Rect r, float value, Color color)

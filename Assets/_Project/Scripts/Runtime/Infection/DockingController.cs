@@ -330,9 +330,9 @@ namespace Lysogenic.Infection
                     if (chestDistance <= other) { Candidate = null; RestingCandidate = null; }
                     else ChestCandidate = null;
                 }
-                Prompt = ChestCandidate != null ? $"Hold <b>E</b> absorb the {ChestCandidate.DisplayName.ToLowerInvariant()}: {ChestCandidate.Effect}. You can't move while you do."
+                Prompt = ChestCandidate != null ? $"Hold {{Dock}}: absorb the {ChestCandidate.DisplayName.ToLowerInvariant()}: {ChestCandidate.Effect}. You can't move while you do."
                     : RestingCandidate != null ? RestPrompt(RestingCandidate)
-                    : Candidate == null ? "" : WhyNot(Candidate) ?? $"<b>E</b> dock with the {Candidate.ScanName.ToLowerInvariant()}";
+                    : Candidate == null ? "" : WhyNot(Candidate) ?? $"{{Dock}} dock with the {Candidate.ScanName.ToLowerInvariant()}";
                 if (PlayerSpecies.BuildsColonies) BacteriumCandidates();
                 WakeInput();
                 Keyboard k = Keyboard.current;
@@ -466,22 +466,22 @@ namespace Lysogenic.Infection
             string n = c.ScanName.ToLowerInvariant();
             if (c.State == HostCell.CellState.Burst) return $"This {n} burst. Nothing left in it.";
             if (c.State == HostCell.CellState.Cleared) return $"A T cell cleared this {n} out. Nothing left in it.";
-            if (c.State == HostCell.CellState.Sleeping) return $"This {n} is asleep with you inside. <b>F</b> (aimed at it) wakes it.";
-            if (!Encyclopedia.IsKnown(c.Entry)) return $"Scan the {n} first: hold <b>right mouse</b> on it.";
+            if (c.State == HostCell.CellState.Sleeping) return $"This {n} is asleep with you inside. {{Burst}} (aimed at it) wakes it.";
+            if (!Encyclopedia.IsKnown(c.Entry)) return $"Scan the {n} first: hold {{Scan}} on it.";
             if (!ReceptorMath.Fits(spike, c.Type.receptor))
                 return Genome.HasSpike(c.Type.receptor)
-                    ? $"Its receptor is a {c.Type.receptor}. Your spike is a {spike}: swap to your {c.Type.receptor} spike inside an infected cell (<b>T</b>)."
-                    : $"Its receptor is a {c.Type.receptor}. Your spike is a {spike}: grow a {c.Type.receptor} spike first (a mutation, <b>G</b> inside an infected cell).";
+                    ? $"Its receptor is a {c.Type.receptor}. Your spike is a {spike}: swap to your {c.Type.receptor} spike inside an infected cell ({{SwapSpike}})."
+                    : $"Its receptor is a {c.Type.receptor}. Your spike is a {spike}: grow a {c.Type.receptor} spike first (a mutation, {{Mutate}} inside an infected cell).";
             if (c.State == HostCell.CellState.Shielded) return $"Shielded by the alarm for {Mathf.CeilToInt(c.ShieldTimeLeft)} s.";
             int have = 1 + (swarm != null ? swarm.CountFollowingNear(c.transform.position, swarmHelpRadius) : 0);
             if (have < c.VirionsNeeded)
-                return $"Needs {c.VirionsNeeded} virions at once. You have {have}: burst a cell for copies, or send them in (<b>Q</b>).";
+                return $"Needs {c.VirionsNeeded} virions at once. You have {have}: burst a cell for copies, or send them in ({{SwarmSend}}).";
             return null;
         }
 
         private static string RestPrompt(RestingCell c) => c.IsLit
-            ? $"<b>E</b> rest in the {c.DisplayName.ToLowerInvariant()}: refills your plates"
-            : $"<b>E</b> rest in the {c.DisplayName.ToLowerInvariant()}: it lights up as your checkpoint and refills your plates";
+            ? $"{{Dock}} rest in the {c.DisplayName.ToLowerInvariant()}: refills your plates"
+            : $"{{Dock}} rest in the {c.DisplayName.ToLowerInvariant()}: it lights up as your checkpoint and refills your plates";
 
         private void BeginRest(RestingCell c)
         {
