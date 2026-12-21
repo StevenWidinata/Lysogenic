@@ -4,7 +4,8 @@ namespace Lysogenic.Game
 {
     /// <summary>
     /// The person you're inside, heard muffled through the tissue: one line at a time, shown as a subtitle.
-    /// Placeholder until there's recorded audio.
+    /// Heard as muffled babble that follows the line (Audio/HostSounds.cs). A line in square brackets is a sound, not
+    /// speech (a phone buzzing), so the subtitles tell you what's happening out there with the sound off.
     /// </summary>
     public static class HostVoice
     {
@@ -12,6 +13,8 @@ namespace Lysogenic.Game
 
         public static string Line { get; private set; }
         public static bool Speaking => !string.IsNullOrEmpty(Line) && Time.time < until;
+        /// <summary>A line was said, and for how long it shows.</summary>
+        public static event System.Action<string, float> Said;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
@@ -24,6 +27,7 @@ namespace Lysogenic.Game
         {
             Line = line;
             until = Time.time + seconds;
+            Said?.Invoke(line, seconds);
         }
 
         public static void Hush() => until = 0f;
