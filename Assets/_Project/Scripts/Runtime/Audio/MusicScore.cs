@@ -1,0 +1,202 @@
+using System.Collections.Generic;
+
+namespace Lysogenic.Audio
+{
+    /// <summary>
+    /// The game's music as rules, not recordings (Phase 21.3). The beat is the host's heart: each heartbeat is four
+    /// steps, four heartbeats a bar, four bars a phrase over the zone's chords. <see cref="At"/> says which notes fall on
+    /// a step; <see cref="HeartMusic"/> plays them in time. Melodies are written fresh from a seed for each pair of
+    /// phrases and then repeat, so a tune comes back often enough to hum but never loops a recording.
+    /// </summary>
+    public static class MusicScore
+    {
+        public enum Theme { None, Lungs, Bloodstream, Boss }
+
+        /// <summary>What each note belongs to: the layers come and go with the danger you're in.</summary>
+        public enum Layer { Base, Wary, Alarmed, Fight }
+
+        public enum Instrument { Kalimba, Marimba, Bass, Pizz, Brass, Kick, Snap, Shaker, Bubble, TomLow, TomHigh, Hat }
+
+        public readonly struct Note
+        {
+            public readonly Instrument Instrument;
+            /// <summary>MIDI note (60 is middle C); drums ignore it.</summary>
+            public readonly int Midi;
+            public readonly float Volume;
+            public readonly Layer Layer;
+            /// <summary>-1 left .. 1 right.</summary>
+            public readonly float Pan;
+
+            public Note(Instrument instrument, int midi, float volume, Layer layer, float pan = 0f)
+            {
+                Instrument = instrument;
+                Midi = midi;
+                Volume = volume;
+                Layer = layer;
+                Pan = pan;
+            }
+
+            public bool IsDrum => Instrument >= Instrument.Kick;
+        }
+
+        public const int StepsPerBeat = 4, StepsPerBar = 16, BarsPerPhrase = 4;
+        public const int LayerCount = 4;
+
+        /// <summary>A chord: its root (MIDI) and whether it's minor.</summary>
+        public readonly struct Chord
+        {
+            public readonly int Root;
+            public readonly bool Minor;
+            public Chord(int root, bool minor) { Root = root; Minor = minor; }
+            public int Third => Root + (Minor ? 3 : 4);
+            public int Fifth => Root + 7;
+        }
+
+        // The lungs: C major, curious and airy (C, A minor, F, G). The bloodstream: A minor, onward (Am, F, C, G).
+        // The dust keeper: D minor with a sour turn (Dm, Dm, Bb, A).
+        private static readonly Chord[] LungsChords = { new(48, false), new(45, true), new(41, false), new(43, false) };
+        private static readonly Chord[] BloodChords = { new(45, true), new(41, false), new(48, false), new(43, false) };
+        private static readonly Chord[] BossChords = { new(38, true), new(38, true), new(34, false), new(33, false) };
+
+        // Pentatonic for the zones (C D E G A), harmonic minor for the boss (D E F G A Bb C#).
+        private static readonly int[] Pentatonic = { 0, 2, 4, 7, 9 };
+        private static readonly int[] BossScale = { 2, 4, 5, 7, 9, 10, 13 };
+
+        private static readonly string[] Rhythms =
+        {
+            "x..x..x...x.x...",
+            "x...x.x...x..x..",
+            "..x.x...x..x.x..",
+            "x.....x.x.x.....",
+            "x..x....x.x.x.x.",
+            "x...x...x..xx...",
+        };
+
+        public static Chord ChordFor(Theme theme, int bar)
+        {
+            Chord[] set = theme == Theme.Bloodstream ? BloodChords : theme == Theme.Boss ? BossChords : LungsChords;
+            return set[Mod(bar, BarsPerPhrase)];
+        }
+
+        /// <summary>Does <paramref name="midi"/> belong to the theme's scale?</summary>
+        public static bool InScale(Theme theme, int midi)
+        {
+            int pc = Mod(midi, 12);
+            if (theme == Theme.Boss)
+            {
+                foreach (int d in BossScale) if (Mod(d, 12) == pc) return true;
+                return false;
+            }
+            foreach (int d in Pentatonic) if (d == pc) return true;
+            // The chords' own notes (F and B in F and G) are allowed too.
+            return pc == 5 || pc == 11;
+        }
+
+        /// <summary>The lead's notes for one bar: a MIDI note per step, or -1 for a rest.</summary>
+        public static int[] Melody(Theme theme, int bar)
+        {
+            var notes = new int[StepsPerBar];
+            Chord chord = ChordFor(theme, bar);
+            // A fresh tune every two phrases (eight bars), the same one each time round.
+            var rng = new System.Random((int)theme * 7919 + Mod(bar, BarsPerPhrase * 2) * 104729 + 17);
+            string rhythm = Rhythms[rng.Next(Rhythms.Length)];
+            int baseOctave = theme == Theme.Lungs ? 72 : theme == Theme.Boss ? 62 : 67;
+            int last = Nearest(baseOctave + Mod(chord.Root, 12), baseOctave);
+            for (int s = 0; s < StepsPerBar; s++)
+            {
+                if (rhythm[s] != 'x') { notes[s] = -1; continue; }
+                if (s % StepsPerBeat == 0)
+                {
+                    // On the beat: a note of the chord, the one nearest the last.
+                    int[] tones = { chord.Root, chord.Third, chord.Fifth };
+                    int pick = tones[rng.Next(3)];
+                    last = Nearest(pick, last);
+                }
+                else
+                {
+                    // Between beats: a step or two along the scale.
+                    int dir = rng.Next(2) == 0 ? -1 : 1, steps = 1 + rng.Next(2);
+                    for (int k = 0, m = last; k < 12 && steps > 0; k++)
+                    {
+                        m += dir;
+                        if (InScale(theme, m)) { last = m; steps--; }
+                    }
+                }
+                // Keep it in the instrument's sweet range.
+                while (last > baseOctave + 14) last -= 12;
+                while (last < baseOctave - 5) last += 12;
+                notes[s] = last;
+            }
+            return notes;
+        }
+
+        /// <summary>Every note on global step <paramref name="step"/> (sixteenths since the music began), added to <paramref name="into"/>.</summary>
+        public static void At(Theme theme, int step, List<Note> into)
+        {
+            if (theme == Theme.None) return;
+            int bar = step / StepsPerBar, s = Mod(step, StepsPerBar);
+            Chord c = ChordFor(theme, bar);
+            bool onBeat = s % StepsPerBeat == 0;
+            int lead = Melody(theme, bar)[s];
+
+            switch (theme)
+            {
+                case Theme.Lungs:
+                    if (s == 0) into.Add(new Note(Instrument.Bass, c.Root, 0.7f, Layer.Base));
+                    if (s == 8) into.Add(new Note(Instrument.Bass, c.Fifth, 0.5f, Layer.Base));
+                    if (lead >= 0) into.Add(new Note(Instrument.Kalimba, lead, 0.55f, Layer.Base, 0.15f));
+                    // A little bubble on the off-beats, like a breath catching.
+                    if (s == 6 || s == 14) into.Add(new Note(Instrument.Bubble, 0, 0.3f, Layer.Base, s == 6 ? -0.4f : 0.4f));
+                    // Wary: a shaker and a high sparkle.
+                    if (s % 2 == 0) into.Add(new Note(Instrument.Shaker, 0, s % 4 == 2 ? 0.35f : 0.2f, Layer.Wary, 0.3f));
+                    if (s == 2 || s == 10) into.Add(new Note(Instrument.Kalimba, c.Fifth + 36, 0.3f, Layer.Wary, -0.3f));
+                    break;
+
+                case Theme.Bloodstream:
+                    // The blood pumps: bass on every eighth, an octave up on the off-beats.
+                    if (s % 2 == 0) into.Add(new Note(Instrument.Bass, onBeat ? c.Root : c.Root + 12, onBeat ? 0.6f : 0.4f, Layer.Base));
+                    if (lead >= 0) into.Add(new Note(Instrument.Marimba, lead, 0.5f, Layer.Base, -0.1f));
+                    if (s % 2 == 0) into.Add(new Note(Instrument.Shaker, 0, s % 4 == 2 ? 0.3f : 0.15f, Layer.Wary, 0.3f));
+                    if (s % 4 == 2) into.Add(new Note(Instrument.Pizz, (s % 8 == 2 ? c.Third : c.Fifth) + 12, 0.35f, Layer.Wary, -0.35f));
+                    break;
+
+                case Theme.Boss:
+                    if (s == 0 || s == 3 || s == 6) into.Add(new Note(Instrument.Brass, c.Root + 12, 0.6f, Layer.Base));
+                    if (s == 0 || s == 3 || s == 6) into.Add(new Note(Instrument.Brass, c.Fifth + 12, 0.45f, Layer.Base));
+                    if (s % 2 == 0) into.Add(new Note(Instrument.Bass, c.Root, 0.55f, Layer.Base));
+                    if (onBeat) into.Add(new Note(Instrument.Kick, 0, 0.75f, Layer.Base));
+                    if (s == 12 || s == 14) into.Add(new Note(Instrument.TomLow, 0, 0.5f, Layer.Base, s == 12 ? -0.3f : 0.3f));
+                    if (lead >= 0 && Mod(bar, 2) == 1) into.Add(new Note(Instrument.Pizz, lead, 0.4f, Layer.Base));
+                    if (s % 2 == 1) into.Add(new Note(Instrument.Pizz, c.Root + 24, 0.25f, Layer.Wary, 0.4f));
+                    break;
+            }
+
+            // Alarmed, everywhere: the kick lands on the heartbeat, a snap on the backbeat, nervous plucks.
+            if (theme != Theme.Boss && onBeat) into.Add(new Note(Instrument.Kick, 0, 0.7f, Layer.Alarmed));
+            if (s == 4 || s == 12) into.Add(new Note(Instrument.Snap, 0, 0.6f, Layer.Alarmed));
+            if (s % 4 == 3) into.Add(new Note(Instrument.Pizz, c.Root + 13, 0.3f, Layer.Alarmed, 0.3f));
+            if (s % 2 == 1) into.Add(new Note(Instrument.Hat, 0, 0.2f, Layer.Alarmed, -0.2f));
+
+            // Fighting: busier drums and a fill into every other bar.
+            into.Add(new Note(Instrument.Hat, 0, s % 2 == 0 ? 0.18f : 0.1f, Layer.Fight, 0.25f));
+            if (s == 10) into.Add(new Note(Instrument.Kick, 0, 0.55f, Layer.Fight));
+            if (Mod(bar, 2) == 1 && s >= 12)
+                into.Add(new Note(s % 2 == 0 ? Instrument.TomHigh : Instrument.TomLow, 0, 0.45f, Layer.Fight, s % 2 == 0 ? 0.3f : -0.3f));
+        }
+
+        private static int Nearest(int pitch, int to)
+        {
+            int pc = Mod(pitch, 12), best = to;
+            int bestD = int.MaxValue;
+            for (int m = to - 12; m <= to + 12; m++)
+            {
+                if (Mod(m, 12) != pc) continue;
+                int d = System.Math.Abs(m - to);
+                if (d < bestD) { bestD = d; best = m; }
+            }
+            return best;
+        }
+
+        private static int Mod(int a, int n) => ((a % n) + n) % n;
+    }
+}
