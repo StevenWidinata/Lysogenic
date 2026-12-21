@@ -77,13 +77,13 @@ namespace Lysogenic.Combat
             readyAt = Time.time + duration + cooldown;
             ImmuneAgent threat = Threat();
             if (target != null) target.SafeFor(threat != null ? perfectUntouchable : untouchable);
-            PlaceholderSfx.Play(Sfx.Dash, 0.5f);
+            Sound.Play(Sfx.Dash, 0.5f);
             Dashed?.Invoke(dir);
             if (threat != null)
             {
                 LastPerfectAt = Time.time;
                 SlowMotion.Trigger(slowScale, slowFor);
-                PlaceholderSfx.Play(Sfx.Perfect, 0.6f);
+                Sound.Play(Sfx.Perfect, 0.6f);
                 PerfectDodged?.Invoke(threat);
             }
             return true;

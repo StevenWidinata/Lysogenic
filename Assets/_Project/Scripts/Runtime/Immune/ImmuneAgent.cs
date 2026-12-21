@@ -291,7 +291,7 @@ namespace Lysogenic.Immune
             SeesPlayer = false;
             SetMode(Mode.Patrol);
             SetShown(false);
-            PlaceholderSfx.PlayNear(Sfx.Pop, transform.position, 0.7f, 35f);
+            Sound.PlayNear(Sfx.Pop, transform.position, 0.7f, 35f);
             NoiseEvents.Emit(transform.position, NoiseEvents.Popped);
             AnyPopped?.Invoke(this);
         }
@@ -338,8 +338,8 @@ namespace Lysogenic.Immune
             if (was == Mode.Scrape) EndScrape();
             State = mode;
             ModeTime = 0f;
-            if (mode == Mode.Chase) PlaceholderSfx.PlayNear(Sfx.Spotted, transform.position, 0.6f, 30f);
-            else if (mode == Mode.Suspicious && was == Mode.Patrol) PlaceholderSfx.PlayNear(Sfx.Notice, transform.position, 0.45f, 25f);
+            if (mode == Mode.Chase) Sound.PlayNear(Sfx.Spotted, transform.position, 0.6f, 30f);
+            else if (mode == Mode.Suspicious && was == Mode.Patrol) Sound.PlayNear(Sfx.Notice, transform.position, 0.45f, 25f);
         }
 
         protected void RestartMode() => ModeTime = 0f;
@@ -406,7 +406,7 @@ namespace Lysogenic.Immune
             SwarmController swarm = SwarmController.Current;
             if (swarm != null && swarm.EatWithin(transform.position, bodyRadius + 0.2f + extraReach) > 0)
             {
-                PlaceholderSfx.PlayNear(Sfx.Swallowed, transform.position, 0.35f);
+                Sound.PlayNear(Sfx.Swallowed, transform.position, 0.35f);
                 OnAteCopies();
             }
             ImmuneTarget player = ImmuneTarget.Current;
@@ -415,7 +415,7 @@ namespace Lysogenic.Immune
             if (SwallowsWhole)
             {
                 if (!player.Swallow(this)) return false;
-                PlaceholderSfx.Play(Sfx.Swallowed, 0.8f);
+                Sound.Play(Sfx.Swallowed, 0.8f);
                 Awareness = 0f;
                 velocity = knock = Vector3.zero;
                 SetMode(Mode.Hold);
@@ -423,7 +423,7 @@ namespace Lysogenic.Immune
             }
             int pops = player.Pops;
             if (!player.Strike(contactDamage, displayName, transform.position, contactPush)) return false;
-            PlaceholderSfx.Play(Sfx.Hit, 0.6f);
+            Sound.Play(Sfx.Hurt, 0.7f);
             Awareness = 0f;
             // That popped you: the zone has calmed and this cell is already back on its patrol.
             if (player.Pops == pops) OnCaughtPlayer();

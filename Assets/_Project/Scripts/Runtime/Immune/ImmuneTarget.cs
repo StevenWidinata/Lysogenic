@@ -200,7 +200,7 @@ namespace Lysogenic.Immune
         {
             if (!ShieldUp || !CombatMath.ShieldBlocks(ShieldDirection, transform.position, from)) return false;
             LastBlockedAt = Time.time;
-            PlaceholderSfx.Play(Sfx.Reject, 0.5f);
+            Sound.Play(Sfx.Shield, 0.6f);
             Blocked?.Invoke(by);
             return true;
         }
@@ -313,7 +313,7 @@ namespace Lysogenic.Immune
             bool held = ram != null && ram.IsPressed();
             bool holdMode = GameSettings.HoldToBreakFree;
             struggle.Feed(pressed, held, holdMode, dt, StruggleHelpers);
-            if (pressed && !holdMode) PlaceholderSfx.Play(Sfx.Hit, 0.25f);
+            if (pressed && !holdMode) Sound.Play(Sfx.Struggle, 0.5f);
             Resolve();
         }
 
@@ -333,7 +333,7 @@ namespace Lysogenic.Immune
             SafeFor(brokeOutGrace);
             by.BrokenOutOf(dir, brokeOutStun);
             swimmer.ReleaseHold(dir * spitSpeed * 1.4f, ClearPoint(by, dir));
-            PlaceholderSfx.Play(Sfx.Burst, 0.6f);
+            Sound.Play(Sfx.BreakFree, 0.8f);
             BrokeFree?.Invoke();
         }
 

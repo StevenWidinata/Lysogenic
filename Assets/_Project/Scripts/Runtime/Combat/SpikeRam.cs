@@ -158,7 +158,7 @@ namespace Lysogenic.Combat
             endsAt = Time.time + howLong;
             readyAt = endsAt + (jab ? jabCooldown : cooldown);
             LastRamAt = Time.time;
-            PlaceholderSfx.Play(Sfx.Ram, jab ? 0.35f : 0.5f);
+            Sound.Play(Sfx.Ram, jab ? 0.35f : 0.5f);
             return true;
         }
 
@@ -187,13 +187,13 @@ namespace Lysogenic.Combat
             LashSide = -LashSide;
             readyAt = Time.time + lashCooldown;
             LastRamAt = LastLashAt = Time.time;
-            PlaceholderSfx.Play(Sfx.Ram, 0.45f);
+            Sound.Play(Sfx.Ram, 0.45f);
             Lashed?.Invoke(direction, hitCount);
             if (first == null) return true;
             if (target != null) target.SafeFor(landedGrace * 0.5f);
             LastHit = first;
             LastHitAt = Time.time;
-            PlaceholderSfx.Play(Sfx.Hit, 0.7f);
+            Sound.Play(first.LastHitWeakSpot ? Sfx.WeakHit : Sfx.Hit, 0.7f);
             NoiseEvents.Emit(first.transform.position, NoiseEvents.Rammed);
             Landed?.Invoke(first, stats, hitCount);
             return true;
@@ -244,7 +244,7 @@ namespace Lysogenic.Combat
             if (target != null) target.SafeFor(landedGrace);
             LastHit = first;
             LastHitAt = Time.time;
-            PlaceholderSfx.Play(Sfx.Hit, 0.7f);
+            Sound.Play(first.LastHitWeakSpot ? Sfx.WeakHit : Sfx.Hit, 0.7f);
             NoiseEvents.Emit(at, NoiseEvents.Rammed);
             Landed?.Invoke(first, stats, hitCount);
         }

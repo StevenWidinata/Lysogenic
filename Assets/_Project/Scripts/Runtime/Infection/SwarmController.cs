@@ -414,7 +414,7 @@ namespace Lysogenic.Infection
             if (cell != null && CanInfect(cell)) sent = SendTo(cell, count);
             else if (best < float.MaxValue) sent = SendTo(hit.point + hit.normal * 0.8f, count);
             else sent = SendTo(origin + dir * sendRange * 0.5f, count);
-            if (sent > 0) PlaceholderSfx.Play(Sfx.Send, 0.4f);
+            if (sent > 0) Sound.Play(Sfx.Send, 0.4f);
         }
 
         private bool CanInfect(HostCell cell)
@@ -468,7 +468,7 @@ namespace Lysogenic.Infection
                     {
                         // The dust keeper is distracted by copies rather than hurt (17.4).
                         if (!c.Target.TakeCopyHit(c.Body.position)) c.Target.TakeRam(1, c.Body.position, 4f, 0.8f);
-                        PlaceholderSfx.PlayNear(Sfx.Hit, c.Body.position, 0.3f);
+                        Sound.PlayNear(Sfx.Hit, c.Body.position, 0.3f);
                         Remove(c);
                         return false;
                     }
@@ -496,7 +496,7 @@ namespace Lysogenic.Infection
             if (ready.Count < cell.VirionsNeeded || !cell.InfectBySwarm(docker != null ? docker.Spike : ReceptorShape.Wedge)) return false;
 
             for (int i = 0; i < cell.VirionsNeeded; i++) Remove(ready[i]);
-            PlaceholderSfx.PlayNear(Sfx.Enter, cell.transform.position, 0.5f);
+            Sound.PlayNear(Sfx.Enter, cell.transform.position, 0.5f);
             return true;
         }
 

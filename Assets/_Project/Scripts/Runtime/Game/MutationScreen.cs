@@ -99,6 +99,7 @@ namespace Lysogenic.Game
         {
             if (IsOpen) return;
             IsOpen = true;
+            Sound.Play(Sfx.UiOpen, 0.5f);
             Time.timeScale = 0f;
             foreach (InputAction a in playerMap.actions)
                 if (a != mutate && a != pause) a.Disable();
@@ -121,6 +122,7 @@ namespace Lysogenic.Game
         {
             if (!IsOpen) return;
             IsOpen = false;
+            Sound.Play(Sfx.UiClose, 0.45f);
             preview = false;
             closedFrame = Time.frameCount;
             Time.timeScale = 1f;
@@ -132,8 +134,13 @@ namespace Lysogenic.Game
         /// <summary>Buy the selected mutation. True if it was bought.</summary>
         public bool BuySelected()
         {
-            if (selected == null || !Genome.Buy(selected)) return false;
-            PlaceholderSfx.Play(Sfx.Fit, 0.6f);
+            if (selected == null) return false;
+            if (!Genome.Buy(selected))
+            {
+                Sound.Play(Sfx.UiDenied, 0.6f);
+                return false;
+            }
+            Sound.Play(Sfx.Mutation, 0.7f);
             GameSession.Current?.SaveNow();
             return true;
         }

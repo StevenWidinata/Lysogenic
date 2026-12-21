@@ -211,7 +211,7 @@ namespace Lysogenic.Infection
                 plantNormal = patch.Normal;
                 if (target != null) target.Unnoticed = true;
             }
-            PlaceholderSfx.Play(Sfx.Fit, 0.4f);
+            Sound.Play(Sfx.Fit, 0.4f);
         }
 
         /// <summary>The walls here breathe (the lungs) and are open now (the breath in).</summary>
@@ -259,7 +259,7 @@ namespace Lysogenic.Infection
                 : Colony.Create(plantPoint, plantNormal, colonyMaterial, planted: true);
             if (gold != null) gold.Use();
             swimmer.ReleaseHold(plantNormal * 1.2f);
-            PlaceholderSfx.Play(Sfx.Enter, 0.6f);
+            Sound.Play(Sfx.Enter, 0.6f);
             PlantedColony?.Invoke(c);
         }
 
@@ -312,7 +312,7 @@ namespace Lysogenic.Infection
             carrier.position = c.Door;
             Facing = -c.Normal;
             swimmer.HoldAt(carrier);
-            PlaceholderSfx.Play(Sfx.Enter, 0.5f);
+            Sound.Play(Sfx.Enter, 0.5f);
         }
 
         /// <summary>Back out of the colony onto open water.</summary>

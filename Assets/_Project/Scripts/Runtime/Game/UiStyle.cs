@@ -174,10 +174,55 @@ namespace Lysogenic.Game
             Rounded(new Rect(r.x, r.y, Mathf.Max(r.height, r.width * v), r.height), fill, radius);
         }
 
+        private static string hovered;
+        private static int drawnFrame = -10;
+
+        /// <summary>
+        /// A slider for a 0..1 setting: its name on the left, an ink track with a mint fill and a paper knob, and the
+        /// value as a percentage. Drag or click anywhere on the track. Returns the new value.
+        /// </summary>
+        public static float Slider(Rect r, string label, float value)
+        {
+            int id = GUIUtility.GetControlID(label.GetHashCode(), FocusType.Passive, r);
+            float labelW = r.width * 0.36f, numW = 48f;
+            var track = new Rect(r.x + labelW, r.y + r.height * 0.5f - 5f, r.width - labelW - numW - 12f, 10f);
+            var hit = new Rect(track.x - 8f, r.y, track.width + 16f, r.height);
+            Event e = Event.current;
+            switch (e.GetTypeForControl(id))
+            {
+                case EventType.MouseDown when hit.Contains(e.mousePosition) && e.button == 0:
+                    GUIUtility.hotControl = id;
+                    value = Mathf.Clamp01((e.mousePosition.x - track.x) / track.width);
+                    GUI.changed = true;
+                    e.Use();
+                    break;
+                case EventType.MouseDrag when GUIUtility.hotControl == id:
+                    value = Mathf.Clamp01((e.mousePosition.x - track.x) / track.width);
+                    GUI.changed = true;
+                    e.Use();
+                    break;
+                case EventType.MouseUp when GUIUtility.hotControl == id:
+                    GUIUtility.hotControl = 0;
+                    // Let go: a tick at the new loudness, so you hear where you left it.
+                    Lysogenic.Audio.Sound.Play(Lysogenic.Audio.Sfx.UiMove, 0.6f);
+                    e.Use();
+                    break;
+            }
+            GUI.Label(new Rect(r.x, r.y, labelW - 8f, r.height), label, Label(Body, Ink, TextAnchor.MiddleLeft));
+            Rounded(track, InkLine, 5f);
+            Rounded(new Rect(track.x, track.y, Mathf.Max(10f, track.width * value), track.height), Mint, 5f);
+            var knob = new Rect(track.x + track.width * value - 9f, track.y - 5f, 18f, 20f);
+            Rounded(knob, Paper, 9f);
+            Outline(knob, Ink, 2f, 9f);
+            GUI.Label(new Rect(r.xMax - numW, r.y, numW, r.height), $"{Mathf.RoundToInt(value * 100f)}%", Label(Body, InkSoft, TextAnchor.MiddleRight));
+            return value;
+        }
+
         /// <summary>
         /// A button: paper with an ink outline, or mint for the main action; it lightens under the pointer and dips
         /// when pressed. Returns true when clicked.
         /// </summary>
+
         public static bool Button(Rect r, string label, bool primary = false, int size = Large, bool enabled = true)
         {
             bool hover = enabled && r.Contains(Event.current.mousePosition);
@@ -193,6 +238,18 @@ namespace Lysogenic.Game
             GUI.enabled = was && enabled;
             bool clicked = GUI.Button(r, GUIContent.none, clickArea);
             GUI.enabled = was;
+            // A pencil tick as the pointer comes onto a button, a stamp when it's pressed.
+            // (Not on the frame a menu appears under a resting pointer.)
+            if (Event.current.type == EventType.Repaint)
+            {
+                if (hover && hovered != label)
+                {
+                    if (drawnFrame >= Time.frameCount - 1) Lysogenic.Audio.Sound.Play(Lysogenic.Audio.Sfx.UiMove, 0.25f);
+                    hovered = label;
+                }
+                drawnFrame = Time.frameCount;
+            }
+            if (clicked) Lysogenic.Audio.Sound.Play(Lysogenic.Audio.Sfx.UiConfirm, 0.5f);
             return clicked;
         }
 

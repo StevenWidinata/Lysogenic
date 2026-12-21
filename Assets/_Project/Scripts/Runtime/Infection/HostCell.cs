@@ -355,7 +355,7 @@ namespace Lysogenic.Infection
             if (shield != null) shield.SetActive(false);
             if (body != null && burstBody != null) body.sharedMaterial = burstBody;
             if (socketRenderer != null) socketRenderer.enabled = false;
-            PlaceholderSfx.PlayNear(Sfx.Reject, transform.position, 0.3f, 25f);
+            Sound.PlayNear(Sfx.Reject, transform.position, 0.3f, 25f);
             return true;
         }
 
@@ -370,7 +370,7 @@ namespace Lysogenic.Infection
             if (shield != null) shield.SetActive(true);
             if (body != null && burstBody != null) body.sharedMaterial = burstBody;
             if (socketRenderer != null) socketRenderer.enabled = false;
-            PlaceholderSfx.PlayNear(Sfx.Burst, transform.position, 0.8f);
+            Sound.PlayNear(Sfx.Burst, transform.position, 0.8f);
             NoiseEvents.Emit(transform.position, (NoiseEvents.Burst.radius * Genome.BurstReach, NoiseEvents.Burst.alert * Genome.BurstAlert));
             BurstOpen?.Invoke(this, copiesOnBurst);
             StartCoroutine(Alarm(burstAlarmDelay, 0, warnRadius * burstRadiusScale, maxHops + 1, false));
@@ -438,7 +438,7 @@ namespace Lysogenic.Infection
         {
             yield return new WaitForSeconds(delay);
             if (isPendingWarning) pendingWarning = null;
-            PlaceholderSfx.PlayNear(Sfx.Alarm, transform.position, hop == 0 ? 0.55f : 0.35f);
+            Sound.PlayNear(Sfx.Alarm, transform.position, hop == 0 ? 0.55f : 0.35f);
             if (hop == 0)
             {
                 NoiseEvents.Emit(transform.position, NoiseEvents.CellAlarm);

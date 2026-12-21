@@ -157,7 +157,7 @@ namespace Lysogenic.Immune
                     TryCatch();
                     if (ModeTime >= inspectTime)
                     {
-                        if (target.ClearOut()) PlaceholderSfx.PlayNear(Sfx.Swallowed, target.transform.position, 0.4f);
+                        if (target.ClearOut()) Sound.PlayNear(Sfx.Swallowed, target.transform.position, 0.4f);
                         target = null;
                         // A calm pause after each one (and a moment for you, if you were inside).
                         SetMode(Mode.Rest);
@@ -196,7 +196,7 @@ namespace Lysogenic.Immune
             Vector3 to = at - transform.position;
             aim = to.sqrMagnitude > 1e-4f ? to.normalized : Forward;
             SetMode(Mode.Windup);
-            PlaceholderSfx.PlayNear(Sfx.Warn, transform.position, 0.5f, 30f);
+            Sound.PlayNear(Sfx.Warn, transform.position, 0.5f, 30f);
         }
 
         /// <summary>Beat one: it turns to face you and the thin line follows you, then it's set.</summary>
@@ -214,7 +214,7 @@ namespace Lysogenic.Immune
             jabbed = 0f;
             struck = false;
             SetMode(Mode.Lunge);
-            PlaceholderSfx.PlayNear(Sfx.Ram, transform.position, 0.6f, 30f);
+            Sound.PlayNear(Sfx.Ram, transform.position, 0.6f, 30f);
         }
 
         /// <summary>Beat two: one fast, straight jab along the line. In its way, you lose two plates.</summary>
@@ -230,7 +230,7 @@ namespace Lysogenic.Immune
                 && player.Strike(jabDamage, ScanName, transform.position, jabPush))
             {
                 struck = true;
-                PlaceholderSfx.Play(Sfx.Hit, 0.8f);
+                Sound.Play(Sfx.Hurt, 0.8f);
             }
             if (jabbed >= jabDistance || moved < step * 0.3f) SetMode(Mode.Stall);
         }

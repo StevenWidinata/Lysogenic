@@ -351,7 +351,7 @@ namespace Lysogenic.Immune
             nucleusHit = false;
             opened = true;
             SetMode(Mode.Stall);
-            PlaceholderSfx.PlayNear(Sfx.Hit, transform.position, 0.8f, 45f);
+            Sound.PlayNear(Sfx.WeakHit, transform.position, 0.8f, 45f);
             Opened?.Invoke(this, why);
         }
 
@@ -385,7 +385,7 @@ namespace Lysogenic.Immune
             {
                 // One hit a stall: the nucleus dims and it shrugs you off.
                 nucleusHit = true;
-                PlaceholderSfx.PlayNear(Sfx.Hit, transform.position, 0.9f, 40f);
+                Sound.PlayNear(Sfx.WeakHit, transform.position, 0.9f, 40f);
             }
             UpdateStage();
         }
@@ -512,7 +512,7 @@ namespace Lysogenic.Immune
                 if (ring != null) ring.Warn(slamDir);
             }
             SetMode(Mode.Windup);
-            PlaceholderSfx.PlayNear(Sfx.Warn, transform.position, 0.9f, 45f);
+            Sound.PlayNear(Sfx.Warn, transform.position, 0.9f, 45f);
         }
 
         /// <summary>Beat one: it stops and warns. The lunge aims at you, then the line is set.</summary>
@@ -528,7 +528,7 @@ namespace Lysogenic.Immune
                 lunged = 0f;
                 if (ring != null) ring.Run(slamDir, SlamSource);
                 SetMode(Mode.Lunge);
-                PlaceholderSfx.PlayNear(Sfx.Ram, transform.position, 1f, 60f);
+                Sound.PlayNear(Sfx.Slam, transform.position, 1f, 70f);
                 return;
             }
 
@@ -547,14 +547,14 @@ namespace Lysogenic.Immune
                 var swim = player != null ? player.GetComponent<SwimController>() : null;
                 pull = DustKeeperMath.BreathPull(swim != null ? swim.TopSpeed : 5.5f);
                 SetMode(Mode.Lunge);
-                PlaceholderSfx.PlayNear(Sfx.Warn, transform.position, 1f, 60f);
+                Sound.PlayNear(Sfx.BigBreath, transform.position, 1f, 70f);
                 return;
             }
 
             if (ModeTime < warnTime) return;
             lunged = 0f;
             SetMode(Mode.Lunge);
-            PlaceholderSfx.PlayNear(Sfx.Ram, transform.position, 0.9f, 45f);
+            Sound.PlayNear(Sfx.Ram, transform.position, 0.9f, 45f);
         }
 
         private static bool Inhaling()

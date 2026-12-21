@@ -1,0 +1,624 @@
+"""
+Renders every one-shot sound in the game (Phase 21.1) into Assets/_Project/Resources/Audio/Sfx as WAV.
+
+    python docs/audio/make_sounds.py            # all of them
+    python docs/audio/make_sounds.py hit pop    # just these (by name prefix)
+
+A sound with variants is written as name_1.wav, name_2.wav...; the game picks one at random each time, so a
+fight doesn't machine-gun the same file. The names match the Sfx enum in Scripts/Runtime/Audio/Sound.cs
+(snake_case here, PascalCase there).
+
+The palette, in words: the virus is small, rubbery and pleased with itself, so its sounds are bouncy plucks in
+C major pentatonic; the body is wet and soft (bubbles, squelches, round thumps); immune cells are lower, rougher and
+minor; the UI is the virus's field kit of graph paper, so it ticks like a pencil and slides like paper.
+"""
+import os
+import sys
+import zlib
+
+import numpy as np
+from scipy.io import wavfile
+
+sys.path.insert(0, os.path.dirname(__file__))
+from synth import *  # noqa: E402,F403
+
+ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", ".."))
+AUDIO = os.path.join(ROOT, "Assets", "_Project", "Resources", "Audio")
+
+SOUNDS = {}
+
+
+def sound(name, variants=1, folder="Sfx"):
+    def wrap(fn):
+        SOUNDS[name] = (fn, variants, folder)
+        return fn
+    return wrap
+
+
+PENTA = ["C", "D", "E", "G", "A"]
+
+
+def penta(i, octave=5):
+    """The i-th step up the C major pentatonic from C<octave>."""
+    return hz(f"{PENTA[i % 5]}{octave + i // 5}")
+
+
+# ---------------- Infection ----------------
+
+@sound("fit")
+def fit(v):
+    """The spike lines up with the receptor: a key clicking home and a little ding."""
+    click = highpass(noise(0.03), 2000) * perc(0.03, 0.004)
+    tock = marimba(hz("G5"), 0.18) * 0.6
+    ding = bell(hz("C7"), 0.35) * 0.25
+    return mix(click, tock, at(ding, 0.03))
+
+
+@sound("enter")
+def enter(v):
+    """Slipping into a cell: a slurpy squelch, a bubble, and a pleased two-note pluck."""
+    slurp = squelch(0.32, 900, 200) * 0.7
+    pop = bubble(500, 0.1, 2.6) * 0.6
+    notes = mix(pluck(hz("G5"), 0.4), at(pluck(hz("C6"), 0.5), 0.09))
+    return mix(slurp, at(pop, 0.2), at(notes * 0.8, 0.22))
+
+
+@sound("reject")
+def reject(v):
+    """The cell throws you off: a rubbery boing going down, a little sour."""
+    s = 0.33
+    f = glide(330, 110, s, 0.8) * wobble(s, 22, 0.06)
+    body = tri(f, s) * env(s, 0.004, 0.12, 0.2, 0.08)
+    buzz = lowpass(square(f * 1.5, s, 6), 900) * 0.25 * env(s, 0.004, 0.06, 0, 0.05)
+    return mix(body, buzz)
+
+
+@sound("alarm")
+def alarm(v):
+    """An infected cell warning its neighbours: two soft bell notes, coral and worried (a falling minor third)."""
+    a = bell(hz("E6"), 0.4)
+    b = bell(hz("C#6"), 0.45)
+    s = mix(a, at(b, 0.14))
+    s = s * (1 + 0.25 * np.sin(2 * np.pi * 9 * np.arange(len(s)) / RATE))
+    return room(lowpass(s, 4000), 0.2, 3000, 0.2, 0.25)
+
+
+@sound("scanned")
+def scanned(v):
+    """A scan lands: three quick plucks up the scale and a shimmer."""
+    notes = mix(*[at(pluck(penta(i + 5, 5), 0.35, 0.8), i * 0.055) for i in range(3)])
+    shimmer = highpass(noise(0.4), 6000) * swell(0.4, 0.2) * 0.08
+    return mix(notes, at(shimmer, 0.08))
+
+
+@sound("burst", variants=2)
+def burst(v):
+    """A cell bursts open with your copies inside: a wet pop, a gush and a cascade of bubbles."""
+    seed(100 + v)
+    s = 0.9
+    low = thump(70, 0.35, 1.2, 0.3) * 0.9
+    gush = sweep_lowpass(noise(s), 4000, 300) * perc(s, 0.18, 0.003) * 0.6
+    fizz = bubbles(24, s, 400, 2200, 0.06) * 0.35 * np.linspace(1, 0.2, n_of(s))
+    return soft_clip(mix(low, gush, at(fizz, 0.04)), 1.3)
+
+
+@sound("send")
+def send(v):
+    """A copy sent off: a small bright pip."""
+    return mix(bubble(900, 0.08, 1.8), at(pluck(hz("E6"), 0.18, 0.4) * 0.4, 0.01))
+
+
+# ---------------- Immune cells noticing you ----------------
+
+@sound("notice")
+def notice(v):
+    """An immune cell's "hm?": a nasal hum that goes up at the end."""
+    s = 0.34
+    f = glide(170, 260, s, 3.0)
+    buzz = saw(f, s, 20)
+    hum = formants(buzz, 300, 900, 2300, 8.0) * env(s, 0.03, 0.3, 0.8, 0.08)
+    return lowpass(hum, 2500)
+
+
+@sound("spotted")
+def spotted(v):
+    """It's coming for you: a sharp stab of a clashing chord and a slap."""
+    s = 0.45
+    stab = mix(marimba(hz("A3"), s), marimba(hz("Bb3"), s), marimba(hz("E4"), s) * 0.6)
+    brass = lowpass(saw(hz("A2"), s, 16) + saw(hz("Bb2"), s, 16), 1400) * env(s, 0.01, 0.12, 0.2, 0.1) * 0.5
+    slap = snare(0.2) * 0.5
+    return soft_clip(mix(stab, brass, slap), 1.4)
+
+
+@sound("warn")
+def warn(v):
+    """An attack is coming (the yellow warning): a rising, wobbling whine."""
+    s = 0.55
+    f = glide(260, 620, s, 1.5) * wobble(s, 18, 0.04)
+    tone = tri(f, s) * swell(s, 0.8, 1.5)
+    rasp = bandpass(noise(s), 800, 3000) * swell(s, 0.85, 2.0) * 0.25
+    return mix(tone, rasp)
+
+
+@sound("swallowed")
+def swallowed(v):
+    """A macrophage gulps you down: a big low squelch and a gulp."""
+    s = 0.7
+    gulp = sine(glide(220, 60, 0.5, 0.6), 0.5) * env(0.5, 0.01, 0.2, 0.3, 0.15)
+    sq = squelch(s, 700, 120) * 0.8
+    return lowpass(mix(sq, at(gulp, 0.12)), 1800)
+
+
+# ---------------- Fighting ----------------
+
+@sound("ram", variants=2)
+def ram(v):
+    """Shooting off in a spike ram: a short rising whoosh with a springy twang."""
+    seed(200 + v)
+    s = 0.24
+    whoosh = bandpass(noise(s), 500, 3500) * swell(s, 0.35, 1.2) * 0.7
+    twang = tri(glide(220 + 30 * v, 520 + 40 * v, 0.16, 0.6), 0.16) * perc(0.16, 0.07) * 0.6
+    return mix(whoosh, twang)
+
+
+@sound("hit", variants=3)
+def hit(v):
+    """Your ram lands on an immune cell: a squishy thwack."""
+    seed(300 + v)
+    s = 0.3
+    body = thump(95 + 15 * v, 0.25, 1.4, 0.0) * 0.9
+    smack = bandpass(noise(s), 700, 5000) * perc(s, 0.035) * 0.9
+    squish = squelch(0.18, 1200, 400) * 0.35
+    return soft_clip(mix(body, smack, squish), 1.6)
+
+
+@sound("weak_hit")
+def weak_hit(v):
+    """A hit on a weak spot: the thwack and a gold clang on top."""
+    return mix(hit(1) * 0.8, at(bell(hz("G6"), 0.5) * 0.45, 0.01), at(bell(hz("D7"), 0.4) * 0.25, 0.02))
+
+
+@sound("pop", variants=2)
+def pop(v):
+    """An immune cell pops like a balloon: a pop, a puff and bubbles flying."""
+    seed(400 + v)
+    s = 0.7
+    crack = highpass(noise(0.05), 800) * perc(0.05, 0.008) * 1.2
+    puff = sweep_lowpass(noise(s), 5000, 400) * perc(s, 0.09) * 0.5
+    drop = sine(glide(900, 180, 0.25, 0.7), 0.25) * perc(0.25, 0.08) * 0.6
+    fizz = bubbles(14, 0.6, 700, 2600, 0.05) * 0.3
+    return mix(crack, puff, drop, at(fizz, 0.03))
+
+
+@sound("dash")
+def dash(v):
+    """A dash: a quick airy swish."""
+    s = 0.22
+    return bandpass(noise(s), 900, 6000) * swell(s, 0.25, 1.0)
+
+
+@sound("perfect")
+def perfect(v):
+    """A perfect dodge (time slows): a reversed shimmer into a bright chord."""
+    s = 0.9
+    rev = (highpass(noise(0.3), 3000) * np.linspace(0, 1, n_of(0.3)) ** 3) * 0.3
+    chord = mix(*[bell(hz(n), 0.8) for n in ("C6", "E6", "G6", "C7")]) * 0.4
+    return mix(rev, at(room(chord, 0.6, 6000, 0.35, 0.3), 0.3))
+
+
+@sound("hurt", variants=2)
+def hurt(v):
+    """You're hit: a rubbery squeak going down and a dull thud."""
+    seed(500 + v)
+    s = 0.32
+    squeak = formants(saw(glide(520 + 60 * v, 240, s, 0.7), s, 18), 700, 1400, 2600, 7.0) * env(s, 0.005, 0.12, 0.2, 0.06)
+    thud = thump(80, 0.2, 0.8, 0.2) * 0.8
+    return mix(lowpass(squeak, 3000) * 0.7, thud)
+
+
+@sound("shield")
+def shield(v):
+    """The slime shield takes a hit: a wet splat."""
+    s = 0.35
+    splat = sweep_lowpass(noise(s), 2500, 300) * perc(s, 0.06) * 0.8
+    bloop = bubble(260, 0.2, 1.6) * 0.7
+    return mix(splat, bloop, at(bubbles(6, 0.25, 400, 1200, 0.05) * 0.3, 0.05))
+
+
+@sound("break_free")
+def break_free(v):
+    """Bursting out of a macrophage: a squelch that stretches and a big pop."""
+    s = 0.7
+    stretch = squelch(0.35, 150, 900) * 0.7
+    out = mix(pop(1) * 0.9, at(pluck(hz("C6"), 0.4) * 0.5, 0.05))
+    return mix(stretch, at(out, 0.28))
+
+
+@sound("struggle", variants=3)
+def struggle(v):
+    """A shove from inside a macrophage: a short muffled squish."""
+    seed(600 + v)
+    return lowpass(squelch(0.16, 300 + 80 * v, 700), 1500) * 0.9
+
+
+# ---------------- Rewards ----------------
+
+@sound("gem", variants=5)
+def gem(v):
+    """Picking up an exp gem: a tiny bright tink, one note of the pentatonic per variant, so a run of them plays a tune."""
+    n = penta(v, 6)
+    return mix(bell(n, 0.35) * 0.6, pluck(n, 0.2, 1.0) * 0.4)
+
+
+@sound("level_up")
+def level_up(v):
+    """A level: a quick run up the scale, then a warm chord."""
+    run = mix(*[at(pluck(penta(i, 5), 0.3, 0.7), i * 0.06) for i in range(6)])
+    chord = mix(*[bell(hz(n), 1.2) for n in ("C5", "G5", "C6", "E6")]) * 0.5
+    low = bass(hz("C3"), 0.8, 0.2) * 0.4
+    return room(mix(run, at(chord, 0.36), at(low, 0.36)), 0.5, 5000, 0.25, 0.5)
+
+
+@sound("chest")
+def chest(v):
+    """A food chest's husk peels open: a creak, a pop and a sparkle."""
+    s = 0.5
+    creak = formants(saw(glide(90, 150, s, 1.0) * wobble(s, 30, 0.08), s, 20), 400, 1100, 2400, 10.0) * swell(s, 0.7) * 0.5
+    sparkle = mix(*[at(bell(penta(i + 2, 6), 0.3) * 0.3, 0.45 + i * 0.05) for i in range(4)])
+    return mix(lowpass(creak, 2500), at(bubble(400, 0.12) * 0.7, 0.42), sparkle)
+
+
+@sound("absorb")
+def absorb(v):
+    """Eating from a chest: gulp, gulp."""
+    g = sine(glide(300, 120, 0.15, 0.6), 0.15) * perc(0.15, 0.06)
+    return mix(g, at(g * 0.8, 0.17), at(bubble(500, 0.08) * 0.4, 0.05))
+
+
+@sound("checkpoint")
+def checkpoint(v):
+    """A resting cell takes you in (saved): a soft two-chord chime."""
+    a = mix(*[bell(hz(n), 1.0) for n in ("F5", "A5", "C6")]) * 0.4
+    b = mix(*[bell(hz(n), 1.3) for n in ("E5", "G5", "C6")]) * 0.45
+    return room(mix(a, at(b, 0.22)), 0.5, 4000, 0.3, 0.6)
+
+
+@sound("mutation")
+def mutation(v):
+    """A mutation grows: a springy sproing and sparkles."""
+    s = 0.6
+    spring = tri(glide(180, 900, 0.35, 0.5) * wobble(0.35, 26, 0.08), 0.35) * env(0.35, 0.005, 0.2, 0.3, 0.1) * 0.6
+    sparkle = mix(*[at(bell(penta(i + 4, 6), 0.4) * 0.3, 0.2 + i * 0.06) for i in range(4)])
+    return mix(spring, sparkle)
+
+
+@sound("organ_taken")
+def organ_taken(v):
+    """An organ falls to you: a big bright fanfare of plucks over a bass."""
+    melody = ["C5", "E5", "G5", "C6", "G5", "C6", "E6"]
+    times = [0, 0.1, 0.2, 0.3, 0.5, 0.6, 0.75]
+    notes = mix(*[at(pluck(hz(n), 0.6, 0.8), t) for n, t in zip(melody, times)])
+    chord = mix(*[bell(hz(n), 2.0) for n in ("C5", "E5", "G5", "C6")]) * 0.45
+    drum = mix(thump(60, 0.4), at(thump(60, 0.4), 0.3), at(snare(0.3) * 0.6, 0.75))
+    return room(mix(notes, at(chord, 0.75), drum * 0.6, at(bass(hz("C2"), 1.6, 0.4) * 0.6, 0.75)), 0.7, 5000, 0.3, 0.8)
+
+
+# ---------------- The dust keeper (the lungs' boss) ----------------
+
+@sound("slam")
+def slam(v):
+    """The dust keeper comes down on the wall: a huge soft boom and a puff of dust."""
+    s = 1.2
+    boom = thump(42, 0.9, 0.8, 0.4) * 1.0
+    rumble = lowpass(brown(s), 160) * perc(s, 0.35) * 0.6
+    dust = bandpass(noise(s), 1500, 7000) * perc(s, 0.25, 0.01) * 0.25
+    return soft_clip(mix(boom, rumble, dust), 1.3)
+
+
+@sound("big_breath")
+def big_breath(v):
+    """The dust keeper's big breath in: a long hollow roar of air rising."""
+    s = 1.6
+    air = sweep_lowpass(pink(s), 250, 2200) * swell(s, 0.85, 1.6)
+    moan = formants(saw(glide(70, 95, s), s, 20), 300, 700, 2000, 5.0) * swell(s, 0.8, 2.0) * 0.4
+    return mix(air, lowpass(moan, 1200))
+
+
+# ---------------- The cough ----------------
+
+@sound("cough_blast", variants=3)
+def cough_blast(v):
+    """One of the host's coughs, from inside the airway: a barked roar of air."""
+    seed(700 + v)
+    s = 0.9
+    bark = formants(saw(glide(150 + 15 * v, 95, 0.35), 0.35, 24), 600, 1200, 2600, 4.0) * env(0.35, 0.01, 0.12, 0.3, 0.1)
+    air = sweep_lowpass(noise(s), 3500, 500) * perc(s, 0.25, 0.01)
+    boom = thump(50, 0.5, 0.6, 0.0) * 0.8
+    return soft_clip(mix(lowpass(bark, 1600) * 0.6, air * 0.8, boom), 1.5)
+
+
+@sound("wheeze")
+def wheeze(v):
+    """The chest tightening before the cough: a thin whistle riding the breath."""
+    s = 1.4
+    whistle = sine(hz("F#5") * wobble(s, 5.5, 0.015), s) * swell(s, 0.55, 1.5) * 0.25
+    air = bandpass(pink(s), 400, 2500) * swell(s, 0.5, 1.2) * 0.6
+    return mix(whistle, air)
+
+
+# ---------------- UI: the field kit (graph paper and a pencil) ----------------
+
+@sound("ui_move")
+def ui_move(v):
+    """Moving between buttons: a pencil tick."""
+    return mix(highpass(noise(0.03), 2500) * perc(0.03, 0.003), marimba(hz("A6"), 0.06) * 0.25)
+
+
+@sound("ui_confirm")
+def ui_confirm(v):
+    """Pressing a button: a rubber stamp and a pluck."""
+    stamp = thump(140, 0.1, 0.4, 0.5) * 0.7
+    return mix(stamp, at(pluck(hz("C6"), 0.25, 0.6) * 0.6, 0.02))
+
+
+@sound("ui_back")
+def ui_back(v):
+    """Going back: a pluck down and a softer stamp."""
+    return mix(thump(120, 0.08, 0.3, 0.4) * 0.5, pluck(hz("G5"), 0.2, 0.3) * 0.4, at(pluck(hz("D5"), 0.25, 0.3) * 0.4, 0.06))
+
+
+@sound("ui_open")
+def ui_open(v):
+    """A sheet of paper slides in (pause, notebook, mutations, the map)."""
+    s = 0.3
+    slide = bandpass(pink(s), 1200, 7000) * swell(s, 0.6, 1.3) * 0.6
+    flap = bandpass(noise(0.05), 400, 2500) * perc(0.05, 0.012) * 0.5
+    return mix(slide, at(flap, 0.24))
+
+
+@sound("ui_close")
+def ui_close(v):
+    """The sheet slides away."""
+    s = 0.25
+    return bandpass(pink(s), 1000, 6000) * swell(s, 0.3, 1.3) * 0.6
+
+
+@sound("ui_denied")
+def ui_denied(v):
+    """Can't do that (not enough genetic material, say): a dull double tock."""
+    t = marimba(hz("D4"), 0.12) * 0.7
+    return lowpass(mix(t, at(t, 0.1)), 2000)
+
+
+# ---------------- The body (Phase 21.2): Resources/Audio/Body ----------------
+# Loops end in _loop and are seamless; the game sets their loudness every frame from what the body is doing.
+
+@sound("heart_lub", variants=3, folder="Body")
+def heart_lub(v):
+    """The first, deeper half of a heartbeat, heard from inside: a soft boom with a wet valve slap in it.
+    Saturated a little so it has overtones at 100 to 300 Hz, which laptop speakers can play; the boom alone can't be heard on them."""
+    seed(800 + v)
+    s = 0.45
+    boom = thump(46 + 3 * v, s, 0.7, 0.0)
+    body = sine(glide(150 + 8 * v, 110, s), s) * perc(s, 0.07, 0.004) * 0.9
+    slap = lowpass(noise(s), 600) * perc(s, 0.03, 0.004) * 0.5
+    return lowpass(soft_clip(mix(boom, body, slap), 2.5), 900, order=3)
+
+
+@sound("heart_dub", variants=3, folder="Body")
+def heart_dub(v):
+    """The second half: shorter and a little higher."""
+    seed(820 + v)
+    s = 0.3
+    boom = thump(62 + 3 * v, s, 0.5, 0.0) * 0.8
+    body = sine(glide(190 + 8 * v, 140, s), s) * perc(s, 0.05, 0.003) * 0.8
+    slap = lowpass(noise(s), 800) * perc(s, 0.02, 0.003) * 0.45
+    return lowpass(soft_clip(mix(boom, body, slap), 2.5), 1000, order=3)
+
+
+@sound("blood_surge", variants=2, folder="Body")
+def blood_surge(v):
+    """In the vessels, each beat shoves the blood along: a deep whoosh swelling after the thump."""
+    seed(840 + v)
+    s = 0.8
+    rush = bandpass(pink(s), 60, 420) * swell(s, 0.3, 1.4)
+    return rush
+
+
+@sound("blood_bed_loop", folder="Body")
+def blood_bed(v):
+    """The bloodstream's room tone: a deep, slowly moving rumble."""
+    s = 8.0
+    r = lowpass(brown(s + 1), 180, order=3)
+    slow = 0.75 + 0.25 * np.sin(2 * np.pi * time(s + 1) / 4.0)
+    return loopable(r * slow, 1.0)
+
+
+@sound("lungs_bed_loop", folder="Body")
+def lungs_bed(v):
+    """The lungs' room tone: a hollow, airy hush, like a big soft tube."""
+    s = 8.0
+    air = bandpass(pink(s + 1), 120, 1400)
+    tube = peak(air, 210, 6, 0.8)
+    tube = peak(tube, 470, 8, 0.5)
+    return loopable(tube, 1.0)
+
+
+@sound("air_in_loop", folder="Body")
+def air_in(v):
+    """Air pouring in on the breath in: bright, rushing."""
+    s = 4.0
+    return loopable(bandpass(pink(s + 0.5), 350, 3200), 0.5)
+
+
+@sound("air_out_loop", folder="Body")
+def air_out(v):
+    """Air going back out: darker and softer."""
+    s = 4.0
+    return loopable(bandpass(pink(s + 0.5), 140, 1100), 0.5)
+
+
+@sound("rush_loop", folder="Body")
+def rush(v):
+    """Going fast (riding a blood cell, the fast lane, the cough): wind past you."""
+    s = 4.0
+    w = bandpass(noise(s + 0.5), 500, 6000) * (0.8 + 0.2 * np.sin(2 * np.pi * 1.5 * time(s + 0.5)))
+    return loopable(w, 0.5)
+
+
+@sound("squish", variants=4, folder="Body")
+def squish(v):
+    """A foot (or a belly) on the wet wall while crawling."""
+    seed(860 + v)
+    return squelch(0.11, 350 + 90 * v, 900 + 120 * v) * 0.8
+
+
+# ---------------- Music (Phase 21.3): Resources/Audio/Music ----------------
+# Instruments as note samples. Melodic ones are rendered every 4 semitones (name_<midi>.wav) and the game shifts
+# the pitch to the notes in between; drums are one file each. The game plays them on the host's heartbeat.
+
+def midi_hz(m):
+    return 440.0 * 2 ** ((m - 69) / 12)
+
+
+def instrument(name, lo, hi, step=4):
+    """Register one sample of `name` per `step` semitones from MIDI lo to hi."""
+    def wrap(fn):
+        for m in range(lo, hi + 1, step):
+            SOUNDS[f"{name}_{m}"] = ((lambda v, m=m: fn(midi_hz(m))), 1, "Music")
+        return fn
+    return wrap
+
+
+@instrument("kalimba", 60, 96)
+def kalimba(f):
+    """The lungs' lead: a rubbery kalimba with a soft knock."""
+    return pluck(f, 1.0, 0.6, 0.3)
+
+
+@instrument("marimba", 48, 84)
+def marimba_note(f):
+    """The bloodstream's lead: round wooden bars."""
+    return room(marimba(f, 0.7), 0.3, 5000, 0.15, 0.2)
+
+
+@instrument("bass", 28, 60)
+def bass_note(f):
+    """A round, slightly growly bass."""
+    return lowpass(bass(f, 0.7, 0.35), 1200)
+
+
+@instrument("pizz", 40, 76)
+def pizz(f):
+    """Tension: short plucked strings, a bit nasal."""
+    s = 0.4
+    x = lowpass(saw(f, s, 20), f * 5) * perc(s, 0.09, 0.003)
+    return formants(x, 600, 1500, 2600, 3.0) * 0.6 + x * 0.4
+
+
+@instrument("brass", 36, 60)
+def brass(f):
+    """The dust keeper's music: a fat, slightly sour brass stab."""
+    s = 0.7
+    x = saw(f * wobble(s, 5, 0.004), s, 24) + saw(f * 1.006, s, 24)
+    x = sweep_lowpass(x, 400, 2200, 32) * env(s, 0.03, 0.25, 0.5, 0.15)
+    return soft_clip(x, 1.4)
+
+
+@sound("drum_kick", folder="Music")
+def drum_kick(v):
+    """A soft, round kick (lands on the heartbeat)."""
+    return thump(55, 0.35, 1.0, 0.25)
+
+
+@sound("drum_snap", folder="Music")
+def drum_snap(v):
+    """The backbeat: a wet finger-snap clap."""
+    s = 0.25
+    clap = mix(*[at(bandpass(noise(0.05), 900, 6000) * perc(0.05, 0.008), d) for d in (0, 0.008, 0.017)])
+    tail = bandpass(noise(s), 1200, 5000) * perc(s, 0.05) * 0.5
+    return mix(clap, at(tail, 0.02), bubble(700, 0.08, 1.8) * 0.3)
+
+
+@sound("drum_shaker", folder="Music")
+def drum_shaker(v):
+    return shaker(0.09, 7000)
+
+
+@sound("drum_bubble", folder="Music")
+def drum_bubble(v):
+    """A pitched bubble pop for the lungs' groove."""
+    return bubble(520, 0.12, 2.0)
+
+
+@sound("drum_tom_low", folder="Music")
+def drum_tom_low(v):
+    return thump(90, 0.4, 0.6, 0.3)
+
+
+@sound("drum_tom_high", folder="Music")
+def drum_tom_high(v):
+    return thump(140, 0.3, 0.6, 0.3)
+
+
+@sound("drum_hat", folder="Music")
+def drum_hat(v):
+    return highpass(noise(0.05), 7000) * perc(0.05, 0.012)
+
+
+def main(only):
+    made = 0
+    for name, (fn, variants, folder) in SOUNDS.items():
+        if only and not any(name.startswith(o) for o in only):
+            continue
+        out = os.path.join(AUDIO, folder)
+        os.makedirs(out, exist_ok=True)
+        for v in range(1, variants + 1):
+            seed(zlib.crc32(name.encode()) % 100000 + v)
+            x = fn(v)
+            file = f"{name}_{v}.wav" if variants > 1 else f"{name}.wav"
+            # Loops keep their exact length and ends (they're made seamless); one-shots get a clean fade.
+            if name.endswith("_loop"):
+                wavfile.write(os.path.join(out, file), RATE, (np.clip(normalise(x, 0.9), -1, 1) * 32767).astype(np.int16))
+            else:
+                write(os.path.join(out, file), x, 0.9)
+            made += 1
+    print(f"{made} sounds written to {AUDIO}")
+    listening_page()
+
+
+def listening_page():
+    """docs/audio/listen.html: every sound with a play button and the line saying what it's for."""
+    rows = []
+    for name, (fn, variants, folder) in SOUNDS.items():
+        files = [f"{name}_{v}.wav" for v in range(1, variants + 1)] if variants > 1 else [f"{name}.wav"]
+        doc = (fn.__doc__ or "").strip().replace("&", "&amp;").replace("<", "&lt;")
+        players = "".join(
+            f'<button type="button" data-src="../../Assets/_Project/Resources/Audio/{folder}/{f}">{f[:-4]}</button>' for f in files)
+        rows.append(f"<tr><td>{folder}</td><td>{players}</td><td>{doc}</td></tr>")
+    html = """<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Lysogenic sounds</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;margin:2rem auto;max-width:72rem;padding:0 1rem;color:#24122e;background:#f7f8fb}
+h1{font-size:1.6rem;margin:0 0 .25rem}p{margin:0 0 1.5rem;color:#5a4a63}
+table{border-collapse:collapse;width:100%}td{padding:.45rem .6rem;border-bottom:1px solid #e3e6ee;vertical-align:top}
+td:first-child{color:#8a7d92;width:4rem}
+button{font:inherit;font-size:.85rem;margin:0 .3rem .3rem 0;padding:.2rem .6rem;border:2px solid #24122e;border-radius:.5rem;background:#fff;cursor:pointer}
+button:hover{background:#e8eef7}button:focus-visible{outline:3px solid #3fe0b5;outline-offset:2px}button.on{background:#3fe0b5}
+</style></head><body>
+<h1>Lysogenic: every sound</h1>
+<p>Made by <code>docs/audio/make_sounds.py</code>. Open this page from the repo folder and press a name to hear it. Loops end in <code>_loop</code>.</p>
+<table>""" + "\n".join(rows) + """</table>
+<script>
+let a=null,btn=null;
+document.addEventListener("click",e=>{const b=e.target.closest("button[data-src]");if(!b)return;
+if(a){a.pause();btn&&btn.classList.remove("on")}
+a=new Audio(b.dataset.src);btn=b;b.classList.add("on");a.loop=b.dataset.src.includes("_loop");
+a.onended=()=>b.classList.remove("on");a.play()});
+</script></body></html>
+"""
+    open(os.path.join(os.path.dirname(__file__), "listen.html"), "w", encoding="utf-8").write(html)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

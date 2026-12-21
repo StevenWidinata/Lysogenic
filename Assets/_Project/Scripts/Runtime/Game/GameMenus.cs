@@ -1,5 +1,6 @@
 using Lysogenic.Core;
 using Lysogenic.World;
+using Lysogenic.Audio;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -65,6 +66,8 @@ namespace Lysogenic.Game
         {
             if (on == Paused) return;
             Paused = on;
+            if (session != null && session.State == GameSession.Mode.Playing) Sound.Play(on ? Sfx.UiOpen : Sfx.UiClose, 0.5f);
+            if (!on) AudioMix.Save();
             Time.timeScale = on ? 0f : 1f;
             // Everything but Pause stops listening, so a click on the menu doesn't dock or scan.
             foreach (InputAction a in playerMap.actions)
@@ -142,7 +145,7 @@ namespace Lysogenic.Game
         private void PauseMenu()
         {
             UiStyle.DimScreen();
-            float w = 360f, h = session.CanRestartOrgan ? 404f : 352f;
+            float w = 400f, h = (session.CanRestartOrgan ? 404f : 352f) + 5 * 34f + 12f;
             var r = new Rect((Screen.width - w) * 0.5f, (Screen.height - h) * 0.5f, w, h);
             UiStyle.Sheet(r);
             GUI.Label(new Rect(r.x, r.y + 18f, r.width, 40f), "Paused", heading);
@@ -162,6 +165,17 @@ namespace Lysogenic.Game
             string breakFree = GameSettings.HoldToBreakFree ? "Break free: hold the key" : "Break free: mash the key";
             if (UiStyle.Button(new Rect(bx, y, bw, 42f), breakFree, size: UiStyle.Body + 1)) GameSettings.HoldToBreakFree = !GameSettings.HoldToBreakFree;
             y += 54f;
+            // Sound: everything, then each group on its own.
+            AudioMix.Master = UiStyle.Slider(new Rect(bx, y, bw, 30f), "Volume", AudioMix.Master);
+            y += 34f;
+            AudioMix.Set(Bus.Music, UiStyle.Slider(new Rect(bx, y, bw, 30f), "Music", AudioMix.Music));
+            y += 34f;
+            AudioMix.Set(Bus.Effects, UiStyle.Slider(new Rect(bx, y, bw, 30f), "Effects", AudioMix.Effects));
+            y += 34f;
+            AudioMix.Set(Bus.Body, UiStyle.Slider(new Rect(bx, y, bw, 30f), "The body", AudioMix.Body));
+            y += 34f;
+            AudioMix.Set(Bus.Voice, UiStyle.Slider(new Rect(bx, y, bw, 30f), "The host", AudioMix.Voice));
+            y += 40f;
             GUI.Label(new Rect(r.x + 24f, y, r.width - 48f, 40f), "The game also saves when you leave a zone or enter a cell.", note);
         }
 

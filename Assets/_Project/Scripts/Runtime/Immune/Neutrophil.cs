@@ -175,7 +175,7 @@ namespace Lysogenic.Immune
             Vector3 to = at - transform.position;
             aim = to.sqrMagnitude > 1e-4f ? to.normalized : Forward;
             SetMode(Mode.Windup);
-            PlaceholderSfx.PlayNear(Sfx.Warn, transform.position, 0.6f, 30f);
+            Sound.PlayNear(Sfx.Warn, transform.position, 0.6f, 30f);
         }
 
         /// <summary>Beat one: it stops and aims, then the line is set.</summary>
@@ -193,7 +193,7 @@ namespace Lysogenic.Immune
             lunged = 0f;
             struck = false;
             SetMode(Mode.Lunge);
-            PlaceholderSfx.PlayNear(Sfx.Ram, transform.position, 0.6f, 30f);
+            Sound.PlayNear(Sfx.Ram, transform.position, 0.6f, 30f);
         }
 
         /// <summary>Beat two: straight along the line, fast. In its way, you lose a plate.</summary>
@@ -209,7 +209,7 @@ namespace Lysogenic.Immune
                 && player.Strike(lungeDamage, ScanName, transform.position, lungePush))
             {
                 struck = true;
-                PlaceholderSfx.Play(Sfx.Hit, 0.7f);
+                Sound.Play(Sfx.Hurt, 0.75f);
             }
             // It runs out of steam, or bonks into a wall.
             if (lunged >= lungeDistance || moved < step * 0.3f) SetMode(Mode.Stall);

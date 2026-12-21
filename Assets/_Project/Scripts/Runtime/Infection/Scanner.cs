@@ -59,7 +59,7 @@ namespace Lysogenic.Infection
             {
                 Progress = 0f;
                 if (!Encyclopedia.Learn(Target.Entry)) return;
-                PlaceholderSfx.Play(Sfx.Scanned, 0.5f);
+                Sound.Play(Sfx.Scanned, 0.5f);
                 Scanned?.Invoke(Target, TargetCentre, TargetRadius);
             }
         }

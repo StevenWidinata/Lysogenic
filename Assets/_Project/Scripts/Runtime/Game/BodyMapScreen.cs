@@ -1,5 +1,6 @@
 using Lysogenic.Core;
 using Lysogenic.Immune;
+using Lysogenic.Audio;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -80,6 +81,7 @@ namespace Lysogenic.Game
         {
             if (IsOpen) return;
             IsOpen = true;
+            Sound.Play(Sfx.UiOpen, 0.5f);
             EverOpened = true;
             Time.timeScale = 0f;
             foreach (InputAction a in playerMap.actions)
@@ -93,6 +95,7 @@ namespace Lysogenic.Game
         {
             if (!IsOpen) return;
             IsOpen = false;
+            Sound.Play(Sfx.UiClose, 0.45f);
             closedFrame = Time.frameCount;
             Time.timeScale = 1f;
             foreach (InputAction a in playerMap.actions) a.Enable();

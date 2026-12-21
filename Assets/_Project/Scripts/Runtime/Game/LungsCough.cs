@@ -99,6 +99,7 @@ namespace Lysogenic.Game
                     if (!saidWheeze && phaseTime > warningTime * 0.55f)
                     {
                         saidWheeze = true;
+                        Lysogenic.Audio.Sound.Play(Lysogenic.Audio.Sfx.Wheeze, 0.7f);
                         HostVoice.Say("(wheezing) Hang on... I think I'm going to...", 3.5f);
                     }
                     if (phaseTime >= warningTime) BeginCough();
@@ -109,7 +110,11 @@ namespace Lysogenic.Game
                     BodyRhythm.Current?.SetBreathOverride(f.Fullness, f.Flow);
                     if (blast != null) blast.Strength = blastSpeed * f.Blast;
                     CameraShake.Amount = 0.2f + 0.8f * f.Blast;
-                    if (f.InBlast && !wasInBlast) SwarmController.Current?.Scatter();
+                    if (f.InBlast && !wasInBlast)
+                    {
+                        SwarmController.Current?.Scatter();
+                        Lysogenic.Audio.Sound.Play(Lysogenic.Audio.Sfx.CoughBlast, 0.9f);
+                    }
                     wasInBlast = f.InBlast;
                     if (phaseTime >= CoughMath.Duration(blasts)) Finish();
                     break;
@@ -143,6 +148,7 @@ namespace Lysogenic.Game
             finishedAt = Time.time;
             Calm();
             GameSession.Current?.SetOrganFinished(organ, true);
+            Lysogenic.Audio.Sound.Play(Lysogenic.Audio.Sfx.OrganTaken, 0.8f);
             HostVoice.Say("Ugh. That's better. I hope I'm not coming down with something.", 4.5f);
             Finished?.Invoke(this);
         }

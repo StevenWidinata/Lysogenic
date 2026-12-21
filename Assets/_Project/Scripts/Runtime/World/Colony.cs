@@ -162,7 +162,7 @@ namespace Lysogenic.World
                 Landing.Remove(spot);
                 if (!landed) return;
                 Create(point, wallNormal, mat, origin, null, ColonyMath.Seedling);
-                PlaceholderSfx.PlayNear(Sfx.Enter, point, 0.35f, 25f);
+                Sound.PlayNear(Sfx.Enter, point, 0.35f, 25f);
             });
         }
 
@@ -206,7 +206,7 @@ namespace Lysogenic.World
                 return true;
             }
             OnResized();
-            PlaceholderSfx.PlayNear(Sfx.Hit, transform.position, 0.4f, 25f);
+            Sound.PlayNear(Sfx.Hit, transform.position, 0.4f, 25f);
             return false;
         }
 
@@ -216,7 +216,7 @@ namespace Lysogenic.World
             if (!isActiveAndEnabled) return;
             Scraper = null;
             size = ColonyMath.Gone;
-            PlaceholderSfx.PlayNear(Sfx.Pop, transform.position, 0.5f, 25f);
+            Sound.PlayNear(Sfx.Pop, transform.position, 0.5f, 25f);
             gameObject.SetActive(false);
             Lost?.Invoke(this, by);
             Destroy(gameObject);

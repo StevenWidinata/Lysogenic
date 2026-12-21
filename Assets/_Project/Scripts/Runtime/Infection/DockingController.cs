@@ -214,7 +214,7 @@ namespace Lysogenic.Infection
         {
             if (State != Phase.Inside) return false;
             if (!GrowNextSpike()) return false;
-            PlaceholderSfx.Play(Sfx.Fit, 0.5f);
+            Sound.Play(Sfx.Fit, 0.5f);
             return true;
         }
 
@@ -407,7 +407,7 @@ namespace Lysogenic.Infection
                 Vector3 push = cell.Receptor.forward * 3f;
                 cell.EndDock();
                 End(push);
-                PlaceholderSfx.Play(Sfx.Reject, 0.4f);
+                Sound.Play(Sfx.Reject, 0.4f);
                 return;
             }
 
@@ -426,7 +426,7 @@ namespace Lysogenic.Infection
             OpenWide = cell.IsOpenWide;
             float tolerance = InhaleMath.Tolerance(cell.Type.fitTolerance, OpenWide);
             Fits = Mathf.Abs(ReceptorMath.AngleError(keyAngle, cell.SocketAngle, cell.Type.receptor)) <= tolerance;
-            if (Fits && !wasFitting) PlaceholderSfx.Play(Sfx.Fit, 0.35f);
+            if (Fits && !wasFitting) Sound.Play(Sfx.Fit, 0.35f);
 
             DockOutcome outcome;
             if (jackpot != null)
@@ -448,14 +448,14 @@ namespace Lysogenic.Infection
                     history.Add(cell);
                     State = Phase.Entering;
                     entryT = 0f;
-                    PlaceholderSfx.Play(Sfx.Enter, 0.7f);
+                    Sound.Play(Sfx.Enter, 0.7f);
                     break;
                 case DockOutcome.Rejected:
                     Vector3 push = cell.Receptor.forward * 4.5f;
                     cell.EndDock();
                     cell.Reject();
                     End(push);
-                    PlaceholderSfx.Play(Sfx.Reject, 0.6f);
+                    Sound.Play(Sfx.Reject, 0.6f);
                     break;
             }
         }
@@ -493,7 +493,7 @@ namespace Lysogenic.Infection
             carrier.position = c.Door.position;
             Facing = -c.Door.forward;
             swimmer.HoldAt(carrier);
-            PlaceholderSfx.Play(Sfx.Enter, 0.5f);
+            Sound.Play(Sfx.Enter, 0.5f);
         }
 
         /// <summary>Slipping into a resting cell, then resting in it until Dock is pressed again.</summary>
@@ -511,6 +511,7 @@ namespace Lysogenic.Infection
                 if (restT >= 1f)
                 {
                     resting.Rest();
+                    Sound.Play(Sfx.Checkpoint, 0.6f);
                     EnteredRestingCell?.Invoke(resting);
                 }
                 return;
@@ -530,7 +531,7 @@ namespace Lysogenic.Infection
             carrier.position = c.LatchPoint;
             Facing = -c.Mouth.forward;
             swimmer.HoldAt(carrier);
-            PlaceholderSfx.Play(Sfx.Fit, 0.4f);
+            Sound.Play(Sfx.Fit, 0.4f);
         }
 
         /// <summary>Latched onto a chest: it drains into you while Dock is held.</summary>
@@ -565,7 +566,8 @@ namespace Lysogenic.Infection
             absorbT = 0f;
             swimmer.ReleaseHold(c.Mouth.forward * 1.5f);
             c.Absorb(plates);
-            PlaceholderSfx.Play(Sfx.Enter, 0.6f);
+            Sound.Play(Sfx.Chest, 0.6f);
+            Sound.Play(Sfx.Absorb, 0.6f);
             AbsorbedChest?.Invoke(c);
         }
 

@@ -127,7 +127,7 @@ namespace Lysogenic.Species
             string next = SpeciesCatalog.Next(PlayerSpecies.CurrentId, Experience.Level);
             if (!PlayerSpecies.Switch(next)) return false;
             skillReadyAt = -1f;
-            PlaceholderSfx.Play(Sfx.Fit, 0.6f);
+            Sound.Play(Sfx.Fit, 0.6f);
             Switched?.Invoke(PlayerSpecies.Current);
             return true;
         }
@@ -174,7 +174,7 @@ namespace Lysogenic.Species
         {
             if (swarm == null) return false;
             swarm.ShedDecoys(transform.position, decoys, decoyDistance);
-            PlaceholderSfx.Play(Sfx.Send, 0.6f);
+            Sound.Play(Sfx.Send, 0.6f);
             return true;
         }
 
@@ -191,7 +191,7 @@ namespace Lysogenic.Species
             Zone z = Zone.At(at);
             if (z != null) z.RaiseAlert(stormAlert);
             NoiseEvents.Emit(at, NoiseEvents.Burst);
-            PlaceholderSfx.Play(Sfx.Burst, 0.9f);
+            Sound.Play(Sfx.Burst, 0.9f);
             return true;
         }
 
@@ -208,7 +208,7 @@ namespace Lysogenic.Species
             LastShiftedTo = docker != null && docker.ShiftSpike() ? docker.Spike : null;
             if (target != null) target.Shed();
             Disguise.LoseAntibodies(Genome.ShiftLostSeconds);
-            PlaceholderSfx.Play(Sfx.Fit, 0.7f);
+            Sound.Play(Sfx.Fit, 0.7f);
             return true;
         }
 
@@ -221,7 +221,7 @@ namespace Lysogenic.Species
             if (target == null) return false;
             var look = GetComponentInChildren<Movement.PlayerVisual>();
             target.RaiseShield(shieldSeconds, look != null ? look.transform : transform);
-            PlaceholderSfx.Play(Sfx.Fit, 0.6f);
+            Sound.Play(Sfx.Fit, 0.6f);
             return true;
         }
 
@@ -257,7 +257,7 @@ namespace Lysogenic.Species
             Zone z = Zone.At(at);
             if (z != null) z.RaiseAlert(bloomAlert);
             NoiseEvents.Emit(at, NoiseEvents.Burst);
-            PlaceholderSfx.Play(Sfx.Burst, 0.8f);
+            Sound.Play(Sfx.Burst, 0.8f);
             Bloomed?.Invoke(grew, spores);
             // A colony in the dust keeper's air sac bursts spores at it: it stalls, once a stage (17.4).
             if (DustKeeper.Current != null) DustKeeper.Current.BloomNear(at, range);
@@ -268,7 +268,7 @@ namespace Lysogenic.Species
         {
             Disguise.WearNewShape(Genome.NewShapeSeconds);
             if (target != null) target.Shed();
-            PlaceholderSfx.Play(Sfx.Fit, 0.9f);
+            Sound.Play(Sfx.Fit, 0.9f);
             return true;
         }
     }
