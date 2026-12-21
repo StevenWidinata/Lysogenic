@@ -355,8 +355,8 @@ def hz(note):
     return 440.0 * 2 ** ((base + 12 * (int(rest) - 4)) / 12)
 
 
-def write(path, x, gain=0.9):
+def write(path, x, gain=0.9, rate=RATE):
     """Write a 16-bit mono WAV, normalised to `gain`, with a click-free start and end."""
-    x = fade(np.nan_to_num(x), 0.001, 0.03)
+    x = fade(np.nan_to_num(x), 0.001 * rate / RATE, 0.03 * rate / RATE)
     x = normalise(x, gain)
-    wavfile.write(path, RATE, (np.clip(x, -1, 1) * 32767).astype(np.int16))
+    wavfile.write(path, rate, (np.clip(x, -1, 1) * 32767).astype(np.int16))

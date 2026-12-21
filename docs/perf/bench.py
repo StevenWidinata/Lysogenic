@@ -18,15 +18,22 @@ class H(http.server.SimpleHTTPRequestHandler):
     def __init__(s,*a): super().__init__(*a,directory=root)
     def log_message(s,*a): pass
 srv=http.server.ThreadingHTTPServer(("127.0.0.1",8124),H); threading.Thread(target=srv.serve_forever,daemon=True).start()
-args=["--use-angle=d3d11","--enable-gpu","--ignore-gpu-blocklist","--disable-background-timer-throttling","--disable-renderer-backgrounding","--disable-backgrounding-occluded-windows"]
+args=["--autoplay-policy=no-user-gesture-required","--use-angle=d3d11","--enable-gpu","--ignore-gpu-blocklist","--disable-background-timer-throttling","--disable-renderer-backgrounding","--disable-backgrounding-occluded-windows",
+      # Windows: a covered window (or a sleeping display) otherwise drops to 1 frame a second.
+      "--disable-features=CalculateNativeWinOcclusion"]
 if gpu=="high": args.append("--force_high_performance_gpu")
 lines=[]; errs=[]
 with sync_playwright() as p:
     b=p.chromium.launch(headless=False,args=args)
     pg=b.new_page(viewport={"width":w,"height":h},device_scale_factor=dpr)
     def on(m):
-        if "[Bench]" in m.text: lines.append(m.text); print(m.text,flush=True)
+        if "[Bench]" in m.text or "[Page]" in m.text: lines.append(m.text); print(m.text,flush=True)
         if m.type=="error": errs.append(m.text[:200])
+    # Count every sound the page starts (Unity's web audio plays each through an AudioBufferSourceNode).
+    pg.add_init_script("""(()=>{window.__sounds=0;const s=AudioBufferSourceNode.prototype.start;
+      AudioBufferSourceNode.prototype.start=function(){window.__sounds++;return s.apply(this,arguments)};})()""")
+    # Note when the page is hidden (a throttled window shows as 1 fps, which is the browser, not the game).
+    pg.add_init_script("""document.addEventListener('visibilitychange',()=>console.log('[Page] '+document.visibilityState+' at '+(performance.now()/1000).toFixed(1)+' s'))""")
     pg.on("console",on); pg.on("pageerror",lambda e: errs.append("PAGE "+str(e)[:200]))
     pg.goto("http://127.0.0.1:8124/?"+q)
     print("renderer:",pg.evaluate("""()=>{const c=document.createElement('canvas').getContext('webgl2');const e=c.getExtension('WEBGL_debug_renderer_info');return e?c.getParameter(e.UNMASKED_RENDERER_WEBGL):'?'}"""),flush=True)
@@ -38,6 +45,7 @@ with sync_playwright() as p:
             pg.wait_for_timeout(5000); pg.screenshot(path=f"bench-shots/bench-{label}-lungs.png"); shot["lungs"]=True
         if not shot["cough"] and any("[Bench] cough-warning:" in l for l in lines):
             pg.wait_for_timeout(1800); pg.screenshot(path=f"bench-shots/bench-{label}-cough.png"); shot["cough"]=True
+    sounds=pg.evaluate("()=>window.__sounds"); print("sounds started:",sounds); lines.append(f"[Bench] sounds started: {sounds}")
     print("canvas px:",pg.evaluate("()=>{const c=document.getElementById('unity-canvas');return c.width+'x'+c.height}"))
     pg.screenshot(path=f"bench-shots/bench-{label}.png"); b.close()
 srv.shutdown()

@@ -78,7 +78,7 @@ namespace Lysogenic.Audio
         public static (float volume, float pitch) Loudness(ImmuneAgent a, float distance)
         {
             Kind k = KindOf(a);
-            float range = AgentVoiceMath.Range(k);
+            float range = AgentVoiceMath.Range(k, AgentVoiceMath.Fog);
             float state = a.IsHunting || a.IsHolding ? 1f : a.State == ImmuneAgent.Mode.Suspicious || a.State == ImmuneAgent.Mode.Investigate ? 0.75f : 0.5f;
             float pitch = a.IsHunting ? 1.12f : a.IsStunned ? 0.8f : a.State == ImmuneAgent.Mode.Digest ? 0.9f : 1f;
             return (AgentVoiceMath.Base(k) * state * SoundMath.Falloff(distance, range), pitch);
@@ -107,7 +107,7 @@ namespace Lysogenic.Audio
                 {
                     if (a == null || !a.isActiveAndEnabled || a.IsPopped) continue;
                     float d = (a.transform.position - ear).magnitude;
-                    if (d < AgentVoiceMath.Range(KindOf(a))) near.Add(a);
+                    if (d < AgentVoiceMath.Range(KindOf(a), AgentVoiceMath.Fog)) near.Add(a);
                 }
                 near.Sort((x, y) => (x.transform.position - ear).sqrMagnitude.CompareTo((y.transform.position - ear).sqrMagnitude));
                 if (near.Count > Voices) near.RemoveRange(Voices, near.Count - Voices);
@@ -165,6 +165,21 @@ namespace Lysogenic.Audio
             AgentVoices.Kind.Neutrophil => 40f,
             _ => 40f,
         };
+
+        /// <summary>The fog density where you are now (0 with no fog).</summary>
+        public static float Fog => RenderSettings.fog ? RenderSettings.fogDensity : 0f;
+
+        /// <summary>
+        /// Its range in a zone whose fog has <paramref name="density"/>: never less than <see cref="Range(AgentVoices.Kind)"/>,
+        /// and in a thin fog (the bloodstream's) stretched to 1.8 times where the fog hides most of it, up to 90 m.
+        /// </summary>
+        public static float Range(AgentVoices.Kind k, float density)
+        {
+            float own = Range(k);
+            if (density <= 0.0005f) return own;
+            float hidden = Mathf.Log(1f / 0.4f) / density;
+            return Mathf.Clamp(1.8f * hidden, own, 90f);
+        }
 
         public static float Base(AgentVoices.Kind k) => k switch
         {

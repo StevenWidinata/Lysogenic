@@ -32,5 +32,20 @@ namespace Lysogenic.Tests
             }
             Assert.That(AgentVoiceMath.Range(AgentVoices.Kind.DustKeeper), Is.GreaterThan(AgentVoiceMath.Range(AgentVoices.Kind.Neutrophil)), "the boss carries furthest");
         }
+    
+
+        [Test]
+        public void InAThinFogTheyCarryFurther()
+        {
+            float lungs = 0.042f, blood = 0.022f;
+            foreach (AgentVoices.Kind k in System.Enum.GetValues(typeof(AgentVoices.Kind)))
+            {
+                Assert.That(AgentVoiceMath.Range(k, lungs), Is.EqualTo(AgentVoiceMath.Range(k)), "the lungs' fog is thick enough already");
+                float hidden = Mathf.Log(1f / 0.4f) / blood;
+                Assert.That(AgentVoiceMath.Range(k, blood), Is.GreaterThan(hidden * 1.5f), $"{k} in the bloodstream");
+                Assert.That(AgentVoiceMath.Range(k, 0.001f), Is.LessThanOrEqualTo(90f));
+                Assert.That(AgentVoiceMath.Range(k, 0f), Is.EqualTo(AgentVoiceMath.Range(k)));
+            }
+        }
     }
 }

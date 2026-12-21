@@ -17,6 +17,7 @@ import sys
 import zlib
 
 import numpy as np
+from scipy import signal
 from scipy.io import wavfile
 
 sys.path.insert(0, os.path.dirname(__file__))
@@ -27,6 +28,9 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", ".."))
 AUDIO = os.path.join(ROOT, "Assets", "_Project", "Resources", "Audio")
 
 SOUNDS = {}
+HALF_RATE = {"Body", "Immune", "Host"}
+# Music instruments with nothing high in them (the kalimba and the shaker and hats keep the full rate).
+HALF_RATE_INSTRUMENTS = {"bass", "brass", "pizz", "marimba"}
 
 
 def sound(name, variants=1, folder="Sfx"):
@@ -745,11 +749,22 @@ def main(only):
             seed(zlib.crc32(name.encode()) % 100000 + v)
             x = fn(v)
             file = f"{name}_{v}.wav" if variants > 1 else f"{name}.wav"
+            # The body, the immune cells and the host are muffled: nothing in them above 11 kHz, so they're stored at
+            # half the rate, which halves their share of the download (Phase 21.6). A loop is wrapped round itself
+            # while it's resampled, so its ends still meet.
+            rate = RATE
+            if folder in HALF_RATE or name.split("_")[0] in HALF_RATE_INSTRUMENTS:
+                pad = 512
+                if name.endswith("_loop"):
+                    x = signal.resample_poly(np.concatenate([x[-pad:], x, x[:pad]]), 1, 2)[pad // 2:-(pad // 2)]
+                else:
+                    x = signal.resample_poly(x, 1, 2)
+                rate = RATE // 2
             # Loops keep their exact length and ends (they're made seamless); one-shots get a clean fade.
             if name.endswith("_loop"):
-                wavfile.write(os.path.join(out, file), RATE, (np.clip(normalise(x, 0.9), -1, 1) * 32767).astype(np.int16))
+                wavfile.write(os.path.join(out, file), rate, (np.clip(normalise(x, 0.9), -1, 1) * 32767).astype(np.int16))
             else:
-                write(os.path.join(out, file), x, 0.9)
+                write(os.path.join(out, file), x, 0.9, rate)
             made += 1
     print(f"{made} sounds written to {AUDIO}")
     listening_page()
