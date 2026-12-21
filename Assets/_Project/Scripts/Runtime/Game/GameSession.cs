@@ -390,6 +390,9 @@ namespace Lysogenic.Game
                 state.organEntry = null;
                 state.organEntry = state.ToJson();
             }
+            // Still black: draw every material and effect once so their shaders compile now, not on first sight.
+            yield return ShaderWarmup.Run(Camera.main);
+            if (Effects.Current != null) yield return Effects.Current.WarmUp(Camera.main);
             if (clock != null) clock.enabled = true;
             State = Mode.Playing;
             SaveNow();

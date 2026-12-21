@@ -1,0 +1,292 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using Lysogenic.Combat;
+using Lysogenic.Game;
+using Lysogenic.Immune;
+using Lysogenic.Infection;
+using Lysogenic.Movement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+
+namespace Lysogenic.Dev
+{
+    /// <summary>
+    /// Phase 20.6's framerate check. Add <c>?bench</c> to the page's address and the game plays itself: a new game,
+    /// a tour of the lungs, a busy moment (cells bursting, immune cells popping, you being hit), the cough, then a tour
+    /// of the bloodstream. Each part's frame times go to the console as one <c>[Bench]</c> line, which the test script
+    /// reads. Nothing here runs in a normal game.
+    /// </summary>
+    public sealed class PerfBench : MonoBehaviour
+    {
+        /// <summary>One part's frame times, summed up.</summary>
+        public readonly struct Result
+        {
+            public readonly string Name;
+            public readonly int Frames;
+            public readonly float AverageFps, MedianMs, P95Ms, P99Ms, WorstMs;
+            public readonly int SlowFrames;
+
+            public Result(string name, List<float> ms)
+            {
+                Name = name;
+                Frames = ms.Count;
+                if (ms.Count == 0)
+                {
+                    AverageFps = MedianMs = P95Ms = P99Ms = WorstMs = 0f;
+                    SlowFrames = 0;
+                    return;
+                }
+                var sorted = new List<float>(ms);
+                sorted.Sort();
+                float total = 0f;
+                foreach (float m in ms) total += m;
+                AverageFps = 1000f * ms.Count / Mathf.Max(1e-3f, total);
+                MedianMs = At(sorted, 0.5f);
+                P95Ms = At(sorted, 0.95f);
+                P99Ms = At(sorted, 0.99f);
+                WorstMs = sorted[^1];
+                // Slower than 30 fps.
+                SlowFrames = ms.Count(m => m > 1000f / 30f + 0.5f);
+            }
+
+            private static float At(List<float> sorted, float q) => sorted[Mathf.Clamp(Mathf.CeilToInt(q * sorted.Count) - 1, 0, sorted.Count - 1)];
+
+            public override string ToString() =>
+                $"[Bench] {Name}: {Frames} frames, avg {AverageFps:0.0} fps, median {MedianMs:0.0} ms, p95 {P95Ms:0.0} ms, " +
+                $"p99 {P99Ms:0.0} ms (1% low {1000f / Mathf.Max(0.01f, P99Ms):0} fps), worst {WorstMs:0.0} ms, {SlowFrames} under 30 fps";
+        }
+
+        private readonly List<float> frames = new();
+        private bool recording;
+        private string part = "", lastThing = "";
+        private float partTime;
+        private string knobs = "";
+
+        // ---- Switches for finding what costs the most: &scale=0.7 &hdr=0 &shadows=0 &post=0 &dof=0 &bloom=0 ----
+
+        private bool Off(string knob) => knobs.Contains(knob + "=0");
+
+        private void ApplyPipelineKnobs()
+        {
+            if (GraphicsSettings.currentRenderPipeline is not UniversalRenderPipelineAsset urp) return;
+            int i = knobs.IndexOf("scale=", System.StringComparison.Ordinal);
+            if (i >= 0 && float.TryParse(knobs.Substring(i + 6).Split('&')[0], System.Globalization.NumberStyles.Float,
+                    System.Globalization.CultureInfo.InvariantCulture, out float scale)) urp.renderScale = scale;
+            if (Off("hdr")) urp.supportsHDR = false;
+            if (Off("shadows")) urp.shadowDistance = 0f;
+            Debug.Log($"[Bench] pipeline: scale {urp.renderScale:0.00}, hdr {urp.supportsHDR}, shadows to {urp.shadowDistance:0} m, knobs '{knobs}'");
+        }
+
+        private void ApplySceneKnobs()
+        {
+            if (Off("post") && Camera.main != null) Camera.main.GetUniversalAdditionalCameraData().renderPostProcessing = false;
+            if (!Off("dof") && !Off("bloom")) return;
+            foreach (Volume v in FindObjectsByType<Volume>(FindObjectsSortMode.None))
+            {
+                VolumeProfile p = v.sharedProfile;
+                if (p == null) continue;
+                if (Off("dof") && p.TryGet(out DepthOfField dof)) dof.active = false;
+                if (Off("bloom") && p.TryGet(out Bloom bloom)) bloom.active = false;
+            }
+        }
+
+        public static readonly List<Result> Results = new();
+        public static bool Done { get; private set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            Results.Clear();
+            Done = false;
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void StartIfAsked()
+        {
+            string url = Application.absoluteURL ?? "";
+            if (!url.Contains("bench")) return;
+            // ?bench&fps=60 goes back to the old 60 cap (setTimeout pacing), to compare.
+            if (url.Contains("fps=60")) Application.targetFrameRate = 60;
+            PerfBench b = Run();
+            b.knobs = url.Contains("?") ? url.Substring(url.IndexOf('?') + 1) : "";
+            b.ApplyPipelineKnobs();
+        }
+
+        /// <summary>Start the run (tests call this; the page calls it with ?bench).</summary>
+        public static PerfBench Run()
+        {
+            var go = new GameObject("Perf Bench");
+            DontDestroyOnLoad(go);
+            return go.AddComponent<PerfBench>();
+        }
+
+        private void Update()
+        {
+            if (Time.frameCount % 20 == 0) ApplySceneKnobs();
+            if (!recording) return;
+            float ms = Time.unscaledDeltaTime * 1000f;
+            frames.Add(ms);
+            partTime += Time.unscaledDeltaTime;
+            // A frame long enough to feel: say where it was, so it can be chased.
+            if (ms > 50f) Debug.Log($"[Bench] hitch {ms:0} ms in {part} at {partTime:0.00} s, after {lastThing}");
+        }
+
+        private IEnumerator Start()
+        {
+            Results.Clear();
+            Done = false;
+            Debug.Log($"[Bench] start: {SystemInfo.graphicsDeviceName} | {SystemInfo.graphicsDeviceVersion} | {Screen.width}x{Screen.height} | target {Application.targetFrameRate}");
+            GameSession session = null;
+            for (float t = 0f; (session = GameSession.Current) == null && t < 30f; t += Time.unscaledDeltaTime) yield return null;
+            if (session == null) { Finish("no game session"); yield break; }
+            yield return new WaitForSecondsRealtime(1f);
+            yield return Measure("title", 3f, null);
+
+            session.NewGame();
+            yield return WaitForPlay(session);
+            if (session.State != GameSession.Mode.Playing) { Finish("the lungs never loaded"); yield break; }
+            yield return new WaitForSecondsRealtime(1.5f);
+
+            var swim = FindAnyObjectByType<SwimController>();
+            var cam = FindAnyObjectByType<Cameras.ThirdPersonCamera>();
+            yield return Tour("lungs-tour", swim, cam, 7, 2.2f);
+            yield return Busy(swim, cam);
+            yield return Cough(cam);
+
+            session.Travel("Zone_Bloodstream", "from-lungs");
+            yield return null;
+            yield return WaitForPlay(session);
+            yield return new WaitForSecondsRealtime(1.5f);
+            yield return Tour("bloodstream-tour", swim, cam, 7, 2.2f);
+            Finish(null);
+        }
+
+        private static IEnumerator WaitForPlay(GameSession session)
+        {
+            for (float t = 0f; session.State != GameSession.Mode.Playing && t < 30f; t += Time.unscaledDeltaTime) yield return null;
+        }
+
+        private IEnumerator Measure(string name, float seconds, System.Action each)
+        {
+            Begin(name);
+            for (float t = 0f; t < seconds; t += Time.unscaledDeltaTime)
+            {
+                each?.Invoke();
+                yield return null;
+            }
+            recording = false;
+            Report(name);
+        }
+
+        private void Begin(string name)
+        {
+            frames.Clear();
+            part = name;
+            partTime = 0f;
+            lastThing = "the start";
+            recording = true;
+        }
+
+        private void Report(string name)
+        {
+            var r = new Result(name, frames);
+            Results.Add(r);
+            Debug.Log(r.ToString());
+        }
+
+        /// <summary>Hop between cells spread over the zone, looking at the next one on the way.</summary>
+        private IEnumerator Tour(string name, SwimController swim, Cameras.ThirdPersonCamera cam, int stops, float each)
+        {
+            List<HostCell> cells = HostCell.Cells.Where(c => c != null && c.isActiveAndEnabled && c.Receptor != null).ToList();
+            if (swim == null || cells.Count == 0) { yield return Measure(name, stops * each, null); yield break; }
+            Begin(name);
+            for (int i = 0; i < stops; i++)
+            {
+                HostCell at = cells[i * cells.Count / stops];
+                HostCell next = cells[((i + 1) * cells.Count / stops) % cells.Count];
+                swim.Teleport(at.ExitPoint + at.Receptor.forward * 2f);
+                lastThing = $"jumping to {at.name}";
+                // The first frames after a jump load what's newly in view: those count too.
+                for (float t = 0f; t < each; t += Time.unscaledDeltaTime)
+                {
+                    if (cam != null) cam.RequestLook(next.transform.position - swim.transform.position);
+                    yield return null;
+                }
+            }
+            recording = false;
+            Report(name);
+        }
+
+        /// <summary>Everything at once near you: cells bursting and raising alarms, immune cells popping, you hit.</summary>
+        private IEnumerator Busy(SwimController swim, Cameras.ThirdPersonCamera cam)
+        {
+            Transform player = swim != null ? swim.transform : null;
+            List<HostCell> near = player == null ? new List<HostCell>()
+                : HostCell.Cells.Where(c => c != null && !c.IsGone).OrderBy(c => (c.transform.position - player.position).sqrMagnitude).Take(4).ToList();
+            if (near.Count > 0 && swim != null) swim.Teleport(near[0].ExitPoint + near[0].Receptor.forward * 3f);
+            yield return null;
+            var target = player != null ? player.GetComponent<ImmuneTarget>() : null;
+            Begin("lungs-busy");
+            int step = 0;
+            for (float t = 0f; t < 6f; t += Time.unscaledDeltaTime)
+            {
+                if (cam != null && near.Count > 0) cam.RequestLook(near[0].transform.position - player.position);
+                // Something new every 0.6 s.
+                if (t > step * 0.6f && step < 8)
+                {
+                    lastThing = $"busy step {step}";
+                    switch (step % 4)
+                    {
+                        case 0:
+                            HostCell c = near.FirstOrDefault(h => !h.IsGone && !h.IsTaken);
+                            if (c != null && c.InfectBySwarm()) c.Burst();
+                            break;
+                        case 1:
+                            ImmuneAgent a = ImmuneAgent.All.FirstOrDefault(x => x.CanBeHit && x is not DustKeeper);
+                            if (a != null && player != null)
+                            {
+                                a.Place(player.position + player.up * 2f + player.right * (step - 3), player.up);
+                                a.Pop();
+                            }
+                            break;
+                        case 2:
+                            if (target != null && player != null) target.Strike(1, "Bench", player.position + player.forward, 3f);
+                            break;
+                    }
+                    step++;
+                }
+                yield return null;
+            }
+            recording = false;
+            Report("lungs-busy");
+        }
+
+        /// <summary>The cough from its warning to its last blast: the busiest the slice gets.</summary>
+        private IEnumerator Cough(Cameras.ThirdPersonCamera cam)
+        {
+            LungsCough cough = LungsCough.Current;
+            if (cough == null) yield break;
+            cough.StartNow();
+            Begin("cough-warning");
+            for (float t = 0f; cough.State == LungsCough.Phase.Warning && t < 20f; t += Time.unscaledDeltaTime) yield return null;
+            recording = false;
+            Report("cough-warning");
+            Begin("cough-blasts");
+            for (float t = 0f; cough.State == LungsCough.Phase.Coughing && t < 30f; t += Time.unscaledDeltaTime) yield return null;
+            recording = false;
+            Report("cough-blasts");
+            yield return new WaitForSecondsRealtime(1f);
+        }
+
+        private void Finish(string problem)
+        {
+            Done = true;
+            var all = new StringBuilder("[Bench] done");
+            if (problem != null) all.Append(": ").Append(problem);
+            Debug.Log(all.ToString());
+        }
+    }
+}

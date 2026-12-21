@@ -305,6 +305,35 @@ namespace Lysogenic.World
 
         // ---- Throwing things ----
 
+        /// <summary>
+        /// Draw one of every bit, star and ring for a couple of frames just in front of <paramref name="cam"/>, then
+        /// clear them all. The session does this under the loading fade, so the browser compiles their shaders there
+        /// and not the first time a cell bursts (Phase 20.6 found hitches of up to 0.2 s on that first time).
+        /// </summary>
+        public System.Collections.IEnumerator WarmUp(Camera cam)
+        {
+            if (cam == null) yield break;
+            Transform c = cam.transform;
+            Vector3 at = c.position + c.forward * 4f;
+            foreach (ParticleSystem s in systems)
+                if (s != null) s.Emit(new ParticleSystem.EmitParams { position = at, velocity = Vector3.zero, startLifetime = 1f }, 1);
+            Material[] looks = { coral, violet, gold, cream, mint };
+            for (int i = 0; i < looks.Length; i++)
+            {
+                if (looks[i] == null) continue;
+                Vector3 side = c.right * (i - 2) * 0.6f;
+                Star(at + side, 0.4f, 1f, looks[i]);
+                Ring(at + side + c.up * 0.6f, 0.4f, 1f, looks[i]);
+            }
+            yield return null;
+            yield return null;
+            foreach (ParticleSystem s in systems)
+                if (s != null) s.Clear();
+            foreach (Pop p in stars) p.Body.gameObject.SetActive(false);
+            foreach (Pop p in rings) p.Body.gameObject.SetActive(false);
+            PopsShowing = 0;
+        }
+
         private ParticleSystem Get(Bits kind) => (int)kind < systems.Length ? systems[(int)kind] : null;
 
         /// <summary>Throw <paramref name="count"/> bits from <paramref name="at"/> along <paramref name="way"/> (spread 1: every way).</summary>
