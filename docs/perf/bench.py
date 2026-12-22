@@ -6,11 +6,18 @@ game by itself) and collects its [Bench] lines into bench-<label>.json.
     python docs/perf/bench.py Builds/WebGL nodof "bench&dof=0"      # with a switch (see PerfBench)
     python docs/perf/bench.py Builds/WebGL shots                    # also screenshots the lungs and the cough
 
+Besides the fps it prints [Cpu] lines: how long the game's own code held the page's main thread each frame. On integrated
+graphics the GPU sets the fps, so compare builds that differ only in code (Phase 23.1) by these. "[Cpu] first bench line"
+is how long after opening the page the game was up and running.
+
 Arguments: <build dir> <label> [query] [gpu: low|high] [width height device-pixel-ratio]. Needs Playwright for
 Python. The window is a real (headed) one so the GPU is used as a player's would be; keep the machine otherwise idle.
 """
 import http.server,threading,sys,time,json,os
 os.makedirs("bench-shots",exist_ok=True)
+if os.name=="nt":
+    # Keep the display awake until this script ends: a sleeping one drops the page to 1 frame a second.
+    import ctypes; ctypes.windll.kernel32.SetThreadExecutionState(0x80000000|0x1|0x2)
 from playwright.sync_api import sync_playwright
 root,label=sys.argv[1],sys.argv[2]; q=sys.argv[3] if len(sys.argv)>3 else "bench"; gpu=sys.argv[4] if len(sys.argv)>4 else "low"
 w,h,dpr=(int(sys.argv[5]),int(sys.argv[6]),float(sys.argv[7])) if len(sys.argv)>7 else (1536,864,1.25)
@@ -27,13 +34,23 @@ with sync_playwright() as p:
     b=p.chromium.launch(headless=False,args=args)
     pg=b.new_page(viewport={"width":w,"height":h},device_scale_factor=dpr)
     def on(m):
-        if "[Bench]" in m.text or "[Page]" in m.text: lines.append(m.text); print(m.text,flush=True)
+        if "[Bench]" in m.text or "[Page]" in m.text or "[Cpu]" in m.text: lines.append(m.text); print(m.text,flush=True)
         if m.type=="error": errs.append(m.text[:200])
     # Count every sound the page starts (Unity's web audio plays each through an AudioBufferSourceNode).
     pg.add_init_script("""(()=>{window.__sounds=0;const s=AudioBufferSourceNode.prototype.start;
       AudioBufferSourceNode.prototype.start=function(){window.__sounds++;return s.apply(this,arguments)};})()""")
     # Note when the page is hidden (a throttled window shows as 1 fps, which is the browser, not the game).
     pg.add_init_script("""document.addEventListener('visibilitychange',()=>console.log('[Page] '+document.visibilityState+' at '+(performance.now()/1000).toFixed(1)+' s'))""")
+    # The main thread's time per frame: Unity's requestAnimationFrame callbacks, added up per screen refresh. Summed up at each
+    # [Bench] result line, so a part also counts the few frames of setup before it.
+    pg.add_init_script("""(()=>{let ms=[],last=-1;const raf=window.requestAnimationFrame.bind(window);
+      window.requestAnimationFrame=f=>raf(t=>{const a=performance.now();try{f(t)}finally{const d=performance.now()-a;if(t===last&&ms.length)ms[ms.length-1]+=d;else ms.push(d);last=t}});
+      const log=console.log.bind(console);let first=true;
+      console.log=(...a)=>{log(...a);const line=String(a[0]);if(!line.startsWith('[Bench]'))return;
+        if(first){first=false;log('[Cpu] first bench line at '+(performance.now()/1000).toFixed(1)+' s')}
+        const m=/^\\[Bench\\] ([\\w-]+): \\d+ frames/.exec(line);if(!m||!ms.length)return;
+        ms.sort((x,y)=>x-y);const at=q=>ms[Math.min(ms.length-1,Math.floor(q*ms.length))].toFixed(1);
+        log('[Cpu] '+m[1]+': '+ms.length+' frames, avg '+(ms.reduce((x,y)=>x+y,0)/ms.length).toFixed(2)+' ms, median '+at(.5)+' ms, p95 '+at(.95)+' ms');ms=[]}})()""")
     pg.on("console",on); pg.on("pageerror",lambda e: errs.append("PAGE "+str(e)[:200]))
     pg.goto("http://127.0.0.1:8124/?"+q)
     print("renderer:",pg.evaluate("""()=>{const c=document.createElement('canvas').getContext('webgl2');const e=c.getExtension('WEBGL_debug_renderer_info');return e?c.getParameter(e.UNMASKED_RENDERER_WEBGL):'?'}"""),flush=True)

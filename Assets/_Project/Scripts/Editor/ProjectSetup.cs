@@ -78,7 +78,7 @@ namespace Lysogenic.EditorTools
             // Damaged saves and key bindings are caught, so exceptions the game throws have to work; nothing more.
             PlayerSettings.WebGL.exceptionSupport = WebGLExceptionSupport.ExplicitlyThrownExceptionsOnly;
             PlayerSettings.WebGL.debugSymbolMode = WebGLDebugSymbolMode.Off;
-            // Chrome 91, Firefox 89, Safari 16.4 and up: smaller, faster code with cheap exceptions and SIMD.
+            // Chrome 95, Firefox 100, Safari 16.4 and up (what Unity hands the linker): smaller, faster code with cheap exceptions and SIMD.
             PlayerSettings.WebGL.wasm2023 = true;
             PlayerSettings.stripEngineCode = true;
             PlayerSettings.SetManagedStrippingLevel(web, ManagedStrippingLevel.High);

@@ -50,5 +50,11 @@
 ["shot", "19-pause-quit"],
 ["press", "A"],
 ["wait", 5000],
-["shot", "20-title-again"]
+["shot", "20-title-again"],
+["press", "Down"],
+["wait", 300],
+["shot", "21-title-continue"],
+["press", "A"],
+["wait", 14000],
+["shot", "22-continued"]
 ]

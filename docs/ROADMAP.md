@@ -415,6 +415,24 @@ Built to final quality. This is the part shown to the world.
 - **Goal:** loads fast and runs smooth in the browser.
 - **Delivers:** a download-size budget, texture and mesh compression, asset streaming per zone, a loading screen, framerate targets on a mid-range laptop, and tested quality presets.
 - **Done when:** the slice loads and plays smoothly on a mid-range laptop in Chrome, Edge and Firefox.
+- **Parts** (planned 2026-12-23):
+  - **23.1 Smaller, faster code:** release settings that every release build applies, code stripping, and a download budget it reports against.
+  - **23.2 Data and loading screen:** smaller sounds and meshes, a loading page in the game's style, and streaming per zone only if the budget needs it.
+  - **23.3 Framerate:** win back what sound costs, and tested quality presets in the settings.
+  - **23.4 Check:** Chrome, Edge and Firefox, the busiest moments, and how long it takes to load.
+- **23.1 Built (2026-12-23)** (the 15 MB budget is Claude's number, for the owner to look at):
+  - **The download went from 19.7 MB to 14.4 MB**, the code from 10.9 to 6.9 MB and the data, which holds the code's metadata, from 8.8 to 7.4 MB. Until now the game shipped with full stack-trace exceptions, left behind by a development build. `ProjectSetup.ApplyWebReleaseSettings()` now sets everything on each release build: only thrown exceptions, WebAssembly 2023 (the build is compiled for Chrome 95, Firefox 100 and Safari 16.4 or newer), High code stripping, no debug symbols, and code optimised for size. `ReportDownload()` logs each file and warns past 15 MB.
+  - **Size or speed:** Unity can also optimise the code for speed. Three builds on the laptop's Intel UHD, two clean runs each at 1080p, one at a time (average fps, and how long the game's code holds each frame):
+
+    | Build | Download | Lungs | Busy moment | Cough's warning | Cough's blasts | Bloodstream |
+    |---|---|---|---|---|---|---|
+    | Before | 19.7 MB | 59 fps, 11.2 ms | 61, 15.5 ms | 64, 12.4 ms | 67, 12.1 ms | 64, 9.1 ms |
+    | **Size (kept)** | **14.4 MB** | **60, 9.5 ms** | **63, 10.9 ms** | **68, 10.7 ms** | **68, 9.3 ms** | **64, 7.5 ms** |
+    | Speed | 17.5 MB | 60, 8.9 ms | 63, 10.1 ms | 71, 9.7 ms | 69, 8.6 ms | 64, 7.0 ms |
+
+    The graphics chip sets the fps, so the speed build's extra 3.1 MB buys under 1 ms a frame and no fps. Set `LYSO_WASM=RuntimeSpeedLTO` to build it again if a slower processor needs it. "Before" has one run for the last three parts, because the browser throttled the other.
+  - **The benchmark** (`docs/perf/bench.py`) also times the game's own code per frame, and how long the page takes to be running. For comparing code, a small window (`bench low 640 360 1`) takes the graphics chip out of it. Frames exactly 1,007 ms apart mean the browser is throttling the window, not the game: run it again.
+  - **Checked:** all 285 edit-mode tests pass, and 158 of the 159 play-mode tests (the other, `GamepadMenuTests.APressesWhatTheRingIsOn`, needs a screen to draw on). High stripping can remove code that is only reached by name, so the browser build was walked with a gamepad only, from the title through settings, a new game, pause, the body map and the notebook, to saving, quitting and continuing from the save (now part of `pad_walk.json`). Nothing was missing, and the console shows only the two missing-file messages it had before.
 
 ### Phase 24: Slice release and playtest
 - **Goal:** real players, real feedback.
