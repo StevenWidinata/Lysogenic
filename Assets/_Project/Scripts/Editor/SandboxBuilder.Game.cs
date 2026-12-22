@@ -69,6 +69,9 @@ namespace Lysogenic.EditorTools
             session.Configure(rig.Player, rig.Swim, rig.Docker, rig.Swarm, rig.Target, clock, LungsZone, "start");
             sessionGo.AddComponent<GameMenus>().Configure(session, rig.Player.transform);
             sessionGo.AddComponent<TutorialHints>().Configure(session, rig.Swim, rig.Crawl, rig.Docker);
+            // The opening breath and the goal line (Phase 22.4).
+            sessionGo.AddComponent<BreathedIn>().Configure(session, rig.Swim, rig.Docker);
+            sessionGo.AddComponent<GoalLine>().Configure(session, rig.Swim, rig.Docker);
             sessionGo.AddComponent<MutationScreen>().Configure(rig.Docker);
             sessionGo.AddComponent<NotebookScreen>();
             sessionGo.AddComponent<NotebookEvents>();

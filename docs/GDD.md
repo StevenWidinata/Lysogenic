@@ -90,6 +90,7 @@ The tone is curious, mischievous and playful, never gory, and fine for kids and 
 
 ### Structure
 - The game opens with the germ being breathed in. The airway is the tutorial.
+  - **Decided 2026-12-22 (Phase 22.4):** the opening is a breath you can steer. A new game starts at the top of the trachea as the host takes a deep breath in, and the air carries you about 25 m down in 5 s while you can already look and steer; control is never taken away. A **goal line** in the top right always says what to do next. A hand-drawn **arrow** points the way only once you've gone 40 s without getting closer, and it follows the airways, not a straight line through the walls. Tutorial hints wait until you've gone a while without doing what they say, so a player who works it out never sees them.
 - Each organ is a **chapter**, and the bloodstream connects them.
 - The **body clock** counts in-game days and drives the immune system's escalation (section 6.6).
 - **Dying** (health reaches zero) sends you back to the **last checkpoint** and you **lose nothing**: no material, no exp, no mutations (section 6.10).

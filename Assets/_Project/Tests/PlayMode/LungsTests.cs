@@ -12,8 +12,9 @@ using UnityEngine.TestTools;
 namespace Lysogenic.Tests
 {
     /// <summary>
-    /// The real lungs: a new game breathes you in at the top of the trachea with the first hint up, the way out stays
-    /// shut until the lungs are taken, the airways hold you in, and followed hints stay followed after a reload.
+    /// The real lungs: a new game breathes you in at the top of the trachea and the air carries you down it before the
+    /// first hint waits its turn (22.4), the way out stays shut until the lungs are taken, the airways hold you in, and
+    /// followed hints stay followed after a reload.
     /// </summary>
     public sealed class LungsTests
     {
@@ -37,7 +38,7 @@ namespace Lysogenic.Tests
         }
 
         [UnityTest]
-        public IEnumerator ANewGameBreathesYouInAtTheTopOfTheTracheaWithTheFirstHint()
+        public IEnumerator ANewGameBreathesYouInDownTheTracheaThenTheFirstHintWaitsItsTurn()
         {
             GameSession session = null;
             yield return NewGame(s => session = s);
@@ -47,8 +48,27 @@ namespace Lysogenic.Tests
             Assert.That(s0.Distance, Is.LessThan(8f), "near the top of the trachea");
             Assert.That(Vector3.Distance(at, s0.Position), Is.LessThan(s0.Radius), "inside it");
 
-            yield return new WaitForSeconds(0.6f); // the fade in
+            // The host breathes in and the air carries you down, saying nothing yet.
+            BreathedIn breath = BreathedIn.Current;
+            Assert.That(breath != null && breath.Riding, Is.True, "the opening breath is carrying you");
             TutorialHints hints = Object.FindFirstObjectByType<TutorialHints>();
+            GoalLine goal = GoalLine.Current;
+            while (breath.Riding)
+            {
+                Assert.That(hints.Showing, Is.Null, "no hints while the breath carries you in");
+                Assert.That(goal.Visible, Is.False, "nor the goal line");
+                yield return null;
+            }
+            TubePath.Sample s1 = trachea.Path.Nearest(Player().transform.position);
+            Assert.That(s1.Distance - s0.Distance, Is.GreaterThan(15f), $"carried down the trachea (from {s0.Distance:0} to {s1.Distance:0} m)");
+            Assert.That(session.HintDone(BreathedIn.DoneId), Is.True, "once only");
+
+            // Then the goal says what to do, and the first hint waits to see whether you look around on your own.
+            yield return new WaitForSeconds(1f); // the goal line fades in
+            Assert.That(goal.Id, Is.EqualTo("first-cell"));
+            Assert.That(goal.Visible, Is.True);
+            Assert.That(hints.Showing, Is.Null, "the hint waits");
+            yield return new WaitForSeconds(hints.WaitOf("look"));
             Assert.That(hints.Showing, Is.EqualTo("look"));
             Zone lungs = Zone.At(at);
             Assert.That(lungs != null && lungs.IsOrgan && lungs.CellCount >= 12, Is.True, "the lungs are an organ full of cells");
@@ -96,8 +116,10 @@ namespace Lysogenic.Tests
             session.MarkHintDone("look");
             session.MarkHintDone("swim");
             session.SaveNow();
-            yield return new WaitForSeconds(1.5f); // the shown hint lingers a moment before the next one
-            Assert.That(Object.FindFirstObjectByType<TutorialHints>().Showing, Is.EqualTo("rise"));
+            while (BreathedIn.Current.Riding) yield return null;
+            TutorialHints hints = Object.FindFirstObjectByType<TutorialHints>();
+            yield return new WaitForSeconds(hints.WaitOf("rise") + 0.5f); // the next hint waits its turn
+            Assert.That(hints.Showing, Is.EqualTo("rise"));
 
             SceneManager.LoadScene("Game", LoadSceneMode.Single);
             yield return null;

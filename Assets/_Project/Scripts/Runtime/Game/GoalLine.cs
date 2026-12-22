@@ -1,0 +1,402 @@
+using System.Collections.Generic;
+using Lysogenic.Core;
+using Lysogenic.Immune;
+using Lysogenic.Infection;
+using Lysogenic.Movement;
+using Lysogenic.Progression;
+using Lysogenic.World;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace Lysogenic.Game
+{
+    /// <summary>
+    /// What to do next (Phase 22.4): one line in the top right that always says it, worked out from where the game
+    /// is (find a cell, take the lungs, beat the dust keeper, get out). If you go a while without getting any closer,
+    /// a hand-drawn arrow points the way, along the airways rather than through the walls, until you get there.
+    /// </summary>
+    public sealed class GoalLine : MonoBehaviour
+    {
+        public const string LungsZone = "Zone_Lungs";
+        public const string BloodstreamZone = "Zone_Bloodstream";
+
+        /// <summary>Seconds without getting closer before the arrow shows. Tests shorten it.</summary>
+        public static float LostAfter = 40f;
+        /// <summary>Closer than this, the arrow isn't needed (and goes once you arrive).</summary>
+        public const float NearEnough = 8f;
+        /// <summary>How much closer counts as getting somewhere, metres.</summary>
+        public const float Closer = 5f;
+        /// <summary>How far along the route the arrow points, metres.</summary>
+        public const float Ahead = 9f;
+
+        [SerializeField] private GameSession session;
+        [SerializeField] private SwimController swimmer;
+        [SerializeField] private DockingController docker;
+
+        private RouteMap map;
+        private string mapZone;
+        private string key;
+        private float clock, best, routeAt = -1f, alpha, shownAt = -10f;
+        private List<Vector3> route = new();
+        private GUIStyle textStyle, handStyle;
+
+        public static GoalLine Current { get; private set; }
+
+        /// <summary>The goal's id ("first-cell", "take-lungs", "dust-keeper", "hold-on", "way-out", ...), or null.</summary>
+        public string Id { get; private set; }
+        /// <summary>The line as written, with its controls filled in.</summary>
+        public string Text => raw == null ? null : Prompts.Fill(raw);
+        private string raw;
+        /// <summary>Where the goal is, if it's somewhere.</summary>
+        public Vector3? Target { get; private set; }
+        /// <summary>The arrow is up: you've gone a while without getting closer.</summary>
+        public bool Pointing { get; private set; }
+        /// <summary>The point the arrow is showing, a few metres along the way.</summary>
+        public Vector3 Waypoint { get; private set; }
+        /// <summary>Where the arrow is drawn, in GUI coordinates (y down), and whether it's the point itself on screen.</summary>
+        public Vector2 ArrowScreen { get; private set; }
+        public bool WaypointOnScreen { get; private set; }
+        /// <summary>The line can be seen right now.</summary>
+        public bool Visible => raw != null && alpha > 0.5f;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            Current = null;
+            LostAfter = 40f;
+        }
+
+        public void Configure(GameSession gameSession, SwimController swim, DockingController dock)
+        {
+            session = gameSession;
+            swimmer = swim;
+            docker = dock;
+        }
+
+        private void OnEnable() => Current = this;
+
+        private void Awake()
+        {
+            // ?lost=5 in the page's address shows the arrow after 5 s instead of 40 (playtests and screenshots).
+            string url = Application.absoluteURL ?? "";
+            System.Text.RegularExpressions.Match m = System.Text.RegularExpressions.Regex.Match(url, @"[?&]lost=([0-9.]+)");
+            if (m.Success && float.TryParse(m.Groups[1].Value, System.Globalization.NumberStyles.Float,
+                    System.Globalization.CultureInfo.InvariantCulture, out float s)) LostAfter = Mathf.Max(1f, s);
+        }
+
+        private void OnDisable()
+        {
+            if (Current == this) Current = null;
+        }
+
+        private bool Hidden =>
+            session == null || session.State != GameSession.Mode.Playing || swimmer == null || !swimmer.isActiveAndEnabled
+            || (BreathedIn.Current != null && BreathedIn.Current.Riding);
+
+        private void Update()
+        {
+            if (Hidden)
+            {
+                alpha = 0f;
+                Pointing = false;
+                clock = Time.time;
+                return;
+            }
+            Decide(out string id, out string text, out Vector3? target, out int count);
+            if (id != Id) shownAt = Time.unscaledTime;
+            Id = id;
+            raw = text;
+            Target = target;
+            Track(id, count);
+            alpha = Mathf.MoveTowards(alpha, raw != null && session.Fade < 0.5f ? 1f : 0f, Time.unscaledDeltaTime * 3f);
+        }
+
+        private void LateUpdate()
+        {
+            if (!Pointing || Camera.main == null) return;
+            Project(Camera.main, Waypoint);
+        }
+
+        // ---- What to do next ----
+
+        private void Decide(out string id, out string text, out Vector3? target, out int count)
+        {
+            id = null;
+            text = null;
+            target = null;
+            count = 0;
+            Vector3 at = swimmer.transform.position;
+            LungsCough cough = LungsCough.Current;
+            string zone = session.ZoneName;
+
+            if (zone == LungsZone && cough != null)
+            {
+                if (cough.State == LungsCough.Phase.Warning || cough.State == LungsCough.Phase.Coughing)
+                {
+                    id = "hold-on";
+                    text = "Hold on to a wall: the host is going to cough.";
+                    return;
+                }
+                if (session.IsOrganFinished("Lungs"))
+                {
+                    id = "way-out";
+                    text = "The lungs are yours. Leave for the bloodstream, off the right air sacs.";
+                    target = GatePosition(BloodstreamZone);
+                    return;
+                }
+                if (cough.WaitingForBoss && DustKeeper.Current != null)
+                {
+                    id = "dust-keeper";
+                    text = "Beat the dust keeper. It's in its own air sac, off the right air sacs. The lungs can't be yours while it's there.";
+                    target = DustKeeper.Current.transform.position;
+                    return;
+                }
+                Zone lungs = Zone.At(cough.transform.position);
+                if (lungs == null) return;
+                int need = GoalMath.CellsNeeded(lungs.CellCount, cough.Threshold);
+                int have = GoalMath.CellsHave(lungs.InfectedShare, lungs.CellCount);
+                count = have;
+                if (PlayerSpecies.BuildsColonies)
+                {
+                    id = "take-lungs";
+                    text = $"Take the lungs: {have} of {need}. Plant colonies on the walls ({{Dock}}).";
+                    return;
+                }
+                HostCell next = NearestOpenCell(lungs, at, out bool fits);
+                // A jackpot is a bonus that doesn't count towards the lungs: being inside one isn't the first cell.
+                bool inCountedCell = docker != null && docker.IsInside && docker.Cell != null && !docker.Cell.IsJackpot;
+                if (lungs.TakenCount == 0 && !inCountedCell)
+                {
+                    id = "first-cell";
+                    text = "Find a cell your spike fits, and get inside.";
+                    if (next != null) target = next.transform.position;
+                    return;
+                }
+                id = "take-lungs";
+                text = fits || next == null
+                    ? $"Take the lungs: {have} of {need} cells."
+                    : $"Take the lungs: {have} of {need} cells. The cells left need another spike shape: grow one inside a cell ({{Mutate}}).";
+                if (next != null && fits) target = next.transform.position;
+                return;
+            }
+
+            if (zone == BloodstreamZone)
+            {
+                if (!session.IsOrganFinished("Lungs"))
+                {
+                    id = "back-to-lungs";
+                    text = "Go back to the lungs and take them.";
+                    target = GatePosition(LungsZone);
+                    return;
+                }
+                ZoneGate heart = Gate("Zone_Heart");
+                if (heart != null && !heart.IsOpen)
+                {
+                    id = "grow";
+                    text = $"Grow to level {heart.RequiresLevel} to open the way to the heart. You're level {Experience.Level}.";
+                    count = Experience.Level;
+                    target = heart.transform.position;
+                    return;
+                }
+                id = "end-of-slice";
+                text = heart != null && heart.LeadsSomewhere
+                    ? "The way to the heart is open."
+                    : "The heart isn't in this build yet. That's as far as it goes for now.";
+                if (heart != null && heart.LeadsSomewhere) target = heart.transform.position;
+            }
+        }
+
+        /// <summary>The nearest healthy cell you could get into (one you can open alone, if there is one).</summary>
+        private HostCell NearestOpenCell(Zone zone, Vector3 at, out bool fits)
+        {
+            HostCell alone = null, any = null, other = null;
+            float da = float.MaxValue, dn = float.MaxValue, dother = float.MaxValue;
+            foreach (HostCell c in HostCell.Cells)
+            {
+                if (c.Zone != zone || c.IsJackpot || c.State != HostCell.CellState.Healthy || c.Type == null) continue;
+                float d = (c.transform.position - at).sqrMagnitude;
+                if (!Fits(c.Type.receptor))
+                {
+                    if (d < dother) { dother = d; other = c; }
+                    continue;
+                }
+                if (d < dn) { dn = d; any = c; }
+                if (c.VirionsNeeded <= 1 && d < da) { da = d; alone = c; }
+            }
+            fits = any != null;
+            return alone ?? any ?? other;
+        }
+
+        private bool Fits(ReceptorShape receptor)
+        {
+            if (docker == null) return receptor == ReceptorShape.Wedge;
+            foreach (ReceptorShape s in docker.Spikes) if (s == receptor) return true;
+            return docker.Spike == receptor;
+        }
+
+        private static ZoneGate Gate(string zone)
+        {
+            foreach (ZoneGate g in FindObjectsByType<ZoneGate>(FindObjectsSortMode.None))
+                if (g.TargetZone == zone) return g;
+            return null;
+        }
+
+        private static Vector3? GatePosition(string zone)
+        {
+            ZoneGate g = Gate(zone);
+            return g != null ? g.transform.position : null;
+        }
+
+        // ---- Lost? ----
+
+        private void Track(string id, int count)
+        {
+            Vector3 at = swimmer.transform.position;
+            string now = id + "|" + count;
+            float dist = Target.HasValue ? Vector3.Distance(at, Target.Value) : 0f;
+            if (now != key)
+            {
+                // Something happened: a new goal, or a step along this one.
+                key = now;
+                clock = Time.time;
+                best = dist;
+                Pointing = false;
+                return;
+            }
+            if (!Target.HasValue || (docker != null && docker.IsBusy))
+            {
+                clock = Time.time;
+                best = dist;
+                Pointing = false;
+                return;
+            }
+            if (Pointing)
+            {
+                if (dist < NearEnough)
+                {
+                    Pointing = false;
+                    clock = Time.time;
+                    best = dist;
+                }
+                else UpdateWay(at);
+                return;
+            }
+            if (dist < best - Closer || dist < NearEnough)
+            {
+                best = Mathf.Min(best, dist);
+                clock = Time.time;
+                return;
+            }
+            if (Time.time - clock >= LostAfter)
+            {
+                Pointing = true;
+                routeAt = -1f;
+                UpdateWay(at);
+            }
+        }
+
+        private void UpdateWay(Vector3 at)
+        {
+            if (Time.time - routeAt < 0.25f) return;
+            routeAt = Time.time;
+            string zone = session.ZoneName;
+            if (map == null || mapZone != zone)
+            {
+                map = RouteMap.FromScene(SceneManager.GetSceneByName(zone));
+                mapZone = zone;
+            }
+            route = map.Route(at, Target.Value);
+            Waypoint = route.Count > 1 ? RouteMap.PointAlong(route, Ahead) : Target.Value;
+        }
+
+        /// <summary>Where on screen the arrow goes: on the point if it's in view, else at the edge towards it.</summary>
+        private void Project(Camera cam, Vector3 point)
+        {
+            Vector3 sp = cam.WorldToScreenPoint(point);
+            var gui = new Vector2(sp.x, Screen.height - sp.y);
+            const float inset = 72f;
+            var safe = new Rect(inset, inset + 40f, Screen.width - inset * 2f, Screen.height - inset * 2f - 80f);
+            if (sp.z > 0f && safe.Contains(gui))
+            {
+                WaypointOnScreen = true;
+                ArrowScreen = gui;
+                return;
+            }
+            WaypointOnScreen = false;
+            Vector2 centre = new(Screen.width * 0.5f, Screen.height * 0.5f);
+            Vector2 dir = gui - centre;
+            if (sp.z < 0f) dir = -dir;
+            if (dir.sqrMagnitude < 1f) dir = Vector2.down;
+            dir.Normalize();
+            float tx = dir.x != 0f ? (safe.width * 0.5f) / Mathf.Abs(dir.x) : float.MaxValue;
+            float ty = dir.y != 0f ? (safe.height * 0.5f) / Mathf.Abs(dir.y) : float.MaxValue;
+            ArrowScreen = new Vector2(safe.center.x, safe.center.y) + dir * Mathf.Min(tx, ty);
+        }
+
+        // ---- Drawing ----
+
+        private void OnGUI()
+        {
+            UiStyle.Begin();
+            if (raw == null || alpha <= 0.01f || Time.timeScale <= 0f) return;
+            if (MutationScreen.Current != null && MutationScreen.Current.IsOpen) return;
+            if (NotebookScreen.Current != null && NotebookScreen.Current.IsOpen) return;
+            if (BodyMapScreen.Current != null && BodyMapScreen.Current.IsOpen) return;
+
+            textStyle ??= UiStyle.Label(UiStyle.Body, UiStyle.PlateText, TextAnchor.MiddleLeft, wrap: true);
+            float w = Mathf.Min(360f, Screen.width * 0.3f);
+            string line = "<b>Next</b>   " + raw;
+            float h = Mathf.Max(38f, textStyle.CalcHeight(new GUIContent(Prompts.Fill(line)), w - 34f) + 16f);
+            // A new goal slides in from the edge once; nothing loops.
+            float slide = 1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((Time.unscaledTime - shownAt) / 0.35f));
+            var r = new Rect(Screen.width - w - 16f + slide * 40f, 16f, w, h);
+            Color was = GUI.color;
+            GUI.color = new Color(1f, 1f, 1f, alpha);
+            UiStyle.Toast(r, UiStyle.Mint);
+            UiStyle.Print(new Rect(r.x + 18f, r.y, r.width - 28f, r.height), line, textStyle);
+            if (Pointing) Arrow();
+            GUI.color = was;
+        }
+
+        /// <summary>A hand-drawn arrow at the screen's edge, or a ringed dot on the way itself, labelled like the chart.</summary>
+        private void Arrow()
+        {
+            handStyle ??= UiStyle.Lettering(UiStyle.Large + 2, UiStyle.Ink, TextAnchor.MiddleCenter);
+            Vector2 p = ArrowScreen;
+            Color ink = UiStyle.Ink, paper = UiStyle.Paper;
+            if (WaypointOnScreen)
+            {
+                UiStyle.Rounded(new Rect(p.x - 13f, p.y - 13f, 26f, 26f), paper, 13f);
+                UiStyle.Outline(new Rect(p.x - 13f, p.y - 13f, 26f, 26f), ink, 3f, 13f);
+                UiStyle.Rounded(new Rect(p.x - 4f, p.y - 4f, 8f, 8f), UiStyle.MintDark, 4f);
+                UiStyle.Callout(new Vector2(p.x + 10f, p.y - 10f), new Vector2(p.x + 40f, p.y - 44f), "this way", ink, UiStyle.Large + 2);
+                return;
+            }
+            Vector2 centre = new(Screen.width * 0.5f, Screen.height * 0.5f);
+            Vector2 dir = (p - centre).normalized;
+            Vector2 side = new(-dir.y, dir.x);
+            // A paper disc with an ink ring under the arrow, so it reads on any tissue (the pale halo alone vanished on pink).
+            const float R = 30f;
+            var disc = new Rect(p.x - R, p.y - R, R * 2f, R * 2f);
+            UiStyle.Rounded(disc, paper, R);
+            UiStyle.Outline(disc, ink, 3f, R);
+            Vector2 tip = p + dir * 17f, tail = p - dir * 17f;
+            Vector2 l = tip - dir * 12f + side * 10f, rr = tip - dir * 12f - side * 10f;
+            UiStyle.Line(tail, tip, ink, 4f);
+            UiStyle.Line(l, tip, ink, 4f);
+            UiStyle.Line(rr, tip, ink, 4f);
+            Vector2 label = p - dir * (R + 26f);
+            GUI.Label(new Rect(label.x - 50f, label.y - 14f, 100f, 28f), "this way", handStyle);
+        }
+    }
+
+    /// <summary>The goal line's sums, kept apart so they can be tested.</summary>
+    public static class GoalMath
+    {
+        /// <summary>Cells needed to reach a share of the organ (14 of the lungs' 23 at 60%).</summary>
+        public static int CellsNeeded(int cells, float share) => Mathf.CeilToInt(cells * share - 1e-4f);
+
+        /// <summary>How many cells' worth are taken, colonies counted as they count towards control.</summary>
+        public static int CellsHave(float infectedShare, int cells) => Mathf.RoundToInt(infectedShare * cells);
+    }
+}

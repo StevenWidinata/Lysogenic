@@ -43,6 +43,7 @@ namespace Lysogenic.Tests
             GameSession session = GameSession.Current;
             session.NewGame();
             for (float t = 0f; session.State != GameSession.Mode.Playing && t < 15f; t += Time.unscaledDeltaTime) yield return null;
+            BreathedIn.Current?.Stop(); // about the breathing, not the opening breath (22.4)
             HostSounds host = HostSounds.Current;
             Assert.That(host, Is.Not.Null);
 

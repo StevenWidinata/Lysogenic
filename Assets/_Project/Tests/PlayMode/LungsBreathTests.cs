@@ -127,6 +127,7 @@ namespace Lysogenic.Tests
             session.NewGame();
             float t = 0f;
             while (session.State != GameSession.Mode.Playing && t < 15f) { t += Time.unscaledDeltaTime; yield return null; }
+            BreathedIn.Current?.Stop(); // about the breathing, not the opening breath (22.4)
             Assert.That(session.ZoneName, Is.EqualTo("Zone_Lungs"));
             yield return null;
         }

@@ -12,7 +12,8 @@ namespace Lysogenic.Game
     /// <summary>
     /// The airway tutorial's hints: one short line at a time, shown when it's useful and gone once you've done it.
     /// Anything you work out on your own is ticked off without ever being shown. Followed hints are saved, so they
-    /// never come back. Keyboard wording for now; gamepad glyphs come with the real UI.
+    /// never come back. Each one waits until you've gone a while without doing what it says (Phase 22.4): a player who
+    /// works it out never sees it. None speak while the opening breath carries you in.
     /// </summary>
     public sealed class TutorialHints : MonoBehaviour
     {
@@ -27,6 +28,9 @@ namespace Lysogenic.Game
             public Func<bool> Done;
             /// <summary>Shown whenever it's useful, not in tutorial order (mucus, cilia).</summary>
             public bool Anytime;
+            /// <summary>Seconds it must have been useful, and not done, before it speaks.</summary>
+            public float Wait;
+            public float ReadyFor;
         }
 
         [SerializeField] private GameSession session;
@@ -55,51 +59,63 @@ namespace Lysogenic.Game
 
         /// <summary>The hint on screen right now, or null. For tests.</summary>
         public string Showing => showing != null && doneAt < 0f ? showing.Id : null;
+        /// <summary>The bottom of the hint card on screen (0 when there's none), so toasts can sit under it.</summary>
+        public static float CardBottom { get; private set; }
+
+        /// <summary>The words on the hint card right now, controls filled in, or null.</summary>
+        public string ShowingText => Showing != null ? Lysogenic.Core.Prompts.Fill(showing.Text) : null;
 
         private void Awake()
         {
             look = InputSystem.actions.FindAction("Player/Look", true);
             move = InputSystem.actions.FindAction("Player/Move", true);
             vertical = InputSystem.actions.FindAction("Player/Vertical", true);
-            Add("look", "Use {Look} to look around.", () => true, () => lookTravel > 250f);
-            Add("swim", "Swim with {Move}. You go where you're looking.", () => true, () => swimTime > 1.5f);
-            Add("rise", "{Vertical+} to rise, {Vertical-} to sink.", () => true, () => riseTime > 0.6f);
-            Add("grab", "Swim into the wall to grab on.", () => true, () => crawler != null && crawler.IsCrawling);
-            Add("spring", "You're crawling. {Vertical+} springs you off the wall.", () => crawler != null && crawler.IsCrawling, () => sprangOff);
+            Add("look", "Use {Look} to look around.", () => true, () => lookTravel > 250f, wait: 5f);
+            Add("swim", "Swim with {Move}. You go where you're looking.", () => true, () => swimTime > 1.5f, wait: 6f);
+            Add("rise", "{Vertical+} to rise, {Vertical-} to sink.", () => true, () => riseTime > 0.6f, wait: 12f);
+            Add("grab", "Swim into the wall to grab on.", () => true, () => crawler != null && crawler.IsCrawling, wait: 20f);
+            Add("spring", "You're crawling. {Vertical+} springs you off the wall.", () => crawler != null && crawler.IsCrawling, () => sprangOff, wait: 10f);
             Add("scan", "A cell. Keep it in the middle of the screen and hold {Scan} to scan it.",
-                () => NearCell(10f, needsFit: false) != null, () => NotebookScreen.FoundCount > StartingPages);
+                () => NearCell(10f, needsFit: false) != null, () => NotebookScreen.FoundCount > StartingPages, wait: 8f);
             Add("dock", "Its receptor fits your spike. Get close and press {Dock} to dock.",
-                () => NearCell(6f, needsFit: true) != null, () => docker != null && docker.State != DockingController.Phase.None);
+                () => NearCell(6f, needsFit: true) != null, () => docker != null && docker.State != DockingController.Phase.None, wait: 6f);
             Add("fit", "Turn your spike with {Turn} until it lines up with the socket.",
-                () => docker != null && docker.State == DockingController.Phase.Docking, () => docker != null && docker.IsInside);
+                () => docker != null && docker.State == DockingController.Phase.Docking, () => docker != null && docker.IsInside, wait: 5f);
             Add("inhale", "The ring round its receptor opens on every <b>breath in</b>. Dock while it's wide: it fits more easily, locks faster and the cell notices you less.",
                 () => docker != null && docker.State == DockingController.Phase.Docking && docker.Cell != null && docker.Cell.Breathes,
                 // Read for a moment, then done once you're in (or after a while).
-                () => inhaleTime > 10f || (inhaleTime > 1.5f && docker != null && docker.IsInside && docker.Cell != null && docker.Cell.Breathes));
+                () => inhaleTime > 10f || (inhaleTime > 1.5f && docker != null && docker.IsInside && docker.Cell != null && docker.Cell.Breathes), wait: 2f);
             Add("mucus", "Stuck in mucus. Tap {Move} to wriggle free. Your copies help pull you out.",
-                () => MucusPatch.Holding != null, () => MucusPatch.Escapes > 0, anytime: true);
+                () => MucusPatch.Holding != null, () => MucusPatch.Escapes > 0, wait: 2.5f, anytime: true);
             Add("cilia", "Cilia sweep the wall back up. Swim down the middle of the airway to get past.",
-                () => OnCilia(), () => ciliaTime > 6f, anytime: true);
+                () => OnCilia(), () => ciliaTime > 6f, wait: 4f, anytime: true);
             Add("cough", "Something's building in the chest. Grab hold of a wall: crawling keeps your place.",
-                () => CoughIs(LungsCough.Phase.Warning), () => CoughIs(LungsCough.Phase.Coughing) || CoughIs(LungsCough.Phase.Done), anytime: true);
+                () => CoughIs(LungsCough.Phase.Warning), () => CoughIs(LungsCough.Phase.Coughing) || CoughIs(LungsCough.Phase.Done), wait: 0f, anytime: true);
             Add("grow", "You have genetic material. Inside a cell you're safe: press {Mutate} to grow mutations.",
                 () => docker != null && docker.State == DockingController.Phase.Inside && Genome.Material >= 2,
-                () => MutationScreen.Current != null && MutationScreen.Current.IsOpen, anytime: true);
+                () => MutationScreen.Current != null && MutationScreen.Current.IsOpen, wait: 1.5f, anytime: true);
             Add("notebook", "New notebook page. Press {Notebook} to read it.",
                 () => NotebookScreen.FoundCount > StartingPages,
-                () => NotebookScreen.Current != null && NotebookScreen.Current.EverOpened, anytime: true);
+                () => NotebookScreen.Current != null && NotebookScreen.Current.EverOpened, wait: 4f, anytime: true);
             Add("body-map", "Press {Map} to see the whole body and how far you've spread.",
                 () => NotebookScreen.Current != null && NotebookScreen.Current.EverOpened && HostCell.InfectedCount >= 2,
-                () => BodyMapScreen.Current != null && BodyMapScreen.Current.EverOpened, anytime: true);
+                () => BodyMapScreen.Current != null && BodyMapScreen.Current.EverOpened, wait: 20f, anytime: true);
             Add("lungs-taken", "The lungs are yours. The way out to the bloodstream, off the right air sacs, is open.",
-                () => LungsCough.Current != null && LungsCough.Current.JustFinished, () => takenTime > 6f, anytime: true);
-            // The least urgent: a jackpot nearby (18.2).
+                () => LungsCough.Current != null && LungsCough.Current.JustFinished, () => takenTime > 6f, wait: 0f, anytime: true);
+            // The least urgent: a jackpot nearby (18.2), once you've been inside a cell and know how docking goes
+            // (one sits just below where the opening breath leaves you, 22.4).
             Add("jackpot", "A golden <b>jackpot</b> cell. Its lock only fills on breaths in: dock, line your spike up and hold it through three breaths in a row.",
-                () => NearJackpot(8f), () => jackpotTime > 8f || (docker != null && docker.IsJackpotDock && docker.RingsLit > 0), anytime: true);
+                () => session.HintDone("fit") && NearJackpot(8f), () => jackpotTime > 8f || (docker != null && docker.IsJackpotDock && docker.RingsLit > 0), wait: 2f, anytime: true);
         }
 
-        private void Add(string id, string text, Func<bool> ready, Func<bool> done, bool anytime = false) =>
-            hints.Add(new Hint { Id = id, Text = text, Ready = ready, Done = done, Anytime = anytime });
+        private void Add(string id, string text, Func<bool> ready, Func<bool> done, float wait = 0f, bool anytime = false) =>
+            hints.Add(new Hint { Id = id, Text = text, Ready = ready, Done = done, Wait = wait, Anytime = anytime });
+
+        /// <summary>Useful now, and has waited long enough without being done.</summary>
+        private static bool Due(Hint h) => h.ReadyFor > 0f && h.ReadyFor >= h.Wait;
+
+        /// <summary>How long a hint waits before speaking. For tests.</summary>
+        public float WaitOf(string id) => hints.Find(h => h.Id == id)?.Wait ?? -1f;
 
         /// <summary>Pages the notebook starts with (your own), so a hint can tell when you've found something.</summary>
         private static int StartingPages
@@ -129,6 +145,17 @@ namespace Lysogenic.Game
             foreach (Hint h in hints)
                 if (!session.HintDone(h.Id) && h.Done()) Finish(h);
 
+            // The opening breath is carrying you in: nothing to say yet, and nothing starts waiting.
+            if (BreathedIn.Current != null && BreathedIn.Current.Riding)
+            {
+                showing = null;
+                doneAt = -1f;
+                alpha = 0f;
+                return;
+            }
+            foreach (Hint h in hints)
+                h.ReadyFor = !session.HintDone(h.Id) && h.Ready() ? h.ReadyFor + Time.deltaTime : 0f;
+
             // Marked done some other way (a test, a loaded save): let it go like any finished hint.
             if (showing != null && doneAt < 0f && session.HintDone(showing.Id)) doneAt = Time.unscaledTime;
             if (showing != null && doneAt >= 0f && Time.unscaledTime - doneAt > lingerSeconds)
@@ -144,20 +171,20 @@ namespace Lysogenic.Game
                 foreach (Hint h in hints)
                 {
                     if (h == showing && showing.Anytime) break;
-                    if (h.Anytime && !session.HintDone(h.Id) && h.Ready()) { showing = null; break; }
+                    if (h.Anytime && !session.HintDone(h.Id) && Due(h)) { showing = null; break; }
                 }
             }
             if (showing == null)
             {
                 // Situational hints first, whenever they apply; then the tutorial, one at a time, in order.
                 foreach (Hint h in hints)
-                    if (h.Anytime && !session.HintDone(h.Id) && h.Ready()) { showing = h; break; }
+                    if (h.Anytime && !session.HintDone(h.Id) && Due(h)) { showing = h; break; }
                 if (showing == null)
                 {
                     foreach (Hint h in hints)
                     {
                         if (h.Anytime || session.HintDone(h.Id)) continue;
-                        if (h.Ready()) showing = h;
+                        if (Due(h)) showing = h;
                         break;
                     }
                 }
@@ -210,9 +237,12 @@ namespace Lysogenic.Game
             return best;
         }
 
+        private void OnDisable() => CardBottom = 0f;
+
         private void OnGUI()
         {
             UiStyle.Begin();
+            CardBottom = 0f;
             if (showing == null || alpha <= 0.01f) return;
             // Not under the pause menu or a screen: they all stop time.
             if (Time.timeScale <= 0f) return;
@@ -225,6 +255,7 @@ namespace Lysogenic.Game
             // Top centre, off the virus and the middle of the view (under the boss's bar when it's up).
             float h = Mathf.Max(48f, style.CalcHeight(new GUIContent(Lysogenic.Core.Prompts.Fill(showing.Text)), w - 44f) + 16f);
             var r = new Rect((Screen.width - w) * 0.5f, Lysogenic.Dev.BossHud.BarUp ? 84f : 20f, w, h);
+            CardBottom = r.yMax;
             // A paper card in ink, with a mint tab: the game talking to you.
             UiStyle.Rounded(r, new Color(Paper.r, Paper.g, Paper.b, alpha), UiStyle.ControlRadius + 4f);
             UiStyle.Outline(r, new Color(Ink.r, Ink.g, Ink.b, alpha), 2.5f, UiStyle.ControlRadius + 4f);

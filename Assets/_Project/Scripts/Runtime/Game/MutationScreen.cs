@@ -165,7 +165,8 @@ namespace Lysogenic.Game
             {
                 if (toast != null && Time.unscaledTime < toastUntil)
                 {
-                    var t = new Rect((Screen.width - 340f) * 0.5f, 16f, 340f, 30f);
+                    // Under the hint card when one's up, not on top of it.
+                    var t = new Rect((Screen.width - 340f) * 0.5f, Mathf.Max(16f, TutorialHints.CardBottom + 8f), 340f, 30f);
                     UiStyle.Toast(t, UiStyle.Gold);
                     UiStyle.Print(t, toast, small);
                 }
