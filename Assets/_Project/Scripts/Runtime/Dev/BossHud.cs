@@ -26,6 +26,12 @@ namespace Lysogenic.Dev
         /// <summary>What the bar is showing (tests): null when it's hidden.</summary>
         public string Showing { get; private set; }
 
+        /// <summary>The boss's bar is across the top of the screen, so the top-centre hint sits under it.</summary>
+        public static bool BarUp { get; private set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetBar() => BarUp = false;
+
         private void OnEnable()
         {
             DustKeeper.StageReached += OnStage;
@@ -38,6 +44,7 @@ namespace Lysogenic.Dev
 
         private void OnDisable()
         {
+            BarUp = false;
             DustKeeper.StageReached -= OnStage;
             DustKeeper.Healed -= OnHealed;
             DustKeeper.Sneaked -= OnSneaked;
@@ -80,6 +87,7 @@ namespace Lysogenic.Dev
             bool show = k != null && !k.IsBeaten && k.isActiveAndEnabled && k.PlayerInArena;
             if (show) shownAt = Time.unscaledTime;
             Showing = show ? $"The dust keeper: stage {k.Stage} of {DustKeeperMath.Stages}, {k.Health}/{k.MaxHealth}" : null;
+            BarUp = Showing != null;
         }
 
         private void OnGUI()

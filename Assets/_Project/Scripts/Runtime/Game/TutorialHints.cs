@@ -222,8 +222,9 @@ namespace Lysogenic.Game
             style ??= UiStyle.Label(UiStyle.Large - 1, UiStyle.Ink, TextAnchor.MiddleCenter, wrap: true);
             style.normal.textColor = new Color(Ink.r, Ink.g, Ink.b, alpha);
             float w = Mathf.Min(560f, Screen.width - 40f);
-            // Above the body panel and alert meter at the bottom right, below the player.
-            var r = new Rect((Screen.width - w) * 0.5f, Screen.height * 0.62f, w, 48f);
+            // Top centre, off the virus and the middle of the view (under the boss's bar when it's up).
+            float h = Mathf.Max(48f, style.CalcHeight(new GUIContent(Lysogenic.Core.Prompts.Fill(showing.Text)), w - 44f) + 16f);
+            var r = new Rect((Screen.width - w) * 0.5f, Lysogenic.Dev.BossHud.BarUp ? 84f : 20f, w, h);
             // A paper card in ink, with a mint tab: the game talking to you.
             UiStyle.Rounded(r, new Color(Paper.r, Paper.g, Paper.b, alpha), UiStyle.ControlRadius + 4f);
             UiStyle.Outline(r, new Color(Ink.r, Ink.g, Ink.b, alpha), 2.5f, UiStyle.ControlRadius + 4f);

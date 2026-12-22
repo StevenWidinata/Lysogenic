@@ -37,6 +37,11 @@ namespace Lysogenic.Game
         private GameState state;
         private string loadedZone;
 
+        /// <summary>The title's backdrop scene (Phase 22.3), loaded behind the title and dropped when play starts.</summary>
+        public const string TitleScene = "Title";
+        private AsyncOperation titleLoad;
+        private bool titleLoaded;
+
         public Mode State { get; private set; } = Mode.Title;
         /// <summary>0 clear, 1 black.</summary>
         public float Fade { get; private set; } = 1f;
@@ -72,6 +77,41 @@ namespace Lysogenic.Game
             if (player != null) player.SetActive(false);
             if (clock != null) clock.enabled = false;
         }
+
+        private void Start()
+        {
+            if (State == Mode.Title) StartCoroutine(ShowTitle());
+        }
+
+        /// <summary>The title, with the airway alive behind it: load the backdrop, then lift the fade.</summary>
+        private IEnumerator ShowTitle()
+        {
+            yield return LoadTitleBackdrop();
+            if (State == Mode.Title) yield return FadeTo(0f);
+        }
+
+        private IEnumerator LoadTitleBackdrop()
+        {
+            if (titleLoaded || titleLoad != null || !Application.CanStreamedLevelBeLoaded(TitleScene)) yield break;
+            titleLoad = SceneManager.LoadSceneAsync(TitleScene, LoadSceneMode.Additive);
+            yield return titleLoad;
+            titleLoad = null;
+            titleLoaded = true;
+            // Play began while it loaded: it isn't wanted any more.
+            if (State != Mode.Title) yield return UnloadTitleBackdrop();
+        }
+
+        private IEnumerator UnloadTitleBackdrop()
+        {
+            while (titleLoad != null) yield return null;
+            if (!titleLoaded) yield break;
+            titleLoaded = false;
+            Scene s = SceneManager.GetSceneByName(TitleScene);
+            if (s.isLoaded) yield return SceneManager.UnloadSceneAsync(s);
+        }
+
+        /// <summary>The title's backdrop is loaded. For tests.</summary>
+        public bool TitleBackdropShowing => titleLoaded && State == Mode.Title;
 
         private void OnEnable()
         {
@@ -346,6 +386,7 @@ namespace Lysogenic.Game
             yield return UnloadZone();
             if (clock != null) clock.enabled = false;
             State = Mode.Title;
+            yield return ShowTitle();
         }
 
         private IEnumerator EnterZone(string zone, string entrance, bool usePosition, bool applyGlobal, bool reload = false)
@@ -354,6 +395,7 @@ namespace Lysogenic.Game
             yield return FadeTo(1f);
             if (swarm != null) swarm.Clear();
             if (target != null) target.Shed();
+            yield return UnloadTitleBackdrop();
 
             if (reload || loadedZone != zone)
             {

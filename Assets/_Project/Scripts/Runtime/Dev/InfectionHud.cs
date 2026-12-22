@@ -129,7 +129,8 @@ namespace Lysogenic.Dev
             }
             if (lines.Count == 0 && docker.WakeAllProgress <= 0f) return;
             float h = 10f + lines.Count * 20f + (docker.WakeAllProgress > 0f ? 14f : 0f);
-            var r = new Rect(16f, Screen.height - h - 16f, 560f, h);
+            // Above the attack and dodge readies in the bottom left.
+            var r = new Rect(16f, Screen.height - h - 46f, 560f, h);
             UiStyle.PlateAt(r);
             for (int i = 0; i < lines.Count; i++)
                 UiStyle.Print(new Rect(r.x + 10f, r.y + 5f + i * 20f, r.width - 20f, 20f), lines[i], small);
@@ -151,11 +152,12 @@ namespace Lysogenic.Dev
                 ? $"{target.ScanName}   (scanned, {{Notebook}} notebook)"
                 : $"{target.ScanName}   hold {{Scan}} to scan");
             // On a plate sized to the words: tissue behind it can be as light as the text.
+            // To the right of the crosshair: the thing scanned stays in view in the middle, the virus below it.
             float tw = Mathf.Min(centred.CalcSize(new GUIContent(line)).x + 24f, 460f);
-            var plate = new Rect(cx - tw * 0.5f, cy + 14f, tw, 26f);
+            var plate = new Rect(cx + 26f, cy - 13f, tw, 26f);
             UiStyle.PlateAt(plate);
             UiStyle.Print(plate, line, centred);
-            if (scanner.Progress > 0f) Bar(new Rect(cx - 80f, cy + 46f, 160f, 6f), scanner.Progress, Mint);
+            if (scanner.Progress > 0f) Bar(new Rect(plate.x + 12f, plate.yMax + 6f, Mathf.Min(160f, tw - 24f), 6f), scanner.Progress, Mint);
         }
 
         /// <summary>What planting is doing: a golden patch's rings, or the walls helping on the breath in (18.3).</summary>

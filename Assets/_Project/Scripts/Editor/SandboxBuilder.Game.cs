@@ -31,6 +31,7 @@ namespace Lysogenic.EditorTools
 
             BuildBloodstreamZone(pal, gateMat);
             BuildLungsZone(pal, gateMat);
+            BuildTitleScene();
             BuildGameScene(pal);
 
             Scene boot = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -43,10 +44,11 @@ namespace Lysogenic.EditorTools
                 new EditorBuildSettingsScene(ProjectSetup.GameScene, true),
                 new EditorBuildSettingsScene(ProjectSetup.BloodstreamScene, true),
                 new EditorBuildSettingsScene(ProjectSetup.LungsScene, true),
+                new EditorBuildSettingsScene(ProjectSetup.TitleScene, true),
                 new EditorBuildSettingsScene(ScenePath, true),
             };
             EditorSceneManager.OpenScene(ProjectSetup.GameScene);
-            Debug.Log("[Lysogenic] Game scenes rebuilt: Game, Zone_Bloodstream, Zone_Lungs.");
+            Debug.Log("[Lysogenic] Game scenes rebuilt: Game, Zone_Bloodstream, Zone_Lungs, Title.");
         }
 
         private static void BuildGameScene(Palette pal)

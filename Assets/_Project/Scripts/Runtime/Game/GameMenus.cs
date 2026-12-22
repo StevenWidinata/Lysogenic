@@ -127,6 +127,14 @@ namespace Lysogenic.Game
             UiStyle.InkedHeadline(new Rect(x - 200f, y, w + 400f, 90f), "Lysogenic", UiStyle.Hero, UiStyle.Mint);
             y += 130f;
             if (SettingsScreen.IsOpen) return;
+            // The anatomy chart's callout, pointing out the virus swimming behind the title.
+            if (session.Fade < 0.3f && TitleBackdrop.Current != null && TitleBackdrop.Current.HeroOnScreen(out Vector2 head))
+            {
+                // Up and away from the title, on whichever side the virus is.
+                bool left = head.x < Screen.width * 0.5f;
+                var at = new Vector2(left ? Mathf.Max(150f, head.x - 50f) : Mathf.Min(head.x + 50f, Screen.width - 150f), Mathf.Max(40f, head.y - 110f));
+                UiStyle.Callout(head, at, "that's you", UiStyle.Ink, UiStyle.Heading);
+            }
             if (session.HasSave)
             {
                 if (UiStyle.Button(new Rect(x, y, w, 48f), "Continue", primary: true)) session.Continue();
