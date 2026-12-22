@@ -8,7 +8,7 @@ Last updated 2026-12-23, in the middle of Phase 23.1.
 - **Phase 22 is done and pushed.** 22.4 is `eb7f2ef` (the breath in, the goal line, the arrow), 22.5 is `350c93c`.
 - **22.5 changed a rule:** spikes swap in resting cells as well as infected ones (the owner's choice). Switching species in a resting cell moved to the mutations control (G, d-pad down).
 - **Tests at 22.5:** 285 edit-mode tests pass. 158 of 159 play-mode tests pass; `GamepadMenuTests.APressesWhatTheRingIsOn` is always inconclusive headless because it needs on-screen drawing.
-- **Phase 23.1 is in progress and not committed.** The change is in `Assets/_Project/Scripts/Editor/ProjectSetup.cs`.
+- **Phase 23.1 is in progress.** Its code is committed (`Assets/_Project/Scripts/Editor/ProjectSetup.cs`), but the framerate hasn't been compared and the test suites haven't been run on it.
 - `.mcp.json` has the owner's own uncommitted change (a Blender server). Leave it out of commits.
 
 ## Phase 23 plan (not in the ROADMAP yet)
@@ -22,13 +22,14 @@ Last updated 2026-12-23, in the middle of Phase 23.1.
 
 - **Before:** a 19.7 MB download, 11.4 MB of it code and 9.2 MB data.
 - **Found:** `ProjectSettings.asset` had `webGLExceptionSupport: 3` (full stack traces), left behind by a dev build, so release builds shipped with it.
-- **Done, uncommitted:** `ProjectSetup.ApplyWebReleaseSettings()` runs in every release build. It sets thrown exceptions only, WebAssembly 2023, High managed stripping, no debug symbols and size-optimised code. `ReportDownload()` logs each file's size against a 15 MB budget (Claude's number; the owner hasn't confirmed it). The dev build now restores its setting even if it fails.
-- **Running when this was written:** two builds to compare, `RuntimeSpeedLTO` and `DiskSizeLTO`, picked with the `LYSO_WASM` environment variable.
+- **Done, committed:** `ProjectSetup.ApplyWebReleaseSettings()` runs in every release build. It sets thrown exceptions only, WebAssembly 2023, High managed stripping, no debug symbols and size-optimised code. `ReportDownload()` logs each file's size against a 15 MB budget (Claude's number; the owner hasn't confirmed it). The dev build now restores its setting even if it fails.
+- **`DiskSizeLTO` build: 14.4 MB** (code 6.9, data 7.4), 709 s to build. A gamepad walk of it (title, settings, new game, pause, map, notebook, quit) works, with the same two 404s in the console as before. A copy is in the scratchpad as `build-size`.
+- **`RuntimeSpeedLTO` build:** still linking in `mirA` when this was written (log: `b231speed.log`).
 - **Compression stays gzip.** Developers report Brotli builds failing on itch.io, in threads from around 2022; not tested here.
 
 ## 23.1: what is left
 
-1. Read both builds' sizes from their logs.
+1. Read the speed build's size from its log.
 2. Compare them with the old build using `docs/perf/bench.py`, one run at a time with the machine otherwise idle.
 3. Keep the better one as the default.
 4. Run `docs/perf/pad_walk.py` with `pad_walk.json` on it and check the browser console. High stripping can remove code that is only reached by name; `Assets/link.xml` is where to keep it.

@@ -1,6 +1,7 @@
 using System.IO;
 using Lysogenic.Core;
 using UnityEditor;
+using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -25,6 +26,8 @@ namespace Lysogenic.EditorTools
         public const string TitleScene = ScenesDir + "/Title.unity";
         private const string InputAsset = Root + "/Settings/Input/LysogenicInput.inputactions";
         private const string WebGLBuildDir = "Builds/WebGL";
+        /// <summary>The most the browser build should ask a player to download, in MB.</summary>
+        private const float DownloadBudget = 15f;
 
         private static readonly string[] Folders =
         {
@@ -47,6 +50,7 @@ namespace Lysogenic.EditorTools
         [MenuItem("Lysogenic/Build WebGL")]
         public static void BuildWebGL()
         {
+            ApplyWebReleaseSettings();
             var options = new BuildPlayerOptions
             {
                 // The game: boot, the persistent Game scene and its zones. The Sandbox stays editor-only.
@@ -58,8 +62,55 @@ namespace Lysogenic.EditorTools
             BuildReport report = BuildPipeline.BuildPlayer(options);
             BuildSummary s = report.summary;
             Debug.Log($"[Lysogenic] WebGL build {s.result}: {s.totalSize / (1024f * 1024f):0.0} MB, {s.totalErrors} errors, {s.totalTime.TotalSeconds:0}s");
+            ReportDownload();
             if (Application.isBatchMode && s.result != BuildResult.Succeeded)
                 EditorApplication.Exit(1);
+        }
+
+        /// <summary>
+        /// The browser build's release settings (Phase 23.1), set by every release build so nothing left over from a dev
+        /// build ships: until then the game went out with full stack-trace exceptions. The code optimization lives in
+        /// Library, not in the project, so it has to be set here too. LYSO_WASM (RuntimeSpeedLTO, DiskSize...) tries another.
+        /// </summary>
+        public static void ApplyWebReleaseSettings()
+        {
+            NamedBuildTarget web = NamedBuildTarget.WebGL;
+            // Damaged saves and key bindings are caught, so exceptions the game throws have to work; nothing more.
+            PlayerSettings.WebGL.exceptionSupport = WebGLExceptionSupport.ExplicitlyThrownExceptionsOnly;
+            PlayerSettings.WebGL.debugSymbolMode = WebGLDebugSymbolMode.Off;
+            // Chrome 91, Firefox 89, Safari 16.4 and up: smaller, faster code with cheap exceptions and SIMD.
+            PlayerSettings.WebGL.wasm2023 = true;
+            PlayerSettings.stripEngineCode = true;
+            PlayerSettings.SetManagedStrippingLevel(web, ManagedStrippingLevel.High);
+            PlayerSettings.stripUnusedMeshComponents = true;
+            PlayerSettings.WebGL.powerPreference = WebGLPowerPreference.HighPerformance;
+            string pick = System.Environment.GetEnvironmentVariable("LYSO_WASM");
+            bool speed = pick != null && pick.StartsWith("Runtime");
+            PlayerSettings.SetIl2CppCodeGeneration(web, speed ? Il2CppCodeGeneration.OptimizeSpeed : Il2CppCodeGeneration.OptimizeSize);
+#if UNITY_WEBGL
+            var wasm = UnityEditor.WebGL.WasmCodeOptimization.DiskSizeLTO;
+            if (!string.IsNullOrEmpty(pick)) System.Enum.TryParse(pick, out wasm);
+            UnityEditor.WebGL.UserBuildSettings.codeOptimization = wasm;
+            Debug.Log($"[Lysogenic] Web code optimization: {UnityEditor.WebGL.UserBuildSettings.codeOptimization}");
+#endif
+            AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>What a player downloads, file by file, against the budget.</summary>
+        private static void ReportDownload()
+        {
+            string dir = WebGLBuildDir + "/Build";
+            if (!Directory.Exists(dir)) return;
+            long total = 0;
+            foreach (string f in Directory.GetFiles(dir))
+            {
+                long size = new FileInfo(f).Length;
+                total += size;
+                Debug.Log($"[Lysogenic] download {Path.GetFileName(f)}: {size / (1024f * 1024f):0.00} MB");
+            }
+            float mb = total / (1024f * 1024f);
+            if (mb > DownloadBudget) Debug.LogWarning($"[Lysogenic] download {mb:0.0} MB is over the {DownloadBudget:0} MB budget.");
+            else Debug.Log($"[Lysogenic] download {mb:0.0} MB, inside the {DownloadBudget:0} MB budget.");
         }
 
         /// <summary>A development build with stack traces, for chasing browser-only errors.</summary>
@@ -67,14 +118,18 @@ namespace Lysogenic.EditorTools
         {
             WebGLExceptionSupport was = PlayerSettings.WebGL.exceptionSupport;
             PlayerSettings.WebGL.exceptionSupport = WebGLExceptionSupport.FullWithStacktrace;
-            BuildReport report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+            BuildReport report;
+            try
             {
-                scenes = new[] { BootScene, GameScene, BloodstreamScene, LungsScene, TitleScene },
-                locationPathName = "Builds/WebGLDev",
-                target = BuildTarget.WebGL,
-                options = BuildOptions.Development
-            });
-            PlayerSettings.WebGL.exceptionSupport = was;
+                report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+                {
+                    scenes = new[] { BootScene, GameScene, BloodstreamScene, LungsScene, TitleScene },
+                    locationPathName = "Builds/WebGLDev",
+                    target = BuildTarget.WebGL,
+                    options = BuildOptions.Development
+                });
+            }
+            finally { PlayerSettings.WebGL.exceptionSupport = was; }
             Debug.Log($"[Lysogenic] WebGL dev build {report.summary.result}");
         }
 

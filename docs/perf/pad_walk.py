@@ -24,6 +24,9 @@ with sync_playwright() as p:
     b = p.chromium.launch(headless=False, args=["--autoplay-policy=no-user-gesture-required", "--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"])
     pg = b.new_page(viewport={"width": 1600, "height": 900}, device_scale_factor=1)
     pg.add_init_script(FAKE)
+    # Whoever is at the desk may move the real mouse over the window, which hides the focus ring: the page never sees it.
+    pg.add_init_script("""['mousemove','mousedown','mouseup','mouseenter','mouseover','pointermove','pointerdown','pointerup','wheel']
+      .forEach(t => window.addEventListener(t, e => { e.stopImmediatePropagation(); e.preventDefault(); }, {capture:true, passive:false}))""")
     pg.on("console", lambda m: errs.append(m.text[:200]) if m.type == "error" else None)
     pg.on("pageerror", lambda e: errs.append("PAGE " + str(e)[:200]))
     pg.goto("http://127.0.0.1:8126/" + os.environ.get("QUERY", ""))
