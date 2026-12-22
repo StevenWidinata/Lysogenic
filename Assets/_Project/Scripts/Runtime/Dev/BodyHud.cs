@@ -64,7 +64,7 @@ namespace Lysogenic.Dev
                 UiStyle.Print(r, $"<b>{player.Stuck}</b> antibod{(player.Stuck == 1 ? "y" : "ies")} stuck to you: you're slower and easier to spot. " +
                              (Lysogenic.Progression.PlayerSpecies.BuildsColonies
                                  ? "Your coat can't change, so you can't shake them off: they drop off after a while."
-                                 : "Swap spikes inside an infected cell ({SwapSpike}) and they fall off."), small);
+                                 : "Swap spikes in a resting cell or an infected one ({SwapSpike}) and they fall off."), small);
             }
         }
 

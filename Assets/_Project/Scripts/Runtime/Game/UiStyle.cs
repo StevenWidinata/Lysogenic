@@ -238,7 +238,7 @@ namespace Lysogenic.Game
         /// when pressed. Returns true when clicked.
         /// </summary>
 
-        public static bool Button(Rect r, string label, bool primary = false, int size = Large, bool enabled = true)
+        public static bool Button(Rect r, string label, bool primary = false, int size = Large, bool enabled = true, bool focusable = true)
         {
             bool hover = enabled && r.Contains(Event.current.mousePosition);
             bool down = hover && Mouse.current != null && Mouse.current.leftButton.isPressed;
@@ -265,8 +265,8 @@ namespace Lysogenic.Game
                 drawnFrame = Time.frameCount;
             }
             // A gamepad or the arrow keys: the focus ring, and A or Enter presses it.
-            int nav = UiNav.Register(r);
-            if (enabled && UiNav.Pressed(nav)) clicked = true;
+            int nav = focusable ? UiNav.Register(r) : -1;
+            if (enabled && focusable && UiNav.Pressed(nav)) clicked = true;
             if (clicked) Lysogenic.Audio.Sound.Play(Lysogenic.Audio.Sfx.UiConfirm, 0.5f);
             return clicked;
         }

@@ -33,6 +33,7 @@ namespace Lysogenic.Tests
         [UnityTearDown]
         public IEnumerator TearDown()
         {
+            Lysogenic.Progression.Genome.Restore(0, new string[0]);
             SaveStore.Delete();
             SaveStore.Slot = slotWas;
             Time.timeScale = 1f;
@@ -98,6 +99,37 @@ namespace Lysogenic.Tests
             Assert.That(player.Pops, Is.EqualTo(1));
             Assert.That(Vector3.Distance(player.transform.position, airway.ExitPoint), Is.LessThan(0.5f));
             Assert.That(player.Plates.Current, Is.EqualTo(player.Plates.Max));
+        }
+
+        /// <summary>
+        /// Phase 22.5: a spike that fits nothing nearby never leaves you stuck. The goal line sends you to a resting cell,
+        /// and the spike swaps there; out in the open it still doesn't.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator YouCanSwapSpikesInARestingCell()
+        {
+            yield return NewGame();
+            ImmuneTarget player = Player();
+            Assert.That(player.Docker.SwapSpike(), Is.False, "nothing grown to swap to, and out in the open");
+            Lysogenic.Progression.Genome.Grant(Lysogenic.Progression.MutationTree.BlockSpike);
+            player.Docker.SetSpike(ReceptorShape.Block);
+            Assert.That(player.Docker.SwapSpike(), Is.False, "not out in the open");
+            BreathedIn.Current?.Stop();
+            // Every cell a Block opens is taken: the cells left need the Wedge.
+            foreach (HostCell c in new List<HostCell>(HostCell.Cells))
+                if (c.Type != null && c.Type.receptor == ReceptorShape.Block) c.InfectBySwarm(ReceptorShape.Block);
+            yield return null;
+            yield return null;
+            Assert.That(GoalLine.Current.Text, Does.Contain("Swap to your Wedge spike in a resting cell"));
+
+            player.GetComponent<Lysogenic.Movement.SwimController>().Teleport(Find(Airway).ExitPoint);
+            yield return null;
+            Assert.That(player.Docker.HandleDockPress(), Is.True);
+            yield return new WaitForSeconds(0.6f);
+            Assert.That(player.Docker.SwapSpike(), Is.True);
+            Assert.That(player.Docker.Spike, Is.EqualTo(ReceptorShape.Wedge));
+            yield return null;
+            Assert.That(GoalLine.Current.Text, Does.Not.Contain("Swap to"));
         }
 
         [UnityTest]

@@ -199,14 +199,19 @@ namespace Lysogenic.Dev
             // Species, skill and ultimate, under the exp.
             if (abilities == null) abilities = plates.GetComponent<SpeciesAbilities>();
             SpeciesInfo s = PlayerSpecies.Current;
+            // A pad's button names are long ("D-pad right"): the ultimate gets a line of its own.
+            bool twoLines = Prompts.UsingGamepad;
             var kit = new Rect(x, row.yMax, panel.width, 22f);
+            if (twoLines) UiStyle.PlateAt(new Rect(x, kit.yMax, panel.width, 22f));
             UiStyle.PlateAt(kit);
             string skill = target != null && target.ShieldUp ? "<color=#8CF2C7>up</color>"
                 : abilities == null || abilities.SkillReady ? "ready" : $"{Mathf.CeilToInt(abilities.SkillCooldownLeft)} s";
-            UiStyle.Print(new Rect(kit.x + 8f, kit.y, kit.width * 0.52f - 8f, kit.height), Prompts.Fill($"{{Skill}} {s.Skill} <color=#FFFFFFAA>{skill}</color>"), tiny);
-            float right = kit.x + kit.width * 0.52f;
-            UiStyle.Print(new Rect(right, kit.y, 92f, kit.height), Prompts.Fill($"{{Ultimate}} {s.Ultimate}"), tiny);
-            var charge = new Rect(right + 92f, kit.y + 8f, kit.xMax - right - 102f, 6f);
+            UiStyle.Print(new Rect(kit.x + 8f, kit.y, twoLines ? kit.width - 16f : kit.width * 0.52f - 8f, kit.height), Prompts.Fill($"{{Skill}} {s.Skill} <color=#FFFFFFAA>{skill}</color>"), tiny);
+            float nameW = twoLines ? 160f : 92f;
+            if (twoLines) kit.y += 22f;
+            float right = twoLines ? kit.x + 8f : kit.x + kit.width * 0.52f;
+            UiStyle.Print(new Rect(right, kit.y, nameW, kit.height), Prompts.Fill($"{{Ultimate}} {s.Ultimate}"), tiny);
+            var charge = new Rect(right + nameW, kit.y + 8f, kit.xMax - right - nameW - 10f, 6f);
             if (Disguise.AllFresh)
             {
                 // New shape is on: how long it has left, instead of the charge.

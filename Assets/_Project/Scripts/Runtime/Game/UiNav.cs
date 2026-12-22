@@ -156,6 +156,22 @@ namespace Lysogenic.Game
             return s;
         }
 
+        /// <summary>Put the focus on the control at <paramref name="index"/> (a grid's sideways move, or a screen's own first pick).</summary>
+        public static void MoveTo(int index)
+        {
+            Active = true;
+            Focus = index;
+        }
+
+        /// <summary>True for a control that moves the ring (the d-pad, the arrow keys), so a screen doesn't also act on it.</summary>
+        public static bool Moves(InputControl control)
+        {
+            if (control == null) return false;
+            if (control.parent is UnityEngine.InputSystem.Controls.DpadControl) return true;
+            Keyboard kb = Keyboard.current;
+            return kb != null && (control == kb.upArrowKey || control == kb.downArrowKey || control == kb.leftArrowKey || control == kb.rightArrowKey);
+        }
+
         private static void Step(int dir)
         {
             int n = Mathf.Max(1, lastCount);

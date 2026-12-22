@@ -181,7 +181,9 @@ You collect **genetic material** and spend it on mutations: new abilities, not r
 
 Each species sees three branches: its own (the virus's is Entry) and the shared Stealth and Mobility, 51 material in all for every species. The Block and Star spikes are in both virus branches and are grown once (decided 2026-12-10). What you've grown stays yours when you switch species; you can only buy from the branches of the species you're playing.
 
-You start with the Wedge spike only. Block and Star spikes are bought. Spikes are swapped inside infected cells (they work as safe rooms), and a swap is your answer to antibodies that have learned your shape. Fighting mutations come with the species kits (Phase 16).
+You start with the Wedge spike only. Block and Star spikes are bought. Spikes are swapped inside infected cells (they work as safe rooms) or in a resting cell, and a swap is your answer to antibodies that have learned your shape. Fighting mutations come with the species kits (Phase 16).
+
+- **Decided 2026-12-23 (Phase 22.5):** spikes swap in resting cells too. A scripted first-timer grew a Block spike, burst its cell and was left among Wedge cells with no way to swap back, for nine minutes. Resting cells are always there and always open, so there is always a way out, and the goal line sends you to one when the spike you're wearing has nothing near. Swapping anywhere stays the shape-shifter's own. In a resting cell the swap key now means spikes, as it does everywhere; switching species moved to the mutations key.
 
 ### 6.8 The notebook
 Styled as a notebook (the exact look is set in the art phase). Every entry has three short parts: *what it is*, *what it does in the body*, and *what it means for you*. Reading it is optional, but every entry gives one gameplay hint. It also holds a **catalogue page** for each species. Later (Phase 39), every page also gets **Real / Game twist tags**, a **Go deeper** part and a **bonus question** (section 6.13).

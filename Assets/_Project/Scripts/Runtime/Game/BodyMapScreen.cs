@@ -141,7 +141,7 @@ namespace Lysogenic.Game
             var panel = new Rect((Screen.width - w) * 0.5f, (Screen.height - h) * 0.5f, w, h);
             UiStyle.Sheet(panel);
             UiStyle.Print(new Rect(panel.x + 28f, panel.y + 18f, w - 56f, 36f), "The body", head);
-            UiStyle.Print(new Rect(panel.x + 28f, panel.y + 24f, w - 56f, 26f), Prompts.Fill("Pick a part.   {Map} or {Back} to close"), smallRight);
+            UiStyle.Print(new Rect(panel.x + 28f, panel.y + 24f, w - 56f, 26f), Prompts.Fill((Prompts.UsingGamepad && Prompts.Name("Map") == "(unbound)" ? "Pick a part.   {Back} to close" : "Pick a part.   {Map} or {Back} to close")), smallRight);
 
             const float clockH = 84f;
             float figH = h - 64f - clockH - 12f;

@@ -40,7 +40,7 @@ namespace Lysogenic.Progression
 
         public static readonly IReadOnlyList<Mutation> All = new List<Mutation>
         {
-            M(BlockSpike, Branch.Entry, 0, 2, "Block spike", "Grow a block-shaped spike (swap with T inside a cell). Opens cells with block receptors, like goblet cells."),
+            M(BlockSpike, Branch.Entry, 0, 2, "Block spike", "Grow a block-shaped spike (swap with {SwapSpike} inside a cell or a resting cell). Opens cells with block receptors, like goblet cells."),
             M(QuickLock, Branch.Entry, 1, 4, "Quick lock", "Locking onto a receptor takes a third less time."),
             M(StarSpike, Branch.Entry, 2, 5, "Star spike", "Grow a star-shaped spike. Opens cells with star receptors, like club cells."),
             M(CrowdEntry, Branch.Entry, 3, 6, "Crowd entry", "Cells that need several virions at once need one fewer, and your copies dock faster."),
@@ -56,13 +56,13 @@ namespace Lysogenic.Progression
             M(AgainstCurrent, Branch.Mobility, 3, 6, "Against the current", "Currents pushing against you are half as strong, cough blasts included."),
 
             // Disguise's tiers 1 and 3 are the Block and Star spikes above.
-            M(LongShift, Branch.Disguise, 1, 4, "Long shift", "After a Shift (C) the antibodies lose you for 7 seconds, not 4."),
-            M(LastingShape, Branch.Disguise, 3, 6, "Lasting shape", "New shape (V) lasts 30 seconds, not 20."),
+            M(LongShift, Branch.Disguise, 1, 4, "Long shift", "After a Shift ({Skill}) the antibodies lose you for 7 seconds, not 4."),
+            M(LastingShape, Branch.Disguise, 3, 6, "Lasting shape", "New shape ({Ultimate}) lasts 30 seconds, not 20."),
 
-            M(QuickPlanting, Branch.Biofilm, 0, 2, "Quick planting", "Plant a colony in 1 second of holding E, not 2."),
+            M(QuickPlanting, Branch.Biofilm, 0, 2, "Quick planting", "Plant a colony in 1 second of holding {Dock}, not 2."),
             M(FastGrowth, Branch.Biofilm, 1, 4, "Fast growth", "Your colonies grow a size every 40 seconds, not every minute, and mats bud sooner too."),
             M(ToughMats, Branch.Biofilm, 2, 5, "Tough mats", "Immune cells take 8 seconds to scrape one of your colonies down a size, not 4."),
-            M(WideBloom, Branch.Biofilm, 3, 6, "Wide bloom", "Bloom (V) reaches colonies within 45 m, not 30, and each throws 3 spores, not 2."),
+            M(WideBloom, Branch.Biofilm, 3, 6, "Wide bloom", "Bloom ({Ultimate}) reaches colonies within 45 m, not 30, and each throws 3 spores, not 2."),
         };
 
         /// <summary>The Disguise branch, top to bottom: the spikes are shared with Entry.</summary>

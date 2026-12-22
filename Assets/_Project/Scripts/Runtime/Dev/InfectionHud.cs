@@ -47,6 +47,7 @@ namespace Lysogenic.Dev
         {
             UiStyle.Begin();
             if (docker == null) return;
+            if (GameSession.Current != null && GameSession.Current.State == GameSession.Mode.Title) return;
             MakeStyles();
             float cx = Screen.width * 0.5f, cy = Screen.height * 0.5f;
 
@@ -250,7 +251,9 @@ namespace Lysogenic.Dev
                 else parts.Add(name);
             }
             bool canSwitch = SpeciesCatalog.Next(PlayerSpecies.CurrentId, Experience.Level) != PlayerSpecies.CurrentId;
-            Banner("Resting. {Dock} leave" + (canSwitch ? "   {SwapSpike} switch species" : ""), Screen.height - 124f);
+            bool anotherSpike = !PlayerSpecies.BuildsColonies && (Genome.HasSpike(ReceptorShape.Block) || Genome.HasSpike(ReceptorShape.Star));
+            Banner("Resting. {Dock} leave" + (anotherSpike ? $"   {{SwapSpike}} swap spike (you're a <b>{docker.Spike}</b>)" : "")
+                + (canSwitch ? "   {Mutate} switch species" : ""), Screen.height - 124f);
             Banner(string.Join("   ·   ", parts), Screen.height - 88f);
         }
 

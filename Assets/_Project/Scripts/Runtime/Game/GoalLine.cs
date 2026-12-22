@@ -163,6 +163,9 @@ namespace Lysogenic.Game
                     return;
                 }
                 HostCell next = NearestOpenCell(lungs, at, out bool fits);
+                // A spike you've grown but aren't wearing fits better than the one you have on: swap first.
+                RestingCell rest = null;
+                HostCell other = fits ? NeedsSwap(lungs, at, ref next, out rest) : null;
                 // A jackpot is a bonus that doesn't count towards the lungs: being inside one isn't the first cell.
                 bool inCountedCell = docker != null && docker.IsInside && docker.Cell != null && !docker.Cell.IsJackpot;
                 if (lungs.TakenCount == 0 && !inCountedCell)
@@ -170,6 +173,13 @@ namespace Lysogenic.Game
                     id = "first-cell";
                     text = "Find a cell your spike fits, and get inside.";
                     if (next != null) target = next.transform.position;
+                    return;
+                }
+                if (other != null)
+                {
+                    id = "swap-spike";
+                    text = $"Take the lungs: {have} of {need} cells. Swap to your {other.Type.receptor} spike in a resting cell ({{SwapSpike}}).";
+                    target = rest.Door.position;
                     return;
                 }
                 id = "take-lungs";
@@ -227,12 +237,43 @@ namespace Lysogenic.Game
             return alone ?? any ?? other;
         }
 
-        private bool Fits(ReceptorShape receptor)
+        /// <summary>
+        /// The cell worth swapping spikes for, with the resting cell to do it in, or null if the spike you're wearing will
+        /// do: there's a cell for it you can open alone, no farther than going to rest and on to the other one.
+        /// </summary>
+        private HostCell NeedsSwap(Zone zone, Vector3 at, ref HostCell next, out RestingCell rest)
         {
-            if (docker == null) return receptor == ReceptorShape.Wedge;
-            foreach (ReceptorShape s in docker.Spikes) if (s == receptor) return true;
-            return docker.Spike == receptor;
+            rest = null;
+            if (docker == null || docker.State != DockingController.Phase.None || PlayerSpecies.CurrentId == SpeciesCatalog.ShapeShifter) return null;
+            float restAway = float.MaxValue;
+            foreach (RestingCell r in RestingCell.All)
+            {
+                if (r.Door == null || r.gameObject.scene != zone.gameObject.scene) continue;
+                float d = Vector3.Distance(r.Door.position, at);
+                if (d < restAway) { restAway = d; rest = r; }
+            }
+            if (rest == null) return null;
+            HostCell worn = null, other = null;
+            float dWorn = float.MaxValue, dOther = float.MaxValue;
+            foreach (HostCell c in HostCell.Cells)
+            {
+                if (c.Zone != zone || c.IsJackpot || c.State != HostCell.CellState.Healthy || c.Type == null || c.VirionsNeeded > 1) continue;
+                bool wearing = c.Type.receptor == docker.Spike;
+                if (!wearing && !Fits(c.Type.receptor)) continue;
+                float d = Vector3.Distance(c.transform.position, wearing ? at : rest.Door.position);
+                if (wearing && d < dWorn) { dWorn = d; worn = c; }
+                else if (!wearing && d < dOther) { dOther = d; other = c; }
+            }
+            // Once it says to swap it takes a clearly nearer cell to change its mind, so the line doesn't flicker.
+            float keep = Id == "swap-spike" ? 15f : 0f;
+            if (other != null && (worn == null || restAway + dOther < dWorn + keep)) return other;
+            // No swap: point at a cell for the spike you're wearing.
+            if (worn != null) next = worn;
+            return null;
         }
+
+        /// <summary>You've grown a spike for this receptor (worn or not).</summary>
+        private bool Fits(ReceptorShape receptor) => Genome.HasSpike(receptor) || (docker != null && docker.Spike == receptor);
 
         private static ZoneGate Gate(string zone)
         {

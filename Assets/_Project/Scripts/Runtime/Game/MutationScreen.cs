@@ -88,7 +88,9 @@ namespace Lysogenic.Game
         {
             if (IsOpen)
             {
-                if (mutate.WasPressedThisFrame() || pause.WasPressedThisFrame() || UiNav.BackPressed) Close();
+                // On a pad Mutate is on the d-pad, which moves the ring in here: only B or Start closes it then.
+                bool toggled = mutate.WasPressedThisFrame() && !UiNav.Moves(mutate.activeControl);
+                if (toggled || pause.WasPressedThisFrame() || UiNav.BackPressed) Close();
                 else if (!preview && !InSafeRoom) Close();
                 return;
             }
@@ -107,6 +109,10 @@ namespace Lysogenic.Game
             PointerGate.Hold();
             // After switching species the last pick may be in another species' branch.
             if (selected == null || MutationTree.BranchFor(selected, PlayerSpecies.CurrentId) == null) selected = FirstWorthShowing();
+            // The ring opens on the chosen card.
+            Branch[] shown = MutationTree.BranchesFor(PlayerSpecies.CurrentId);
+            for (int i = 0; i < shown.Length * 4; i++)
+                if (Prompts.UsingGamepad && MutationTree.At(shown[i / 4], i % 4).Id == selected) UiNav.MoveTo(i);
             if (previewRig == null && docker != null)
                 previewRig = MutationPreview.Create(docker.GetComponentInChildren<MutationLook>(true), Faded);
             if (previewRig != null) previewRig.Show(true);
@@ -185,7 +191,7 @@ namespace Lysogenic.Game
 
             UiStyle.Print(new Rect(panel.x + 28f, panel.y + 18f, w - 56f, 36f), "Mutations", head);
             UiStyle.Print(new Rect(panel.x + 28f, panel.y + 24f, w - 56f, 30f),
-                $"<b>{Genome.Material}</b> genetic material.   {{Mutate}} or {{Back}} to close", bodyRight);
+                $"<b>{Genome.Material}</b> genetic material.   {(Prompts.UsingGamepad ? "" : "{Mutate} or ")}{{Back}} to close", bodyRight);
 
             float colW = (treeW - 24f) / 3f;
             float top = panel.y + 64f;
@@ -227,6 +233,10 @@ namespace Lysogenic.Game
                     if (GUI.Button(r, $"<b>{m.Name}</b>\n<size=12>{state}</size>", style)) selected = m.Id;
                     int nav = UiNav.Register(r);
                     if (UiNav.IsFocused(nav) && Event.current.type == EventType.Repaint) selected = m.Id;
+                    // A (or Enter) grows the card the ring is on; left and right go to the next branch.
+                    if (UiNav.Pressed(nav)) BuySelected();
+                    int side = UiNav.Side(nav);
+                    if (side != 0) UiNav.MoveTo(Mathf.Clamp(col + side, 0, branches.Length - 1) * 4 + tier);
                 }
             }
 
@@ -243,14 +253,14 @@ namespace Lysogenic.Game
                 Genome.Verdict v = Genome.Check(sel.Id);
                 string label = v switch
                 {
-                    Genome.Verdict.Ok => $"Grow it ({sel.Cost})",
+                    Genome.Verdict.Ok => UiNav.Active ? $"{Prompts.Name("Press")}: grow it ({sel.Cost})" : $"Grow it ({sel.Cost})",
                     Genome.Verdict.Owned => "Already grown",
-                    Genome.Verdict.NeedsEarlier => "Grow the one above first",
+                    Genome.Verdict.NeedsEarlier => "Needs the one above",
                     Genome.Verdict.OtherSpecies => "Another species' branch",
                     _ => $"Need {sel.Cost - Genome.Material} more",
                 };
                 if (UiStyle.Button(new Rect(detail.xMax - 176f, detail.y + 4f, 176f, 42f), label, primary: true, size: UiStyle.Body + 1,
-                        enabled: v == Genome.Verdict.Ok)) BuySelected();
+                        enabled: v == Genome.Verdict.Ok, focusable: false)) BuySelected();
                 UiStyle.Print(new Rect(detail.xMax - 176f, detail.y + 48f, 176f, 34f), "Permanent: there are no refunds.", smallInkRight);
             }
         }

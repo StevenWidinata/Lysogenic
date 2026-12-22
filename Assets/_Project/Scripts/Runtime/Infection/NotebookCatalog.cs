@@ -107,7 +107,7 @@ namespace Lysogenic.Infection
             Species(ShapeShifterPage, Progression.SpeciesCatalog.ShapeShifter, "The shape-shifter",
                 "A made-up virus based on the flu virus (influenza).",
                 "Quick jab ({Ram}): a fast, short hit for a point of damage. Shift ({Skill}): grow your next spike anywhere, and the antibodies lose you for a few seconds. New shape ({Ultimate}): for a while every spike counts as fresh, so antibodies and T cells don't know you or your cells.",
-                "Playable from level 3: rest in a resting cell and press {SwapSpike}. 4 plates and 25% faster than the virus, so it's hard to catch and easy to break. Its own mutations are the Disguise branch, which shares the Block and Star spikes with the virus."),
+                "Playable from level 3: rest in a resting cell and press {Mutate}. 4 plates and 25% faster than the virus, so it's hard to catch and easy to break. Its own mutations are the Disguise branch, which shares the Block and Star spikes with the virus."),
             Species(BacteriumPage, Progression.SpeciesCatalog.Bacterium, "The bacterium",
                 "A made-up bacterium based on Pseudomonas aeruginosa, a germ that can infect the lungs.",
                 "Tail lash ({Ram}): a wide sweep that shoves immune cells away. Slime shield ({Skill}): stops hits from the front for a moment. Bloom ({Ultimate}): your colonies nearby grow and throw spores that start new ones.",

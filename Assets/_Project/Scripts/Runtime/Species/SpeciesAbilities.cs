@@ -49,7 +49,7 @@ namespace Lysogenic.Species
         [Tooltip("How much Bloom raises the zone's alert (0..1).")]
         [SerializeField] private float bloomAlert = 0.6f;
 
-        private InputAction skill, ultimate, swap;
+        private InputAction skill, ultimate, switchSpecies;
         private DockingController docker;
         private ImmuneTarget target;
         private SwarmController swarm;
@@ -84,7 +84,7 @@ namespace Lysogenic.Species
         {
             skill = InputSystem.actions.FindAction("Player/Skill", true);
             ultimate = InputSystem.actions.FindAction("Player/Ultimate", true);
-            swap = InputSystem.actions.FindAction("Player/SwapSpike", true);
+            switchSpecies = InputSystem.actions.FindAction("Player/Mutate", true);
             docker = GetComponent<DockingController>();
             target = GetComponent<ImmuneTarget>();
             swarm = GetComponent<SwarmController>();
@@ -115,7 +115,7 @@ namespace Lysogenic.Species
         private void Update()
         {
             if (Time.timeScale <= 0f) return;
-            if (CanSwitch && swap.WasPressedThisFrame()) SwitchNext();
+            if (CanSwitch && switchSpecies.WasPressedThisFrame()) SwitchNext();
             if (skill.WasPressedThisFrame()) TrySkill();
             if (ultimate.WasPressedThisFrame()) TryUltimate();
         }

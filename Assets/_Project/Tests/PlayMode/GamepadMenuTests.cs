@@ -4,6 +4,8 @@ using Lysogenic.Game;
 using Lysogenic.Progression;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
@@ -62,6 +64,39 @@ namespace Lysogenic.Tests
             UiNav.Simulate(back: true);
             for (int i = 0; i < 3; i++) yield return null;
             Assert.That(menus.Paused, Is.False, "B on the pause menu resumes");
+        }
+
+        /// <summary>Phase 22.5: the d-pad opens the mutation tree, then moves the ring in it without closing it; B closes it.</summary>
+        [UnityTest]
+        public IEnumerator TheDpadMovesInTheMutationTreeWithoutClosingIt()
+        {
+            yield return StartGame();
+            Gamepad pad = InputSystem.AddDevice<Gamepad>();
+            var focusWas = InputSystem.settings.backgroundBehavior;
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            try
+            {
+                MutationScreen tree = MutationScreen.Current;
+                tree.OpenPreview();
+                yield return null;
+                yield return Press(pad, GamepadButton.DpadDown);
+                Assert.That(tree.IsOpen, Is.True, "the d-pad moves the ring, it doesn't close the tree");
+                yield return Press(pad, GamepadButton.East);
+                Assert.That(tree.IsOpen, Is.False, "B closes it");
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(pad);
+                InputSystem.settings.backgroundBehavior = focusWas;
+            }
+        }
+
+        private static IEnumerator Press(Gamepad pad, GamepadButton button)
+        {
+            InputSystem.QueueStateEvent(pad, new GamepadState().WithButton(button));
+            for (int i = 0; i < 2; i++) yield return null;
+            InputSystem.QueueStateEvent(pad, new GamepadState());
+            for (int i = 0; i < 2; i++) yield return null;
         }
 
         /// <summary>The ring starts on Resume, the d-pad moves it, A presses what it's on. Needs IMGUI drawing (not headless).</summary>

@@ -209,10 +209,10 @@ namespace Lysogenic.Infection
             return true;
         }
 
-        /// <summary>Grow the next spike in the list. Only inside an infected cell, which works as a safe room.</summary>
+        /// <summary>Grow the next spike in the list. Only in a safe room: inside an infected cell, or resting in a resting cell.</summary>
         public bool SwapSpike()
         {
-            if (State != Phase.Inside) return false;
+            if (State != Phase.Inside && !IsRestingInside) return false;
             if (!GrowNextSpike()) return false;
             Sound.Play(Sfx.Fit, 0.5f);
             return true;
@@ -470,7 +470,7 @@ namespace Lysogenic.Infection
             if (!Encyclopedia.IsKnown(c.Entry)) return $"Scan the {n} first: hold {{Scan}} on it.";
             if (!ReceptorMath.Fits(spike, c.Type.receptor))
                 return Genome.HasSpike(c.Type.receptor)
-                    ? $"Its receptor is a {c.Type.receptor}. Your spike is a {spike}: swap to your {c.Type.receptor} spike inside an infected cell ({{SwapSpike}})."
+                    ? $"Its receptor is a {c.Type.receptor}. Your spike is a {spike}: swap to your {c.Type.receptor} spike in a resting cell or an infected one ({{SwapSpike}})."
                     : $"Its receptor is a {c.Type.receptor}. Your spike is a {spike}: grow a {c.Type.receptor} spike first (a mutation, {{Mutate}} inside an infected cell).";
             if (c.State == HostCell.CellState.Shielded) return $"Shielded by the alarm for {Mathf.CeilToInt(c.ShieldTimeLeft)} s.";
             int have = 1 + (swarm != null ? swarm.CountFollowingNear(c.transform.position, swarmHelpRadius) : 0);
@@ -517,6 +517,8 @@ namespace Lysogenic.Infection
                 return;
             }
             carrier.position = resting.transform.position;
+            // Always open, so a spike that fits nothing nearby never leaves you stuck.
+            if (!PlayerSpecies.BuildsColonies && swap.WasPressedThisFrame()) SwapSpike();
         }
 
         private void BeginAbsorb(FoodChest c)

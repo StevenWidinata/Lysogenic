@@ -100,6 +100,55 @@ namespace Lysogenic.Tests
             Debug.Log($"[Lysogenic] First-timer took a cell in {Time.time - start:0} s. What the screen said:\n  {story}");
         }
 
+        /// <summary>
+        /// Phase 22.5: the same first-timer, playing on for up to ten minutes. It does what the prompts tell it to: grows
+        /// the spike a cell asked for, swaps to it, bursts a cell for copies, breaks out when swallowed, and takes three cells.
+        /// The mutation tree is drawn with IMGUI, which a headless run doesn't draw, so its Buy button is pressed through
+        /// <see cref="MutationScreen.BuySelected"/>; the browser check walks the tree with a pad.
+        /// </summary>
+        [UnityTest, Timeout(900000)]
+        public IEnumerator AFirstTimerPlaysTheFirstTenMinutes()
+        {
+            SceneManager.LoadScene("Game", LoadSceneMode.Single);
+            yield return null;
+            yield return null;
+            GameSession session = GameSession.Current;
+            session.NewGame();
+            for (float t = 0f; session.State != GameSession.Mode.Playing && t < 30f; t += Time.unscaledDeltaTime) yield return null;
+            Assert.That(session.State, Is.EqualTo(GameSession.Mode.Playing));
+
+            GameObject player = GameObject.FindWithTag("Player");
+            var docker = player.GetComponent<DockingController>();
+            GoalLine goal = GoalLine.Current;
+            var bot = new Bot(pad, docker, player.GetComponent<Scanner>(), Object.FindAnyObjectByType<TutorialHints>(), goal)
+            {
+                PlaysOn = true,
+                Target = player.GetComponent<Lysogenic.Immune.ImmuneTarget>(),
+            };
+
+            float start = Time.unscaledTime;
+            bool done = false;
+            // Four minutes without taking a cell is stuck: no need to sit out the ten.
+            while (Time.unscaledTime - start < 600f && Time.unscaledTime - bot.LastProgress < 240f)
+            {
+                if (BreathedIn.Current != null && BreathedIn.Current.Riding) bot.Send(Vector2.zero, Vector2.zero);
+                else bot.Step();
+                yield return null;
+                var got = System.Text.RegularExpressions.Regex.Match(goal.Text ?? "", @"Take the lungs: (\d+) of");
+                if (docker.State == DockingController.Phase.None && got.Success && int.Parse(got.Groups[1].Value) >= 3
+                    && bot.Grew && bot.Bursts > 0)
+                {
+                    done = true;
+                    break;
+                }
+            }
+            bot.Send(Vector2.zero, Vector2.zero);
+            string story = string.Join("\n  ", bot.Seen);
+            Debug.Log($"[Lysogenic] First-timer played {Time.unscaledTime - start:0} s, grew a spike: {bot.Grew}, bursts: {bot.Bursts}, "
+                + $"swallowed: {bot.Swallowed}. What the screen said:\n  {story}");
+            Assert.That(done, Is.True, $"three cells, a new spike and copies in ten minutes. What the screen said:\n  {story}");
+        }
+
         /// <summary>Reads the screen, presses the pad.</summary>
         private sealed class Bot
         {
@@ -115,6 +164,18 @@ namespace Lysogenic.Tests
             private float sweep = 1f, sweepSince, lookPhase;
             private HostCell chosen;
 
+            /// <summary>Plays on after the first cell: mutates, swaps spikes and bursts cells.</summary>
+            public bool PlaysOn;
+            public Lysogenic.Immune.ImmuneTarget Target;
+            public bool Grew;
+            public int Bursts, Swallowed;
+            public float LastProgress = Time.unscaledTime;
+            private ReceptorShape? askedFor, swapTo;
+            private bool needsCopies, wasSwallowed, wasInside;
+            private int cellsIn;
+            private float insideSince, nextTap;
+            private readonly float born = Time.unscaledTime;
+
             public Bot(Gamepad pad, DockingController docker, Scanner scanner, TutorialHints hints, GoalLine goal)
             {
                 this.pad = pad;
@@ -128,7 +189,7 @@ namespace Lysogenic.Tests
             {
                 if (now == last) return;
                 last = now;
-                if (!string.IsNullOrEmpty(now)) Seen.Add($"{label}: {Strip(now)}");
+                if (!string.IsNullOrEmpty(now)) Seen.Add($"{(PlaysOn ? $"{Time.unscaledTime - born:0}s " : "")}{label}: {Strip(now)}");
             }
 
             private static string Strip(string s) => System.Text.RegularExpressions.Regex.Replace(s, "<[^>]+>", "");
@@ -139,6 +200,46 @@ namespace Lysogenic.Tests
                 Note(ref lastHint, hints.ShowingText, "hint");
                 Note(ref lastPrompt, docker.Prompt, "prompt");
                 Camera cam = Camera.main;
+
+                if (PlaysOn)
+                {
+                    // "Swallowed! Mash X to break out".
+                    bool swallowed = Target != null && Target.IsSwallowed;
+                    if (swallowed && !wasSwallowed) { Swallowed++; Did("swallowed"); }
+                    wasSwallowed = swallowed;
+                    if (swallowed) { Tap(GamepadButton.West, 0.12f); return; }
+                    bool inside = docker.State == DockingController.Phase.Inside;
+                    if (inside && !wasInside) { insideSince = LastProgress = Time.unscaledTime; cellsIn++; Did($"inside cell {cellsIn}"); }
+                    // Out again, with a new spike or copies: cells it gave up on may do now.
+                    if (!inside && wasInside) notForMe.Clear();
+                    wasInside = inside;
+                    if (inside) { InsideACell(); return; }
+                    // The goal line names the spike to swap to, and where.
+                    var swap = System.Text.RegularExpressions.Regex.Match(goal.Text ?? "", @"Swap to your (\w+) spike in a resting cell");
+                    swapTo = swap.Success ? System.Enum.Parse<ReceptorShape>(swap.Groups[1].Value) : swapTo;
+                    if (docker.IsRestingInside)
+                    {
+                        if (swapTo != null && docker.Spike != swapTo.Value)
+                        {
+                            if (Tap(GamepadButton.DpadUp, 0.5f)) Did($"swapping to a {swapTo} spike in a resting cell");
+                            return;
+                        }
+                        swapTo = null;
+                        notForMe.Clear();
+                        chosen = null;
+                        Tap(GamepadButton.RightTrigger, 0.5f);
+                        return;
+                    }
+                    if (docker.IsResting) { Send(Vector2.zero, Vector2.zero); return; }
+                    if (swapTo != null && (docker.Prompt ?? "").Contains("rest in the")) { Tap(GamepadButton.RightTrigger, 0.5f); return; }
+                    // It can see the resting cell the goal is about: go to its door.
+                    if (swapTo != null && !goal.Pointing && VisibleRest(Camera.main, out Vector3 door))
+                    {
+                        Vector2 look = AimAt(Camera.main, door);
+                        Send(look.magnitude < 0.25f ? new Vector2(0f, 0.8f) : Vector2.zero, look);
+                        return;
+                    }
+                }
 
                 switch (docker.State)
                 {
@@ -174,6 +275,12 @@ namespace Lysogenic.Tests
                     Send(Vector2.zero, AimAt(cam, scanner.TargetCentre) * 0.5f, lt: true);
                     return;
                 }
+                if (PlaysOn)
+                {
+                    var asks = System.Text.RegularExpressions.Regex.Match(prompt, @"Its receptor is a (\w+)");
+                    if (asks.Success) askedFor = System.Enum.Parse<ReceptorShape>(asks.Groups[1].Value);
+                    if (prompt.Contains("virions at once")) needsCopies = true;
+                }
                 // The prompt names a reason this cell won't do (another receptor, it needs copies): try another.
                 if (docker.Candidate != null && prompt.Length > 0 && !prompt.Contains("Scan the")) notForMe.Add(docker.Candidate);
                 if (chosen != null && (notForMe.Contains(chosen) || chosen.State != HostCell.CellState.Healthy)) chosen = null;
@@ -199,6 +306,72 @@ namespace Lysogenic.Tests
                 // Nothing to go on: look around slowly.
                 lookPhase += Time.deltaTime;
                 Send(Vector2.zero, new Vector2(0.45f, 0.35f * Mathf.Sin(lookPhase * 0.8f)));
+            }
+
+            private static bool VisibleRest(Camera cam, out Vector3 door)
+            {
+                door = default;
+                float best = 30f;
+                foreach (Lysogenic.World.RestingCell r in Lysogenic.World.RestingCell.All)
+                {
+                    Vector3 v = cam.WorldToViewportPoint(r.Door.position);
+                    float d = Vector3.Distance(cam.transform.position, r.Door.position);
+                    if (v.z <= 0f || v.x < 0.02f || v.x > 0.98f || v.y < 0.02f || v.y > 0.98f || d >= best) continue;
+                    best = d;
+                    door = r.Door.position;
+                }
+                return best < 30f;
+            }
+
+            private void Did(string what) => Seen.Add($"{Time.unscaledTime - born:0}s > {what}");
+
+            /// <summary>The panel inside a cell: spend material on the spike a cell asked for, swap to it, then burst or hide.</summary>
+            private void InsideACell()
+            {
+                MutationScreen tree = MutationScreen.Current;
+                if (tree != null && tree.IsOpen)
+                {
+                    Mutation picked = MutationTree.Find(tree.Selected);
+                    if (askedFor != null && !Genome.HasSpike(askedFor.Value) && picked != null && picked.Name == $"{askedFor} spike" && tree.BuySelected())
+                    {
+                        Grew = true;
+                        Did($"grew a {picked.Name}");
+                    }
+                    // "B to close": the d-pad moves the ring in here.
+                    Tap(GamepadButton.East, 0.4f);
+                    return;
+                }
+                // Time to read the panel.
+                if (Time.unscaledTime - insideSince < 1f) { Send(Vector2.zero, Vector2.zero); return; }
+                if (askedFor != null && !Genome.HasSpike(askedFor.Value))
+                {
+                    Mutation wanted = new List<Mutation>(MutationTree.All).Find(m => m.Name == $"{askedFor} spike");
+                    if (wanted != null && Genome.Check(wanted.Id) == Genome.Verdict.Ok) { Tap(GamepadButton.DpadDown, 0.4f); return; }
+                }
+                else if (askedFor != null && docker.Spike != askedFor.Value)
+                {
+                    if (Tap(GamepadButton.DpadUp, 0.4f)) Did($"swapping to a {askedFor} spike");
+                    return;
+                }
+                // Quietly the first time; then a prompt asked for copies, or it tries the other choice the panel offers.
+                if (needsCopies || (cellsIn > 1 && Bursts == 0))
+                {
+                    if (Tap(GamepadButton.North, 0.4f)) { Bursts++; needsCopies = false; Did("burst it"); }
+                    return;
+                }
+                Tap(GamepadButton.RightTrigger, 0.4f);
+            }
+
+            /// <summary>Press a button for a frame, no more often than every <paramref name="every"/> seconds. True on the press.</summary>
+            private bool Tap(GamepadButton button, float every)
+            {
+                if (Time.unscaledTime < nextTap) { Send(Vector2.zero, Vector2.zero); return false; }
+                nextTap = Time.unscaledTime + every;
+                var state = new GamepadState();
+                if (button == GamepadButton.RightTrigger) state.rightTrigger = 1f;
+                else state = state.WithButton(button);
+                InputSystem.QueueStateEvent(pad, state);
+                return true;
             }
 
             /// <summary>The nearest healthy cell in view, not hidden behind tissue, that it hasn't ruled out.</summary>

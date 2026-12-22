@@ -101,6 +101,7 @@ namespace Lysogenic.Core
                 case "Turn": return pad ? "the left stick" : Keys("Player/Move", " / ", "left", "right");
                 case "Look": return pad ? "the right stick" : "the mouse";
                 case "Pause": return pad ? Pad("<Gamepad>/start") : "Esc";
+                case "Press": return pad ? Pad("<Gamepad>/buttonSouth") : "Enter";
                 case "Back": return pad ? Pad("<Gamepad>/buttonEast") : "Esc";
             }
             InputAction action = InputSystem.actions != null ? InputSystem.actions.FindAction("Player/" + token) : null;

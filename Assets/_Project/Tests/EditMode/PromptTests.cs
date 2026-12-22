@@ -68,7 +68,7 @@ namespace Lysogenic.Tests
         public void NoPlayerTextNamesAKeyOutright()
         {
             string root = Path.Combine(Application.dataPath, "_Project/Scripts/Runtime");
-            var key = new Regex(@"<b>(E|F|G|Q|R|T|C|V|M|X|Tab|Esc|Space|Ctrl|Shift|W A S D|right mouse|left click)</b>|\((click|Shift|left click|right mouse)\)");
+            var key = new Regex(@"<b>(E|F|G|Q|R|T|C|V|M|X|Tab|Esc|Space|Ctrl|Shift|W A S D|right mouse|left click)</b>|\((click|Shift|left click|right mouse)\)|M\(.*(\([A-Z]\)|with [A-Z] |holding [A-Z],)");
             foreach (string file in Directory.GetFiles(root, "*.cs", SearchOption.AllDirectories))
             {
                 string name = Path.GetFileName(file);
