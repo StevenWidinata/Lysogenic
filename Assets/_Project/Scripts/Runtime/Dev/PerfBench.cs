@@ -66,11 +66,15 @@ namespace Lysogenic.Dev
         private string knobs = "";
 
         // ---- Switches for finding what costs the most: &scale=0.7 &hdr=0 &shadows=0 &post=0 &dof=0 &bloom=0 ----
+        // &quality=fast|balanced|sharp runs one of the settings' presets, &sound=0 plays no effects or music (Phase 23.3).
 
         private bool Off(string knob) => knobs.Contains(knob + "=0");
 
         private void ApplyPipelineKnobs()
         {
+            foreach (Core.GraphicsQuality q in System.Enum.GetValues(typeof(Core.GraphicsQuality)))
+                if (knobs.Contains("quality=" + q.ToString().ToLowerInvariant())) Core.WebQuality.Try(q);
+            if (Off("sound")) Audio.AudioMix.Silence();
             if (GraphicsSettings.currentRenderPipeline is not UniversalRenderPipelineAsset urp) return;
             int i = knobs.IndexOf("scale=", System.StringComparison.Ordinal);
             if (i >= 0 && float.TryParse(knobs.Substring(i + 6).Split('&')[0], System.Globalization.NumberStyles.Float,

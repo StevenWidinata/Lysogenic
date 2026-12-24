@@ -73,6 +73,13 @@ namespace Lysogenic.Audio
         public static float Music => Of(Bus.Music);
         public static float Voice => Of(Bus.Voice);
 
+        /// <summary>Every bus at nothing for this session only, so no effect or note starts (the benchmark's &amp;sound=0).</summary>
+        public static void Silence()
+        {
+            Load();
+            for (int i = 0; i < volumes.Length; i++) volumes[i] = 0f;
+        }
+
         /// <summary>Back to how the game ships (tests use it).</summary>
         public static void ResetToDefaults()
         {

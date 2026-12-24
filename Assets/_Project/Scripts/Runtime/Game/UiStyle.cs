@@ -17,7 +17,8 @@ namespace Lysogenic.Game
         // ---- Colours (GDD 8: plum ink #24122E, mint #3FE0B5, gold #FFD23F, coral #FF6B5B)
 
         public static readonly Color Ink = Hex(0x24122E);
-        public static readonly Color InkSoft = new(Ink.r, Ink.g, Ink.b, 0.64f);
+        /// <summary>Quieter ink for notes. Solid: a see-through ink blends in linear light and came out far too pale to read.</summary>
+        public static readonly Color InkSoft = Hex(0x5F5266);
         public static readonly Color InkLine = new(Ink.r, Ink.g, Ink.b, 0.14f);
         /// <summary>Lab paper: a cool white, so it stands off the pink and red of the body behind it.</summary>
         public static readonly Color Paper = Hex(0xF7F8FB);

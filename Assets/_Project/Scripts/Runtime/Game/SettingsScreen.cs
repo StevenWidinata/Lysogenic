@@ -5,15 +5,16 @@ using UnityEngine;
 namespace Lysogenic.Game
 {
     /// <summary>
-    /// The settings sheet (Phase 22.1), opened from the title or the pause menu: three pages, Sound, Controls and
-    /// Accessibility, on one sheet of lab paper. Every change takes effect at once and is kept between games
+    /// The settings sheet (Phase 22.1), opened from the title or the pause menu: four pages, Sound, Graphics, Controls
+    /// and Accessibility, on one sheet of lab paper. Every change takes effect at once and is kept between games
     /// (<see cref="GameSettings"/>, <see cref="AudioMix"/>, <see cref="Bindings"/>). Drawn by <see cref="GameMenus"/>.
     /// </summary>
     public static class SettingsScreen
     {
-        public enum Page { Sound, Controls, Accessibility }
+        public enum Page { Sound, Graphics, Controls, Accessibility }
 
-        private static readonly string[] PageNames = { "Sound", "Controls", "Accessibility" };
+        private static readonly string[] PageNames = { "Sound", "Graphics", "Controls", "Accessibility" };
+        private static readonly string[] Qualities = { "Fast", "Balanced", "Sharp" };
         private static readonly string[] Difficulties = { "Gentle", "Normal", "Fierce" };
 
         public static bool IsOpen { get; private set; }
@@ -67,6 +68,8 @@ namespace Lysogenic.Game
             {
                 Bindings.CancelListening();
                 Current = (Page)(((int)Current + UiNav.PageFlip + PageNames.Length) % PageNames.Length);
+                // Straight to the page's first control: the tabs come before it.
+                UiNav.MoveTo(PageNames.Length);
                 scroll = Vector2.zero;
                 Sound.Play(Sfx.UiMove, 0.5f);
             }
@@ -74,7 +77,7 @@ namespace Lysogenic.Game
             for (int i = 0; i < PageNames.Length; i++)
             {
                 var b = new Rect(tx + i * tw + 2f, r.y + 62f, tw - 4f, 38f);
-                if (UiStyle.Button(b, PageNames[i], primary: (int)Current == i, size: UiStyle.Body + 1) && (int)Current != i)
+                if (UiStyle.Button(b, PageNames[i], primary: (int)Current == i, size: UiStyle.Body) && (int)Current != i)
                 {
                     Bindings.CancelListening();
                     Current = (Page)i;
@@ -89,6 +92,7 @@ namespace Lysogenic.Game
             switch (Current)
             {
                 case Page.Sound: SoundPage(cw); break;
+                case Page.Graphics: GraphicsPage(cw); break;
                 case Page.Controls: ControlsPage(cw); break;
                 default: AccessibilityPage(cw); break;
             }
@@ -105,6 +109,7 @@ namespace Lysogenic.Game
             switch (Current)
             {
                 case Page.Sound: AudioMix.ResetToDefaults(); break;
+                case Page.Graphics: GameSettings.Graphics = GraphicsQuality.Balanced; break;
                 case Page.Controls:
                     GameSettings.LookSensitivity = 0.5f;
                     GameSettings.InvertLook = false;
@@ -113,9 +118,11 @@ namespace Lysogenic.Game
                 default:
                     bool invert = GameSettings.InvertLook;
                     float look = GameSettings.LookSensitivity;
+                    GraphicsQuality graphics = GameSettings.Graphics;
                     GameSettings.ResetAll();
                     GameSettings.InvertLook = invert;
                     GameSettings.LookSensitivity = look;
+                    GameSettings.Graphics = graphics;
                     break;
             }
         }
@@ -134,6 +141,22 @@ namespace Lysogenic.Game
             AudioMix.Set(Bus.Voice, UiStyle.Slider(new Rect(0f, y, w, 34f), "The host", AudioMix.Voice));
             y += 46f;
             GUI.Label(new Rect(4f, y, w - 8f, 40f), "The body is the heartbeat, the breath and the blood. The host is the person you're inside, heard through their flesh.", note);
+        }
+
+        private static void GraphicsPage(float w)
+        {
+            float y = 4f;
+            GameSettings.Graphics = (GraphicsQuality)UiStyle.Choice(new Rect(0f, y, w, 40f), "Picture", Qualities, (int)GameSettings.Graphics);
+            y += 46f;
+            string about = GameSettings.Graphics switch
+            {
+                GraphicsQuality.Fast => "Softer edges and no glow. Pick this if the game stutters.",
+                GraphicsQuality.Sharp => "Full detail, with the distance gently out of focus. For a computer with its own graphics card.",
+                _ => "Runs smoothly on most laptops.",
+            };
+            GUI.Label(new Rect(4f, y, w - 8f, 44f), about, note);
+            y += 52f;
+            GUI.Label(new Rect(4f, y, w - 8f, 60f), "Still slow? Check that graphics (hardware) acceleration is on in your browser's settings.", note);
         }
 
         private static float ControlsHeight() => 150f + Bindings.Rows.Count * 44f + 60f;

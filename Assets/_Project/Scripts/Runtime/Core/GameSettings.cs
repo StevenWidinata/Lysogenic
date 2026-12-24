@@ -6,6 +6,9 @@ namespace Lysogenic.Core
     /// <summary>How hard the immune system pushes back (GDD 10, "adjustable immune difficulty").</summary>
     public enum ImmuneDifficulty { Gentle, Normal, Fierce }
 
+    /// <summary>How the browser game trades looks for framerate (Phase 23.3); <see cref="WebQuality"/> says what each means.</summary>
+    public enum GraphicsQuality { Fast, Balanced, Sharp }
+
     /// <summary>
     /// Player options that live outside the save file, so they stay the same across new games: the accessibility
     /// switches and the controls' feel (Phase 22.1). Each is read once from PlayerPrefs and written straight back when
@@ -16,7 +19,7 @@ namespace Lysogenic.Core
         private const string Prefix = "lysogenic.";
 
         private static int hold = -1, reduceMotion = -1, subtitles = -1, captions = -1, bigSubtitles = -1, invertY = -1;
-        private static int difficulty = -1;
+        private static int difficulty = -1, graphics = -1;
         private static float sensitivity = -1f;
 
         /// <summary>Any setting changed.</summary>
@@ -25,7 +28,7 @@ namespace Lysogenic.Core
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
-            hold = reduceMotion = subtitles = captions = bigSubtitles = invertY = difficulty = -1;
+            hold = reduceMotion = subtitles = captions = bigSubtitles = invertY = difficulty = graphics = -1;
             sensitivity = -1f;
             Changed = null;
         }
@@ -92,16 +95,33 @@ namespace Lysogenic.Core
             }
         }
 
+        public static GraphicsQuality Graphics
+        {
+            get
+            {
+                if (graphics < 0) graphics = Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "graphics", (int)GraphicsQuality.Balanced), 0, 2);
+                return (GraphicsQuality)graphics;
+            }
+            set
+            {
+                if (value == Graphics) return;
+                graphics = (int)value;
+                PlayerPrefs.SetInt(Prefix + "graphics", graphics);
+                PlayerPrefs.Save();
+                Changed?.Invoke();
+            }
+        }
+
         /// <summary>Writes anything still held back (the look slider saves on release) to disk.</summary>
         public static void Save() => PlayerPrefs.Save();
 
         /// <summary>Back to how the game ships. Key bindings are reset on their own page.</summary>
         public static void ResetAll()
         {
-            foreach (string k in new[] { "holdToBreakFree", "reduceMotion", "subtitles", "soundCaptions", "largeSubtitles", "invertLook", "lookSensitivity", "difficulty" })
+            foreach (string k in new[] { "holdToBreakFree", "reduceMotion", "subtitles", "soundCaptions", "largeSubtitles", "invertLook", "lookSensitivity", "difficulty", "graphics" })
                 PlayerPrefs.DeleteKey(Prefix + k);
             PlayerPrefs.Save();
-            hold = reduceMotion = subtitles = captions = bigSubtitles = invertY = difficulty = -1;
+            hold = reduceMotion = subtitles = captions = bigSubtitles = invertY = difficulty = graphics = -1;
             sensitivity = -1f;
             Changed?.Invoke();
         }

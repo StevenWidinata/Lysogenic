@@ -59,15 +59,54 @@ namespace Lysogenic.Tests
                 var dof = profile.Add<DepthOfField>();
                 var bloom = profile.Add<Bloom>();
                 go.AddComponent<Volume>().sharedProfile = profile;
-                Assert.That(WebQuality.Strip(scene), Is.EqualTo(1));
+                WebQuality.Apply(scene, WebQuality.For(GraphicsQuality.Balanced));
+                Assert.That((dof.active, bloom.active), Is.EqualTo((false, true)), "balanced: no far focus");
+                WebQuality.Apply(scene, WebQuality.For(GraphicsQuality.Fast));
+                Assert.That((dof.active, bloom.active), Is.EqualTo((false, false)), "fast: no glow either");
+                WebQuality.Apply(scene, WebQuality.For(GraphicsQuality.Sharp));
+                Assert.That((dof.active, bloom.active), Is.EqualTo((true, true)), "sharp: both back");
+
+                // A look that leaves the far focus off on purpose keeps it off.
+                dof.active = false;
+                WebQuality.Apply(scene, WebQuality.For(GraphicsQuality.Balanced));
+                WebQuality.Apply(scene, WebQuality.For(GraphicsQuality.Sharp));
                 Assert.That(dof.active, Is.False);
-                Assert.That(bloom.active, Is.True);
-                Assert.That(WebQuality.Strip(scene), Is.EqualTo(0), "once is enough");
             }
             finally
             {
                 Object.DestroyImmediate(go);
                 Object.DestroyImmediate(profile);
+            }
+        }
+
+        [Test]
+        public void EachPresetDrawsMoreThanTheOneBefore()
+        {
+            float fast = WebQuality.For(GraphicsQuality.Fast).RenderScale, balanced = WebQuality.For(GraphicsQuality.Balanced).RenderScale;
+            Assert.That(fast, Is.LessThan(balanced));
+            Assert.That(balanced, Is.LessThan(WebQuality.For(GraphicsQuality.Sharp).RenderScale));
+        }
+
+        [Test]
+        public void ThePictureChoiceIsKeptAndResetsToBalanced()
+        {
+            GraphicsQuality was = GameSettings.Graphics;
+            int changes = 0;
+            void Count() => changes++;
+            GameSettings.Changed += Count;
+            try
+            {
+                GameSettings.Graphics = GraphicsQuality.Balanced;
+                changes = 0;
+                GameSettings.Graphics = GraphicsQuality.Fast;
+                GameSettings.Graphics = GraphicsQuality.Fast;
+                Assert.That(changes, Is.EqualTo(1));
+                Assert.That(PlayerPrefs.GetInt("lysogenic.graphics"), Is.EqualTo((int)GraphicsQuality.Fast));
+            }
+            finally
+            {
+                GameSettings.Changed -= Count;
+                GameSettings.Graphics = was;
             }
         }
     }
