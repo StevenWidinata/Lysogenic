@@ -15,8 +15,8 @@ namespace Lysogenic.Dev
 {
     /// <summary>
     /// Phase 20.6's framerate check. Add <c>?bench</c> to the page's address and the game plays itself: a new game,
-    /// a tour of the lungs, a busy moment (cells bursting, immune cells popping, you being hit), the cough, then a tour
-    /// of the bloodstream. Each part's frame times go to the console as one <c>[Bench]</c> line, which the test script
+    /// a tour of the lungs, a busy moment (cells bursting, immune cells popping, you being hit), the cough, a full
+    /// swarm, the dust keeper's last stage, then a tour of the bloodstream. Each part's frame times go to the console as one <c>[Bench]</c> line, which the test script
     /// reads. Nothing here runs in a normal game.
     /// </summary>
     public sealed class PerfBench : MonoBehaviour
@@ -159,6 +159,8 @@ namespace Lysogenic.Dev
             yield return Tour("lungs-tour", swim, cam, 7, 2.2f);
             yield return Busy(swim, cam);
             yield return Cough(cam);
+            yield return Swarm(swim, cam);
+            yield return Boss(swim, cam);
 
             session.Travel("Zone_Bloodstream", "from-lungs");
             yield return null;
@@ -283,6 +285,70 @@ namespace Lysogenic.Dev
             recording = false;
             Report("cough-blasts");
             yield return new WaitForSecondsRealtime(1f);
+        }
+
+        /// <summary>As many copies as you can have, all following you, half of them sent at a cell and called back (Phase 23.4).</summary>
+        private IEnumerator Swarm(SwimController swim, Cameras.ThirdPersonCamera cam)
+        {
+            SwarmController swarm = SwarmController.Current;
+            HostCell cell = HostCell.Cells.FirstOrDefault(c => c != null && !c.IsGone && c.Receptor != null);
+            if (swarm == null || swim == null || cell == null) yield break;
+            swim.Teleport(cell.ExitPoint + cell.Receptor.forward * 8f);
+            swarm.Spawn(swim.transform.position, 100); // it stops at the most you can have
+            yield return new WaitForSecondsRealtime(1f);
+            Begin("swarm-full");
+            int most = swarm.Count, step = 0;
+            for (float t = 0f; t < 6f; t += Time.unscaledDeltaTime)
+            {
+                if (cam != null) cam.RequestLook(cell.transform.position - swim.transform.position);
+                if (t > step * 1.5f)
+                {
+                    lastThing = $"swarm step {step}";
+                    if (step % 2 == 0) swarm.SendTo(cell.ExitPoint, swarm.Count / 2);
+                    else swarm.RecallAll();
+                    step++;
+                }
+                yield return null;
+            }
+            recording = false;
+            Report("swarm-full");
+            Debug.Log($"[Bench] swarm-full had {most} copies");
+        }
+
+        /// <summary>
+        /// The dust keeper's last stage with a full swarm round you: until it has slammed and drawn its big breath (or
+        /// 30 s). You can't be caught, so it keeps going through its moves.
+        /// </summary>
+        private IEnumerator Boss(SwimController swim, Cameras.ThirdPersonCamera cam)
+        {
+            DustKeeper boss = DustKeeper.Current;
+            ImmuneTarget you = ImmuneTarget.Current;
+            if (boss == null || you == null || swim == null || boss.IsBeaten) yield break;
+            // From the middle towards it, but not on top of it.
+            Vector3 off = boss.transform.position - boss.ArenaCentre;
+            swim.Teleport(boss.ArenaCentre - (off.sqrMagnitude > 1f ? off.normalized : Vector3.up) * 6f);
+            yield return null;
+            while (boss.Stage < 3 && boss.Health > 1) boss.Weaken(1);
+            Begin("boss-stage-3");
+            bool slammed = false, breathed = false;
+            float refill = 0f;
+            for (float t = 0f; t < 30f && !(slammed && breathed && !boss.IsSlamming && !boss.IsBreathing); t += Time.unscaledDeltaTime)
+            {
+                you.SafeFor(1f);
+                if (cam != null) cam.RequestLook(boss.transform.position - swim.transform.position);
+                if (t >= refill)
+                {
+                    refill += 2f;
+                    if (SwarmController.Current != null) SwarmController.Current.Spawn(swim.transform.position, 100);
+                }
+                if (boss.IsSlamming) { slammed = true; lastThing = "a slam"; }
+                if (boss.IsBreathing) { breathed = true; lastThing = "a big breath"; }
+                yield return null;
+            }
+            recording = false;
+            Report("boss-stage-3");
+            Debug.Log($"[Bench] boss-stage-3 slammed: {slammed}, big breath: {breathed}");
+            if (SwarmController.Current != null) SwarmController.Current.Clear();
         }
 
         private void Finish(string problem)

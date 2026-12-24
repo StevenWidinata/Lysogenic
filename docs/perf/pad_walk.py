@@ -1,8 +1,10 @@
 """Walk a WebGL build with a gamepad only: a standard pad is faked through navigator.getGamepads, no key or mouse is touched.
 Usage: python pad_walk.py <build dir> <out dir> <steps.json>
+BROWSER=chrome, msedge or firefox picks the browser (see browser.py).
 steps: ["wait", ms] | ["press", button, times?] | ["hold", button, ms] | ["stick", "L"|"R", x, y, ms] | ["shot", name]"""
 import http.server, threading, sys, json, os
 from playwright.sync_api import sync_playwright
+import browser
 root, out, steps = sys.argv[1], sys.argv[2], json.load(open(sys.argv[3]))
 os.makedirs(out, exist_ok=True)
 B = dict(A=0, B=1, X=2, Y=3, LB=4, RB=5, LT=6, RT=7, View=8, Start=9, L3=10, R3=11, Up=12, Down=13, Left=14, Right=15)
@@ -21,7 +23,7 @@ class H(http.server.SimpleHTTPRequestHandler):
 srv = http.server.ThreadingHTTPServer(("127.0.0.1", 8126), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
 errs = []
 with sync_playwright() as p:
-    b = p.chromium.launch(headless=False, args=["--autoplay-policy=no-user-gesture-required", "--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"])
+    b = browser.launch(p, args=["--autoplay-policy=no-user-gesture-required", "--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"])
     pg = b.new_page(viewport={"width": 1600, "height": 900}, device_scale_factor=1)
     pg.add_init_script(FAKE)
     # Whoever is at the desk may move the real mouse over the window, which hides the focus ring: the page never sees it.

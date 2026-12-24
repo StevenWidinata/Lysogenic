@@ -10,6 +10,8 @@ Besides the fps it prints [Cpu] lines: how long the game's own code held the pag
 graphics the GPU sets the fps, so compare builds that differ only in code (Phase 23.1) by these. "[Cpu] first bench line"
 is how long after opening the page the game was up and running.
 
+BROWSER=chrome, msedge or firefox runs it in that browser instead (see browser.py).
+
 Arguments: <build dir> <label> [query] [gpu: low|high] [width height device-pixel-ratio]. Needs Playwright for
 Python. The window is a real (headed) one so the GPU is used as a player's would be; keep the machine otherwise idle.
 """
@@ -19,6 +21,7 @@ if os.name=="nt":
     # Keep the display awake until this script ends: a sleeping one drops the page to 1 frame a second.
     import ctypes; ctypes.windll.kernel32.SetThreadExecutionState(0x80000000|0x1|0x2)
 from playwright.sync_api import sync_playwright
+import browser
 root,label=sys.argv[1],sys.argv[2]; q=sys.argv[3] if len(sys.argv)>3 else "bench"; gpu=sys.argv[4] if len(sys.argv)>4 else "low"
 w,h,dpr=(int(sys.argv[5]),int(sys.argv[6]),float(sys.argv[7])) if len(sys.argv)>7 else (1536,864,1.25)
 class H(http.server.SimpleHTTPRequestHandler):
@@ -31,7 +34,7 @@ args=["--autoplay-policy=no-user-gesture-required","--use-angle=d3d11","--enable
 if gpu=="high": args.append("--force_high_performance_gpu")
 lines=[]; errs=[]
 with sync_playwright() as p:
-    b=p.chromium.launch(headless=False,args=args)
+    b=browser.launch(p,args)
     pg=b.new_page(viewport={"width":w,"height":h},device_scale_factor=dpr)
     def on(m):
         if "[Bench]" in m.text or "[Page]" in m.text or "[Cpu]" in m.text: lines.append(m.text); print(m.text,flush=True)
@@ -56,7 +59,7 @@ with sync_playwright() as p:
     print("renderer:",pg.evaluate("""()=>{const c=document.createElement('canvas').getContext('webgl2');const e=c.getExtension('WEBGL_debug_renderer_info');return e?c.getParameter(e.UNMASKED_RENDERER_WEBGL):'?'}"""),flush=True)
     t0=time.time()
     shot={"lungs":"shots" not in label,"cough":"shots" not in label}
-    while time.time()-t0<240 and not any("[Bench] done" in l for l in lines):
+    while time.time()-t0<300 and not any("[Bench] done" in l for l in lines):
         pg.wait_for_timeout(500)
         if not shot["lungs"] and any("lungs-tour" in l for l in lines) is False and any("[Bench] title" in l for l in lines):
             pg.wait_for_timeout(5000); pg.screenshot(path=f"bench-shots/bench-{label}-lungs.png"); shot["lungs"]=True
