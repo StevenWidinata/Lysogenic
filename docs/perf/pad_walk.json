@@ -11,7 +11,6 @@
 ["press", "RB"],
 ["wait", 400],
 ["shot", "04-settings-graphics"],
-["press", "Down"],
 ["press", "Left"],
 ["wait", 500],
 ["shot", "04b-graphics-fast"],

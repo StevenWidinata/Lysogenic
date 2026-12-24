@@ -43,6 +43,8 @@ namespace Lysogenic.Game
         {
             if (!IsOpen) return;
             IsOpen = false;
+            // The menu underneath starts on its main button again, not on whichever one shared this screen's last place.
+            UiNav.Reset();
             Bindings.CancelListening();
             AudioMix.Save();
             GameSettings.Save();

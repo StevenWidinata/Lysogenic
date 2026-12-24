@@ -451,7 +451,7 @@ Built to final quality. This is the part shown to the world.
   - **24.2 The itch.io page:** the packed build, the words, the cover and the screenshots.
   - **24.3 The playtest:** the owner sends the link out; the answers are summed up in `docs/playtest/`.
   - **24.4 Fixes:** what the playtest finds, and what changes in the design doc.
-- **24.1 and 24.2 Prepared (2026-12-24, not tried in a browser yet):** everything is in [docs/playtest](playtest/README.md): a script that makes the form in the owner's Google account, a script that checks and packs the build against itch.io's limits, the page's words and pictures. `Game/Feedback.cs` opens the form with one line about your game filled in, which the player can change; the game itself sends nothing. While `Resources/feedback-link.txt` has no address, nothing about feedback shows.
+- **24.1 and 24.2 Prepared (2026-12-24):** everything is in [docs/playtest](playtest/README.md): a script that makes the form in the owner's Google account, a script that checks and packs the build against itch.io's limits, the page's words and pictures. `Game/Feedback.cs` opens the form with one line about your game filled in, which the player can change; the game itself sends nothing. While `Resources/feedback-link.txt` has no address, nothing about feedback shows.
 
 ---
 
