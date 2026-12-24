@@ -158,6 +158,11 @@ namespace Lysogenic.Game
             }
             y += confirmNew ? 84f : 60f;
             if (UiStyle.Button(new Rect(x, y, w, 44f), "Settings", size: UiStyle.Large)) SettingsScreen.Open();
+            if (Feedback.Available)
+            {
+                y += 56f;
+                if (UiStyle.Button(new Rect(x, y, w, 44f), FeedbackLabel, size: Feedback.WasBlocked ? UiStyle.Body : UiStyle.Large)) Feedback.Open();
+            }
             if (!Application.isEditor && Application.platform != RuntimePlatform.WebGLPlayer)
             {
                 y += 56f;
@@ -165,11 +170,14 @@ namespace Lysogenic.Game
             }
         }
 
+        /// <summary>A gamepad press can't open a tab in the browser, so then it asks for the mouse.</summary>
+        private static string FeedbackLabel => Feedback.WasBlocked ? "Click here with the mouse to open it" : "Give feedback";
+
         private void PauseMenu()
         {
             UiStyle.DimScreen();
             if (SettingsScreen.IsOpen) return;
-            int buttons = 4 + (session.CanRestartOrgan ? 1 : 0) + (BodyMapScreen.Current != null ? 1 : 0);
+            int buttons = 4 + (session.CanRestartOrgan ? 1 : 0) + (BodyMapScreen.Current != null ? 1 : 0) + (Feedback.Available ? 1 : 0);
             float w = 400f, h = 72f + buttons * 52f + 64f;
             var r = new Rect((Screen.width - w) * 0.5f, (Screen.height - h) * 0.5f, w, h);
             UiStyle.Sheet(r);
@@ -186,6 +194,11 @@ namespace Lysogenic.Game
             y += 52f;
             if (UiStyle.Button(new Rect(bx, y, bw, 42f), "Save")) session.SaveNow();
             y += 52f;
+            if (Feedback.Available)
+            {
+                if (UiStyle.Button(new Rect(bx, y, bw, 42f), FeedbackLabel, size: Feedback.WasBlocked ? UiStyle.Body : UiStyle.Large)) Feedback.Open();
+                y += 52f;
+            }
             if (session.CanRestartOrgan)
             {
                 if (UiStyle.Button(new Rect(bx, y, bw, 42f), "Restart this organ")) { SetPaused(false); session.RestartOrgan(); }

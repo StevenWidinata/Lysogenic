@@ -74,6 +74,8 @@ namespace Lysogenic.EditorTools
         /// </summary>
         public static void ApplyWebReleaseSettings()
         {
+            if (!Lysogenic.Game.Feedback.Available)
+                Debug.LogWarning("[Lysogenic] No feedback form: Resources/feedback-link.txt has no address, so the feedback buttons are hidden (docs/playtest/README.md).");
             NamedBuildTarget web = NamedBuildTarget.WebGL;
             // Damaged saves and key bindings are caught, so exceptions the game throws have to work; nothing more.
             PlayerSettings.WebGL.exceptionSupport = WebGLExceptionSupport.ExplicitlyThrownExceptionsOnly;

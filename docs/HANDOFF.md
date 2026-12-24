@@ -1,7 +1,7 @@
 # Handoff
 
 For whoever picks this up next, person or Claude. Read this first, then the "Phase 22" and "Phase 23" sections of [ROADMAP.md](ROADMAP.md).
-Last updated 2026-12-24, in the middle of Phase 23.3.
+Last updated 2026-12-24, with Phase 24 prepared and testing still to do.
 
 ## Where it stands
 
@@ -9,14 +9,15 @@ Last updated 2026-12-24, in the middle of Phase 23.3.
 - **22.5 changed a rule:** spikes swap in resting cells as well as infected ones (the owner's choice). Switching species in a resting cell moved to the mutations control (G, d-pad down).
 - **Phases 23.1 and 23.2 are done**: a 12.1 MB download (it was 19.7) and a loading page. Numbers and what was checked are in the ROADMAP.
 - **Tests at 23.2:** 288 edit-mode tests pass. 158 of 159 play-mode tests pass; `GamepadMenuTests.APressesWhatTheRingIsOn` is always inconclusive headless because it needs on-screen drawing.
-- **Phase 23.3 is in progress.** The code is committed: a Graphics page in the settings with three presets (Fast, Balanced, Sharp: `Core/WebQuality.cs`, `GameSettings.Graphics`), and `&quality=` and `&sound=0` switches in the benchmark. All 290 edit-mode tests passed with the presets in.
-- **Two later fixes in 23.3 compile but aren't tested yet:** LB and RB in the settings now put the focus on the page's first control, and `UiStyle.InkSoft` is a solid colour (notes were at 2.96:1 contrast, now 6.85:1 by calculation).
-- **Left in 23.3:**
-  1. Rebuild (`tools/b.sh mirB b233b`; the last try was stopped because the machine ran low on memory) and save it as `build-233`, which is still the build without the two fixes.
-  2. Walk it with `pad_walk.py`; the new steps change the preset with left and right.
-  3. Rerun the edit-mode tests, and the play-mode suite in halves.
-  4. Time each preset twice and `&quality=balanced&sound=0` twice with `bench.py`, **on a quiet machine** (`tools/quiet.py <minutes>` waits for one). A first set on 2026-12-24 is no use: other programs had the processor at 100%, and the same run gave 20 fps, then 49. On 2026-12-23 the 23.1 build, sound on, averaged 60 to 71 fps, close to the silent numbers from 20.6, so sound may no longer cost much.
-  5. Write it into the ROADMAP and README, then ask the owner before 23.4.
+- **23.3, 23.4, 24.1 and 24.2 are written, and the owner asked to leave the testing for later.** What each one is: the ROADMAP. Edit-mode tests cover them; play mode and the browser don't yet.
+- **To test, in this order:**
+  1. Build (`tools/b.sh mirB b24`). `build-233` has 23.3 only.
+  2. Walk it with `pad_walk.py`; the new steps change the graphics preset with left and right.
+  3. Put a test address with `PROGRESS` in it into a scratch copy's `feedback-link.txt`, build that, and press "Give feedback" with the mouse and with a gamepad (the browser may block a gamepad press; the button should then ask for a click). Look at where the note after the lungs lands on screen.
+  4. The play-mode suite in halves.
+  5. On a quiet machine (`tools/quiet.py <minutes>` waits for one): each preset twice, `&quality=balanced&sound=0` twice, then Edge and Firefox with `BROWSER=`, and `load.py` in each. A first set on 2026-12-24 is no use: the same run gave 20 fps, then 49. On 2026-12-23 the 23.1 build averaged 60 to 71 fps with sound on, close to 20.6's silent numbers.
+  6. Write the numbers into the ROADMAP and README.
+- **Waiting on the owner:** the Google Form's address and the itch.io page ([playtest/README.md](playtest/README.md)).
 - `.mcp.json` has the owner's own uncommitted change (a Blender server). Leave it out of commits.
 
 ## Worth knowing

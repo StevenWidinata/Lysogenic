@@ -439,11 +439,19 @@ Built to final quality. This is the part shown to the world.
   - **The loading page** (`Assets/WebGLTemplates/Lysogenic/index.html`): the host's head cut down the middle on lab paper, and you are the progress bar, breathed in through the nose and down to the windpipe, where the title picks up. It lifts when the title is really on screen (`Core/WebPage.cs`). It says what's wrong, with a way to reload, if the game can't download, the browser is too old or there is no WebGL 2. Unity's splash screen is off. The fonts are the game's, cut down to 18 KB by `docs/perf/web_fonts.sh`.
   - **Loading time** (`docs/perf/load.py`, two runs each on a simulated 20 Mbps connection, Chrome): the game is running after 7.5 to 8.1 s (10.1 to 11.9 before), and the title shows at 8.4 to 9.1 s.
   - **Checked:** all 288 edit-mode tests and 158 of 159 play-mode tests pass (the other needs a screen to draw on). A gamepad walk through every menu, a new game, saving and continuing works, and the console is empty: the two missing-file messages were the tab icon, which now exists.
+- **23.3 Written, not measured yet (2026-12-24):** a Graphics page in the settings with three presets (`Core/WebQuality.cs`): Fast (60% resolution, no glow), Balanced (80%, the look since 20.6, and the default) and Sharp (100%, with the far focus back). The benchmark takes `&quality=` and `&sound=0`. LB and RB in the settings go straight to a page's first control, and the notes on paper went from 2.96:1 contrast to 6.85:1. A first set of timings was thrown out, because other programs had the processor at 100%.
+- **23.4 Written, not measured yet (2026-12-24):** the benchmark also plays the two busiest moments: a full swarm of 30, sent out and called back, and the dust keeper's last stage with that swarm around you, through a slam and a big breath. `BROWSER=chrome`, `msedge` or `firefox` runs `bench.py`, `load.py` and `pad_walk.py` in that browser (`docs/perf/browser.py`).
 
 ### Phase 24: Slice release and playtest
 - **Goal:** real players, real feedback.
 - **Delivers:** a public browser build (itch.io), a short feedback form, a bug-fix pass and a written summary of what to change.
 - **Done when:** feedback is gathered and the changes are decided and written into the design doc.
+- **Parts** (planned 2026-12-24; the owner chose a Google Form, an itch.io page that needs a link or password at first, and asking in the menus plus once after the lungs):
+  - **24.1 Feedback in the game:** the form, "Give feedback" on the title and in the pause menu, and one note after the lungs fall.
+  - **24.2 The itch.io page:** the packed build, the words, the cover and the screenshots.
+  - **24.3 The playtest:** the owner sends the link out; the answers are summed up in `docs/playtest/`.
+  - **24.4 Fixes:** what the playtest finds, and what changes in the design doc.
+- **24.1 and 24.2 Prepared (2026-12-24, not tried in a browser yet):** everything is in [docs/playtest](playtest/README.md): a script that makes the form in the owner's Google account, a script that checks and packs the build against itch.io's limits, the page's words and pictures. `Game/Feedback.cs` opens the form with one line about your game filled in, which the player can change; the game itself sends nothing. While `Resources/feedback-link.txt` has no address, nothing about feedback shows.
 
 ---
 
