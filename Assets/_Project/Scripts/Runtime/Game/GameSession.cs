@@ -88,6 +88,8 @@ namespace Lysogenic.Game
         {
             yield return LoadTitleBackdrop();
             if (State == Mode.Title) yield return FadeTo(0f);
+            // In the browser the page's loading drawing stays up until now.
+            WebPage.Ready();
         }
 
         private IEnumerator LoadTitleBackdrop()

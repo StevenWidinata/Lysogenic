@@ -84,6 +84,8 @@ namespace Lysogenic.EditorTools
             PlayerSettings.SetManagedStrippingLevel(web, ManagedStrippingLevel.High);
             PlayerSettings.stripUnusedMeshComponents = true;
             PlayerSettings.WebGL.powerPreference = WebGLPowerPreference.HighPerformance;
+            // The page's own loading drawing does this job (Phase 23.2). Unity Personal may turn the splash off since Unity 6.
+            PlayerSettings.SplashScreen.show = false;
             string pick = System.Environment.GetEnvironmentVariable("LYSO_WASM");
             bool speed = pick != null && pick.StartsWith("Runtime");
             PlayerSettings.SetIl2CppCodeGeneration(web, speed ? Il2CppCodeGeneration.OptimizeSpeed : Il2CppCodeGeneration.OptimizeSize);

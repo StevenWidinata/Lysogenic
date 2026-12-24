@@ -3,67 +3,247 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#2a1212">
+    <meta name="theme-color" content="#F7F8FB">
     <title>{{{ PRODUCT_NAME }}}</title>
+    <link rel="icon" href="loading/icon.svg" type="image/svg+xml">
+    <link rel="preload" href="loading/grandstander.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="loading/atkinson.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="loading/gochi.woff2" as="font" type="font/woff2" crossorigin>
     <style>
-      html, body { margin: 0; height: 100%; background: #2a1212; overflow: hidden; }
-      #unity-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; background: #2a1212; outline: none; }
+      /* The game's own style sheet (docs/art/ui-style.html): blue-ruled lab paper, plum ink, flat colour. The fonts are
+         the game's, cut down to the letters used here; docs/perf/web_fonts.sh makes them.
+         Grandstander and Gochi Hand hold only the letters on this page, so run it again after changing those words. */
+      @font-face { font-family: "Grandstander"; src: url("loading/grandstander.woff2") format("woff2"); font-weight: 800; font-display: block; }
+      @font-face { font-family: "Atkinson Hyperlegible"; src: url("loading/atkinson.woff2") format("woff2"); font-display: swap; }
+      @font-face { font-family: "Gochi Hand"; src: url("loading/gochi.woff2") format("woff2"); font-display: block; }
+      :root { --ink: #24122E; --ink-soft: #5F5266; --paper: #F7F8FB; --rule: rgba(140,176,224,.32); --mint: #3FE0B5; --mint-lo: #1FAE8A; }
+      html, body { margin: 0; height: 100%; background: var(--paper); overflow: hidden; }
+      #unity-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; background: var(--paper); outline: none; }
+
       #loader {
-        position: fixed; inset: 0; display: grid; place-content: center; gap: 18px;
-        color: #f1dccf; font-family: Georgia, "Iowan Old Style", "Times New Roman", serif; text-align: left;
-        transition: opacity 400ms ease-out;
+        position: fixed; inset: 0; overflow: hidden; color: var(--ink); background-color: var(--paper);
+        background-image: linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+        background-size: 24px 24px; font: 400 clamp(18px, 2.8vh, 30px)/1.4 "Atkinson Hyperlegible", system-ui, sans-serif;
+        transition: opacity 450ms ease-out;
       }
       #loader.done { opacity: 0; pointer-events: none; }
-      #loader h1 { margin: 0; font-weight: 400; font-size: clamp(28px, 5vw, 44px); letter-spacing: 0.01em; }
-      #loader p { margin: 0; font-size: 15px; color: #c9a99b; font-style: italic; }
-      #bar { width: min(320px, 70vw); height: 2px; background: #4a2620; }
-      #bar > div { height: 100%; width: 0; background: #e8b89a; transition: width 150ms linear; }
-      #error { color: #f4b4a4; font-style: normal; max-width: 60ch; }
-      @media (prefers-reduced-motion: reduce) { #loader, #bar > div { transition: none; } }
+      #host { position: absolute; right: 0; bottom: 0; height: 100%; width: auto; overflow: visible; }
+      #words { position: absolute; left: clamp(24px, 7vw, 112px); top: clamp(32px, 15vh, 144px); max-width: min(460px, calc(100vw - 48px)); }
+      #words h1 {
+        margin: 0 0 16px; font: 800 clamp(52px, 7.4vw, 112px)/1 "Grandstander", system-ui, sans-serif; color: var(--mint);
+        -webkit-text-stroke: .13em var(--ink); paint-order: stroke fill; margin-left: -.04em;
+      }
+      #status { margin: 0; }
+      #pct { font: 800 1em/1.4 "Grandstander", system-ui, sans-serif; font-variant-numeric: tabular-nums; margin-left: 8px; }
+      #detail { margin: 8px 0 0; font-size: max(16px, .75em); color: var(--ink-soft); overflow-wrap: anywhere; }
+      #tag { transition: opacity 200ms ease-out; }
+      #retry {
+        margin-top: 24px; padding: 12px 24px; border: 3px solid var(--ink); border-radius: 12px; background: var(--mint); color: var(--ink);
+        font: 800 18px/1.2 "Grandstander", system-ui, sans-serif; cursor: pointer; touch-action: manipulation; transition: background-color 120ms ease-out, transform 120ms ease-out;
+      }
+      #retry:hover { background: #9FF3D9; }
+      #retry:active { transform: translateY(2px); }
+      #retry:focus-visible { outline: 3px solid var(--mint-lo); outline-offset: 3px; }
+      [hidden] { display: none !important; }
+      .failed #pct, .failed #breath { display: none; }
+
+      @media (max-aspect-ratio: 1/1) {
+        /* Upright phones: the words on top, the host below, cropped by the edge. */
+        #host { height: auto; width: 118vw; max-height: 72%; right: -26vw; }
+        #words { top: clamp(24px, 6vh, 64px); }
+      }
+      @media (max-height: 480px) and (min-aspect-ratio: 1/1) { #words { top: 24px; } #words h1 { font-size: 52px; margin-bottom: 8px; } }
+      @media (prefers-reduced-motion: reduce) { #loader, #tag, #retry { transition: none; } }
     </style>
   </head>
   <body>
     <canvas id="unity-canvas" tabindex="-1" aria-label="{{{ PRODUCT_NAME }}} game"></canvas>
-    <div id="loader" role="status" aria-live="polite">
-      <h1>{{{ PRODUCT_NAME }}}</h1>
-      <div id="bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div></div></div>
-      <p id="status">Entering the host…</p>
-    </div>
-    <script src="Build/{{{ LOADER_FILENAME }}}"></script>
+
+    <main id="loader">
+      <!-- The host, cut down the middle. You are the progress bar: breathed in through the nose, down to the windpipe,
+           which is where the title screen picks up. -->
+      <svg id="host" viewBox="0 0 720 860" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">
+        <path id="skin" fill="#F9D5CE" stroke="#24122E" stroke-width="7" d="
+          M 760 900 C 730 800 640 780 612 730 C 590 688 592 640 606 590 C 660 520 690 430 684 320
+          C 676 150 560 46 418 46 C 290 46 206 120 194 226 C 190 262 200 282 196 304
+          C 190 336 142 392 128 424 C 120 444 134 458 160 460 C 174 462 180 468 176 482
+          C 170 496 154 504 156 518 C 158 530 178 532 192 534 C 178 540 162 548 166 562
+          C 170 576 184 578 182 594 C 176 622 178 656 212 670 C 262 690 316 676 356 690
+          C 380 700 382 730 372 762 C 352 812 280 822 240 900 Z"/>
+        <path fill="#C9BFD3" stroke="#24122E" stroke-width="5" d="
+          M 262 262 C 240 180 300 100 410 96 C 530 92 628 170 634 280 C 638 350 596 384 548 376
+          C 520 372 508 350 484 346 C 440 338 420 352 384 336 C 350 322 276 318 262 262 Z"/>
+        <path fill="none" stroke="#24122E" stroke-width="4" stroke-opacity=".45" d="
+          M 330 160 C 360 190 350 220 316 236 M 430 124 C 420 170 452 196 486 188 M 556 170 C 540 206 556 240 596 244 M 400 262 C 440 246 474 262 480 296 M 548 300 C 560 322 584 326 602 312"/>
+        <!-- mouth and tongue -->
+        <path fill="#B8566B" stroke="#24122E" stroke-width="5" d="M 192 534 C 250 508 340 500 408 520 C 424 560 420 600 404 624 C 350 634 262 628 232 604 C 214 590 218 554 192 534 Z"/>
+        <path fill="#F08A93" stroke="#24122E" stroke-width="5" d="M 236 560 C 270 530 350 532 388 562 C 404 582 404 606 400 624 C 350 634 262 628 236 606 C 226 596 226 572 236 560 Z"/>
+        <!-- the airway, open at the nostril: flesh first (over the nose's outline), then its two walls -->
+        <path fill="#F2A3AC" d="M 144 456 C 158 428 180 412 206 396 C 276 346 396 348 462 410 C 530 476 528 560 520 640 C 514 720 518 800 518 900
+          L 432 900 C 432 800 428 720 434 636 C 440 560 440 512 402 476 C 352 436 284 436 226 462 C 204 472 190 474 178 480 Z"/>
+        <path fill="none" stroke="#D97F92" stroke-width="8" d="M 440 690 q 37 14 74 0 M 438 734 q 38 14 76 0 M 438 778 q 38 14 76 0 M 440 822 q 37 14 74 0"/>
+        <g fill="none" stroke="#24122E" stroke-width="6">
+          <path d="M 144 456 C 158 428 180 412 206 396 C 276 346 396 348 462 410 C 530 476 528 560 520 640 C 514 720 518 800 518 900"/>
+          <path d="M 178 480 C 190 474 204 472 226 462 C 284 436 352 436 402 476 C 440 512 440 560 434 636 C 428 720 432 800 432 900"/>
+        </g>
+        <!-- an eye and a brow, so it is somebody -->
+        <path fill="none" stroke="#24122E" stroke-width="7" d="M 208 238 C 218 224 234 222 246 228"/>
+        <ellipse cx="236" cy="288" rx="15" ry="20" fill="#24122E"/><circle cx="231" cy="280" r="5" fill="#fff"/>
+        <g font-family="Gochi Hand, cursive" font-size="32" fill="#24122E">
+          <path d="M 476 756 L 268 742" stroke="#24122E" stroke-width="2.5" fill="none"/><circle cx="476" cy="756" r="6"/>
+          <text x="258" y="750" text-anchor="end">windpipe</text>
+        </g>
+
+        <g id="breath" fill="none">
+          <path id="way" stroke="#24122E" stroke-opacity=".4" stroke-width="4" stroke-dasharray="1 14"/>
+          <path id="gone" stroke="#1FAE8A" stroke-width="6"/>
+        </g>
+        <g id="you">
+          <g id="tilt" stroke="#24122E" stroke-width="3">
+            <path fill="#1C8F72" d="M -9 25 C -16 36 -12 48 -2 52 L 4 46 C 0 42 -2 36 0 26 Z"/>
+            <path fill="#1FAE8A" d="M -2 25 C -4 38 2 48 14 50 L 17 43 C 10 41 8 34 9 25 Z"/>
+            <path fill="#FFD23F" d="M -3 53 q -8 4 -4 7 h 10 q 4 -5 -1 -9 Z M 13 51 q -2 6 3 7 l 8 -4 q 2 -6 -4 -9 Z"/>
+            <path fill="#3FE0B5" d="M -8 10 h 17 v 14 h -17 Z"/><path fill="none" stroke-width="2" d="M -8 15 h 17 M -8 19 h 17"/>
+            <rect x="-10" y="22" width="21" height="6" rx="3" fill="#FFD23F"/>
+            <path fill="#1FAE8A" d="M -2.500 -44 h 6 v 14 h -6 Z"/><path fill="#FF6B5B" d="M .5 -56 L 7 -43 H -6 Z"/>
+            <rect x="-6" y="-34" width="13" height="6" rx="3" fill="#FFD23F"/>
+            <path fill="#3FE0B5" d="M -3 -30 Q 0 -31.500 4 -30 L 25 -20 Q 29 -18 29 -14 L 28 -1 Q 28 3 24 5 L 7 13 Q 1 15 -5 13 L -21 5 Q -25 3 -25 -1 L -26 -14 Q -26 -18 -22 -20 Z"/>
+            <ellipse cx="-17" cy="-11" rx="8" ry="10" fill="#fff"/><ellipse cx="4" cy="-12" rx="9.500" ry="11" fill="#fff"/>
+            <g stroke="none"><ellipse cx="17" cy="-3" rx="5" ry="2.500" fill="#FF8A7A"/>
+              <circle cx="-18" cy="-10" r="4.500" fill="#24122E"/><circle cx="2" cy="-11" r="5" fill="#24122E"/>
+              <circle cx="-20" cy="-12" r="1.500" fill="#fff"/><circle cx="0" cy="-13" r="1.700" fill="#fff"/></g>
+            <path fill="none" stroke-width="2.500" d="M -12 3 q 5 4 10 0"/>
+          </g>
+          <g id="tag" font-family="Gochi Hand, cursive" font-size="32" fill="#24122E">
+            <path d="M 0 -60 L -26 -96" stroke="#24122E" stroke-width="2.500"/><circle cy="-60" r="5"/><text x="-34" y="-102" text-anchor="middle">that's you</text>
+          </g>
+        </g>
+      </svg>
+
+      <div id="words">
+        <h1 translate="no">{{{ PRODUCT_NAME }}}</h1>
+        <div id="bar" role="progressbar" aria-labelledby="status" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <p id="status"><span id="say">Breathing you in…</span><span id="pct">0%</span></p>
+        </div>
+        <p id="detail" role="alert" hidden></p>
+        <button id="retry" type="button" hidden>Reload the page</button>
+        <noscript><p>The game needs JavaScript. Turn it on for this page, then reload.</p></noscript>
+      </div>
+    </main>
+
     <script>
-      var loader = document.getElementById("loader");
-      var bar = document.getElementById("bar");
-      var status = document.getElementById("status");
-      createUnityInstance(document.getElementById("unity-canvas"), {
-        arguments: [],
+      (function () {
+        var $ = function (id) { return document.getElementById(id); };
+        var loader = $("loader"), host = $("host"), way = $("way"), gone = $("gone"), you = $("you"), canvas = $("unity-canvas");
+        var calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+        var target = 0, shown = 0, length = 1, finished = false;
+
+        // The way in starts in the open air at the left of the screen, wherever that is on this one, and ends in the windpipe.
+        function layOut() {
+          var box = host.getBoundingClientRect(), scale = box.height / 860, upright = innerHeight > innerWidth;
+          var x = (-box.left + Math.max(64, innerWidth * .11)) / scale, y = upright ? 330 : 640;
+          x = Math.min(x, 60);
+          var d = "M " + x + " " + y + " C " + (x + (150 - x) * .45) + " " + (y + 40) + " " + (upright ? 90 : 60) + " " + (upright ? 470 : 540) + " 162 466" +
+            " C 184 440 206 426 232 414 C 300 384 384 394 436 446 C 486 496 482 560 476 640 C 472 676 474 690 474 700";
+          way.setAttribute("d", d); gone.setAttribute("d", d);
+          // Close to the edge of an upright phone the label moves over, so none of it is cut off.
+          $("tag").querySelector("text").setAttribute("x", upright ? -16 : -34);
+          length = way.getTotalLength();
+          gone.setAttribute("stroke-dasharray", length + " " + length);
+          draw();
+        }
+
+        function draw() {
+          var at = shown * length, p = way.getPointAtLength(at), q = way.getPointAtLength(Math.min(length, at + 6));
+          gone.setAttribute("stroke-dashoffset", length - at);
+          you.setAttribute("transform", "translate(" + p.x.toFixed(1) + " " + p.y.toFixed(1) + ")");
+          // Leans into the breath, up to 20 degrees.
+          $("tilt").setAttribute("transform", "rotate(" + Math.max(-20, Math.min(20, (q.x - p.x) * 3)).toFixed(1) + ")");
+          var pct = Math.round(shown * 100);
+          $("pct").textContent = pct + "%";
+          $("bar").setAttribute("aria-valuenow", pct);
+          // Inside the head there's no room for the label, and by then you know.
+          $("tag").style.opacity = p.x > 110 && p.x > way.getPointAtLength(0).x + 90 ? 0 : 1;
+        }
+
+        function step() {
+          if (finished) return;
+          var gap = target - shown;
+          if (gap > 0.0005) { shown = calm.matches ? target : shown + Math.max(gap * .12, .0005); if (shown > target) shown = target; draw(); }
+          requestAnimationFrame(step);
+        }
+
+        function fail(what, detail, hopeless) {
+          finished = true;
+          loader.classList.add("failed");
+          $("bar").removeAttribute("role");
+          $("say").textContent = what;
+          $("detail").textContent = detail; $("detail").hidden = false;
+          if (!hopeless) { $("retry").hidden = false; $("retry").focus(); }
+        }
+        $("retry").addEventListener("click", function () { location.reload(); });
+
+        // The game calls this once the title is on screen (Runtime/Core/WebPage.cs), so the page never lifts on an empty one.
+        function lift() {
+          if (finished) return;
+          target = shown = 1; draw(); finished = true;
+          loader.classList.add("done");
+          setTimeout(function () { loader.remove(); }, 600);
+          canvas.focus();
+        }
+        window.lysogenicReady = lift;
+
+        layOut();
+        addEventListener("resize", function () { if (!finished) layOut(); });
+        requestAnimationFrame(step);
+
+        // SIMD and native exceptions, which the build is compiled with.
+        var simd = new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11]);
+        if (typeof WebAssembly !== "object" || !WebAssembly.validate(simd)) {
+          fail("This browser is too old for the game", "It needs Chrome or Edge 95, Firefox 100, Safari 16.4, or anything newer.", true);
+          return;
+        }
+        if (!document.createElement("canvas").getContext("webgl2")) {
+          fail("This browser can’t draw the game", "It needs WebGL 2. Turn on graphics (hardware) acceleration in the browser’s settings, or try another browser.");
+          return;
+        }
+
+        var script = document.createElement("script");
+        script.src = "Build/{{{ LOADER_FILENAME }}}";
+        script.onerror = function () { fail("The game didn’t download", "Check your connection, then reload the page."); };
+        script.onload = function () {
+          createUnityInstance(canvas, {
+            arguments: [],
 #if PROGRESSIVE_ASSET_LOADING
-        primaryDataUrls: {{{ JSON.stringify(PRIMARY_DATA_FILES) }}},
-        secondaryDataUrls: {{{ JSON.stringify(SECONDARY_DATA_FILES) }}},
+            primaryDataUrls: {{{ JSON.stringify(PRIMARY_DATA_FILES) }}},
+            secondaryDataUrls: {{{ JSON.stringify(SECONDARY_DATA_FILES) }}},
 #else
-        dataUrl: "Build/{{{ DATA_FILENAME }}}",
+            dataUrl: "Build/{{{ DATA_FILENAME }}}",
 #endif
-        frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
+            frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
 #if USE_WASM
-        codeUrl: "Build/{{{ CODE_FILENAME }}}",
+            codeUrl: "Build/{{{ CODE_FILENAME }}}",
 #endif
 #if SYMBOLS_FILENAME
-        symbolsUrl: "Build/{{{ SYMBOLS_FILENAME }}}",
+            symbolsUrl: "Build/{{{ SYMBOLS_FILENAME }}}",
 #endif
-        streamingAssetsUrl: "StreamingAssets",
-        companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
-        productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
-        productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
-      }, function (progress) {
-        var pct = Math.round(progress * 100);
-        bar.firstElementChild.style.width = pct + "%";
-        bar.setAttribute("aria-valuenow", pct);
-      }).then(function () {
-        loader.classList.add("done");
-        document.getElementById("unity-canvas").focus();
-      }).catch(function (message) {
-        status.id = "error";
-        status.textContent = "The game couldn't start: " + message;
-      });
+            streamingAssetsUrl: "StreamingAssets",
+            companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+            productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+            productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+          }, function (progress) {
+            // Unity's own bar: 90% is the download, the rest is starting up. Kept short of the end until the title shows.
+            target = Math.max(target, progress * .97);
+            if (progress >= .9) $("say").textContent = "Nearly in…";
+          }).then(function () {
+            // The title says when it's up. If it never does, show the game anyway.
+            setTimeout(lift, 15000);
+          }).catch(function (message) {
+            fail("The game couldn’t start", "Reload the page to try again. If it keeps happening, this is what went wrong: " + message);
+          });
+        };
+        document.body.appendChild(script);
+      })();
     </script>
   </body>
 </html>
