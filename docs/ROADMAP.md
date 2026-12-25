@@ -468,6 +468,21 @@ Each organ is its own phase, built the same way: **layout and signature mechanic
 | 29 | Kidneys | Size-based filters, shrink/swell mutations |
 | 30 | Brain | Blood-brain barrier, riding neuron signals |
 
+### Phase 25: Heart
+- **Goal:** a second organ, where everything happens on the beat.
+- **Decided 2026-12-25 (by the owner):**
+  - **Boss: the Pacekeeper,** a macrophage that lives on the heart's wiring and controls the beat. It speeds the heart up and skips beats, and its attacks follow the rhythm.
+  - **Docking:** once the spike matches, press dock on three heartbeats to get in. A miss costs that beat, not the whole try.
+  - **Finale:** all four chambers on one beat sequence. Miss a valve and it throws you back to the start of the chamber you're in.
+  - **Route:** right atrium, right ventricle, a fast ride through a short lung vessel, left atrium, left ventricle, then out. It's all one zone.
+- **Parts** (planned by Claude, one at a time):
+  - **25.1 The way through:** the four chambers in grey-box, the four valves on the beat, the lung loop, the gate from the bloodstream and the way back, saving, and the heart on the body map.
+  - **25.2 Heart cells:** the cell types, docking on three beats, resting cells, food chests, and the immune cells on patrol.
+  - **25.3 The Pacekeeper:** its arena, its stages and its reward, beatable by each species.
+  - **25.4 The finale:** the four-chamber run, and what taking the heart changes.
+  - **25.5 Art:** the heart's palette, its Blender pieces and the Pacekeeper's look.
+  - **25.6 Sound, notebook pages and the check:** tests, the browser build and its framerate, and the playtest notes.
+
 ---
 
 ## Milestone 4: Full game

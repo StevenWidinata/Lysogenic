@@ -301,6 +301,8 @@ The world is connected zones that load one at a time, so it fits the memory limi
 | 6 | Kidneys | Swim | Filters reject the wrong size, so you shrink or swell with mutations | Shrink or swell to fit the filters | The filtration chase |
 | 7 | Brain | Swim along signals | Blood-brain barrier, ride neuron signals | Copy a neuron's firing pattern | Get through the barrier past microglia |
 
+**The heart (decided 2026-12-25):** its boss is the Pacekeeper, a macrophage that lives on the heart's wiring and sets the beat, speeding it up and skipping beats. Getting into a heart cell takes three presses on the beat; a miss costs that beat, not the try. You go through in the blood's real order: right atrium, right ventricle, a short ride through a lung vessel, left atrium, left ventricle. In the finale you do all four on one beat sequence, and a missed valve throws you back to the start of the chamber you're in.
+
 Every organ from the lungs on has a boss before its finale. The play order of zones 2 to 7 is still to be decided; the table shows one possible order. More of the body (eyes, mouth, nose, head, skin and hands, feet) comes after the eight organs (Phase 33).
 
 ## 8. Look and sound
