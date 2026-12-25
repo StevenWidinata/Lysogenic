@@ -1,7 +1,7 @@
 # Handoff
 
 For whoever picks this up next, person or Claude. Read this first, then the "Phase 22" and "Phase 23" sections of [ROADMAP.md](ROADMAP.md).
-Last updated 2026-12-24, with Phase 24 prepared and the framerate still to measure.
+Last updated 2026-12-25, with Phase 24 prepared, the framerate partly measured and Phase 25 planned.
 
 ## Where it stands
 
@@ -14,12 +14,21 @@ Last updated 2026-12-24, with Phase 24 prepared and the framerate still to measu
   - 293 edit-mode tests pass (before the settings focus fix below, a one-line change).
   - Play mode, with that fix in: of 159 tests, 154 passed the first time, `GamepadMenuTests.APressesWhatTheRingIsOn` was inconclusive as always, and four failed while other programs had the processor at 100%: three gave up waiting 15 s for a zone to load, and `AFirstTimerPlaysTheFirstTenMinutes` got stuck re-docking with a cell that had thrown it off. All four passed when rerun on their own. If the first-timer fails like that again on a quiet machine, look at docking after a reject; it may not only be the load.
   - In the browser (`build-24`, Chromium): "Give feedback" opens the form from a mouse click; a gamepad press is blocked by the browser and the button asks for a click, as meant (`docs/perf/feedback_check.py`). The note after the lungs shows, clear of the rest of the screen. The benchmark's full swarm and boss parts play.
-- **Fixed after that build, not seen in a browser yet:** closing the settings puts the gamepad's focus back on the menu's first button. Before, it landed on "Give feedback", so the gamepad walk stopped at the title.
+- **Built and walked on 2026-12-25** (`build-24b`, Chromium): the gamepad walk passes start to finish with no console errors. Closing the settings puts the focus back on the first button, and the graphics steps show Fast, then Sharp.
+- **Measured on 2026-12-25, not finished** (Chromium, Intel UHD, 1920x1080, sound on unless it says otherwise; a slash separates two runs):
+
+| Average fps | title | lungs-tour | lungs-busy | cough-warning | cough-blasts | swarm-full | boss-stage-3 | bloodstream-tour |
+|---|---|---|---|---|---|---|---|---|
+| Fast | 75.4 | 68.8 | 73.7 | 77.0 | 81.1 | 68.4 | 76.5 | 75.1 |
+| Balanced, sound off | 58.1 / 61.2 | 54.5 / 55.7 | 58.2 / 57.7 | 63.9 / 66.0 | 63.8 / 62.8 | 50.6 / 48.9 | 51.9 / 58.1 | 62.3 / 58.6 |
+| Sharp | 44.3 / 42.8 | 41.6 / 40.7 | 44.2 / 43.6 | 49.7 / 47.9 | 48.9 / 48.1 | 39.0 / 38.1 | 46.8 / 45.4 | 47.4 / 45.2 |
+
+  Thrown out: `fast-1` and `balanced-1` (the processor was at 89 to 100%) and `balanced-2` (from the lungs' busy part on, the page dropped to one frame a second; bench.py's notes blame a covered window or a sleeping display for that, not checked this time). So **Balanced with sound has no usable number yet**, and Fast has one run.
 - **Left, in this order:**
-  1. Build (`tools/b.sh mirB b24`). Copy it from `mirB/Builds/WebGL`.
-  2. Walk it with `pad_walk.py` and `pad_walk.json`, start to finish; the graphics steps should show Fast, then Sharp.
-  3. On a quiet machine (`tools/quiet.py <minutes>` waits for one): `bench.py` for each preset twice and `&quality=balanced&sound=0` twice, then Edge and Firefox with `BROWSER=`, and `load.py` in each. There are no usable numbers yet: with the machine busy, the same run gave 20 fps, then 49. On 2026-12-23 the 23.1 build averaged 60 to 71 fps with sound on, close to 20.6's silent numbers.
-  4. Write the numbers into the ROADMAP and README.
+  1. On a quiet machine (`tools/quiet.py <minutes>` waits for one), with `build-24b`: `bench.py` with `bench&quality=balanced` twice and `bench&quality=fast` once.
+  2. Edge and Firefox with `BROWSER=msedge` and `BROWSER=firefox`: `bench.py` and `load.py` in each. Playwright's Firefox is installed.
+  3. Write the numbers into the ROADMAP and README.
+  4. Phase 25.1, the way through the heart. The owner chose the boss, docking, finale and route on 2026-12-25, and said to go on to it after the measurements; the parts are in the ROADMAP. No code is written yet. Stop after 25.1 so the owner can try it.
 - **Waiting on the owner:** the Google Form's address and the itch.io page ([playtest/README.md](playtest/README.md)).
 - `.mcp.json` has the owner's own uncommitted change (a Blender server). Leave it out of commits.
 
