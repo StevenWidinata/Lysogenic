@@ -31,6 +31,7 @@ namespace Lysogenic.Tests
             Prompts.Forced = null;
             Time.timeScale = 1f;
             SettingsScreen.Close();
+            HowToPlay.Close();
             SaveStore.Delete();
             SaveStore.Slot = slotWas;
             yield return SceneReset.ToEmpty();
@@ -64,6 +65,42 @@ namespace Lysogenic.Tests
             UiNav.Simulate(back: true);
             for (int i = 0; i < 3; i++) yield return null;
             Assert.That(menus.Paused, Is.False, "B on the pause menu resumes");
+        }
+
+        /// <summary>Phase 22.6a: B on the how-to-play sheet goes back to the pause menu, not on to play.</summary>
+        [UnityTest]
+        public IEnumerator BOnHowToPlayGoesBackToThePauseMenu()
+        {
+            yield return StartGame();
+            var menus = Object.FindFirstObjectByType<GameMenus>();
+            Prompts.Forced = Prompts.Device.Gamepad;
+            menus.SetPaused(true);
+            HowToPlay.Open(HowToPlay.From.Pause);
+            yield return null;
+            UiNav.Simulate(back: true);
+            for (int i = 0; i < 3; i++) yield return null;
+            Assert.That(HowToPlay.IsOpen, Is.False, "B closes how to play");
+            Assert.That(menus.Paused, Is.True, "back on the pause menu");
+            HowToPlay.Open(HowToPlay.From.Pause);
+            menus.SetPaused(false);
+            Assert.That(HowToPlay.IsOpen, Is.False, "resuming shuts the sheet too");
+        }
+
+        /// <summary>Phase 22.6a: New game on the title shows how to play first, and the game hasn't started under it.</summary>
+        [UnityTest]
+        public IEnumerator HowToPlayOnTheTitleWaitsForStart()
+        {
+            SceneManager.LoadScene("Game", LoadSceneMode.Single);
+            yield return null;
+            yield return null;
+            GameSession session = GameSession.Current;
+            HowToPlay.Open(HowToPlay.From.Title);
+            for (int i = 0; i < 10; i++) yield return null;
+            Assert.That(session.State, Is.EqualTo(GameSession.Mode.Title), "still on the title under the sheet");
+            UiNav.Simulate(back: true);
+            for (int i = 0; i < 3; i++) yield return null;
+            Assert.That(HowToPlay.IsOpen, Is.False, "B goes back to the title");
+            Assert.That(session.State, Is.EqualTo(GameSession.Mode.Title));
         }
 
         /// <summary>Phase 22.5: the d-pad opens the mutation tree, then moves the ring in it without closing it; B closes it.</summary>

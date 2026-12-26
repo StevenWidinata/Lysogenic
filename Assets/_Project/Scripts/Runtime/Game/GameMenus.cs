@@ -65,6 +65,13 @@ namespace Lysogenic.Game
                 if (session.State == GameSession.Mode.Playing && !Paused) SettingsScreen.Close();
                 return;
             }
+            // Esc on the how-to-play sheet goes back to the title or the pause menu under it.
+            if (HowToPlay.IsOpen)
+            {
+                if (back) HowToPlay.Close();
+                if (session.State == GameSession.Mode.Playing && !Paused) HowToPlay.Close();
+                return;
+            }
             if (session.State == GameSession.Mode.Playing && pause.WasPressedThisFrame() && !screenHasIt) SetPaused(!Paused);
             else if (Paused && UiNav.BackPressed) SetPaused(false);
             if (session.State != GameSession.Mode.Playing && Paused) SetPaused(false);
@@ -87,6 +94,7 @@ namespace Lysogenic.Game
             }
             if (on) PointerGate.Hold(); else PointerGate.Release();
             if (on) UiNav.Reset();
+            if (!on && HowToPlay.Showing == HowToPlay.From.Pause) HowToPlay.Close();
             confirmNew = false;
         }
 
@@ -127,6 +135,17 @@ namespace Lysogenic.Game
             UiStyle.InkedHeadline(new Rect(x - 200f, y, w + 400f, 90f), "Lysogenic", UiStyle.Hero, UiStyle.Mint);
             y += 130f;
             if (SettingsScreen.IsOpen) return;
+            // New game shows how to play first; its buttons start the game, with or without the guided first minute.
+            if (HowToPlay.IsOpen)
+            {
+                HowToPlay.Choice c = HowToPlay.Draw();
+                if (c == HowToPlay.Choice.Start || c == HowToPlay.Choice.StartWithoutTutorial)
+                {
+                    HowToPlay.SkipTutorial = c == HowToPlay.Choice.StartWithoutTutorial;
+                    session.NewGame();
+                }
+                return;
+            }
             // The anatomy chart's callout, pointing out the virus swimming behind the title.
             if (session.Fade < 0.3f && TitleBackdrop.Current != null && TitleBackdrop.Current.HeroOnScreen(out Vector2 head))
             {
@@ -145,7 +164,7 @@ namespace Lysogenic.Game
                 if (UiStyle.Button(new Rect(x, y, w, 48f), "New game", primary: !session.HasSave))
                 {
                     if (session.HasSave) confirmNew = true;
-                    else session.NewGame();
+                    else HowToPlay.Open(HowToPlay.From.Title);
                 }
             }
             else
@@ -153,7 +172,7 @@ namespace Lysogenic.Game
                 var note = new Rect(x - 40f, y - 6f, w + 80f, 26f);
                 UiStyle.PlateAt(new Rect(x, y - 4f, w, 24f));
                 GUI.Label(note, "This replaces your saved game", small);
-                if (UiStyle.Button(new Rect(x, y + 26f, w * 0.48f, 44f), "Start over")) { confirmNew = false; session.NewGame(); }
+                if (UiStyle.Button(new Rect(x, y + 26f, w * 0.48f, 44f), "Start over")) { confirmNew = false; HowToPlay.Open(HowToPlay.From.Title); }
                 if (UiStyle.Button(new Rect(x + w * 0.52f, y + 26f, w * 0.48f, 44f), "Keep it", primary: true)) confirmNew = false;
             }
             y += confirmNew ? 84f : 60f;
@@ -177,7 +196,12 @@ namespace Lysogenic.Game
         {
             UiStyle.DimScreen();
             if (SettingsScreen.IsOpen) return;
-            int buttons = 4 + (session.CanRestartOrgan ? 1 : 0) + (BodyMapScreen.Current != null ? 1 : 0) + (Feedback.Available ? 1 : 0);
+            if (HowToPlay.IsOpen)
+            {
+                HowToPlay.Draw();
+                return;
+            }
+            int buttons = 5 +(session.CanRestartOrgan ? 1 : 0) + (BodyMapScreen.Current != null ? 1 : 0) + (Feedback.Available ? 1 : 0);
             float w = 400f, h = 72f + buttons * 52f + 64f;
             var r = new Rect((Screen.width - w) * 0.5f, (Screen.height - h) * 0.5f, w, h);
             UiStyle.Sheet(r);
@@ -190,6 +214,8 @@ namespace Lysogenic.Game
                 if (UiStyle.Button(new Rect(bx, y, bw, 42f), "Body map")) { SetPaused(false); BodyMapScreen.Current.Open(); }
                 y += 52f;
             }
+            if (UiStyle.Button(new Rect(bx, y, bw, 42f), "How to play")) HowToPlay.Open(HowToPlay.From.Pause);
+            y += 52f;
             if (UiStyle.Button(new Rect(bx, y, bw, 42f), "Settings")) SettingsScreen.Open();
             y += 52f;
             if (UiStyle.Button(new Rect(bx, y, bw, 42f), "Save")) session.SaveNow();

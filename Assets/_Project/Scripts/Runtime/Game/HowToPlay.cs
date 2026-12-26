@@ -1,0 +1,116 @@
+using UnityEngine;
+
+namespace Lysogenic.Game
+{
+    /// <summary>
+    /// The how-to-play sheet (Phase 22.6a): what you are and what you're after in two lines, then the main controls,
+    /// named as they're bound now on the device you last touched. New game shows it before play starts, with Start
+    /// and Start without the tutorial; the pause menu shows it again with Back. Drawn by <see cref="GameMenus"/>.
+    /// </summary>
+    public static class HowToPlay
+    {
+        public enum From { None, Title, Pause }
+
+        /// <summary>What the sheet's buttons did this frame.</summary>
+        public enum Choice { None, Start, StartWithoutTutorial, Back }
+
+        public const string Heading = "How to play";
+        public const string Goal =
+            "You're a virus, just breathed into someone's lungs. Get inside their cells and take the lungs over, before the immune system catches you.";
+        public const string Footer = "The goal at the top of the screen always says what to do next. Press {Pause} to see this page again.";
+
+        /// <summary>The controls, as prompt tokens (filled when drawn) and what they do.</summary>
+        public static readonly (string Keys, string What)[] Rows =
+        {
+            ("{Look}", "look around: you swim the way you're looking"),
+            ("{Move}", "swim"),
+            ("{Vertical+} / {Vertical-}", "rise / sink"),
+            ("{Dock}", "dock with a cell, to get inside it"),
+            ("{Burst}", "burst the cell you're in, into copies of you"),
+            ("{Ram}", "attack an immune cell"),
+            ("{Dash}", "dodge"),
+            ("{Pause}", "pause, settings and this page"),
+        };
+
+        /// <summary>Where it was opened from, or None when it's shut.</summary>
+        public static From Showing { get; private set; }
+        public static bool IsOpen => Showing != From.None;
+
+        /// <summary>The player chose Start without the tutorial (the guided first minute reads it).</summary>
+        public static bool SkipTutorial { get; set; }
+
+        private static GUIStyle heading, goal, keys, what, footer;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            Showing = From.None;
+            SkipTutorial = false;
+        }
+
+        public static void Open(From from)
+        {
+            Showing = from;
+            UiNav.Reset();
+        }
+
+        public static void Close() => Showing = From.None;
+
+        /// <summary>Draws the sheet in the middle of the screen and returns what was pressed.</summary>
+        public static Choice Draw()
+        {
+            if (!IsOpen) return Choice.None;
+            MakeStyles();
+            const float pad = 32f, rowH = 30f;
+            float w = Mathf.Min(660f, Screen.width - 32f);
+            float inner = w - pad * 2f;
+            float goalH = goal.CalcHeight(new GUIContent(Goal), inner);
+            float footH = footer.CalcHeight(new GUIContent(Lysogenic.Core.Prompts.Fill(Footer)), inner);
+            bool fromTitle = Showing == From.Title;
+            float buttonsH = fromTitle ? 48f + 12f + 42f : 44f;
+            float h = pad + 44f + 10f + goalH + 18f + Rows.Length * rowH + 14f + footH + 22f + buttonsH + pad;
+            var r = new Rect((Screen.width - w) * 0.5f, Mathf.Max(12f, (Screen.height - h) * 0.5f), w, h);
+
+            UiStyle.DimScreen(0.6f);
+            UiStyle.Sheet(r);
+            float x = r.x + pad, y = r.y + pad;
+            GUI.Label(new Rect(x, y, inner, 44f), Heading, heading);
+            y += 54f;
+            GUI.Label(new Rect(x, y, inner, goalH), Goal, goal);
+            y += goalH + 18f;
+            float keyW = Mathf.Min(230f, inner * 0.4f);
+            foreach ((string k, string d) in Rows)
+            {
+                UiStyle.Print(new Rect(x, y, keyW, rowH), k, keys);
+                GUI.Label(new Rect(x + keyW + 16f, y, inner - keyW - 16f, rowH), d, what);
+                y += rowH;
+            }
+            y += 14f;
+            UiStyle.Print(new Rect(x, y, inner, footH), Footer, footer);
+            y += footH + 22f;
+
+            Choice choice = Choice.None;
+            if (fromTitle)
+            {
+                if (UiStyle.Button(new Rect(x, y, inner, 48f), "Start", primary: true)) choice = Choice.Start;
+                y += 60f;
+                if (UiStyle.Button(new Rect(x, y, inner, 42f), "Start without the tutorial", size: UiStyle.Body + 1))
+                    choice = Choice.StartWithoutTutorial;
+            }
+            else if (UiStyle.Button(new Rect(x, y, inner, 44f), "Back", primary: true)) choice = Choice.Back;
+
+            if (choice != Choice.None) Close();
+            return choice;
+        }
+
+        private static void MakeStyles()
+        {
+            if (heading != null) return;
+            heading = UiStyle.Headline(UiStyle.Title, UiStyle.Ink, TextAnchor.MiddleCenter);
+            goal = UiStyle.Label(UiStyle.Large, UiStyle.Ink, TextAnchor.UpperLeft, wrap: true);
+            keys = UiStyle.Label(UiStyle.Body + 1, UiStyle.Ink, TextAnchor.MiddleRight);
+            what = UiStyle.Label(UiStyle.Body + 1, UiStyle.Ink, TextAnchor.MiddleLeft);
+            footer = UiStyle.Label(UiStyle.Body, UiStyle.InkSoft, TextAnchor.UpperLeft, wrap: true);
+        }
+    }
+}

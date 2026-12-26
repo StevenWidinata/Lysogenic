@@ -52,6 +52,15 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 
 You start in the infection room. **F2** is the Phase 3 vessel, **F3** the Phase 4 crawl course, **F4** the Phase 5 breathing room, **F6** brings you back.
 
+## Phase 22.6a: what to try (about two minutes)
+
+New game now shows a "How to play" page first.
+
+1. Click **New game**. Read the page. **Do you now know what you are, what you're after and which keys to press?** Is anything missing or confusing?
+2. Press **Esc**: it goes back to the title. Click New game again and press **Start**.
+3. In the game, press **Esc**, then **How to play**. Is it the same page, with **Back**? Does Esc take you back to the pause menu?
+4. With a gamepad plugged in, open it again: the keys should now be the pad's buttons.
+
 ## Phase 20.5: what to try (about ten minutes)
 
 Things throw off bits now when something happens. `docs/art/frames/motion-effects.png` has them side by side.
