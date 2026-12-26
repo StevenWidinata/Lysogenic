@@ -14,10 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Lysogenic.Runtime::Lysogenic.Infection.CellType
   displayName: Lining cell
   receptor: 3
-  wobbleAmplitude: 18
+  wobbleAmplitude: 8
   wobbleSpeed: 1.2
-  beatKick: 10
-  fitTolerance: 11
+  beatKick: 4
+  fitTolerance: 15
   lockTime: 1.1
   suspicionTime: 7
   virionsNeeded: 1

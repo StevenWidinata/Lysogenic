@@ -489,7 +489,8 @@ namespace Lysogenic.EditorTools
         private static (CellType lining, CellType ciliated, CellType goblet, CellType basal, CellType club) LungCellTypes()
         {
             EnsureFolder(DataDir, "Cells");
-            CellType lining = CellTypeAsset("LiningCell", "Lining cell", ReceptorShape.Wedge, 18f, 1.2f, 10f, 11f, 1.1f, 7f,
+            // The first cells you meet teach docking, so they swing and twist little and fit loosely (22.6, the owner's playtest).
+            CellType lining = CellTypeAsset("LiningCell", "Lining cell", ReceptorShape.Wedge, 8f, 1.2f, 4f, 15f, 1.1f, 7f,
                 "lining-cell", "Airway lining cell",
                 "A flat cell packed tightly with its neighbours, lining the airways like tiles on a wall.",
                 "Keeps the airway sealed, so dust and germs stay on the outside of the body.",
