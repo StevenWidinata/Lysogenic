@@ -34,6 +34,9 @@ namespace Lysogenic.World
 
         private Vector3 foodScale = Vector3.one;
 
+        /// <summary>Sugar and fat pay this many times over (2 once the stomach is yours, 26.4).</summary>
+        public static int Worth { get; set; } = 1;
+
         public static IReadOnlyList<FoodChest> All => AllChests;
         /// <summary>A chest was absorbed (not when a save marks it empty).</summary>
         public static event Action<FoodChest> Absorbed;
@@ -75,9 +78,9 @@ namespace Lysogenic.World
         /// <summary>What it does, for the prompt.</summary>
         public string Effect => nutrient switch
         {
-            Nutrient.Sugar => $"{SugarExp} exp",
+            Nutrient.Sugar => $"{SugarExp * Worth} exp",
             Nutrient.Iron => "mends every cracked shell plate",
-            _ => $"{FatMaterial} genetic material",
+            _ => $"{FatMaterial * Worth} genetic material",
         };
 
         /// <summary>0..1 of the way through absorbing it: the nutrient shrinks.</summary>
@@ -97,9 +100,9 @@ namespace Lysogenic.World
             IsEmpty = true;
             switch (nutrient)
             {
-                case Nutrient.Sugar: Experience.Gain(SugarExp, "sugar"); break;
+                case Nutrient.Sugar: Experience.Gain(SugarExp * Worth, "sugar"); break;
                 case Nutrient.Iron: if (plates != null) plates.RefillAll(); break;
-                case Nutrient.Fat: Genome.Earn(FatMaterial, "fat"); break;
+                case Nutrient.Fat: Genome.Earn(FatMaterial * Worth, "fat"); break;
             }
             Show();
             Absorbed?.Invoke(this);

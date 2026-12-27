@@ -76,7 +76,7 @@ namespace Lysogenic.EditorTools
         private static readonly LookPalette StomachLook = new()
         {
             Name = "Stomach",
-            TissueLit = ZoneLook.Hex(0xA8617E), TissueShadow = ZoneLook.Hex(0x4A2348), Backlight = ZoneLook.Hex(0xE8E07A), GlowThrough = ZoneLook.Hex(0xC98A7A),
+            TissueLit = ZoneLook.Hex(0x9A5678), TissueShadow = ZoneLook.Hex(0x4A2348), Backlight = ZoneLook.Hex(0xE8E07A), GlowThrough = ZoneLook.Hex(0xC98A7A),
             Fluid = ZoneLook.Hex(0xC8F06A) * 0.35f, Fog = ZoneLook.Hex(0x4B2C4F), FogDensity = 0.016f,
             Sky = ZoneLook.Hex(0xC39AB4), Equator = ZoneLook.Hex(0x74496B), Ground = ZoneLook.Hex(0x5E7A2A),
             Key = ZoneLook.Hex(0xFFEBD2), KeyIntensity = 0.95f, KeyAngles = new Vector3(60f, -25f, 0f),
@@ -88,7 +88,7 @@ namespace Lysogenic.EditorTools
         {
             "Greybox_Tube", "Greybox_Airway", "Greybox_AirSacs", "Greybox_Junction", "Greybox_Sac",
             "Greybox_Wall", "Greybox_Floor", "Greybox_Ceiling", "Tissue_Cartilage", "Tissue_Alveoli",
-            "Tissue_VesselFold", "Tissue_Valve", "Greybox_Heart", "Tissue_HeartMuscle", "Greybox_Stomach",
+            "Tissue_VesselFold", "Tissue_Valve", "Greybox_Heart", "Tissue_HeartMuscle", "Greybox_Stomach", "Tissue_Rugae",
         };
 
         // Flat things on walls: no outline.
@@ -120,6 +120,8 @@ namespace Lysogenic.EditorTools
             { "Character_DustKeeper", new Vector3(0.012f, 2.5f, 0.9f) },
             { "Character_Pacekeeper", new Vector3(0.012f, 2.5f, 1.1f) },
             { "Character_Grumbler", new Vector3(0.018f, 3f, 1.5f) },
+            // The same wobble as the body they sit in, or they'd come loose from it.
+            { "Character_Granules", new Vector3(0.018f, 3f, 1.5f) },
             { "Greybox_CellBody", new Vector3(0.012f, 2.5f, 0.8f) },
             { "Greybox_CellInfected", new Vector3(0.016f, 2.5f, 1.4f) },
             { "Greybox_Colony", new Vector3(0.02f, 4f, 1.1f) },
@@ -227,6 +229,18 @@ namespace Lysogenic.EditorTools
                 m.SetFloat("_WetStrength", ridge ? 0.8f : 0.55f);
                 m.SetFloat("_RampOffset", ridge ? 0.25f : 0.45f);
                 m.SetFloat("_RampSoftness", 0.3f);
+            }
+
+            if (name is "Greybox_Stomach" or "Tissue_Rugae")
+            {
+                // The stomach (26.5): thick wet lining. Few, broad patches of light through it on the wall and none on the
+                // folds, which are paler so they stand out against it.
+                bool wall = name == "Greybox_Stomach";
+                m.SetColor("_BaseColor", wall ? Color.white : new Color(1f, 0.93f, 0.9f));
+                m.SetFloat("_GlowPatches", wall ? 0.3f : 0f);
+                m.SetFloat("_PatchScale", 0.14f);
+                m.SetFloat("_WetStrength", wall ? 0.7f : 1f);
+                m.SetFloat("_RampOffset", wall ? 0.15f : 0.2f);
             }
 
             if (name == "Tissue_HeartString")

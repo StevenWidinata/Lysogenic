@@ -256,6 +256,28 @@ namespace Lysogenic.Game
                     text = "Beat the Grumbler. When it swells, the acid comes up: climb. Hit its nucleus while it glows.";
                     return;
                 }
+                StomachRun meal = StomachRun.Current;
+                if (session.IsOrganFinished(BodyAtlas.Stomach))
+                {
+                    id = "stomach-taken";
+                    text = "The stomach is yours. Leave from the fundus, at the top, when you like.";
+                    target = StomachRoute.Current.WayOut;
+                    return;
+                }
+                if (meal != null && meal.State == StomachRun.Phase.Running)
+                {
+                    id = "stomach-run";
+                    text = "Up! Through the body to the fundus and out, before the flood gets there. Go round the food.";
+                    target = StomachRoute.Current.UpFrom(StomachRoute.Current.PartAt(at), at);
+                    return;
+                }
+                if (meal != null && meal.State == StomachRun.Phase.Ready)
+                {
+                    id = "stomach-run-ready";
+                    text = "The stomach is empty, and the next meal is a big one. Go down to the antrum, then race the flood to the top.";
+                    target = StomachRoute.Current.Chamber(StomachPart.Antrum).transform.position;
+                    return;
+                }
                 if (docker != null && docker.IsInside && acid != null && at.y < acid.High && (acid.Flooding || at.y < acid.Level))
                 {
                     id = "acid-inside";
@@ -277,6 +299,13 @@ namespace Lysogenic.Game
                     target = StomachRoute.Current.SafetyFrom(at);
                     return;
                 }
+                if (meal != null && meal.State == StomachRun.Phase.WaitingForBoss && grumbler != null)
+                {
+                    id = "find-grumbler";
+                    text = "Enough of the stomach is yours. Beat the Grumbler: its room is off the side of the body.";
+                    target = grumbler.ArenaCentre;
+                    return;
+                }
                 StomachPart part = StomachRoute.Current.PartAt(at);
                 if (part == StomachPart.Body && acid != null && acid.Level > StomachRoute.Current.NextFrom(part).y)
                 {
@@ -286,7 +315,14 @@ namespace Lysogenic.Game
                 }
                 id = "stomach-" + part;
                 text = GoalMath.StomachText(part);
-                target = StomachRoute.Current.NextFrom(part);
+                target = StomachRoute.Current.NextFrom(part, at);
+                Zone stomachZone = Zone.At(StomachRoute.Current.Chamber(StomachPart.Body).transform.position);
+                if (meal != null && stomachZone != null && stomachZone.TakenCount > 0)
+                {
+                    int needed = GoalMath.CellsNeeded(stomachZone.CellCount, meal.Threshold);
+                    count = GoalMath.CellsHave(stomachZone.InfectedShare, stomachZone.CellCount);
+                    text = $"Take the stomach: {count} of {needed} cells. {text}";
+                }
                 return;
             }
 

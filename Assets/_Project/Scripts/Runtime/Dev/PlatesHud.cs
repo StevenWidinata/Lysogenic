@@ -141,9 +141,9 @@ namespace Lysogenic.Dev
         {
             string what = c.Kind switch
             {
-                FoodChest.Nutrient.Sugar => $"Sugar: +{FoodChest.SugarExp} exp.",
+                FoodChest.Nutrient.Sugar => $"Sugar: +{FoodChest.SugarExp * FoodChest.Worth} exp.",
                 FoodChest.Nutrient.Iron => "Iron: every cracked shell plate mended.",
-                _ => $"Fat: +{FoodChest.FatMaterial} genetic material.",
+                _ => $"Fat: +{FoodChest.FatMaterial * FoodChest.Worth} genetic material.",
             };
             Toast(what, Gold);
         }

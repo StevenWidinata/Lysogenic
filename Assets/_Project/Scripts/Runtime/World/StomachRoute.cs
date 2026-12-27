@@ -38,6 +38,8 @@ namespace Lysogenic.World
         }
 
         public ProceduralTube LesserCurve => lesserCurve;
+        /// <summary>The gate at the top of the fundus.</summary>
+        public Vector3 WayOut => wayOut.position;
 
         public JunctionChamber Chamber(StomachPart part)
         {
@@ -63,6 +65,19 @@ namespace Lysogenic.World
 
         private const float IntoTheCurve = 12f;
 
+        private const float UpTheCurve = 14f;
+
+        /// <summary>
+        /// Where to head from a point. In the lesser curve that's always a little further up it: the way back down and
+        /// round through the body is almost as short, and from near the bottom the arrow would swing between the two.
+        /// </summary>
+        public Vector3 NextFrom(StomachPart part, Vector3 at)
+        {
+            if (part != StomachPart.LesserCurve) return NextFrom(part);
+            float ahead = lesserCurve.Path.Nearest(at).Distance + UpTheCurve;
+            return ahead < lesserCurve.Path.Length ? lesserCurve.Path.Evaluate(ahead).Position : NextFrom(part);
+        }
+
         /// <summary>Where to head from a part.</summary>
         public Vector3 NextFrom(StomachPart part) => part switch
         {
@@ -72,6 +87,14 @@ namespace Lysogenic.World
             StomachPart.Pylorus => lesserCurve.Path.Evaluate(IntoTheCurve).Position,
             StomachPart.LesserCurve => Chamber(StomachPart.Fundus).transform.position,
             _ => wayOut.position,
+        };
+
+        /// <summary>The quickest way to the top from a part, in the finale: straight up through the body.</summary>
+        public Vector3 UpFrom(StomachPart part, Vector3 at) => part switch
+        {
+            StomachPart.Antrum => Chamber(StomachPart.Body).transform.position,
+            StomachPart.Body => Chamber(StomachPart.Fundus).transform.position,
+            _ => NextFrom(part, at),
         };
 
         /// <summary>
@@ -85,7 +108,7 @@ namespace Lysogenic.World
             StomachPart part = PartAt(position);
             return part == StomachPart.Body || part == StomachPart.Antrum
                 ? Chamber(StomachPart.Body).transform.position + Vector3.up * 4f
-                : NextFrom(part);
+                : NextFrom(part, position);
         }
     }
 }

@@ -50,6 +50,9 @@ namespace Lysogenic.World
             return d;
         }
 
+        /// <summary>How thick a fold is <paramref name="t"/> of the way along it, 0 to 1: full for most of it, nothing at the ends.</summary>
+        public static float FoldShape(float t) => Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.Clamp01(t) * Mathf.PI)), 0.6f);
+
         public static float Length(IReadOnlyList<Vector3> points)
         {
             float l = 0f;

@@ -62,6 +62,22 @@ New game now shows a "How to play" page first.
 3. In the game, press **Esc**, then **How to play**. Is it the same page, with **Back**? Does Esc take you back to the pause menu?
 4. With a gamepad plugged in, open it again: the keys should now be the pad's buttons.
 
+## Phase 26.5: what to try (five minutes)
+
+1. Does it look like a stomach, and different from the lungs and the heart?
+2. Do the folds help you tell up from down, or do they get in the way of seeing cells?
+3. What's your first impression of the Grumbler: funny, scary or neither?
+
+## Phase 26.4: what to try (about ten minutes)
+
+Take 15 of the stomach's cells, beat the Grumbler, then go down to the antrum.
+
+1. Did you know what was about to happen when it all went quiet?
+2. Was the flood close enough to scare you, without catching you when you swam well?
+3. Did the food read as something to dodge? Was being shoved fair?
+
+The question: **too easy, too hard or about right?** `Pace` in `StomachRunMath` is the one number to change.
+
 ## Phase 26.3: what to try (about ten minutes)
 
 From the stomach's body, find the narrow way off to the side.

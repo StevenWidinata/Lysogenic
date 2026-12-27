@@ -17,8 +17,8 @@ namespace Lysogenic.EditorTools
         private const float GrumbleRadius = 18f, GrumbleNeckRadius = 3.4f, GrumbleNeckLength = 8f, GrumblerRadius = 3.8f;
         private static Vector3 GrumbleCentre => StomachBody + GrumbleNeckDir * (StomachBodyRadius + GrumbleNeckLength + GrumbleRadius);
         private static readonly Color GrumblerCalm = new(0.78f, 0.6f, 0.88f);
-        /// <summary>Grey-box: the macrophage's model in the mast cell's purple. Its own comes with the stomach's art (26.5).</summary>
-        private static readonly ImmuneModel GrumblerModel = new("CH_Macrophage", 1.2f, "Character_Grumbler", GrumblerCalm);
+        /// <summary>A pot-bellied mast cell, granules pushing out through its skin (26.5, docs/art/stomach.blend).</summary>
+        private static readonly ImmuneModel GrumblerModel = new("CH_Grumbler", 1.3f, "Character_Grumbler", GrumblerCalm);
 
         private static void BuildGrumbleRoom(Transform parent, Material wall, Material mucus, Transform coats)
         {

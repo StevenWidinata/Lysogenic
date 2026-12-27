@@ -44,6 +44,8 @@ namespace Lysogenic.EditorTools
             AddZoneLook(StomachLook);
             var root = new GameObject("Stomach");
             Transform r = root.transform;
+            // First: the cells and the immune cells look for it, and would make a blank one of their own.
+            Zone zone = root.AddComponent<Zone>();
 
             // ---- Chambers ----
             Vector3 down = (Antrum - StomachBody).normalized, up = (Fundus - StomachBody).normalized, along = (Pylorus - Antrum).normalized;
@@ -137,14 +139,19 @@ namespace Lysogenic.EditorTools
             RestingCellOnChamber("Fundus", resting, Fundus, FundusRadius, new Vector3(-0.2f, -0.35f, -0.9f), restLook);
 
             FillStomach(r, pal, wall);
+            DressStomach(r, body, antrum, pylorus, fundus, r.Find("Grumbler's Room").GetComponent<JunctionChamber>(), curveTube);
 
             var routeGo = new GameObject("Route");
             routeGo.transform.SetParent(r, false);
             routeGo.AddComponent<StomachRoute>().Configure(new[] { body, antrum, pylorus, fundus }, curveTube, exit.transform);
 
-            Zone zone = root.AddComponent<Zone>();
             zone.Configure("Stomach", new Vector3(150f, 150f, 150f), fromBlood);
             zone.SetOrgan(true);
+
+            // ---- The finale (26.4): meal time ----
+            routeGo.AddComponent<Lysogenic.Game.StomachRun>().Configure(zone);
+            routeGo.AddComponent<Lysogenic.Dev.StomachRunHud>();
+            BuildMeal(r, crust);
             zone.ConfigureAlert(0.2f, 0.045f, 0.11f, 4f);
 
             ShotMarker("Body", r, StomachBody + new Vector3(-9f, 7f, -8f), StomachBody + new Vector3(3f, -10f, 3f));
@@ -270,6 +277,27 @@ namespace Lysogenic.EditorTools
             GameObject dome = Primitive(PrimitiveType.Sphere, "Dome", go.transform, Vector3.zero, new Vector3(2f, 1.7f, 2f) * CoatRadius, mat);
             Object.DestroyImmediate(dome.GetComponent<Collider>());
             dome.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+        }
+
+        /// <summary>The meal that lands in the finale: lumps that sink from the fundus to the antrum. Off until then.</summary>
+        private static void BuildMeal(Transform parent, Material crust)
+        {
+            var go = new GameObject("The Meal");
+            go.transform.SetParent(parent, false);
+            Material[] foods =
+            {
+                crust, GetMaterial("Stomach_Tomato", ZoneLook.Hex(0xE4573D), 0.6f), GetMaterial("Stomach_Lettuce", ZoneLook.Hex(0x8CC152), 0.4f),
+            };
+            Vector3[] shapes = { new(3.6f, 2.6f, 3.2f), new(3.4f, 3.2f, 3.4f), new(4f, 1.5f, 3.4f) };
+            var lumps = new Transform[9];
+            for (int i = 0; i < lumps.Length; i++)
+            {
+                GameObject lump = Primitive(PrimitiveType.Sphere, $"Lump {i + 1}", go.transform, Fundus, shapes[i % 3], foods[i % 3]);
+                Object.DestroyImmediate(lump.GetComponent<Collider>());
+                lump.SetActive(false);
+                lumps[i] = lump.transform;
+            }
+            go.AddComponent<Lysogenic.Game.SinkingMeal>().Configure(lumps, new[] { Fundus + Vector3.up * 6f, Fundus, StomachBody, Antrum });
         }
 
         private static void Crumb(string name, Transform parent, Vector3[] climb, Material mat)

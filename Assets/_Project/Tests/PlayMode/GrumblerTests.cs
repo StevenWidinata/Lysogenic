@@ -80,8 +80,14 @@ namespace Lysogenic.Tests
             Assert.That(acid.Flooding, Is.False);
             g.Weaken(DustKeeperMath.Health / 3 + 1);
             yield return Until(() => g.Stage == 2, "stage 2");
-            g.SetNextAttack(1);
-            yield return Until(() => g.IsWarning && g.CurrentMove == GrumblerMath.Move.Flare, "it warns of a flare", 25f, () => Keep(g, 0.75f));
+            // Straight in front of it until it warns: from high up you can be out of its sight, and then it may never attack.
+            yield return Until(() => g.IsWarning && g.CurrentMove == GrumblerMath.Move.Flare, "it warns of a flare", 25f, () =>
+            {
+                Vector3 front = g.transform.position + g.transform.forward * (g.BodyRadius + 6f) - g.ArenaCentre;
+                Player().Teleport(g.ArenaCentre + Vector3.ClampMagnitude(front, g.ArenaRadius * 0.85f));
+                if (!g.IsWarning) g.SetNextAttack(1);
+            });
+            Keep(g, 0.75f);
             Assert.That(g.AcidUp, Is.False, "not before the warning's over");
             Assert.That(g.MoveHint(), Does.Contain("top of the room"));
             yield return Until(() => g.IsStriking, "it flares", 5f, () => Keep(g, 0.75f));
@@ -153,7 +159,10 @@ namespace Lysogenic.Tests
         private static IEnumerator Until(System.Func<bool> done, string what, float limit = 10f, System.Action every = null)
         {
             for (float t = 0f; !done() && t < limit; t += Time.deltaTime) { every?.Invoke(); yield return null; }
-            Assert.That(done(), Is.True, what);
+            Grumbler it = Grumbler.Current;
+            ImmuneTarget you = ImmuneTarget.Current;
+            Assert.That(done(), Is.True, () => it == null || you == null ? what : $"{what}: {it.State}, move {it.CurrentMove}, stage {it.Stage}, awareness {it.Awareness:0.00}, sees you {it.SeesPlayer}, "
+                + $"you're {(you.transform.position - it.transform.position).magnitude:0.0} m off, visibility {you.Visibility:0.00}, in its room {it.PlayerInArena}");
         }
 
         private static IEnumerator IntoTheStomach()

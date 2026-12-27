@@ -139,6 +139,7 @@ namespace Lysogenic.Game
             ZoneGate.Entered -= OnGate;
             ZoneGate.OrganFinished = null;
             Zone.AlertGain = 1f;
+            FoodChest.Worth = 1;
             if (docker != null) docker.EnteredCell -= OnEnteredCell;
             if (docker != null) docker.EnteredRestingCell -= OnRested;
             if (docker != null) docker.EnteredColony -= OnEnteredColony;
@@ -336,12 +337,19 @@ namespace Lysogenic.Game
         {
             if (state == null || State != Mode.Playing) return;
             state.SetFinished(organ, finished);
-            SetAlertGain();
+            SetOrganRewards();
             SaveNow();
         }
 
-        /// <summary>Once the heart is yours, alarms build slower in every zone (25.4).</summary>
-        private void SetAlertGain() => Zone.AlertGain = IsOrganFinished(BodyAtlas.Heart) ? HeartRunMath.AlertGainAfter : 1f;
+        /// <summary>
+        /// What taking an organ changes in every zone: with the heart, alarms build slower (25.4); with the stomach, sugar
+        /// and fat pay double (26.4).
+        /// </summary>
+        private void SetOrganRewards()
+        {
+            Zone.AlertGain = IsOrganFinished(BodyAtlas.Heart) ? HeartRunMath.AlertGainAfter : 1f;
+            FoodChest.Worth = IsOrganFinished(BodyAtlas.Stomach) ? StomachRunMath.FoodAfter : 1;
+        }
 
         // ---- Tutorial ----
 
@@ -381,7 +389,7 @@ namespace Lysogenic.Game
             if (State != Mode.Playing || loadedZone == GoalLine.StomachZone) return;
             state.SetFinished(BodyAtlas.Lungs, true);
             state.SetFinished(BodyAtlas.Heart, true);
-            SetAlertGain();
+            SetOrganRewards();
             int missing = LevelMath.TotalFor(LevelMath.StomachGateLevel) - Experience.Exp;
             if (missing > 0) Experience.Gain(missing, "dev");
             Travel(GoalLine.StomachZone, "from-bloodstream");
@@ -637,7 +645,7 @@ namespace Lysogenic.Game
         /// </summary>
         private void ApplyZone()
         {
-            SetAlertGain();
+            SetOrganRewards();
             // A boss you've beaten isn't there any more.
             foreach (Boss a in FindObjectsByType<Boss>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 if (a.gameObject.scene.name == loadedZone && state.IsBossBeaten(a.SaveId)) a.gameObject.SetActive(false);

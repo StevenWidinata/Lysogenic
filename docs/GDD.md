@@ -321,6 +321,10 @@ The world is connected zones that load one at a time, so it fits the memory limi
 
 **The Grumbler (26.3; Claude's pick, open to change):** the stomach's boss, a mast cell stuffed with histamine, in a round room off the side of the stomach's body. While you're in there the acid answers to it instead of the clock. Stage 1: it lunges. Stage 2: it also flares, which brings the acid up past the middle of the room for a few seconds, so you climb or hide in the mucus. Stage 3: the acid comes up while it's still warning, and then it lunges; the puddle never drains as far. It's stalled, nucleus glowing, while the acid drains off it. Beating it pays 12 genetic material.
 
+**The stomach's finale, meal time (26.4; Claude's pick, the numbers are starting points):** it's ready once 60% of the stomach's cells are yours (15 of 24) and the Grumbler is beaten. The acid drains and stays down until you go to the antrum. Then a huge meal lands, and after 3.5 seconds the acid comes up all the way to the top. It climbs at about two thirds of your own speed, and faster if you get far ahead, so a slow germ isn't punished. Lumps of food sink past and shove you aside. Reach the way out in the fundus and the stomach is yours: from then on sugar and fat chests pay double in every zone. Get popped, or sit it out in a cell, and it drains and waits for you.
+
+**What the stomach looks like (26.5):** long, soft folds run down its walls from top to bottom, as in a real one, where they let it stretch: many in the body and the fundus, few by the way out. Between them are patches of gastric pits, the little rims the acid comes out of. The Grumbler has a body of its own: a pot belly, angry brows, and dark grains of histamine pushing out through its skin.
+
 Every organ from the lungs on has a boss before its finale. The play order of zones 2 to 7 is still to be decided; the table shows one possible order. More of the body (eyes, mouth, nose, head, skin and hands, feet) comes after the eight organs (Phase 33).
 
 ## 8. Look and sound

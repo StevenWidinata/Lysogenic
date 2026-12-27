@@ -6,7 +6,7 @@ using UnityEngine.Rendering;
 namespace Lysogenic.World
 {
     /// <summary>
-    /// Many thin strands as one mesh (Phase 25.5): the heart's wiring, and the strings that hold its valves. The scene
+    /// Many strands as one mesh (Phase 25.5): the heart's wiring, the strings that hold its valves, and the stomach's folds (26.5). The scene
     /// keeps only the points; the mesh is made when it loads. uv.x is the strand's time, for the wiring's shader.
     /// </summary>
     [ExecuteAlways]
@@ -23,16 +23,20 @@ namespace Lysogenic.World
             public float startTime, endTime;
         }
 
-        private const int Sides = 6;
-
         [SerializeField] private Strand[] strands = Array.Empty<Strand>();
+        [Tooltip("Sides round each strand: 6 is plenty for a wire, a thick fold wants more.")]
+        [SerializeField, Range(3, 16)] private int sides = 6;
+        [Tooltip("Swell in the middle and run out to nothing at both ends, like a fold in a wall.")]
+        [SerializeField] private bool folds;
 
         private Mesh mesh;
 
         public IReadOnlyList<Strand> Strands => strands;
 
-        public void Configure(Strand[] all)
+        public void Configure(Strand[] all, int sidesAround = 6, bool asFolds = false)
         {
+            sides = sidesAround;
+            folds = asFolds;
             strands = all ?? Array.Empty<Strand>();
             Build();
         }
@@ -55,6 +59,7 @@ namespace Lysogenic.World
             var normals = new List<Vector3>();
             var uvs = new List<Vector2>();
             var tris = new List<int>();
+            int around = Mathf.Max(3, sides);
             foreach (Strand s in strands)
             {
                 Vector3[] p = s.points;
@@ -72,18 +77,19 @@ namespace Lysogenic.World
                     side = Vector3.ProjectOnPlane(side, along).normalized;
                     Vector3 up = Vector3.Cross(along, side);
                     float radius = Mathf.Lerp(s.startRadius, s.endRadius, t), time = Mathf.Lerp(s.startTime, s.endTime, t);
-                    for (int k = 0; k <= Sides; k++)
+                    if (folds) radius *= StrandMath.FoldShape(t);
+                    for (int k = 0; k <= around; k++)
                     {
-                        float a = k * Mathf.PI * 2f / Sides;
+                        float a = k * Mathf.PI * 2f / around;
                         Vector3 n = side * Mathf.Cos(a) + up * Mathf.Sin(a);
                         verts.Add(p[i] + n * radius);
                         normals.Add(n);
-                        uvs.Add(new Vector2(time, k / (float)Sides));
+                        uvs.Add(new Vector2(time, k / (float)around));
                     }
                 }
-                const int row = Sides + 1;
+                int row = around + 1;
                 for (int i = 0; i < p.Length - 1; i++)
-                    for (int k = 0; k < Sides; k++)
+                    for (int k = 0; k < around; k++)
                     {
                         int v = first + i * row + k;
                         tris.Add(v); tris.Add(v + 1); tris.Add(v + row);

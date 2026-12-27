@@ -118,9 +118,18 @@ namespace Lysogenic.Tests
             // People don't press on the frame it opens: a dash up to an eighth of a second early has to do as well.
             foreach (float offset in new[] { -0.12f, -0.06f, 0f })
             {
-                int through = 0;
+                int through = 0, dashed = 0;
                 dashAt = offset;
-                for (int i = 0; i < 4; i++) yield return GoThrough(valve, dash: true, beats: 4, got: t => through += t ? 1 : 0);
+                // Four real dashes. Going a whole try without pressing (out of place, or a slow frame) says nothing about the valve.
+                for (int i = 0; i < 12 && dashed < 4; i++)
+                {
+                    bool made = false;
+                    yield return GoThrough(valve, dash: true, beats: 4, got: t => made = t);
+                    if (dashes == 0) continue;
+                    dashed++;
+                    if (made) through++;
+                }
+                Assert.That(dashed, Is.EqualTo(4), $"{species} got to dash at {offset} s");
                 Debug.Log($"[Lysogenic] {species}, dashing {offset:0.00} s from the opening: {through} of 4 through");
                 Assert.That(through, Is.GreaterThanOrEqualTo(3), $"{species} at {offset} s");
             }

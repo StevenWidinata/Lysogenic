@@ -8,6 +8,15 @@ namespace Lysogenic.Tests
     /// <summary>Phase 25.5: the heart's wiring stays on the walls, joins up, and goes round the openings.</summary>
     public sealed class StrandMathTests
     {
+        [Test]
+        public void AFoldRunsOutToNothingAtBothEnds()
+        {
+            Assert.That(StrandMath.FoldShape(0f), Is.EqualTo(0f).Within(1e-3f));
+            Assert.That(StrandMath.FoldShape(1f), Is.EqualTo(0f).Within(1e-3f));
+            Assert.That(StrandMath.FoldShape(0.5f), Is.EqualTo(1f).Within(1e-3f));
+            Assert.That(StrandMath.FoldShape(0.25f), Is.GreaterThan(0.75f));
+        }
+
         private static readonly Vector3 Centre = new(3f, -2f, 5f);
 
         [Test]

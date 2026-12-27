@@ -104,6 +104,8 @@ namespace Lysogenic.Tests
             // Under a coat of mucus: nothing more, for as long as it stays up.
             foreach (MucusCoat coat in MucusCoat.All)
             {
+                // The two in the Grumbler's room are for its acid (26.3), higher up than this ever gets.
+                if (coat.name.Contains("Grumbler")) continue;
                 acid.SkipTo(AcidMath.Stage.High);
                 Swimmer().Teleport(coat.transform.position + coat.transform.up * 1.2f);
                 Swimmer().GetComponent<CrawlController>().Grip(coat.transform.up);
@@ -122,6 +124,23 @@ namespace Lysogenic.Tests
             yield return new WaitForSeconds(0.2f);
             Assert.That(acid.Burning || acid.Sheltered, Is.False);
             Assert.That(GoalLine.Current.Id, Is.EqualTo("stomach-Fundus"));
+        }
+
+        [UnityTest, Timeout(60000)]
+        public IEnumerator InTheLesserCurveTheArrowOnlyEverPointsUpIt()
+        {
+            GameSession session = null;
+            yield return IntoTheStomach(s => session = s);
+            StomachRoute route = StomachRoute.Current;
+            TubePath curve = route.LesserCurve.Path;
+            for (float d = 0.5f; d < curve.Length - 8f; d += 2f)
+            {
+                TubePath.Sample s = curve.Evaluate(d);
+                Vector3 at = s.Position + s.Normal * 1.5f;
+                if (route.PartAt(at) != StomachPart.LesserCurve) continue;
+                Vector3 next = Ahead(session, at, route.NextFrom(StomachPart.LesserCurve, at));
+                Assert.That(curve.Nearest(next).Distance, Is.GreaterThan(d + 2f), $"{d:0.0} m up it");
+            }
         }
 
         [UnityTest, Timeout(120000)]
