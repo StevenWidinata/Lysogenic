@@ -18,6 +18,9 @@ namespace Lysogenic.Infection
     /// Burst pops the cell into copies of you (loud). Outside: Burst on a sleeping cell wakes it; hold Burst to
     /// wake every sleeping cell in the zone. Cells that need several virions need copies following you.
     ///
+    /// A heart cell (25.2) opens to the beat instead: line the spike up and press Dock on three heartbeats. There Dock is
+    /// the beat's key, so pulling back is what lets go.
+    ///
     /// Resting cells (checkpoints) dock with the same key but need no fit: you slip straight in, rest (it lights up
     /// and refills your plates), and leave with Dock again.
     ///
@@ -60,6 +63,8 @@ namespace Lysogenic.Infection
         private HostCell cell;
         private DockingMeter meter;
         private JackpotLock jackpot;
+        private BeatLock beat;
+        private float lastFitAt = -1f, pulledBack;
         private float keyAngle, keyVelocity, entryT;
         private float burstPressedAt = -1f;
         private bool burstUsed;
@@ -103,7 +108,15 @@ namespace Lysogenic.Infection
         /// <summary>The nearest cell in reach while you're free, for prompts.</summary>
         public HostCell Candidate { get; private set; }
         public string Prompt { get; private set; } = "";
-        public float Lock => jackpot != null ? jackpot.Progress : meter?.Lock ?? 0f;
+        public float Lock => jackpot != null ? jackpot.Progress : beat != null ? beat.Progress : meter?.Lock ?? 0f;
+        /// <summary>Docking with a heart cell (25.2): press Dock on three heartbeats.</summary>
+        public bool IsBeatDock => beat != null;
+        public int BeatsLit => beat?.Lit ?? 0;
+        /// <summary>What the last press on a heart cell did, and when (for the readout); null before the first.</summary>
+        public BeatPress? LastBeatPress { get; private set; }
+        public float LastBeatPressAt { get; private set; }
+        /// <summary>0..1 through pulling back to let go of a heart cell.</summary>
+        public float PullBackProgress => beat != null ? Mathf.Clamp01(pulledBack / BeatMath.PullBackTime) : 0f;
         /// <summary>A jackpot never gets suspicious.</summary>
         public float Suspicion => jackpot != null ? 0f : meter?.Suspicion ?? 0f;
         /// <summary>Docking with a jackpot cell (18.2): its lock fills only on breaths in, a ring at a time.</summary>
@@ -176,7 +189,10 @@ namespace Lysogenic.Infection
             }
             switch (State)
             {
-                case Phase.Docking: BackOff(); return true;
+                case Phase.Docking:
+                    if (beat != null) PressOnBeat();
+                    else BackOff();
+                    return true;
                 case Phase.Entering: return true;
                 case Phase.Inside: HideAndLeave(); return true;
             }
@@ -292,8 +308,7 @@ namespace Lysogenic.Infection
             if ((State == Phase.Entering || State == Phase.Inside) && cell != null) cell.Hide();
             State = Phase.None;
             cell = null;
-            meter = null;
-            jackpot = null;
+            ClearLocks();
             swimmer.ReleaseHold(Vector3.zero);
         }
 
@@ -427,6 +442,7 @@ namespace Lysogenic.Infection
             float tolerance = InhaleMath.Tolerance(cell.Type.fitTolerance, OpenWide);
             Fits = Mathf.Abs(ReceptorMath.AngleError(keyAngle, cell.SocketAngle, cell.Type.receptor)) <= tolerance;
             if (Fits && !wasFitting) Sound.Play(Sfx.Fit, 0.35f);
+            if (Fits) lastFitAt = Time.time;
 
             DockOutcome outcome;
             if (jackpot != null)
@@ -434,6 +450,15 @@ namespace Lysogenic.Infection
                 outcome = jackpot.Step(dt, OpenWide, Fits);
                 cell.RingsLit = jackpot.Lit;
                 cell.RingProgress = jackpot.RingProgress;
+            }
+            else if (beat != null)
+            {
+                pulledBack = move.ReadValue<Vector2>().y < -0.6f ? pulledBack + dt : 0f;
+                if (pulledBack >= BeatMath.PullBackTime) { BackOff(); return; }
+                if (Body.BodyRhythm.Current != null) beat.Step(Body.BodyRhythm.Current.HeartPhase);
+                cell.RingsLit = beat.Lit;
+                // Only the beats open it; time still makes it suspicious.
+                outcome = beat.IsOpen ? DockOutcome.Entered : meter.Step(dt, Fits, 0f);
             }
             else outcome = meter.Step(dt, Fits, InhaleMath.LockRate(OpenWide), InhaleMath.SuspicionRate(OpenWide));
             switch (outcome)
@@ -458,6 +483,29 @@ namespace Lysogenic.Infection
                     Sound.Play(Sfx.Reject, 0.6f);
                     break;
             }
+        }
+
+        /// <summary>Dock pressed while docked with a heart cell: did it land on the beat?</summary>
+        private void PressOnBeat()
+        {
+            Body.BodyRhythm body = Body.BodyRhythm.Current;
+            if (body == null || cell == null) return;
+            bool lined = Fits || Time.time - lastFitAt <= BeatMath.FitGrace;
+            BeatPress press = beat.Press(body.HeartPhase, 60f / Mathf.Max(1f, body.HeartRate), lined);
+            if (press == BeatPress.Spent) return;
+            LastBeatPress = press;
+            LastBeatPressAt = Time.time;
+            cell.RingsLit = beat.Lit;
+            if (press == BeatPress.Hit) Sound.Play(Sfx.Fit, 0.6f);
+            else Sound.Play(Sfx.Reject, 0.2f);
+        }
+
+        private void ClearLocks()
+        {
+            meter = null;
+            jackpot = null;
+            beat = null;
+            pulledBack = 0f;
         }
 
         /// <summary>Null if you can dock with <paramref name="c"/> now, otherwise the reason you can't.</summary>
@@ -597,6 +645,11 @@ namespace Lysogenic.Infection
             c.BeginDock();
             meter = new DockingMeter(c.Type.lockTime * Genome.LockTime, c.Type.suspicionTime);
             jackpot = c.IsJackpot ? new JackpotLock() : null;
+            // The quick-lock mutation makes the beat more forgiving, as there's no lock to fill faster.
+            beat = jackpot == null && c.Type.dockOnBeat ? new BeatLock(1f / Mathf.Max(0.1f, Genome.LockTime)) : null;
+            LastBeatPress = null;
+            lastFitAt = -1f;
+            pulledBack = 0f;
             // Start clearly out of fit, so every dock is a little turn.
             float sym = ReceptorMath.SymmetryAngle(c.Type.receptor);
             keyAngle = c.SocketAngle + (Random.value < 0.5f ? -1f : 1f) * Random.Range(c.Type.fitTolerance + 15f, sym * 0.5f);
@@ -628,8 +681,7 @@ namespace Lysogenic.Infection
             Vector3 exit = cell.ExitPoint;
             State = Phase.None;
             cell = null;
-            meter = null;
-            jackpot = null;
+            ClearLocks();
             swimmer.ReleaseHold(push, exit);
         }
 
@@ -638,8 +690,7 @@ namespace Lysogenic.Infection
             OpenWide = false;
             State = Phase.None;
             cell = null;
-            meter = null;
-            jackpot = null;
+            ClearLocks();
             Fits = false;
             swimmer.ReleaseHold(push);
         }

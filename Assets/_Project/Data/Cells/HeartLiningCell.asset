@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1569cdb723e51da4e93bde07288d91c1, type: 3}
+  m_Name: HeartLiningCell
+  m_EditorClassIdentifier: Lysogenic.Runtime::Lysogenic.Infection.CellType
+  displayName: Heart lining cell
+  receptor: 3
+  wobbleAmplitude: 8
+  wobbleSpeed: 1
+  beatKick: 3
+  fitTolerance: 15
+  lockTime: 1.1
+  suspicionTime: 12
+  virionsNeeded: 1
+  dockOnBeat: 1
+  entry:
+    id: heart-lining-cell
+    title: Heart lining cell
+    whatItIs: A thin, flat cell. A single smooth layer of them, called the endocardium, covers the inside of the heart and its valves.
+    whatItDoes: It keeps the inside of the heart slippery, so blood slides past without sticking or clotting.
+    whatItMeansForYou: Its receptor fits your Wedge spike and hardly moves. Line up, then press {Dock} on three heartbeats.

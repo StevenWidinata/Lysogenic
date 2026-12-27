@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1569cdb723e51da4e93bde07288d91c1, type: 3}
+  m_Name: HeartMuscleCell
+  m_EditorClassIdentifier: Lysogenic.Runtime::Lysogenic.Infection.CellType
+  displayName: Heart muscle cell
+  receptor: 3
+  wobbleAmplitude: 14
+  wobbleSpeed: 1.3
+  beatKick: 9
+  fitTolerance: 14
+  lockTime: 1.2
+  suspicionTime: 11
+  virionsNeeded: 1
+  dockOnBeat: 1
+  entry:
+    id: heart-muscle-cell
+    title: Heart muscle cell
+    whatItIs: A branching, stripy cell, joined end to end with its neighbours. Doctors call it a cardiomyocyte.
+    whatItDoes: It shortens on every beat, and because the cells are wired together they squeeze as one. It never gets to rest for longer than the gap between beats.
+    whatItMeansForYou: Its receptor fits your Wedge spike, but every beat jolts it. Press {Dock} on three beats, and line up again in between.

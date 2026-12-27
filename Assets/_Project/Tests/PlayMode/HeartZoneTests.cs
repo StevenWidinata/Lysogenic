@@ -311,21 +311,34 @@ namespace Lysogenic.Tests
             void Count() => counted++;
             BodyRhythm.Current.Beat += Count;
             float t = 0f;
+            var story = new System.Text.StringBuilder();
+            string last = null;
+            dashes = 0;
             while (counted < beats && valve.Along(Swimmer().transform.position) < 1.5f && t < 20f)
             {
                 if (t > 1f) Steer(valve, dash); // a second to turn the camera round
                 else Aim(valve.transform.position, 0f);
+                SwimController you = Swimmer();
+                string now = $"{(you.IsBursting ? "burst " : "")}{(you.IsCrawling ? "crawl " : "")}{(you.IsHeld ? "held " : "")}{(valve.IsOpen ? "open" : "shut")}";
+                if (now != last) story.Append($"{t:0.00}s {now} at {valve.Along(you.transform.position):0.0} (aside {valve.Aside(you.transform.position):0.0}); ");
+                last = now;
                 t += Time.deltaTime;
                 yield return null;
             }
             BodyRhythm.Current.Beat -= Count;
             Send(Vector2.zero);
             float along = valve.Along(Swimmer().transform.position);
-            got(along >= 1.5f && valve.Aside(Swimmer().transform.position) < valve.Radius + 1f);
+            bool made = along >= 1.5f && valve.Aside(Swimmer().transform.position) < valve.Radius + 1f;
+            if (!made && dash) Debug.Log($"[Lysogenic] Not through the {valve.name}, {(dashes == 0 ? "never dashed" : "dashed")}: {story}");
+            got(made);
         }
 
         /// <summary>Seconds after a valve starts to open (negative: before) that <see cref="Steer"/> dashes at.</summary>
         private float dashAt = -0.05f;
+        private int dashes;
+
+        /// <summary>How far in front of a valve someone about to dash waits, m.</summary>
+        private const float WaitAt = 3.2f;
 
         /// <summary>Lean on a valve; with <paramref name="dash"/>, dash on the beat it opens on.</summary>
         private void Steer(HeartValve valve, bool dash)
@@ -339,7 +352,11 @@ namespace Lysogenic.Tests
             float until = Mathf.Repeat(ValveMath.OpensAt(valve.Kind, body.DubAt) - body.HeartPhase, 1f) * beat;
             float since = until > beat * 0.5f ? beat - until : -until;
             bool now = dash && inFront && along > -4f && along < 0f && since >= dashAt && since < dashAt + 0.06f;
-            Aim(aim, 1f, now);
+            if (now) dashes++;
+            // Waiting to dash, you hang back just out of the slap a shutting valve gives, instead of leaning on it: leaning
+            // gets you thrown further off than you can dash from, beat after beat.
+            bool wait = dash && !now && inFront && along > -WaitAt && since < 0f;
+            Aim(aim, wait ? 0f : 1f, now);
         }
 
         private void Aim(Vector3 at, float forward, bool dash = false)
@@ -398,6 +415,9 @@ namespace Lysogenic.Tests
             yield return StartNewGame(s => session = s);
             session.SkipToHeart();
             yield return UntilZone(session, "Zone_Heart");
+            // These are about the valves: nobody hunting you while they are timed (HeartCellsTests has the immune cells).
+            GameObject immune = GameObject.Find("Immune Cells");
+            if (immune != null) immune.SetActive(false);
             got?.Invoke(session);
         }
 

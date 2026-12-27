@@ -12,11 +12,11 @@ namespace Lysogenic.Tests
         public void TearDown() => Encyclopedia.Restore(null);
 
         [Test]
-        public void TheSliceNotebookHasTwentyTwoPagesWithUniqueIds()
+        public void TheSliceNotebookHasEveryPageOnce()
         {
             var ids = new HashSet<string>();
             foreach (NotebookSlot s in NotebookCatalog.All) Assert.That(ids.Add(s.Id), Is.True, $"{s.Id} twice");
-            Assert.That(NotebookCatalog.All.Count, Is.EqualTo(23), "19, plus the shape-shifter's and the bacterium's pages, the dust keeper's and jackpot cells'");
+            Assert.That(NotebookCatalog.All.Count, Is.EqualTo(27), "19, plus the shape-shifter's and the bacterium's pages, the dust keeper's, jackpot cells' and four heart cells (25.2)");
         }
 
         [Test]
@@ -47,10 +47,10 @@ namespace Lysogenic.Tests
         }
 
         [Test]
-        public void EveryLungCellTypeHasItsPageInTheCellsSection()
+        public void EveryCellTypeHasItsPageInTheCellsSection()
         {
             string[] guids = AssetDatabase.FindAssets("t:CellType", new[] { "Assets/_Project/Data/Cells" });
-            Assert.That(guids.Length, Is.EqualTo(5));
+            Assert.That(guids.Length, Is.EqualTo(9), "five in the lungs, four in the heart");
             foreach (string g in guids)
             {
                 var type = AssetDatabase.LoadAssetAtPath<CellType>(AssetDatabase.GUIDToAssetPath(g));

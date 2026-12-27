@@ -42,7 +42,7 @@ namespace Lysogenic.Game
 
         private readonly List<Hint> hints = new();
         private InputAction look, move, vertical;
-        private float lookTravel, swimTime, riseTime, ciliaTime, takenTime, inhaleTime, jackpotTime;
+        private float lookTravel, swimTime, riseTime, ciliaTime, takenTime, inhaleTime, jackpotTime, beatDockTime;
         private bool wasCrawling, sprangOff;
         private Hint showing;
         private float doneAt = -1f;
@@ -105,6 +105,10 @@ namespace Lysogenic.Game
             // The heart's valves (25.1): only for someone who keeps getting thrown back.
             Add("valve", "A shut valve pushes you off. Stay close and watch the ring of light: when it reaches the rim, the valve opens. Dash ({Dash}) then.",
                 () => HeartRoute.Current != null && HeartValve.Missed >= 2, () => HeartValve.PassedOutlets > 0, wait: 0.5f, anytime: true);
+            // Heart cells (25.2) open to the beat.
+            Add("beat-dock", "Heart cells open to the beat. Line up your spike, then press {Dock} each time you hear the <b>lub</b>, as the ring touches the socket. Three beats and you're in.",
+                () => docker != null && docker.IsBeatDock,
+                () => beatDockTime > 12f || (docker != null && docker.IsInside && docker.Cell != null && docker.Cell.Type.dockOnBeat), wait: 0.5f, anytime: true);
             // The least urgent: a jackpot nearby (18.2), once you've been inside a cell and know how docking goes
             // (one sits just below where the opening breath leaves you, 22.4).
             Add("jackpot", "A golden <b>jackpot</b> cell. Its lock only fills on breaths in: dock, line your spike up and hold it through three breaths in a row.",
@@ -212,6 +216,7 @@ namespace Lysogenic.Game
             if (showing != null && showing.Id == "lungs-taken") takenTime += dt;
             if (showing != null && showing.Id == "inhale") inhaleTime += dt;
             if (showing != null && showing.Id == "jackpot") jackpotTime += dt;
+            if (showing != null && showing.Id == "beat-dock") beatDockTime += dt;
             bool crawling = crawler != null && crawler.IsCrawling;
             if (wasCrawling && !crawling && (docker == null || docker.State == DockingController.Phase.None)) sprangOff = true;
             wasCrawling = crawling;

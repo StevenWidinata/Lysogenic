@@ -72,7 +72,7 @@ namespace Lysogenic.Infection
         }
 
         /// <summary>A flat band 0.66 to 0.8 across in the XY plane, facing +Z (out of the cell), both faces.</summary>
-        private static Mesh RingMesh()
+        internal static Mesh RingMesh()
         {
             if (ringMesh != null) return ringMesh;
             const int sides = 40;

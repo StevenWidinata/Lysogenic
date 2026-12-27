@@ -725,7 +725,7 @@ namespace Lysogenic.EditorTools
         }
 
         private static void HostCellObject(string name, Transform parent, Vector3 localPos, Vector3 normal, CellType type,
-            CellMaterials mats, float spin, float bob, Material breathRing = null, Material jackpotBody = null)
+            CellMaterials mats, float spin, float bob, Material breathRing = null, Material jackpotBody = null, Material beatRing = null)
         {
             bool jackpot = jackpotBody != null;
             const float radius = 1.2f;
@@ -766,6 +766,18 @@ namespace Lysogenic.EditorTools
                 if (jackpot) ring.Configure(i, 1f + 0.4f * i);
             }
             if (jackpot) body.GetComponent<Renderer>().sharedMaterial = jackpotBody;
+            // A heart cell (25.2): a ring that closes in on the socket with every beat while you dock.
+            if (beatRing != null)
+            {
+                var ringGo = new GameObject("Beat Ring");
+                ringGo.transform.SetParent(receptor, false);
+                ringGo.AddComponent<MeshFilter>();
+                var mr = ringGo.AddComponent<MeshRenderer>();
+                mr.sharedMaterial = beatRing;
+                mr.shadowCastingMode = ShadowCastingMode.Off;
+                mr.receiveShadows = false;
+                ringGo.AddComponent<BeatRing>();
+            }
 
             GameObject shield = Primitive(PrimitiveType.Sphere, "Shield", cell.transform, Vector3.zero, Vector3.one * radius * 2.7f, mats.Shield);
             Object.DestroyImmediate(shield.GetComponent<Collider>());

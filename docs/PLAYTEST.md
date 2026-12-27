@@ -62,6 +62,18 @@ New game now shows a "How to play" page first.
 3. In the game, press **Esc**, then **How to play**. Is it the same page, with **Back**? Does Esc take you back to the pause menu?
 4. With a gamepad plugged in, open it again: the keys should now be the pad's buttons.
 
+## Phase 25.2: what to try (about ten minutes)
+
+Start a new game and press **Shift+F8** for the heart. It has cells now, and things that hunt you.
+
+1. Dock with a cell in the right atrium. Did you understand what to do from the hint and the ring, without reading this?
+2. Turn the sound off and try another. Then look away from the ring and go by ear. **Which one works better for you?**
+3. Miss on purpose. Does it feel fair that you lose the beat and nothing else?
+4. Try a muscle cell: every beat jolts it. Is lining up again between beats fun or a chore?
+5. Try to beat it by hammering the key. Please tell me if that ever works.
+
+The question: **is three beats the right length, or does it drag by the tenth cell?**
+
 ## Phase 25.1: what to try (about ten minutes)
 
 The way through the heart, in grey-box: no cells, nobody hunting you, no boss yet, and its colours, music and room sound are stand-ins. Turn the sound on. Start a new game and press **Shift+F8** to go straight there, or swim through the heart gate in the bloodstream once you've earned it.

@@ -25,6 +25,11 @@ namespace Lysogenic.EditorTools
         private static readonly Vector3 HeartPocketDir = new Vector3(0.3f, 0.6f, -0.74f).normalized;
         private static readonly Vector3 LungJunctionPocketDir = new Vector3(0.17f, 0.94f, -0.3f).normalized;
 
+        // The heart (25.2): clear of its valves, vessels and other chambers.
+        private static readonly Vector3 RightVentriclePocketDir = new Vector3(-0.64f, -0.74f, -0.19f).normalized;
+        private static readonly Vector3 LeftAtriumPocketDir = new Vector3(1f, -0.07f, 0.02f).normalized;
+        private static readonly Vector3 LeftVentriclePocketDir = new Vector3(0.26f, -0.75f, -0.61f).normalized;
+
         private sealed class FoodLook
         {
             public Material Sugar, Iron, Fat, Husk, Empty;

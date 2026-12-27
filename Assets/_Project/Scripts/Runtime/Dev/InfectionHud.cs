@@ -188,6 +188,16 @@ namespace Lysogenic.Dev
                     : docker.OpenWide ? (docker.Fits ? $"<b>Breathing in: hold it!</b>   ring {docker.RingsLit + 1} of {JackpotMath.Rings}" : "<b>Breathing in:</b> line your spike up now!")
                     : $"Jackpot: {docker.RingsLit} of {JackpotMath.Rings} rings lit. Line up and wait for the next breath in.";
             }
+            else if (docker.IsBeatDock)
+            {
+                // A heart cell (25.2): what the last press did, for a moment, then what to do next.
+                bool fresh = docker.LastBeatPress.HasValue && Time.time - docker.LastBeatPressAt < 0.7f;
+                fit = fresh && docker.LastBeatPress == BeatPress.Hit ? $"<b>On the beat!</b>   {docker.BeatsLit} of {BeatMath.Presses}"
+                    : fresh && docker.LastBeatPress == BeatPress.OffBeat ? "<b>Off the beat.</b> Press as the ring touches the socket."
+                    : fresh && docker.LastBeatPress == BeatPress.NotFitting ? "<b>Not lined up.</b> Turn your spike first."
+                    : docker.Fits ? $"<b>It fits.</b> Press {{Dock}} on the lub: {docker.BeatsLit} of {BeatMath.Presses}"
+                    : fit;
+            }
             else if (docking != null && docking.Breathes)
                 fit += docker.OpenWide ? "   <color=#ffe9a0><b>Ring open: easier</b></color>" : "   <color=#b9a3b0>ring shut: wait for a breath in</color>";
             UiStyle.Print(new Rect(box.x + 12f, box.y + 8f, box.width - 24f, 22f), fit, text);
@@ -200,7 +210,9 @@ namespace Lysogenic.Dev
                 UiStyle.Print(new Rect(box.x + 12f, box.y + 56f, 90f, 20f), "Suspicion", small);
                 Bar(new Rect(box.x + 100f, box.y + 62f, 266f, 8f), docker.Suspicion, Plum);
             }
-            UiStyle.Print(new Rect(box.x + 12f, box.y + 78f, box.width - 24f, 20f), Prompts.Fill("{Turn} turn    {Dock} back off"), small);
+            UiStyle.Print(new Rect(box.x + 12f, box.y + 78f, box.width - 24f, 20f), Prompts.Fill(docker.IsBeatDock
+                ? "{Turn} turn    {Dock} on the beat    hold {PullBack} to let go"
+                : "{Turn} turn    {Dock} back off"), small);
         }
 
         private void Card(EncyclopediaEntry e, Rect r)

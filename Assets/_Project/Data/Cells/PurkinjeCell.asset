@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1569cdb723e51da4e93bde07288d91c1, type: 3}
+  m_Name: PurkinjeCell
+  m_EditorClassIdentifier: Lysogenic.Runtime::Lysogenic.Infection.CellType
+  displayName: Purkinje cell
+  receptor: 5
+  wobbleAmplitude: 16
+  wobbleSpeed: 1.4
+  beatKick: 6
+  fitTolerance: 13
+  lockTime: 1.2
+  suspicionTime: 11
+  virionsNeeded: 1
+  dockOnBeat: 1
+  entry:
+    id: purkinje-cell
+    title: Purkinje cell
+    whatItIs: A large, pale heart cell that has given up squeezing to carry signals instead.
+    whatItDoes: 'It''s part of the heart''s wiring: it passes the signal to beat through the ventricles in a fraction of a second, so they squeeze together.'
+    whatItMeansForYou: Its receptor is a Star. Grow a Star spike to open it, then press {Dock} on three heartbeats.

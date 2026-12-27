@@ -507,6 +507,10 @@ Each organ is its own phase, built the same way: **layout and signature mechanic
 - **25.1 Built (2026-12-27):** `Zone_Heart`, made by `SandboxBuilder.Heart.cs`. Four chambers, four valves that open on the beat (`HeartValve`, `ValveMath`), the fast vessel round through the lungs with red blood cells to ride, and the aorta back to the bloodstream. The heart gate in the bloodstream leads there once the lungs are taken, and Shift+F8 goes straight there for testing. `HeartRoute` knows which part you're in, for the goal line. Saving inside works, and the heart is on the body map.
   - **Fixed on the way:** the breath rings, sight cones and shock rings weren't drawn at all, because their materials had the pass they use switched off. `MaterialTests` fails if that comes back.
   - **Checked:** all 312 edit-mode tests pass, and 177 play-mode tests with none failing (one more needs a screen to draw on).
+- **25.2 Built (2026-12-27):** docking on the beat (`BeatDockMath`, `BeatRing`: a ring closes on the socket and touches it on the lub), four new cell types with notebook pages, 18 cells, two resting cells, three food chests, and a macrophage, neutrophils and T cells on patrol. A hint explains the beat the first time.
+  - **Fixed on the way:** hammering the key at 125 beats a minute used to get in. A second press within 0.45 of a beat now never counts.
+  - **Left out:** jackpot cells. The heart has none yet.
+  - **Checked:** edit mode 333 of 333. Play mode in parts: 72 of 72, then 110 of 112 (one gamepad menu test can't run without a window, and one dash test failed), then all 17 valve tests again after fixing that test's player, who leaned on the shut valve and was thrown out of dash range.
 
 ---
 

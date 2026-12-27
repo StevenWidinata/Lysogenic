@@ -24,6 +24,8 @@ namespace Lysogenic.Infection
         public float suspicionTime = 7f;
         [Tooltip("Virions that must dock at once to get in. Above 1, you need copies from the swarm.")]
         [Min(1)] public int virionsNeeded = 1;
+        [Tooltip("A heart cell (25.2): line the spike up, then press Dock on three heartbeats.")]
+        public bool dockOnBeat;
 
         [Header("Encyclopedia")]
         public EncyclopediaEntry entry = new();

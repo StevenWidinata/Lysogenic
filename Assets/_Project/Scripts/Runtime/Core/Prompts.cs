@@ -9,7 +9,7 @@ namespace Lysogenic.Core
     /// On-screen key and button names (Phase 22.2). Text that names a control writes it as a token, <c>{Dock}</c>,
     /// and <see cref="Fill"/> turns it into the control bound to that action now, for whichever device you last
     /// touched: "E" on a keyboard, "RT" on an Xbox pad, "R2" on a PlayStation one. Remapping a key changes every
-    /// prompt at once. <c>{Move}</c>, <c>{Turn}</c>, <c>{Look}</c>, <c>{Pause}</c> and <c>{Back}</c> name the stick, mouse or keys that do it;
+    /// prompt at once. <c>{Move}</c>, <c>{Turn}</c>, <c>{PullBack}</c>, <c>{Look}</c>, <c>{Pause}</c> and <c>{Back}</c> name the stick, mouse or keys that do it;
     /// <c>{Vertical+}</c> and <c>{Vertical-}</c> are rising and sinking.
     /// </summary>
     public static class Prompts
@@ -99,6 +99,7 @@ namespace Lysogenic.Core
             {
                 case "Move": return pad ? "the left stick" : Keys("Player/Move", " ", "up", "left", "down", "right");
                 case "Turn": return pad ? "the left stick" : Keys("Player/Move", " / ", "left", "right");
+                case "PullBack": return pad ? "the left stick back" : Keys("Player/Move", " ", "down");
                 case "Look": return pad ? "the right stick" : "the mouse";
                 case "Pause": return pad ? Pad("<Gamepad>/start") : "Esc";
                 case "Press": return pad ? Pad("<Gamepad>/buttonSouth") : "Enter";

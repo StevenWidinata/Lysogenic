@@ -14,7 +14,8 @@ namespace Lysogenic.EditorTools
     /// the top of the right atrium. The tricuspid valve lets you down into the right ventricle, the pulmonary valve out
     /// into a fast vessel that loops through the lungs, and that brings you to the left atrium; the mitral valve and the
     /// left ventricle follow, and the aortic valve lets you out into the aorta and back to the bloodstream. The valves
-    /// open on the beat (HeartValve). Its cells (25.2), the Pacekeeper (25.3), the finale (25.4) and its art (25.5) come
+    /// open on the beat (HeartValve). Phase 25.2 puts cells in the chambers that open to the beat, resting cells in both
+    /// atria, food chests off three chambers, and immune cells from the right ventricle on. The Pacekeeper (25.3), the finale (25.4) and its art (25.5) come
     /// later.
     /// </summary>
     public static partial class SandboxBuilder
@@ -55,13 +56,16 @@ namespace Lysogenic.EditorTools
                 Port(rightDown, InletRadius, JunctionChamber.PortFlow.Out));
             JunctionChamber rv = HeartChamber("Right Ventricle", r, RightVentricle, RightVentricleRadius, wall,
                 Port(-rightDown, InletRadius, JunctionChamber.PortFlow.In),
-                Port(PulmonaryOut, OutletRadius, JunctionChamber.PortFlow.Out));
+                Port(PulmonaryOut, OutletRadius, JunctionChamber.PortFlow.Out),
+                PocketPort(RightVentriclePocketDir));
             JunctionChamber la = HeartChamber("Left Atrium", r, LeftAtrium, LeftAtriumRadius, wall,
                 Port(LungVesselIn, OutletRadius, JunctionChamber.PortFlow.In),
-                Port(leftDown, InletRadius, JunctionChamber.PortFlow.Out));
+                Port(leftDown, InletRadius, JunctionChamber.PortFlow.Out),
+                PocketPort(LeftAtriumPocketDir));
             JunctionChamber lv = HeartChamber("Left Ventricle", r, LeftVentricle, LeftVentricleRadius, wall,
                 Port(-leftDown, InletRadius, JunctionChamber.PortFlow.In),
-                Port(AorticOut, OutletRadius, JunctionChamber.PortFlow.Out));
+                Port(AorticOut, OutletRadius, JunctionChamber.PortFlow.Out),
+                PocketPort(LeftVentriclePocketDir));
 
             // A lip round every opening, so each way in or out can be picked out from across the chamber.
             var lips = new GameObject("Lips");
@@ -130,12 +134,107 @@ namespace Lysogenic.EditorTools
             zone.SetOrgan(true);
             zone.ConfigureAlert(0.2f, 0.045f, 0.11f, 4f);
 
+            FillHeart(r, pal, wall);
+
             // Spots for "Shoot Style Frames": looking at each kind of valve from where you'd wait for it.
             ShotMarker("Tricuspid", r, RightAtrium - rightDown * 5f + Vector3.up * 2f, tricuspid.transform.position);
             ShotMarker("Pulmonary", r, RightVentricle + PulmonaryOut * 2f + Vector3.up, pulmonary.transform.position);
 
             EditorSceneManager.SaveScene(scene, ProjectSetup.HeartScene);
             Debug.Log($"[Lysogenic] Heart: lung vessel {lungTube.Path.Length:0} m, aorta {aortaTube.Path.Length:0} m, gates: {back.name}, {exit.name}.");
+        }
+
+        /// <summary>
+        /// Phase 25.2: what lives in the heart. The right atrium is quiet, to learn the beat in; a neutrophil keeps the
+        /// right ventricle; the left atrium is a breather with the second resting cell; the left ventricle, the last
+        /// room, has the most cells, a macrophage and a neutrophil.
+        /// </summary>
+        private static void FillHeart(Transform r, Palette pal, Material wall)
+        {
+            (CellType muscle, CellType lining, CellType fibroblast, CellType purkinje) = HeartCellTypes();
+            Material ringMat = GetMaterial("Greybox_BreathRing", Color.white, 0f, "Universal Render Pipeline/Unlit");
+            MakeTransparent(ringMat);
+            var cells = new GameObject("Host Cells").transform;
+            cells.SetParent(r, false);
+            void Cell(string name, CellType t, Vector3 centre, float radius, Vector3 dir)
+            {
+                dir = dir.normalized;
+                HostCellObject(name, cells, centre + dir * (radius - 0.6f), -dir, t, pal.Cells, 0f, 0f, beatRing: ringMat);
+            }
+            Cell("Heart Lining Cell 1", lining, RightAtrium, RightAtriumRadius, new Vector3(-0.06f, -0.14f, 0.99f));
+            Cell("Heart Muscle Cell 1", muscle, RightAtrium, RightAtriumRadius, new Vector3(0.8f, -0.59f, -0.05f));
+            Cell("Heart Lining Cell 2", lining, RightAtrium, RightAtriumRadius, new Vector3(0.58f, 0.8f, 0.13f));
+
+            Cell("Heart Muscle Cell 2", muscle, RightVentricle, RightVentricleRadius, new Vector3(0.8f, -0.39f, -0.45f));
+            Cell("Heart Lining Cell 3", lining, RightVentricle, RightVentricleRadius, new Vector3(-0.8f, 0.41f, 0.45f));
+            Cell("Heart Muscle Cell 3", muscle, RightVentricle, RightVentricleRadius, new Vector3(-0.11f, -0.83f, 0.55f));
+            Cell("Purkinje Cell 1", purkinje, RightVentricle, RightVentricleRadius, new Vector3(-0.57f, -0.27f, -0.77f));
+            Cell("Fibroblast 1", fibroblast, RightVentricle, RightVentricleRadius, new Vector3(0.6f, 0.59f, 0.54f));
+
+            Cell("Heart Muscle Cell 4", muscle, LeftAtrium, LeftAtriumRadius, new Vector3(0.78f, 0.22f, -0.58f));
+            Cell("Fibroblast 2", fibroblast, LeftAtrium, LeftAtriumRadius, new Vector3(-0.79f, -0.21f, 0.58f));
+            Cell("Heart Lining Cell 4", lining, LeftAtrium, LeftAtriumRadius, new Vector3(0.52f, 0.26f, 0.81f));
+            Cell("Heart Muscle Cell 5", muscle, LeftAtrium, LeftAtriumRadius, new Vector3(-0.61f, 0.09f, -0.79f));
+
+            Cell("Heart Muscle Cell 6", muscle, LeftVentricle, LeftVentricleRadius, new Vector3(0.71f, 0.67f, -0.23f));
+            Cell("Heart Lining Cell 5", lining, LeftVentricle, LeftVentricleRadius, new Vector3(-0.68f, -0.69f, 0.24f));
+            Cell("Heart Muscle Cell 7", muscle, LeftVentricle, LeftVentricleRadius, new Vector3(-0.7f, 0.58f, -0.41f));
+            Cell("Purkinje Cell 2", purkinje, LeftVentricle, LeftVentricleRadius, new Vector3(-0.15f, 0.45f, 0.88f));
+            Cell("Heart Muscle Cell 8", muscle, LeftVentricle, LeftVentricleRadius, new Vector3(0.15f, -0.47f, -0.87f));
+            Cell("Fibroblast 3", fibroblast, LeftVentricle, LeftVentricleRadius, new Vector3(0.72f, -0.57f, 0.39f));
+
+            RestingLook restLook = LoadRestingLook(pal);
+            var resting = new GameObject("Resting Cells").transform;
+            resting.SetParent(r, false);
+            RestingCellOnChamber("Right Atrium", resting, RightAtrium, RightAtriumRadius, new Vector3(-0.6f, -0.79f, -0.15f), restLook);
+            RestingCellOnChamber("Left Atrium", resting, LeftAtrium, LeftAtriumRadius, new Vector3(0.16f, -0.98f, -0.14f), restLook);
+
+            FoodLook food = LoadFoodLook();
+            var pockets = new GameObject("Side Pockets").transform;
+            pockets.SetParent(r, false);
+            FoodPocket("Right Ventricle", pockets, RightVentricle, RightVentricleRadius, RightVentriclePocketDir, FoodChest.Nutrient.Sugar, wall, food);
+            FoodPocket("Left Atrium", pockets, LeftAtrium, LeftAtriumRadius, LeftAtriumPocketDir, FoodChest.Nutrient.Iron, wall, food);
+            FoodPocket("Left Ventricle", pockets, LeftVentricle, LeftVentricleRadius, LeftVentriclePocketDir, FoodChest.Nutrient.Fat, wall, food);
+
+            BuildImmuneCells(r, pal.Immune, new ImmuneLayout
+            {
+                Macrophage = LeftVentricle + new Vector3(-3f, -4f, -4f),
+                MacrophageWander = 7f,
+                HighPatrol = Ring(RightVentricle, 8f, 5),
+                LowPatrol = Ring(LeftVentricle, 8.5f, 5),
+                ExtraPatrol = Ring(LeftVentricle, 6f, 4, AorticOut),
+                Entrance = LeftVentricle + AorticOut * (LeftVentricleRadius - 4f),
+                CloudCentre = LeftVentricle,
+                CloudSize = Vector3.one * 20f,
+            });
+        }
+
+        /// <summary>The heart's cell types (25.2). They all open to the beat; what differs is the receptor and how it moves.</summary>
+        private static (CellType muscle, CellType lining, CellType fibroblast, CellType purkinje) HeartCellTypes()
+        {
+            EnsureFolder(DataDir, "Cells");
+            CellType lining = CellTypeAsset("HeartLiningCell", "Heart lining cell", ReceptorShape.Wedge, 8f, 1f, 3f, 15f, 1.1f, 12f,
+                "heart-lining-cell", "Heart lining cell",
+                "A thin, flat cell. A single smooth layer of them, called the endocardium, covers the inside of the heart and its valves.",
+                "It keeps the inside of the heart slippery, so blood slides past without sticking or clotting.",
+                "Its receptor fits your Wedge spike and hardly moves. Line up, then press {Dock} on three heartbeats.");
+            CellType muscle = CellTypeAsset("HeartMuscleCell", "Heart muscle cell", ReceptorShape.Wedge, 14f, 1.3f, 9f, 14f, 1.2f, 11f,
+                "heart-muscle-cell", "Heart muscle cell",
+                "A branching, stripy cell, joined end to end with its neighbours. Doctors call it a cardiomyocyte.",
+                "It shortens on every beat, and because the cells are wired together they squeeze as one. It never gets to rest for longer than the gap between beats.",
+                "Its receptor fits your Wedge spike, but every beat jolts it. Press {Dock} on three beats, and line up again in between.");
+            CellType fibroblast = CellTypeAsset("Fibroblast", "Fibroblast", ReceptorShape.Block, 10f, 1f, 5f, 13f, 1.2f, 11f,
+                "fibroblast", "Fibroblast",
+                "A long, spindly cell that lives in the gaps between muscle cells.",
+                "It makes collagen, the tough protein mesh that holds the heart in shape, and patches damage with scar tissue.",
+                "Its receptor is a Block. Grow a Block spike to open it, then press {Dock} on three heartbeats.");
+            CellType purkinje = CellTypeAsset("PurkinjeCell", "Purkinje cell", ReceptorShape.Star, 16f, 1.4f, 6f, 13f, 1.2f, 11f,
+                "purkinje-cell", "Purkinje cell",
+                "A large, pale heart cell that has given up squeezing to carry signals instead.",
+                "It's part of the heart's wiring: it passes the signal to beat through the ventricles in a fraction of a second, so they squeeze together.",
+                "Its receptor is a Star. Grow a Star spike to open it, then press {Dock} on three heartbeats.");
+            foreach (CellType t in new[] { lining, muscle, fibroblast, purkinje }) t.dockOnBeat = true;
+            return (muscle, lining, fibroblast, purkinje);
         }
 
         /// <summary>A chamber whose blood stirs between beats and is thrown at the way out as it squeezes.</summary>
