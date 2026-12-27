@@ -513,6 +513,8 @@ Each organ is its own phase, built the same way: **layout and signature mechanic
   - **Checked:** edit mode 333 of 333. Play mode in parts: 72 of 72, then 110 of 112 (one gamepad menu test can't run without a window, and one dash test failed), then all 17 valve tests again after fixing that test's player, who leaned on the shut valve and was thrown out of dash range.
 - **25.3 Built (2026-12-27):** `Pacekeeper` and its room (`SandboxBuilder.Pacekeeper.cs`), with six more cells in it, so the heart has 24. What every boss shares (stages, healing, the nucleus, sneaking, swarm, bloom, New shape) moved out of `DustKeeper` into a new `Boss` class, and the health bar, music, captions and voices now work for either. It borrows the dust keeper's model and voice until 25.5 and 25.6.
   - **Checked:** edit mode 345 of 345. Play mode in three parts, 189 of 190 passed and none failed (one gamepad menu test can't run without a window).
+- **25.4 Built (2026-12-27):** `HeartRun` and its count at the top of the screen (`HeartRunHud`). The goal line says how many cells are left, then sends you to the Pacekeeper, then to the run. Taking the heart is saved, and alarms build slower everywhere afterwards (`Zone.AlertGain`).
+  - **Checked:** edit mode 375 of 375. Play mode in two halves, 193 tests: 190 passed, one gamepad menu test can't run without a window, and two failed. One had been cut off by the computer going to sleep and passed on a rerun. The other was a valve test whose player often never got to dash; with that player fixed, all 17 valve tests pass.
 
 ---
 

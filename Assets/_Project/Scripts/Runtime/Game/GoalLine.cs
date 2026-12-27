@@ -201,11 +201,46 @@ namespace Lysogenic.Game
                     target = boss.transform.position;
                     return;
                 }
-                // 25.1: the way through, a part at a time.
                 HeartPart part = HeartRoute.Current.PartAt(at);
+                target = HeartRoute.Current.NextFrom(part);
+                HeartRun run = HeartRun.Current;
+                if (session.IsOrganFinished(BodyAtlas.Heart))
+                {
+                    id = "heart-taken";
+                    text = "The heart is yours. Leave by the aorta when you like.";
+                    return;
+                }
+                if (run != null && run.State == HeartRun.Phase.WaitingForBoss && boss != null)
+                {
+                    // 25.4: enough cells, but the Pacekeeper is still at it.
+                    id = "find-pacekeeper";
+                    text = "Enough of the heart is yours. Beat the Pacekeeper: its room is under the left ventricle.";
+                    if (part == HeartPart.LeftVentricle) target = boss.ArenaCentre;
+                    return;
+                }
+                if (run != null && run.State == HeartRun.Phase.Ready)
+                {
+                    id = "heart-run-ready";
+                    text = "The heart is making its last stand. Go out by the aorta and come back in: the run starts in the right atrium.";
+                    return;
+                }
+                if (run != null && run.State == HeartRun.Phase.Running)
+                {
+                    id = "heart-run";
+                    text = part == HeartPart.LungVessel ? "Halfway. Get your breath back: the count starts again in the left atrium."
+                        : "Four chambers, one beat. Be at the valve when the count runs out, and go.";
+                    return;
+                }
+                // 25.1: the way through, a part at a time.
                 id = "heart-" + part;
                 text = GoalMath.HeartText(part);
-                target = HeartRoute.Current.NextFrom(part);
+                Zone heartZone = Zone.At(HeartRoute.Current.transform.position);
+                if (run != null && heartZone != null && heartZone.TakenCount > 0)
+                {
+                    int needed = GoalMath.CellsNeeded(heartZone.CellCount, run.Threshold);
+                    count = GoalMath.CellsHave(heartZone.InfectedShare, heartZone.CellCount);
+                    text = $"Take the heart: {count} of {needed} cells. {text}";
+                }
                 return;
             }
 
@@ -225,6 +260,12 @@ namespace Lysogenic.Game
                     text = $"Grow to level {heart.RequiresLevel} to open the way to the heart. You're level {Experience.Level}.";
                     count = Experience.Level;
                     target = heart.transform.position;
+                    return;
+                }
+                if (session.IsOrganFinished(BodyAtlas.Heart))
+                {
+                    id = "end-of-slice";
+                    text = "The lungs and the heart are yours. That's as far as it goes for now.";
                     return;
                 }
                 id = "end-of-slice";

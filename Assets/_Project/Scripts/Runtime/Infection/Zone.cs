@@ -31,6 +31,12 @@ namespace Lysogenic.Infection
         [Tooltip("Seconds of quiet before the alert starts to fall.")]
         [SerializeField] private float quietDelay = 4f;
 
+        /// <summary>
+        /// How much alert anything adds, everywhere: 1, or less once the heart is yours (25.4). The blood carries the
+        /// alarm, and a heart you've taken doesn't hurry it along.
+        /// </summary>
+        public static float AlertGain { get; set; } = 1f;
+
         private AlertMeter alert = new();
         private bool seenThisFrame;
 
@@ -43,7 +49,11 @@ namespace Lysogenic.Infection
         public AlertLevel AlertLevel => alert.Level;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics() => All.Clear();
+        private static void ResetStatics()
+        {
+            All.Clear();
+            AlertGain = 1f;
+        }
 
         public void Configure(string zoneName, Vector3 boxSize, Transform spawn)
         {
@@ -78,7 +88,7 @@ namespace Lysogenic.Infection
 
         private void OnNoise(Noise noise)
         {
-            if (Contains(noise.Position)) alert.Add(noise.Alert);
+            if (Contains(noise.Position)) alert.Add(noise.Alert * AlertGain);
         }
 
         /// <summary>An immune agent in this zone can see the player this frame.</summary>
@@ -87,13 +97,13 @@ namespace Lysogenic.Infection
         /// <summary>Lower the alert, e.g. after the player is caught and the body calms down.</summary>
         public void CalmBy(float factor) => alert.Scale(factor);
 
-        public void RaiseAlert(float amount) => alert.Add(amount);
+        public void RaiseAlert(float amount) => alert.Add(amount * AlertGain);
 
         private void LateUpdate()
         {
             ImmuneTarget player = ImmuneTarget.Current;
             bool hidden = player != null && player.IsHidden && Contains(player.transform.position);
-            alert.Step(Time.deltaTime, seenThisFrame, hidden);
+            alert.Step(Time.deltaTime, seenThisFrame, hidden, AlertGain);
             seenThisFrame = false;
         }
 

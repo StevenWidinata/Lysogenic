@@ -314,7 +314,9 @@ namespace Lysogenic.Tests
             var story = new System.Text.StringBuilder();
             string last = null;
             dashes = 0;
-            while (counted < beats && valve.Along(Swimmer().transform.position) < 1.5f && t < 20f)
+            dashedAt = -100f;
+            // A dash under way is seen through, even past the last beat.
+            while ((counted < beats || Time.time - dashedAt < DashTakes) && valve.Along(Swimmer().transform.position) < 1.5f && t < 20f)
             {
                 if (t > 1f) Steer(valve, dash); // a second to turn the camera round
                 else Aim(valve.transform.position, 0f);
@@ -336,6 +338,9 @@ namespace Lysogenic.Tests
         /// <summary>Seconds after a valve starts to open (negative: before) that <see cref="Steer"/> dashes at.</summary>
         private float dashAt = -0.05f;
         private int dashes;
+        private float dashedAt = -100f;
+        /// <summary>From pressing dash to being through or thrown back, s.</summary>
+        private const float DashTakes = 0.8f;
 
         /// <summary>How far in front of a valve someone about to dash waits, m.</summary>
         private const float WaitAt = 3.2f;
@@ -352,10 +357,12 @@ namespace Lysogenic.Tests
             float until = Mathf.Repeat(ValveMath.OpensAt(valve.Kind, body.DubAt) - body.HeartPhase, 1f) * beat;
             float since = until > beat * 0.5f ? beat - until : -until;
             bool now = dash && inFront && along > -4f && along < 0f && since >= dashAt && since < dashAt + 0.06f;
-            if (now) dashes++;
+            if (now && Time.time - dashedAt > DashTakes) { dashes++; dashedAt = Time.time; }
+            bool going = Time.time - dashedAt < DashTakes;
             // Waiting to dash, you hang back just out of the slap a shutting valve gives, instead of leaning on it: leaning
             // gets you thrown further off than you can dash from, beat after beat.
-            bool wait = dash && !now && inFront && along > -WaitAt && since < 0f;
+            // Drifting in while it is open is no better: you get there as it shuts.
+            bool wait = dash && !going && inFront && along > -WaitAt && along < 0f;
             Aim(aim, wait ? 0f : 1f, now);
         }
 

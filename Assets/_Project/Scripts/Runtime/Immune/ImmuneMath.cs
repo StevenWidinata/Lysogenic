@@ -87,11 +87,11 @@ namespace Lysogenic.Immune
 
         public void Scale(float factor) => Value = Mathf.Clamp01(Value * factor);
 
-        public void Step(float dt, bool seen, bool hidden)
+        public void Step(float dt, bool seen, bool hidden, float gain = 1f)
         {
             if (seen)
             {
-                Add(seenRate * dt);
+                Add(seenRate * gain * dt);
                 return;
             }
             sinceRaised += dt;

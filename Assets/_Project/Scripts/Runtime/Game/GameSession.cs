@@ -138,6 +138,7 @@ namespace Lysogenic.Game
         {
             ZoneGate.Entered -= OnGate;
             ZoneGate.OrganFinished = null;
+            Zone.AlertGain = 1f;
             if (docker != null) docker.EnteredCell -= OnEnteredCell;
             if (docker != null) docker.EnteredRestingCell -= OnRested;
             if (docker != null) docker.EnteredColony -= OnEnteredColony;
@@ -335,8 +336,12 @@ namespace Lysogenic.Game
         {
             if (state == null || State != Mode.Playing) return;
             state.SetFinished(organ, finished);
+            SetAlertGain();
             SaveNow();
         }
+
+        /// <summary>Once the heart is yours, alarms build slower in every zone (25.4).</summary>
+        private void SetAlertGain() => Zone.AlertGain = IsOrganFinished(BodyAtlas.Heart) ? HeartRunMath.AlertGainAfter : 1f;
 
         // ---- Tutorial ----
 
@@ -620,6 +625,7 @@ namespace Lysogenic.Game
         /// </summary>
         private void ApplyZone()
         {
+            SetAlertGain();
             // A boss you've beaten isn't there any more.
             foreach (Boss a in FindObjectsByType<Boss>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 if (a.gameObject.scene.name == loadedZone && state.IsBossBeaten(a.SaveId)) a.gameObject.SetActive(false);

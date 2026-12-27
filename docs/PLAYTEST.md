@@ -62,6 +62,18 @@ New game now shows a "How to play" page first.
 3. In the game, press **Esc**, then **How to play**. Is it the same page, with **Back**? Does Esc take you back to the pause menu?
 4. With a gamepad plugged in, open it again: the keys should now be the pad's buttons.
 
+## Phase 25.4: what to try (about ten minutes)
+
+The finale. You need 15 of the heart's 24 cells and the Pacekeeper beaten. Then leave by the aorta and come back in: it starts in the right atrium.
+
+1. Watch the count at the top. Is it clear that it's counting to the valve opening?
+2. Miss a valve on purpose. Does being carried back to the start of the chamber feel fair?
+3. Are the counts too tight, too loose, or right? Which chamber is the odd one out?
+4. Having to leave and come back to start it: does that make sense, or is it a detour?
+5. Afterwards, go back to the lungs. Do alarms feel slower to build?
+
+The question: **did you get through on the beat, or by waiting at the valve for the count to end?**
+
 ## Phase 25.3: what to try (about fifteen minutes)
 
 The Pacekeeper's room is down a neck in the floor of the left ventricle. It looks and sounds like the dust keeper for now; its own look comes in 25.5.

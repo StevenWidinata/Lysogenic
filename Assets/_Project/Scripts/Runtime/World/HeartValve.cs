@@ -70,6 +70,7 @@ namespace Lysogenic.World
         private bool wasOpen, shutting;
         private float shutAt, lastAlong;
         private bool near;
+        private float held = -1f;
         /// <summary>How much harder and farther it holds you off than it would a plain virus.</summary>
         private float firmer = 1f, farther = 1f;
 
@@ -88,6 +89,8 @@ namespace Lysogenic.World
         /// <summary>0 just shut, 1 about to open or open.</summary>
         public float Wait { get; private set; }
         public bool IsOpen => Openness > 0f;
+        /// <summary>The finale has it shut until its count is up (25.4), whatever the beat says.</summary>
+        public bool IsHeld => held >= 0f;
         /// <summary>The disc is solid right now.</summary>
         public bool IsSolid => door != null && door.enabled;
 
@@ -148,6 +151,17 @@ namespace Lysogenic.World
             return (off - transform.forward * Vector3.Dot(off, transform.forward)).magnitude;
         }
 
+        /// <summary>Keep it shut; the ring of light shows <paramref name="progress"/> (0 to 1) of the count instead of the beat.</summary>
+        public void Hold(float progress)
+        {
+            held = Mathf.Clamp01(progress);
+            // At once, even halfway through an opening.
+            Openness = 0f;
+        }
+
+        /// <summary>Back to opening on the beat.</summary>
+        public void LetOpen() => held = -1f;
+
         // ---- The blood ----
 
         public bool TrySample(Vector3 position, out Vector3 flow)
@@ -170,6 +184,12 @@ namespace Lysogenic.World
 
         private void Read()
         {
+            if (IsHeld)
+            {
+                Openness = 0f;
+                Wait = held;
+                return;
+            }
             BodyRhythm body = BodyRhythm.Current;
             if (body == null || body.Still)
             {

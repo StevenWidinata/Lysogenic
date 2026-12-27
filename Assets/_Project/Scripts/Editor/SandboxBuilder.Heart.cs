@@ -16,7 +16,7 @@ namespace Lysogenic.EditorTools
     /// left ventricle follow, and the aortic valve lets you out into the aorta and back to the bloodstream. The valves
     /// open on the beat (HeartValve). Phase 25.2 puts cells in the chambers that open to the beat, resting cells in both
     /// atria, food chests off three chambers, and immune cells from the right ventricle on. Phase 25.3 adds
-    /// the Pacekeeper's room under the left ventricle. The finale (25.4) and its art (25.5) come later.
+    /// the Pacekeeper's room under the left ventricle, 25.4 the finale (HeartRun). Its art (25.5) comes later.
     /// </summary>
     public static partial class SandboxBuilder
     {
@@ -136,6 +136,9 @@ namespace Lysogenic.EditorTools
             zone.Configure("Heart", new Vector3(230f, 170f, 170f), fromBlood);
             zone.SetOrgan(true);
             zone.ConfigureAlert(0.2f, 0.045f, 0.11f, 4f);
+
+            routeGo.AddComponent<Lysogenic.Game.HeartRun>().Configure(zone, routeGo.GetComponent<HeartRoute>());
+            routeGo.AddComponent<Lysogenic.Dev.HeartRunHud>();
 
             FillHeart(r, pal, wall);
             BuildPacekeeper(r, paceRoom, pal.Immune);
