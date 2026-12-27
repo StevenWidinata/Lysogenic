@@ -1,5 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
+using Lysogenic.Audio;
+using Lysogenic.Body;
 using Lysogenic.Combat;
 using Lysogenic.Core;
 using Lysogenic.Game;
@@ -107,6 +109,29 @@ namespace Lysogenic.Tests
             Vector3 held = Swimmer().transform.position;
             for (float t = 0f; t < 7f; t += Time.deltaTime) yield return null;
             Assert.That(Vector3.Distance(Swimmer().transform.position, held), Is.LessThan(1f), "gripping the wall, it goes past you");
+        }
+
+        [UnityTest, Timeout(60000)]
+        public IEnumerator YouHearTheSqueezeOnlyWhileItHasHoldOfYou()
+        {
+            yield return IntoTheGut();
+            var sounds = Object.FindAnyObjectByType<HeartbeatSound>();
+            Assert.That(sounds.Where, Is.EqualTo(HeartbeatSound.Place.Intestines));
+            Assert.That(HeartMusic.Current.Theme, Is.EqualTo(MusicScore.Theme.Intestines));
+            TubePath path = GutRoute.Current.Tube(GutPart.Ascending).Path;
+            float loudest = 0f, quietest = 1f;
+            for (float t = 0f; t < 10f; t += Time.deltaTime)
+            {
+                Swimmer().Teleport(path.Evaluate(25f).Position);
+                yield return null;
+                if (t < 2f) continue;
+                loudest = Mathf.Max(loudest, sounds.Squeeze.volume);
+                quietest = Mathf.Min(quietest, sounds.Squeeze.volume);
+            }
+            Assert.That(sounds.Bed.clip.name, Is.EqualTo("gut_bed_loop"));
+            Assert.That(sounds.Bed.volume, Is.GreaterThan(0.1f));
+            Assert.That(loudest, Is.GreaterThan(0.12f), "as a ring goes by");
+            Assert.That(quietest, Is.LessThan(0.02f), "still between two of them");
         }
 
         [UnityTest, Timeout(120000)]

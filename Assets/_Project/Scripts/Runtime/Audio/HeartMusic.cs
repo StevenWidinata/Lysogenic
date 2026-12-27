@@ -144,8 +144,8 @@ namespace Lysogenic.Audio
             if (zone.Contains("Heart")) return MusicScore.Theme.Heart;
             if (zone.Contains("Bloodstream")) return MusicScore.Theme.Bloodstream;
             if (zone.Contains("Lungs")) return MusicScore.Theme.Lungs;
-            // The intestines borrow the stomach's until they get their own.
-            if (zone.Contains("Stomach") || zone.Contains("Intestines")) return MusicScore.Theme.Stomach;
+            if (zone.Contains("Stomach")) return MusicScore.Theme.Stomach;
+            if (zone.Contains("Intestines")) return MusicScore.Theme.Intestines;
             return MusicScore.Theme.None;
         }
 

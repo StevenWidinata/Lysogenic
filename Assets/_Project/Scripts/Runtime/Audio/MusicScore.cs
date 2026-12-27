@@ -10,7 +10,7 @@ namespace Lysogenic.Audio
     /// </summary>
     public static class MusicScore
     {
-        public enum Theme { None, Lungs, Bloodstream, Boss, Heart, Stomach }
+        public enum Theme { None, Lungs, Bloodstream, Boss, Heart, Stomach, Intestines }
 
         /// <summary>What each note belongs to: the layers come and go with the danger you're in.</summary>
         public enum Layer { Base, Wary, Alarmed, Fight }
@@ -59,6 +59,8 @@ namespace Lysogenic.Audio
         private static readonly Chord[] HeartChords = { new(45, true), new(48, false), new(41, false), new(43, false) };
         // The stomach: F major, a full belly rolling from side to side (F, C, G, Am).
         private static readonly Chord[] StomachChords = { new(41, false), new(48, false), new(43, false), new(45, true) };
+        // The intestines: C major, on the move all the time (C, F, Am, G).
+        private static readonly Chord[] GutChords = { new(48, false), new(41, false), new(45, true), new(43, false) };
         private static readonly Chord[] BossChords = { new(38, true), new(38, true), new(34, false), new(33, false) };
 
         // Pentatonic for the zones (C D E G A), harmonic minor for the boss (D E F G A Bb C#).
@@ -77,7 +79,7 @@ namespace Lysogenic.Audio
 
         public static Chord ChordFor(Theme theme, int bar)
         {
-            Chord[] set = theme == Theme.Bloodstream ? BloodChords : theme == Theme.Boss ? BossChords : theme == Theme.Heart ? HeartChords : theme == Theme.Stomach ? StomachChords : LungsChords;
+            Chord[] set = theme == Theme.Bloodstream ? BloodChords : theme == Theme.Boss ? BossChords : theme == Theme.Heart ? HeartChords : theme == Theme.Stomach ? StomachChords : theme == Theme.Intestines ? GutChords : LungsChords;
             return set[Mod(bar, BarsPerPhrase)];
         }
 
@@ -187,6 +189,17 @@ namespace Lysogenic.Audio
                     if (s == 7 || s == 10 || s == 15) into.Add(new Note(Instrument.Bubble, 0, s == 10 ? 0.2f : 0.35f, Layer.Base, s == 7 ? -0.4f : 0.4f));
                     if (s % 2 == 0) into.Add(new Note(Instrument.Shaker, 0, s % 4 == 2 ? 0.3f : 0.15f, Layer.Wary, 0.3f));
                     if (s % 8 == 6) into.Add(new Note(Instrument.Pizz, c.Root + 24, 0.3f, Layer.Wary, -0.35f));
+                    break;
+
+                case Theme.Intestines:
+                    // A busy little march (27.7): the bass walks on every beat, plucked strings run up the chord behind it
+                    // like the squeeze going by, and the kalimba has the tune.
+                    if (s % 4 == 0) into.Add(new Note(Instrument.Bass, s == 0 ? c.Root : s == 8 ? c.Fifth : c.Third, s % 8 == 0 ? 0.65f : 0.45f, Layer.Base));
+                    if (s % 4 == 2) into.Add(new Note(Instrument.Pizz, (s == 2 ? c.Root : s == 6 ? c.Third : s == 10 ? c.Fifth : c.Third) + 12, 0.35f, Layer.Base, -0.45f + s * 0.06f));
+                    if (lead >= 0) into.Add(new Note(Instrument.Kalimba, lead, 0.5f, Layer.Base, 0.1f));
+                    if (s == 5 || s == 13) into.Add(new Note(Instrument.Bubble, 0, 0.3f, Layer.Base, s == 5 ? -0.35f : 0.35f));
+                    if (s % 2 == 1) into.Add(new Note(Instrument.Shaker, 0, 0.2f, Layer.Wary, 0.3f));
+                    if (s % 8 == 7) into.Add(new Note(Instrument.Marimba, c.Fifth + 12, 0.35f, Layer.Wary, -0.35f));
                     break;
 
                 case Theme.Boss:

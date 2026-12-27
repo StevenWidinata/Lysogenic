@@ -503,6 +503,37 @@ def acid_fizz(v):
     return loopable(out, 0.5)
 
 
+@sound("gut_bed_loop", folder="Body")
+def gut_bed(v):
+    """The intestines' room tone (27.7): a soft, close hush with small bubbles moving along it, lighter than the stomach's."""
+    s = 10.0
+    slow = 0.75 + 0.25 * np.sin(2 * np.pi * time(s + 1) / 5.0)
+    out = 0.1 * lowpass(brown(s + 1), 240, order=3) + 0.55 * bandpass(pink(s + 1), 180, 900) * slow
+    t = 0.2
+    while t < s:
+        # A run of bubbles, each a little higher than the last.
+        p = 260 + 220 * _synth._rng.random()
+        for k in range(2 + int(4 * _synth._rng.random())):
+            d = 0.06 + 0.05 * _synth._rng.random()
+            pop = sine(np.interp(time(d), [0, d], [p, p * 1.6]), d) * perc(d, d * 0.35) * (0.12 + 0.12 * _synth._rng.random())
+            i = n_of(t + k * 0.11)
+            out[i:i + len(pop)] += pop[: max(0, len(out) - i)]
+            p *= 1.12
+        t += 0.9 + 1.5 * _synth._rng.random()
+    return loopable(out, 1.0)
+
+
+@sound("gut_squeeze_loop", folder="Body")
+def gut_squeeze(v):
+    """The gut's squeeze while it has hold of you (27.7): muscle creaking and wet walls sliding past."""
+    s = 4.0
+    n = s + 0.5
+    creak = formants(saw(130 * (1 + 0.12 * np.sin(2 * np.pi * 0.5 * time(n))), n, 22), 280, 620, 1300, 5.0)
+    creak *= 0.6 + 0.4 * np.sin(2 * np.pi * 7 * time(n))
+    slide = bandpass(pink(n), 300, 1800) * (0.7 + 0.3 * np.sin(2 * np.pi * 1.5 * time(n)))
+    return loopable(mix(highpass(creak, 120) * 0.6, slide * 0.7), 0.5)
+
+
 @sound("air_in_loop", folder="Body")
 def air_in(v):
     """Air pouring in on the breath in: bright, rushing."""
@@ -688,6 +719,28 @@ def pacekeeper_loop(v):
         i = n_of(t)
         out[i:i + len(spark)] += spark[: max(0, len(out) - i)]
         t += 0.12 if _synth._rng.random() < 0.4 else 0.5 + _synth._rng.random() * 0.9
+    return loopable(out, 1.0)
+
+
+@sound("gardener_loop", folder="Immune")
+def gardener_loop(v):
+    """The Gardener (27.7): a low, tidy hum to itself while it works, two notes and back, with its grains rattling."""
+    s = 8.0
+    out = np.zeros(n_of(s + 1))
+    # D minor: the boss's key.
+    for k, f in enumerate((146.8, 174.6, 146.8, 220.0, 146.8, 174.6, 130.8, 146.8, 146.8)):
+        d = 0.92
+        bend = f * (1 + 0.012 * np.sin(2 * np.pi * 5.5 * time(d)))
+        hum = formants(saw(bend, d, 24), 330, 820, 1900, 5.0) * swell(d, 0.25, 1.1)
+        i = n_of(k * 1.0)
+        out[i:i + len(hum)] += (0.8 * hum)[: max(0, len(out) - i)]
+    t = 0.1
+    while t < s:
+        tick = bandpass(noise(0.03), 1400, 5000) * perc(0.03, 0.008) * (0.25 + 0.35 * _synth._rng.random())
+        for k in range(3):
+            i = n_of(t + k * 0.045)
+            out[i:i + len(tick)] += tick[: max(0, len(out) - i)]
+        t += 0.35 + 0.5 * _synth._rng.random()
     return loopable(out, 1.0)
 
 

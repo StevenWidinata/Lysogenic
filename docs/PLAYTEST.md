@@ -62,6 +62,16 @@ New game now shows a "How to play" page first.
 3. In the game, press **Esc**, then **How to play**. Is it the same page, with **Back**? Does Esc take you back to the pause menu?
 4. With a gamepad plugged in, open it again: the keys should now be the pad's buttons.
 
+## Phase 27.7: what to try (about five minutes)
+
+Start a new game and press **Shift+F6** for the intestines. Wear headphones.
+
+1. Can you hear a squeeze has got hold of you with your eyes shut?
+2. Does the Gardener's hum make you uneasy, or make you laugh?
+3. Leave the music on for a few minutes. Does it get annoying?
+
+The question: **is anything here too loud?**
+
 ## Phase 27.6: what to try (about five minutes)
 
 Start a new game and press **Shift+F6** for the intestines.

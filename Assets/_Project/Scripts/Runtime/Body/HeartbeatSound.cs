@@ -14,6 +14,7 @@ namespace Lysogenic.Body
     /// <item>each zone's room tone (a deep rumble in the vessels and the heart, a hollow hush in the lungs, wet gurgles in
     /// the stomach);</item>
     /// <item>in the stomach, the acid's fizz, louder the nearer its surface is (26.6);</item>
+    /// <item>in the intestines, small bubbles, and the squeeze creaking past while it has hold of you (27.7);</item>
     /// <item>in the lungs, air pouring in and back out with the breathing (and roaring in the cough);</item>
     /// <item>wind past you when you go fast, and wet steps on the wall while you crawl.</item>
     /// </list>
@@ -23,13 +24,13 @@ namespace Lysogenic.Body
     [RequireComponent(typeof(AudioSource))]
     public sealed class HeartbeatSound : MonoBehaviour
     {
-        public enum Place { None, Bloodstream, Lungs, Heart, Stomach }
+        public enum Place { None, Bloodstream, Lungs, Heart, Stomach, Intestines }
 
         [SerializeField, Range(0f, 1f)] private float volume = 0.55f;
 
-        private AudioSource source, bed, airIn, airOut, rush, fizz;
+        private AudioSource source, bed, airIn, airOut, rush, fizz, squeeze;
         private AudioClip[] lubs, dubs, surges, squishes;
-        private AudioClip bloodBed, lungsBed, stomachBed;
+        private AudioClip bloodBed, lungsBed, stomachBed, gutBed;
         private BodyRhythm rhythm;
         private float dubAt = -1f, surgeAt = -1f, nextStep;
         private SwimController swimmer;
@@ -40,6 +41,7 @@ namespace Lysogenic.Body
         /// <summary>The loops, for tests and the dev overlay.</summary>
         public AudioSource Bed => bed;
         public AudioSource Fizz => fizz;
+        public AudioSource Squeeze => squeeze;
         public AudioSource AirIn => airIn;
         public AudioSource AirOut => airOut;
         public AudioSource Rush => rush;
@@ -58,7 +60,9 @@ namespace Lysogenic.Body
             bloodBed = Resources.Load<AudioClip>("Audio/Body/blood_bed_loop");
             lungsBed = Resources.Load<AudioClip>("Audio/Body/lungs_bed_loop");
             stomachBed = Resources.Load<AudioClip>("Audio/Body/stomach_bed_loop");
+            gutBed = Resources.Load<AudioClip>("Audio/Body/gut_bed_loop");
             bed = Loop("Room Tone", null);
+            squeeze = Loop("Squeeze", Resources.Load<AudioClip>("Audio/Body/gut_squeeze_loop"));
             fizz = Loop("Acid", Resources.Load<AudioClip>("Audio/Body/acid_fizz_loop"));
             airIn = Loop("Air In", Resources.Load<AudioClip>("Audio/Body/air_in_loop"));
             airOut = Loop("Air Out", Resources.Load<AudioClip>("Audio/Body/air_out_loop"));
@@ -128,7 +132,7 @@ namespace Lysogenic.Body
             float dt = Time.unscaledDeltaTime;
 
             // The room tone swaps when you change zone (at silence, so it doesn't jump).
-            AudioClip want = Where == Place.Lungs ? lungsBed : InBlood ? bloodBed : Where == Place.Stomach ? stomachBed : null;
+            AudioClip want = Where == Place.Lungs ? lungsBed : InBlood ? bloodBed : Where == Place.Stomach ? stomachBed : Where == Place.Intestines ? gutBed : null;
             if (bed.clip != want)
             {
                 bed.volume = Mathf.MoveTowards(bed.volume, 0f, dt * 2f);
@@ -146,6 +150,9 @@ namespace Lysogenic.Body
 
             AcidTide acid = Where == Place.Stomach ? AcidTide.Current : null;
             Ease(fizz, (acid != null && swimmer != null ? BodySoundMath.Fizz(swimmer.transform.position.y - acid.Level) : 0f) * k, dt, 2f);
+
+            bool inGut = Where == Place.Intestines && swimmer != null;
+            Ease(squeeze, (inGut ? 0.45f * Peristalsis.PushAt(swimmer.transform.position) : 0f) * k, dt, 3f);
 
             float speed = swimmer != null && swimmer.isActiveAndEnabled ? swimmer.Velocity.magnitude : 0f;
             Ease(rush, BodySoundMath.Rush(speed) * k, dt, 4f);
@@ -190,7 +197,8 @@ namespace Lysogenic.Body
             if (zone.Contains("Lungs")) return Place.Lungs;
             if (zone.Contains("Bloodstream")) return Place.Bloodstream;
             if (zone.Contains("Heart")) return Place.Heart;
-            if (zone.Contains("Stomach") || zone.Contains("Intestines")) return Place.Stomach;
+            if (zone.Contains("Stomach")) return Place.Stomach;
+            if (zone.Contains("Intestines")) return Place.Intestines;
             return Place.None;
         }
 

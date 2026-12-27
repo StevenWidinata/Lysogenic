@@ -10,7 +10,7 @@ namespace Lysogenic.Tests
         [Test]
         public void TheBodysSoundsAreAllThere()
         {
-            foreach (string n in new[] { "heart_lub_1", "heart_dub_1", "blood_surge_1", "squish_1", "blood_bed_loop", "lungs_bed_loop", "air_in_loop", "air_out_loop", "rush_loop", "stomach_bed_loop", "acid_fizz_loop" })
+            foreach (string n in new[] { "heart_lub_1", "heart_dub_1", "blood_surge_1", "squish_1", "blood_bed_loop", "lungs_bed_loop", "air_in_loop", "air_out_loop", "rush_loop", "stomach_bed_loop", "gut_bed_loop", "gut_squeeze_loop", "acid_fizz_loop" })
                 Assert.That(Resources.Load<AudioClip>("Audio/Body/" + n), Is.Not.Null, n);
         }
 

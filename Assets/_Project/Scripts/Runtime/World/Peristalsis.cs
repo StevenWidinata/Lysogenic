@@ -24,8 +24,28 @@ namespace Lysogenic.World
             Pose();
         }
 
-        private void OnEnable() => FlowField.Register(this);
-        private void OnDisable() => FlowField.Unregister(this);
+        private static readonly System.Collections.Generic.List<Peristalsis> live = new();
+
+        private void OnEnable()
+        {
+            FlowField.Register(this);
+            live.Add(this);
+        }
+
+        private void OnDisable()
+        {
+            FlowField.Unregister(this);
+            live.Remove(this);
+        }
+
+        /// <summary>How hard a squeeze is pushing at <paramref name="position"/>: 0 between squeezes and outside the gut, 1 in the thick of one.</summary>
+        public static float PushAt(Vector3 position)
+        {
+            float most = 0f;
+            foreach (Peristalsis p in live)
+                if (p.TrySample(position, out Vector3 flow)) most = Mathf.Max(most, flow.magnitude / PeristalsisMath.PushSpeed);
+            return Mathf.Clamp01(most);
+        }
 
         private void Update()
         {

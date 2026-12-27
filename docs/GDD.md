@@ -339,6 +339,8 @@ The world is connected zones that load one at a time, so it fits the memory limi
 
 **What the gut looks like (27.6):** the two halves look different, as they do in a body. The small intestine is covered in villi, soft pink fingers that take in food. The large one has none; three long bands of muscle gather it into pouches. The Gardener is tall, green and wide at the foot, with its orange grains crowded at the top and its nucleus showing on its back.
 
+**What the gut sounds like (27.7):** a close, wet hush with runs of small bubbles, the squeeze creaking past while it has hold of you, the Gardener humming to itself as it works with its grains rattling, and a busy little march for music.
+
 Every organ from the lungs on has a boss before its finale. The play order of zones 2 to 7 is still to be decided; the table shows one possible order. More of the body (eyes, mouth, nose, head, skin and hands, feet) comes after the eight organs (Phase 33).
 
 ## 8. Look and sound

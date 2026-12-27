@@ -26,7 +26,7 @@ namespace Lysogenic.Immune
         [SerializeField] private float loseTime = 3f;
         [SerializeField] private float searchTime = 4f;
 
-        private Vector3 home, wanderTo;
+        private Vector3 post, wanderTo;
 
         protected override int DefaultToughness => 6;
         public override int ExpWorth => 25;
@@ -46,7 +46,7 @@ namespace Lysogenic.Immune
         protected override void Start()
         {
             base.Start();
-            home = transform.position;
+            post = transform.position;
             PickWander();
         }
 
@@ -140,7 +140,7 @@ namespace Lysogenic.Immune
         private void PickWander()
         {
             Vector2 r = Random.insideUnitCircle * wanderRadius;
-            wanderTo = home + new Vector3(r.x, Random.Range(-1.5f, 1.5f), r.y);
+            wanderTo = post + new Vector3(r.x, Random.Range(-1.5f, 1.5f), r.y);
         }
     }
 }
