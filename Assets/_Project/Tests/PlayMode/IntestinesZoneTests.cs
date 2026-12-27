@@ -130,6 +130,53 @@ namespace Lysogenic.Tests
             Assert.That(at, Is.LessThanOrEqualTo(20f), $"still {at:0} m along after {took:0} s");
         }
 
+        [UnityTest, Timeout(120000)]
+        public IEnumerator PhagesClearTheLocalsTheSquattersMoveInAndThatsSaved()
+        {
+            GameSession session = null;
+            yield return IntoTheGut(s => session = s);
+            var plates = Swimmer().GetComponent<Lysogenic.Combat.ShellPlates>();
+            GutCrowd patch = GameObject.Find("Locals 1").GetComponent<GutCrowd>();
+            Vector3 among = patch.transform.position + patch.transform.up * 2f;
+            yield return new WaitForSeconds(3f); // you arrive safe for a moment
+
+            // On your own: it costs a plate to hang about.
+            int full = plates.Current;
+            for (float t = 0f; t < 4f && plates.Current == full; t += Time.deltaTime) { Swimmer().Teleport(among); yield return null; }
+            Assert.That(plates.Current, Is.EqualTo(full - 1));
+            Assert.That(plates.LastHitBy, Is.EqualTo(GutCrowd.Source));
+            Assert.That(patch.Holds, Is.EqualTo(GutCrowd.Side.Locals));
+
+            // With a phage: swim up to it, and bring it.
+            PhagePack pack = PhagePack.Current;
+            Transform phage = GameObject.Find("Phage 1").transform;
+            for (float t = 0f; t < 3f && pack.Following == 0; t += Time.deltaTime) { Swimmer().Teleport(phage.position); yield return null; }
+            Assert.That(pack.Following, Is.EqualTo(1));
+            Vector3 near = patch.transform.position + patch.transform.up * 7f;
+            for (float t = 0f; t < 20f && patch.Holds == GutCrowd.Side.Locals; t += Time.deltaTime) { Swimmer().Teleport(near); yield return null; }
+            Assert.That(patch.Holds, Is.EqualTo(GutCrowd.Side.Squatters), "eaten bare, then taken over");
+            yield return null;
+            Assert.That(pack.Following, Is.EqualTo(2), "one more came out than went in");
+            for (float t = 0f; t < 5f && patch.Strength < 1f; t += Time.deltaTime) { Swimmer().Teleport(near); yield return null; }
+
+            // Now it hides you, and nobody stings.
+            int left = plates.Current;
+            float open = ImmuneTarget.Current.Visibility;
+            for (float t = 0f; t < 4f; t += Time.deltaTime) { Swimmer().Teleport(among); yield return null; }
+            Assert.That(ImmuneTarget.Current.Visibility, Is.LessThan(open * 0.6f));
+            Assert.That(plates.Current, Is.GreaterThanOrEqualTo(left));
+
+            session.SaveNow();
+            SceneManager.LoadScene("Game", LoadSceneMode.Single);
+            yield return null;
+            yield return null;
+            session = GameSession.Current;
+            session.Continue();
+            yield return UntilZone(session, "Zone_Intestines");
+            Assert.That(GameObject.Find("Locals 1").GetComponent<GutCrowd>().Holds, Is.EqualTo(GutCrowd.Side.Squatters), "and it stays theirs");
+            Assert.That(GameObject.Find("Locals 2").GetComponent<GutCrowd>().Holds, Is.EqualTo(GutCrowd.Side.Locals));
+        }
+
         [UnityTest, Timeout(240000)]
         public IEnumerator TheWholeWayThroughFollowingTheGoalLine()
         {
@@ -156,6 +203,7 @@ namespace Lysogenic.Tests
             var order = new List<string>();
             foreach (GutPart part in System.Enum.GetValues(typeof(GutPart))) order.Add("gut-" + part);
             Assert.That(visited, Is.EqualTo(order), "every part once, in order");
+            Assert.That(ImmuneTarget.Current.Pops, Is.EqualTo(0), "and the Locals don't pop someone who keeps moving");
         }
 
         [UnityTest, Timeout(120000)]

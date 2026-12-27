@@ -120,7 +120,8 @@ namespace Lysogenic.Immune
         public bool Unnoticed { get; set; }
         public float Visibility => IsHidden || IsSwallowed || Unnoticed ? 0f
             : (swimmer.IsCrawling ? crawlVisibility : 1f) * (1f + visibilityPerAntibody * Genome.AntibodyEffect * Stuck)
-              * (InMucus ? mucusVisibility : 1f) * (IsFrozen ? frozenVisibility : 1f) * Genome.Visibility;
+              * (InMucus ? mucusVisibility : 1f) * (IsFrozen ? frozenVisibility : 1f) * Genome.Visibility
+              * (GutCrowd.At(transform.position, GutCrowd.Side.Squatters) != null ? GutCrowdMath.HiddenShare : 1f);
         /// <summary>Keeping still near an immune cell that isn't after you: a little harder to spot.</summary>
         public bool IsFrozen => freeze != null && freeze.IsFrozen;
         public bool CanBeCaught => !IsHidden && !IsSwallowed && Time.time >= safeUntil;

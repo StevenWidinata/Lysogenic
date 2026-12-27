@@ -329,6 +329,8 @@ The world is connected zones that load one at a time, so it fits the memory limi
 
 **The intestines (27.1; picked and tuned by Claude while the owner was away, so all of it is open to change):** they come after the stomach, and their gate asks for level 9. You go the way food goes, laid out as in a real belly: the duodenum, the coils of the small intestine, the ileum, a tight valve into the cecum, then up, across and down the wide large intestine and out by the sigmoid. The appendix hangs off the cecum, out of the current, with a resting cell in it: in a real gut it's thought to be a shelter for bacteria. Rings of muscle travel along every long stretch (the squeeze, peristalsis) and push whatever is ahead of them. Swim just ahead of one and it carries you; between two of them the way is still, so you can always go back; grip the wall and it goes past you.
 
+**The gut's crowds (27.2; picked by Claude):** two kinds of bacteria live on the wall in patches. The Locals work for the body: swim into them and they shove you out and sting. The Squatters don't care for the body, and sitting among them makes you hard to see. Phages, tiny viruses that only hunt bacteria, wait here and there; touch one and it follows you, up to six, and lets go at the next patch of Locals. They eat it, one more comes out than went in, and Squatters move into the bare wall. A cleared patch stays cleared in your save.
+
 Every organ from the lungs on has a boss before its finale. The play order of zones 2 to 7 is still to be decided; the table shows one possible order. More of the body (eyes, mouth, nose, head, skin and hands, feet) comes after the eight organs (Phase 33).
 
 ## 8. Look and sound

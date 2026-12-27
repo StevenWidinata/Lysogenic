@@ -130,6 +130,7 @@ namespace Lysogenic.Game
             Encyclopedia.Learned += OnLearned;
             FoodChest.Absorbed += OnChestAbsorbed;
             GoldenPatch.Used += OnPatchUsed;
+            GutCrowd.Turned += OnCrowdTurned;
             Experience.LevelledUp += OnLevelledUp;
             ImmuneAgent.AnyPopped += OnAgentPopped;
         }
@@ -151,6 +152,7 @@ namespace Lysogenic.Game
             Encyclopedia.Learned -= OnLearned;
             FoodChest.Absorbed -= OnChestAbsorbed;
             GoldenPatch.Used -= OnPatchUsed;
+            GutCrowd.Turned -= OnCrowdTurned;
             Experience.LevelledUp -= OnLevelledUp;
             ImmuneAgent.AnyPopped -= OnAgentPopped;
             if (Current == this) Current = null;
@@ -535,6 +537,11 @@ namespace Lysogenic.Game
             SaveNow();
         }
 
+        private void OnCrowdTurned(GutCrowd crowd)
+        {
+            if (state != null && crowd.gameObject.scene.name == loadedZone) state.TurnCrowd(GameState.CellKey(loadedZone, crowd.name));
+        }
+
         /// <summary>Whether the save has <paramref name="patch"/> as used (18.3).</summary>
         public bool IsPatchUsed(GoldenPatch patch) =>
             state != null && patch != null && state.IsPatchUsed(GameState.CellKey(patch.gameObject.scene.name, patch.name));
@@ -664,6 +671,8 @@ namespace Lysogenic.Game
                 if (a.gameObject.scene.name == loadedZone && state.IsBossBeaten(a.SaveId)) a.gameObject.SetActive(false);
             foreach (FoodChest f in FoodChest.All)
                 if (f.gameObject.scene.name == loadedZone) f.SetEmpty(state.IsChestEmpty(GameState.CellKey(loadedZone, f.name)));
+            foreach (GutCrowd c in GutCrowd.All)
+                if (c.gameObject.scene.name == loadedZone && state.IsCrowdTurned(GameState.CellKey(loadedZone, c.name))) c.SetTurned();
             foreach (GoldenPatch p in GoldenPatch.All)
                 if (p.gameObject.scene.name == loadedZone) p.SetUsed(state.IsPatchUsed(GameState.CellKey(loadedZone, p.name)));
             // Popped here, you come back at the resting cell you rested in last in this zone (else its start).

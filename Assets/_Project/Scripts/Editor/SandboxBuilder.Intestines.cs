@@ -107,6 +107,8 @@ namespace Lysogenic.EditorTools
             routeGo.transform.SetParent(r, false);
             routeGo.AddComponent<GutRoute>().Configure(new[] { duodenum, ileum, cecum, transverse, sigmoid }, new[] { jejunum, ascending, descending }, exit.transform);
 
+            BuildGutCrowds(r, new[] { duodenum, ileum, cecum, transverse, sigmoid }, new[] { jejunum, ascending, descending }, appendixAt);
+
             zone.Configure("Intestines", new Vector3(170f, 190f, 120f), fromBlood);
             zone.SetOrgan(true);
             zone.ConfigureAlert(0.2f, 0.045f, 0.11f, 4f);
@@ -115,6 +117,9 @@ namespace Lysogenic.EditorTools
             // Behind a ring each, since they start at every 32 m.
             ShotMarker("Jejunum", r, jejunum.Path.Evaluate(24f).Position, jejunum.Path.Evaluate(33f).Position);
             ShotMarker("Colon", r, ascending.Path.Evaluate(21f).Position, ascending.Path.Evaluate(33f).Position);
+            Transform patch = r.Find("Crowds/Locals 3"), others = r.Find("Crowds/Squatters 2");
+            ShotMarker("Locals", r, patch.position + patch.up * 7f + patch.right * 3f, patch.position);
+            ShotMarker("Squatters", r, others.position + others.up * 7f + others.right * 3f, others.position);
             ShotMarker("Cecum", r, Cecum + new Vector3(6f, 5f, -6f), Cecum + AppendixDir * CecumRadius);
 
             EditorSceneManager.SaveScene(scene, ProjectSetup.IntestinesScene);

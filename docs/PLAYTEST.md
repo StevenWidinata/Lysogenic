@@ -62,6 +62,16 @@ New game now shows a "How to play" page first.
 3. In the game, press **Esc**, then **How to play**. Is it the same page, with **Back**? Does Esc take you back to the pause menu?
 4. With a gamepad plugged in, open it again: the keys should now be the pad's buttons.
 
+## Phase 27.2: what to try (about ten minutes)
+
+Start a new game and press **Shift+F6** for the intestines.
+
+1. Swim into a blue patch, then a green one. Could you tell which was your friend without being told?
+2. Pick up a phage and take it to a blue patch. Was it clear what it would do?
+3. Did you ever hide among the Squatters on purpose?
+
+The question: **is clearing a patch satisfying, or a chore?**
+
 ## Phase 27.1: what to try (about ten minutes)
 
 Start a new game and press **Shift+F6** for the intestines. Nothing hunts you there yet.
