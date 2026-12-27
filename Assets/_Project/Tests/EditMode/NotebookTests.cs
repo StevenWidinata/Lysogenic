@@ -16,7 +16,7 @@ namespace Lysogenic.Tests
         {
             var ids = new HashSet<string>();
             foreach (NotebookSlot s in NotebookCatalog.All) Assert.That(ids.Add(s.Id), Is.True, $"{s.Id} twice");
-            Assert.That(NotebookCatalog.All.Count, Is.EqualTo(27), "19, plus the shape-shifter's and the bacterium's pages, the dust keeper's, jackpot cells' and four heart cells (25.2)");
+            Assert.That(NotebookCatalog.All.Count, Is.EqualTo(28), "19, plus the shape-shifter's and the bacterium's pages, the dust keeper's, jackpot cells', four heart cells (25.2) and the Pacekeeper's (25.3)");
         }
 
         [Test]

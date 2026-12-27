@@ -69,7 +69,7 @@ namespace Lysogenic.Tests
             yield return null;
             PlayerSpecies.AddCharge(1f);
             string opened = null;
-            void OnOpened(DustKeeper d, string why) => opened = why;
+            void OnOpened(Boss d, string why) => opened = why;
             DustKeeper.Opened += OnOpened;
             try
             {
@@ -132,7 +132,7 @@ namespace Lysogenic.Tests
             yield return null;
             PlayerSpecies.AddCharge(1f);
             string opened = null;
-            void OnOpened(DustKeeper d, string why) => opened = why;
+            void OnOpened(Boss d, string why) => opened = why;
             DustKeeper.Opened += OnOpened;
             try
             {

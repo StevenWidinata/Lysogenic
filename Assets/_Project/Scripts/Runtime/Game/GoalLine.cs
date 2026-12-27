@@ -193,7 +193,15 @@ namespace Lysogenic.Game
 
             if (zone == HeartZone && HeartRoute.Current != null)
             {
-                // 25.1: the way through, a part at a time. Its cells and its boss come later.
+                Pacekeeper boss = Pacekeeper.Current;
+                if (boss != null && !boss.IsBeaten && boss.PlayerInArena)
+                {
+                    id = Pacekeeper.Id;
+                    text = "Beat the Pacekeeper. It strikes on the big thump: listen, then dash ({Dash}). Hit its nucleus while it glows.";
+                    target = boss.transform.position;
+                    return;
+                }
+                // 25.1: the way through, a part at a time.
                 HeartPart part = HeartRoute.Current.PartAt(at);
                 id = "heart-" + part;
                 text = GoalMath.HeartText(part);

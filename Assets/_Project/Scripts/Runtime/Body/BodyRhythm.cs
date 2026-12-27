@@ -43,9 +43,12 @@ namespace Lysogenic.Body
         private readonly Dictionary<object, Vector2> modifiers = new();
         private bool breathTaken;
         private float takenFullness, takenFlow;
+        private bool skipNext;
 
         /// <summary>Fires on each "lub".</summary>
         public event Action Beat;
+        /// <summary>The heart missed a beat: a lub's time came and nothing happened (25.3). <see cref="Beat"/> doesn't fire.</summary>
+        public event Action BeatSkipped;
         public event Action InhaleStarted, ExhaleStarted;
 
         public float BaseHeartRate { get => heartRate; set => heartRate = Mathf.Clamp(value, 30f, 200f); }
@@ -62,6 +65,15 @@ namespace Lysogenic.Body
         /// valves shutting, and you need the time between them to get through.
         /// </summary>
         public float DubAt { get; set; } = RhythmMath.DubAt;
+
+        /// <summary>
+        /// The next beat goes missing: no lub, no dub and no pulse until the one after. The clock underneath keeps time,
+        /// so the beat after the gap comes when it would have.
+        /// </summary>
+        public void SkipNextBeat() => skipNext = true;
+
+        /// <summary>In the gap of a missed beat right now.</summary>
+        public bool MissingBeat { get; private set; }
 
         /// <summary>
         /// Debug: freeze every piece in a neutral pose (half-full lungs, closed valves, no pulse),
@@ -115,7 +127,14 @@ namespace Lysogenic.Body
             if (Still) return;
 
             float h0 = heart.Advance(dt);
-            if (h0 > heart.Phase) Beat?.Invoke(); // wrapped past 0: a new beat
+            if (h0 > heart.Phase)
+            {
+                // Wrapped past 0: a new beat, or the gap where one should be.
+                MissingBeat = skipNext;
+                skipNext = false;
+                if (MissingBeat) BeatSkipped?.Invoke();
+                else Beat?.Invoke();
+            }
             float b0 = breath.Advance(dt);
             if (b0 > breath.Phase) InhaleStarted?.Invoke();
             if (RhythmMath.Crossed(b0, breath.Phase, inhaleShare)) ExhaleStarted?.Invoke();
@@ -131,7 +150,7 @@ namespace Lysogenic.Body
             float hp = HeartPhase - phaseOffset, bp = BreathPhase - phaseOffset;
             return channel switch
             {
-                RhythmChannel.HeartPulse => RhythmMath.HeartPulse(hp, DubAt),
+                RhythmChannel.HeartPulse => MissingBeat ? 0f : RhythmMath.HeartPulse(hp, DubAt),
                 RhythmChannel.HeartValve => RhythmMath.ValveOpen(hp, valveOpenShare),
                 RhythmChannel.BreathFullness => RhythmMath.BreathFullness(bp, inhaleShare),
                 RhythmChannel.BreathFlow => RhythmMath.BreathFlow(bp, inhaleShare),

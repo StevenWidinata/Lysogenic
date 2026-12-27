@@ -137,7 +137,7 @@ namespace Lysogenic.Audio
 
         private MusicScore.Theme PickTheme(GameSession session)
         {
-            DustKeeper boss = DustKeeper.Current;
+            Boss boss = Boss.Current;
             if (boss != null && !boss.IsBeaten && boss.isActiveAndEnabled && boss.PlayerInArena) return MusicScore.Theme.Boss;
             string zone = session != null ? session.ZoneName : null;
             if (string.IsNullOrEmpty(zone)) return MusicScore.Theme.None;

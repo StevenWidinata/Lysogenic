@@ -58,8 +58,8 @@ namespace Lysogenic.Tests
             yield return IntoTheHeart();
             var cells = new List<HostCell>();
             foreach (HostCell c in HostCell.Cells) if (c.Type.dockOnBeat) cells.Add(c);
-            Assert.That(cells.Count, Is.EqualTo(18));
-            Assert.That(cells[0].Zone.CellCount, Is.EqualTo(18), "they all count towards the heart");
+            Assert.That(cells.Count, Is.EqualTo(24), "18 on the way through, six in the Pacekeeper's room (25.3)");
+            Assert.That(cells[0].Zone.CellCount, Is.EqualTo(24), "they all count towards the heart");
             Assert.That(FoodChest.All.Count, Is.EqualTo(3));
             foreach (HostCell c in cells)
             {

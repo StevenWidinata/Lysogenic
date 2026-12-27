@@ -62,6 +62,18 @@ New game now shows a "How to play" page first.
 3. In the game, press **Esc**, then **How to play**. Is it the same page, with **Back**? Does Esc take you back to the pause menu?
 4. With a gamepad plugged in, open it again: the keys should now be the pad's buttons.
 
+## Phase 25.3: what to try (about fifteen minutes)
+
+The Pacekeeper's room is down a neck in the floor of the left ventricle. It looks and sounds like the dust keeper for now; its own look comes in 25.5.
+
+1. Go in and listen. The heart speeds up. Can you tell when it's about to lunge from the beat alone?
+2. From stage 2 it swells and sends a wave: grip a wall and it passes over you. Did you work that out before it hit you twice?
+3. In stage 3 the heart skips a beat before a lunge. Did it catch you out? Did you feel tricked in a good way?
+4. Take its room's cells while it isn't looking, and see how much that helps.
+5. Try it with another species if you have one.
+
+The question: **did you fight it to the beat, or did you ignore the beat and dodge what you saw?**
+
 ## Phase 25.2: what to try (about ten minutes)
 
 Start a new game and press **Shift+F8** for the heart. It has cells now, and things that hunt you.

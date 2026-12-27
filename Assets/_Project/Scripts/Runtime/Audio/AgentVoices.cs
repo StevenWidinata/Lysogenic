@@ -14,7 +14,7 @@ namespace Lysogenic.Audio
     /// </summary>
     public sealed class AgentVoices : MonoBehaviour
     {
-        public enum Kind { Macrophage, Neutrophil, TCell, DustKeeper }
+        public enum Kind { Macrophage, Neutrophil, TCell, DustKeeper, Pacekeeper }
 
         private const int Voices = 5;
 
@@ -25,7 +25,7 @@ namespace Lysogenic.Audio
         }
 
         private readonly Voice[] voices = new Voice[Voices];
-        private readonly AudioClip[] loops = new AudioClip[4];
+        private readonly AudioClip[] loops = new AudioClip[5];
         private readonly List<ImmuneAgent> near = new();
 
         public static AgentVoices Current { get; private set; }
@@ -44,12 +44,14 @@ namespace Lysogenic.Audio
         private void Awake()
         {
             Current = this;
-            string[] names = { "macrophage_loop", "neutrophil_loop", "tcell_loop", "dustkeeper_loop" };
+            string[] names = { "macrophage_loop", "neutrophil_loop", "tcell_loop", "dustkeeper_loop", "pacekeeper_loop" };
             for (int i = 0; i < names.Length; i++)
             {
                 loops[i] = Resources.Load<AudioClip>("Audio/Immune/" + names[i]);
                 if (loops[i] != null && loops[i].loadState == AudioDataLoadState.Unloaded) loops[i].LoadAudioData();
             }
+            // The Pacekeeper borrows the dust keeper's rumble until it has its own (25.6).
+            if (loops[4] == null) loops[4] = loops[3];
             for (int i = 0; i < Voices; i++)
             {
                 var s = gameObject.AddComponent<AudioSource>();
@@ -68,7 +70,8 @@ namespace Lysogenic.Audio
 
         public static Kind KindOf(ImmuneAgent a) => a switch
         {
-            DustKeeper => Kind.DustKeeper,
+            Pacekeeper => Kind.Pacekeeper,
+            Boss => Kind.DustKeeper,
             Macrophage => Kind.Macrophage,
             Neutrophil => Kind.Neutrophil,
             _ => Kind.TCell,
@@ -160,7 +163,7 @@ namespace Lysogenic.Audio
         /// <summary>Metres at which its voice has faded to nothing: past the lungs' fog, so you hear it first.</summary>
         public static float Range(AgentVoices.Kind k) => k switch
         {
-            AgentVoices.Kind.DustKeeper => 70f,
+            AgentVoices.Kind.DustKeeper or AgentVoices.Kind.Pacekeeper => 70f,
             AgentVoices.Kind.Macrophage => 45f,
             AgentVoices.Kind.Neutrophil => 40f,
             _ => 40f,
@@ -183,7 +186,7 @@ namespace Lysogenic.Audio
 
         public static float Base(AgentVoices.Kind k) => k switch
         {
-            AgentVoices.Kind.DustKeeper => 0.8f,
+            AgentVoices.Kind.DustKeeper or AgentVoices.Kind.Pacekeeper => 0.8f,
             AgentVoices.Kind.Macrophage => 0.6f,
             AgentVoices.Kind.Neutrophil => 0.5f,
             _ => 0.45f,

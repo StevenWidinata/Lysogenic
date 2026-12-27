@@ -219,16 +219,16 @@ namespace Lysogenic.Game
         }
 
         /// <summary>
-        /// A boss beaten (Phase 17): it stays beaten. The dust keeper pays 8 genetic material and its notebook page on
-        /// top of the exp every popped cell pays (60 for it). Saves.
+        /// A boss beaten (Phase 17): it stays beaten. It pays genetic material (the dust keeper 8, the
+        /// Pacekeeper 10) and its notebook page on top of the exp every popped cell pays (60 for a boss). Saves.
         /// </summary>
         private void OnAgentPopped(ImmuneAgent agent)
         {
-            if (state == null || State != Mode.Playing || agent is not DustKeeper) return;
-            if (state.IsBossBeaten(DustKeeper.Id)) return;
-            state.BeatBoss(DustKeeper.Id);
-            Genome.Earn(DustKeeperMath.RewardMaterial, "the dust keeper");
-            Encyclopedia.Learn(NotebookCatalog.DustKeeperPage);
+            if (state == null || State != Mode.Playing || agent is not Boss boss) return;
+            if (state.IsBossBeaten(boss.SaveId)) return;
+            state.BeatBoss(boss.SaveId);
+            Genome.Earn(boss.RewardMaterial, boss.Name);
+            Encyclopedia.Learn(boss.NotebookPage);
             SaveNow();
         }
 
@@ -621,8 +621,8 @@ namespace Lysogenic.Game
         private void ApplyZone()
         {
             // A boss you've beaten isn't there any more.
-            foreach (ImmuneAgent a in FindObjectsByType<DustKeeper>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-                if (a.gameObject.scene.name == loadedZone && state.IsBossBeaten(DustKeeper.Id)) a.gameObject.SetActive(false);
+            foreach (Boss a in FindObjectsByType<Boss>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (a.gameObject.scene.name == loadedZone && state.IsBossBeaten(a.SaveId)) a.gameObject.SetActive(false);
             foreach (FoodChest f in FoodChest.All)
                 if (f.gameObject.scene.name == loadedZone) f.SetEmpty(state.IsChestEmpty(GameState.CellKey(loadedZone, f.name)));
             foreach (GoldenPatch p in GoldenPatch.All)

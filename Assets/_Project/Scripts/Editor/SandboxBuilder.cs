@@ -599,6 +599,15 @@ namespace Lysogenic.EditorTools
             CloudSize = new Vector3(32f, 16f, 32f),
         };
 
+        /// <summary>The macrophage's notebook page, which the bosses (giant macrophages) share when scanned.</summary>
+        private static EncyclopediaEntry MacrophageEntry() => new()
+        {
+            id = "macrophage", title = "Macrophage",
+            whatItIs = "A big white blood cell. Its name means \"big eater\".",
+            whatItDoes = "It wanders through tissue and swallows germs, dead cells and anything else that shouldn't be there.",
+            whatItMeansForYou = "It's slower than you, but it swallows whatever it touches. It loves copies: send a few its way and it stops to eat them.",
+        };
+
         /// <summary>
         /// One macrophage, two neutrophils on patrol loops (either can be left out), one more that comes when the room
         /// is Alarmed, antibodies from day 5 and a T cell on day 7.
@@ -608,13 +617,7 @@ namespace Lysogenic.EditorTools
             var group = new GameObject("Immune Cells").transform;
             group.SetParent(room, false);
 
-            var macroEntry = new EncyclopediaEntry
-            {
-                id = "macrophage", title = "Macrophage",
-                whatItIs = "A big white blood cell. Its name means \"big eater\".",
-                whatItDoes = "It wanders through tissue and swallows germs, dead cells and anything else that shouldn't be there.",
-                whatItMeansForYou = "It's slower than you, but it swallows whatever it touches. It loves copies: send a few its way and it stops to eat them.",
-            };
+            EncyclopediaEntry macroEntry = MacrophageEntry();
             var neutroEntry = new EncyclopediaEntry
             {
                 id = "neutrophil", title = "Neutrophil",

@@ -307,6 +307,8 @@ The world is connected zones that load one at a time, so it fits the memory limi
 
 **The heart's cells (25.2; the numbers are starting points):** you line up your spike, then press dock on three lubs. A press counts from 0.15 s before the lub to 0.2 s after it, and a fast heart narrows that to a quarter of a beat each side. A miss uses up that beat and never takes back the ones you've hit. Pressing again less than half a beat after the last press never counts, so hammering the key gets you nowhere. Pull back to let go. There are four kinds: lining cells and muscle cells (Wedge), fibroblasts (Block) and Purkinje cells, the heart's wiring (Star). Every beat jolts the muscle cells, so they need lining up again in between.
 
+**The Pacekeeper (25.3; the numbers are starting points):** it lives in a round room under the left ventricle and sets the beat while you're in there: about 83, 94 and 108 beats a minute in its three stages. It only strikes on a lub. In every stage it lunges, on the second lub after it starts to warn. From stage 2 it also swells for three beats and sends a wave through the blood: swimmers lose a plate, and anyone gripping a wall is safe, the opposite of the dust keeper's slam. In stage 3 the heart misses a beat just before a lunge, so a dash on the beat you expected is too early. Its health, its glowing nucleus and what each species can do to it are the same as the dust keeper's. Beating it gives 10 genetic material, once.
+
 Every organ from the lungs on has a boss before its finale. The play order of zones 2 to 7 is still to be decided; the table shows one possible order. More of the body (eyes, mouth, nose, head, skin and hands, feet) comes after the eight organs (Phase 33).
 
 ## 8. Look and sound

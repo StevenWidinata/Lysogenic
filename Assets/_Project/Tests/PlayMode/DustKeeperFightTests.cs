@@ -69,8 +69,8 @@ namespace Lysogenic.Tests
             DustKeeper k = Keeper(new Vector3(0f, 0f, 5f));
             var stages = new List<int>();
             int healed = 0;
-            void OnStage(DustKeeper d, int s) => stages.Add(s);
-            void OnHealed(DustKeeper d) => healed++;
+            void OnStage(Boss d, int s) => stages.Add(s);
+            void OnHealed(Boss d) => healed++;
             DustKeeper.StageReached += OnStage;
             DustKeeper.Healed += OnHealed;
             try

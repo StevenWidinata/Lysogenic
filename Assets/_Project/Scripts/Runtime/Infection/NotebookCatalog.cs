@@ -37,6 +37,8 @@ namespace Lysogenic.Infection
         public const string ShapeShifterPage = "the-shape-shifter", BacteriumPage = "the-bacterium";
         /// <summary>The lungs boss (Phase 17): fills in when you beat it.</summary>
         public const string DustKeeperPage = "the-dust-keeper";
+        /// <summary>The heart boss (25.3).</summary>
+        public const string PacekeeperPage = "the-pacekeeper";
         public const string JackpotPage = "jackpot-cells";
 
         private static readonly List<NotebookSlot> Slots = new()
@@ -95,6 +97,10 @@ namespace Lysogenic.Infection
                 "The lungs boss: an alveolar macrophage grown huge, living in its own air sac past the right air sacs. The giant size is made up for the game.",
                 "Real alveolar macrophages live in the air sacs and swallow the dust and germs that get breathed in that far.",
                 "It lunges with its mouth open along a line it shows you first. After the lunge it stalls and its nucleus glows: one hit there hurts it, nothing else does. It has three stages and heals to the top of yours if you leave. The cough waits until it's beaten."),
+            Written(PacekeeperPage, NotebookSection.Immune, NotebookFind.Happens, "The Pacekeeper",
+                "The heart boss: a macrophage grown huge on the heart's wiring, in a room of its own under the left ventricle. The giant size, and choosing the beat, are made up for the game.",
+                "Real macrophages do live among the cells that carry the heart's signal, and they help the signal pass from the top of the heart to the bottom.",
+                "It only strikes on the big thump. The lunge goes along its line, so dash on the beat. When it swells, grip a wall and let the wave pass. Late in the fight it makes the heart skip: wait for the thump after the gap. Hit its glowing nucleus while it stalls."),
             Written(JackpotPage, NotebookSection.Body, NotebookFind.Happens, "Jackpot cells",
                 "Golden lung cells with three rings round the receptor. Jackpot cells are made up for the game, and so are receptors that open and shut with the breath.",
                 "What's real: the lungs' air sacs stretch on every breath in and relax on the way out, and the cells lining them stretch with them.",
@@ -153,7 +159,7 @@ namespace Lysogenic.Infection
         /// <summary>What a blank slot says, with the level for a species' page.</summary>
         public static string FindHint(NotebookSlot slot) =>
             slot.Find == NotebookFind.Unlock ? $"Fills in at level {slot.UnlockLevel}, when you can play it"
-            : slot.Id == DustKeeperPage ? "Fills in when you beat it" : FindHint(slot.Find);
+            : slot.Id is DustKeeperPage or PacekeeperPage ? "Fills in when you beat it" : FindHint(slot.Find);
 
         /// <summary>The species' pages you've unlocked by reaching <paramref name="level"/>.</summary>
         public static IEnumerable<string> UnlockedBy(int level)

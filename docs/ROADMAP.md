@@ -511,6 +511,8 @@ Each organ is its own phase, built the same way: **layout and signature mechanic
   - **Fixed on the way:** hammering the key at 125 beats a minute used to get in. A second press within 0.45 of a beat now never counts.
   - **Left out:** jackpot cells. The heart has none yet.
   - **Checked:** edit mode 333 of 333. Play mode in parts: 72 of 72, then 110 of 112 (one gamepad menu test can't run without a window, and one dash test failed), then all 17 valve tests again after fixing that test's player, who leaned on the shut valve and was thrown out of dash range.
+- **25.3 Built (2026-12-27):** `Pacekeeper` and its room (`SandboxBuilder.Pacekeeper.cs`), with six more cells in it, so the heart has 24. What every boss shares (stages, healing, the nucleus, sneaking, swarm, bloom, New shape) moved out of `DustKeeper` into a new `Boss` class, and the health bar, music, captions and voices now work for either. It borrows the dust keeper's model and voice until 25.5 and 25.6.
+  - **Checked:** edit mode 345 of 345. Play mode in three parts, 189 of 190 passed and none failed (one gamepad menu test can't run without a window).
 
 ---
 

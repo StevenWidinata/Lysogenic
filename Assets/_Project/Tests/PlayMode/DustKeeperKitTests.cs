@@ -52,7 +52,7 @@ namespace Lysogenic.Tests
             yield return null;
             Assert.That(k.HuntingYou, Is.False);
             int told = 0;
-            void OnSneaked(DustKeeper d, int n) => told = n;
+            void OnSneaked(Boss d, int n) => told = n;
             DustKeeper.Sneaked += OnSneaked;
             try
             {
@@ -77,7 +77,7 @@ namespace Lysogenic.Tests
             k.ConfigureLunge(1f, 0.3f, 2f, 1f);
             yield return null;
             var opened = new List<string>();
-            void OnOpened(DustKeeper d, string why) => opened.Add(why);
+            void OnOpened(Boss d, string why) => opened.Add(why);
             DustKeeper.Opened += OnOpened;
             try
             {
@@ -132,7 +132,7 @@ namespace Lysogenic.Tests
             DustKeeper k = Keeper(new Vector3(0f, 0f, 5f));
             k.ConfigureLunge(1f, 0.3f, 2f, 1f);
             int lost = 0;
-            void OnLost(DustKeeper d) => lost++;
+            void OnLost(Boss d) => lost++;
             DustKeeper.LostYou += OnLost;
             try
             {

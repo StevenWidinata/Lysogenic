@@ -15,8 +15,8 @@ namespace Lysogenic.EditorTools
     /// into a fast vessel that loops through the lungs, and that brings you to the left atrium; the mitral valve and the
     /// left ventricle follow, and the aortic valve lets you out into the aorta and back to the bloodstream. The valves
     /// open on the beat (HeartValve). Phase 25.2 puts cells in the chambers that open to the beat, resting cells in both
-    /// atria, food chests off three chambers, and immune cells from the right ventricle on. The Pacekeeper (25.3), the finale (25.4) and its art (25.5) come
-    /// later.
+    /// atria, food chests off three chambers, and immune cells from the right ventricle on. Phase 25.3 adds
+    /// the Pacekeeper's room under the left ventricle. The finale (25.4) and its art (25.5) come later.
     /// </summary>
     public static partial class SandboxBuilder
     {
@@ -65,7 +65,9 @@ namespace Lysogenic.EditorTools
             JunctionChamber lv = HeartChamber("Left Ventricle", r, LeftVentricle, LeftVentricleRadius, wall,
                 Port(-leftDown, InletRadius, JunctionChamber.PortFlow.In),
                 Port(AorticOut, OutletRadius, JunctionChamber.PortFlow.Out),
-                PocketPort(LeftVentriclePocketDir));
+                PocketPort(LeftVentriclePocketDir),
+                Port(PaceNeckDir, PaceNeckRadius, JunctionChamber.PortFlow.None));
+            JunctionChamber paceRoom = BuildPaceArena(r, wall);
 
             // A lip round every opening, so each way in or out can be picked out from across the chamber.
             var lips = new GameObject("Lips");
@@ -128,13 +130,15 @@ namespace Lysogenic.EditorTools
             routeGo.AddComponent<HeartRoute>().Configure(new[] { ra, rv, la, lv }, new[] { tricuspid, pulmonary, mitral, aortic }, lungTube, aortaTube, exit.transform);
 
             // The root stays at the origin (what's in it is placed in world space); the box is centred on it and holds
-            // everything from the vena cava (x -23) to the aorta (x 102) and the far side of the lung vessel (z 72).
+            // everything from the vena cava (x -23) to the aorta (x 102) and the far side of the lung vessel (z 72), and
+            // down to the floor of the Pacekeeper's room (y -76).
             Zone zone = root.AddComponent<Zone>();
-            zone.Configure("Heart", new Vector3(230f, 120f, 170f), fromBlood);
+            zone.Configure("Heart", new Vector3(230f, 170f, 170f), fromBlood);
             zone.SetOrgan(true);
             zone.ConfigureAlert(0.2f, 0.045f, 0.11f, 4f);
 
             FillHeart(r, pal, wall);
+            BuildPacekeeper(r, paceRoom, pal.Immune);
 
             // Spots for "Shoot Style Frames": looking at each kind of valve from where you'd wait for it.
             ShotMarker("Tricuspid", r, RightAtrium - rightDown * 5f + Vector3.up * 2f, tricuspid.transform.position);
@@ -182,6 +186,7 @@ namespace Lysogenic.EditorTools
             Cell("Purkinje Cell 2", purkinje, LeftVentricle, LeftVentricleRadius, new Vector3(-0.15f, 0.45f, 0.88f));
             Cell("Heart Muscle Cell 8", muscle, LeftVentricle, LeftVentricleRadius, new Vector3(0.15f, -0.47f, -0.87f));
             Cell("Fibroblast 3", fibroblast, LeftVentricle, LeftVentricleRadius, new Vector3(0.72f, -0.57f, 0.39f));
+            PaceCells(Cell, muscle, lining, fibroblast, purkinje);
 
             RestingLook restLook = LoadRestingLook(pal);
             var resting = new GameObject("Resting Cells").transform;

@@ -251,7 +251,7 @@ namespace Lysogenic.Dev
                             if (c != null && c.InfectBySwarm()) c.Burst();
                             break;
                         case 1:
-                            ImmuneAgent a = ImmuneAgent.All.FirstOrDefault(x => x.CanBeHit && x is not DustKeeper);
+                            ImmuneAgent a = ImmuneAgent.All.FirstOrDefault(x => x.CanBeHit && x is not Immune.Boss);
                             if (a != null && player != null)
                             {
                                 a.Place(player.position + player.up * 2f + player.right * (step - 3), player.up);

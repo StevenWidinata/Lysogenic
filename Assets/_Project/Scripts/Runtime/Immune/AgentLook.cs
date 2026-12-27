@@ -76,7 +76,7 @@ namespace Lysogenic.Immune
             block = new MaterialPropertyBlock();
             skin = new MaterialPropertyBlock();
             kind = agent is Neutrophil ? AgentKind.Neutrophil : agent is TCell ? AgentKind.TCell
-                : agent is DustKeeper ? AgentKind.DustKeeper : AgentKind.Macrophage;
+                : agent is Boss ? AgentKind.DustKeeper : AgentKind.Macrophage;
             // Its own clock, so two of a kind never ooze in step.
             clock = Random.Range(0f, 60f);
             if (body != null)
@@ -203,7 +203,7 @@ namespace Lysogenic.Immune
             AgentPose want = AgentMotion.For(kind, new AgentMoment
             {
                 Mode = mode, Since = agent.ModeTime, Warn = agent.WarnProgress, Time = clock, Stunned = agent.IsStunned,
-                Move = agent is DustKeeper keeper ? keeper.CurrentMove : DustKeeperMath.Move.Lunge, Push = push,
+                Move = agent is Boss boss ? boss.Pose : DustKeeperMath.Move.Lunge, Push = push,
             });
             // Attacks and quick little motions snap; the big slow ones flow.
             bool quick = kind == AgentKind.Neutrophil || mode is ImmuneAgent.Mode.Windup or ImmuneAgent.Mode.Lunge

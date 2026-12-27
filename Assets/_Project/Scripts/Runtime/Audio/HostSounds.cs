@@ -132,9 +132,9 @@ namespace Lysogenic.Audio
             }
             wasPlaying = true;
             if (nextHappeningAt < 0f) nextHappeningAt = Time.time + Random.Range(40f, 70f);
-            // The host keeps quiet in the cough and while the dust keeper's after you, and never talks over themselves.
+            // The host keeps quiet in the cough and while a boss is after you, and never talks over themselves.
             bool busy = HostVoice.Speaking || (LungsCough.Current != null && LungsCough.Current.State is LungsCough.Phase.Warning or LungsCough.Phase.Coughing)
-                || (DustKeeper.Current != null && !DustKeeper.Current.IsBeaten && DustKeeper.Current.PlayerInArena);
+                || (Boss.Current != null && !Boss.Current.IsBeaten && Boss.Current.PlayerInArena);
             if (Time.time >= nextHappeningAt)
             {
                 if (busy) nextHappeningAt = Time.time + 10f;
