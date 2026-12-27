@@ -325,6 +325,8 @@ The world is connected zones that load one at a time, so it fits the memory limi
 
 **What the stomach looks like (26.5):** long, soft folds run down its walls from top to bottom, as in a real one, where they let it stretch: many in the body and the fundus, few by the way out. Between them are patches of gastric pits, the little rims the acid comes out of. The Grumbler has a body of its own: a pot belly, angry brows, and dark grains of histamine pushing out through its skin.
 
+**What the stomach sounds like (26.6):** a close, wet room tone with slow gurgles rolling through it. It growls, a real belly growl and not a beep, five seconds before the acid comes up, and the acid fizzes louder the nearer you are to its surface, so you can hear it coming with your eyes elsewhere. Its music is a slow oom-pah in F with bubbles in it.
+
 Every organ from the lungs on has a boss before its finale. The play order of zones 2 to 7 is still to be decided; the table shows one possible order. More of the body (eyes, mouth, nose, head, skin and hands, feet) comes after the eight organs (Phase 33).
 
 ## 8. Look and sound

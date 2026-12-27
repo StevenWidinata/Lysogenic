@@ -10,7 +10,7 @@ namespace Lysogenic.Audio
     /// </summary>
     public static class MusicScore
     {
-        public enum Theme { None, Lungs, Bloodstream, Boss, Heart }
+        public enum Theme { None, Lungs, Bloodstream, Boss, Heart, Stomach }
 
         /// <summary>What each note belongs to: the layers come and go with the danger you're in.</summary>
         public enum Layer { Base, Wary, Alarmed, Fight }
@@ -57,6 +57,8 @@ namespace Lysogenic.Audio
         private static readonly Chord[] LungsChords = { new(48, false), new(45, true), new(41, false), new(43, false) };
         private static readonly Chord[] BloodChords = { new(45, true), new(41, false), new(48, false), new(43, false) };
         private static readonly Chord[] HeartChords = { new(45, true), new(48, false), new(41, false), new(43, false) };
+        // The stomach: F major, a full belly rolling from side to side (F, C, G, Am).
+        private static readonly Chord[] StomachChords = { new(41, false), new(48, false), new(43, false), new(45, true) };
         private static readonly Chord[] BossChords = { new(38, true), new(38, true), new(34, false), new(33, false) };
 
         // Pentatonic for the zones (C D E G A), harmonic minor for the boss (D E F G A Bb C#).
@@ -75,7 +77,7 @@ namespace Lysogenic.Audio
 
         public static Chord ChordFor(Theme theme, int bar)
         {
-            Chord[] set = theme == Theme.Bloodstream ? BloodChords : theme == Theme.Boss ? BossChords : theme == Theme.Heart ? HeartChords : LungsChords;
+            Chord[] set = theme == Theme.Bloodstream ? BloodChords : theme == Theme.Boss ? BossChords : theme == Theme.Heart ? HeartChords : theme == Theme.Stomach ? StomachChords : LungsChords;
             return set[Mod(bar, BarsPerPhrase)];
         }
 
@@ -101,7 +103,7 @@ namespace Lysogenic.Audio
             // A fresh tune every two phrases (eight bars), the same one each time round.
             var rng = new System.Random((int)theme * 7919 + Mod(bar, BarsPerPhrase * 2) * 104729 + 17);
             string rhythm = Rhythms[rng.Next(Rhythms.Length)];
-            int baseOctave = theme == Theme.Lungs ? 72 : theme == Theme.Boss ? 62 : theme == Theme.Heart ? 64 : 67;
+            int baseOctave = theme == Theme.Lungs ? 72 : theme == Theme.Boss ? 62 : theme == Theme.Heart ? 64 : theme == Theme.Stomach ? 62 : 67;
             int last = Nearest(baseOctave + Mod(chord.Root, 12), baseOctave);
             for (int s = 0; s < StepsPerBar; s++)
             {
@@ -171,6 +173,20 @@ namespace Lysogenic.Audio
                     if (s % 8 == 7) into.Add(new Note(Instrument.Kalimba, c.Fifth + 24, 0.3f, Layer.Base, 0.35f));
                     if (s % 2 == 0) into.Add(new Note(Instrument.Shaker, 0, s % 4 == 2 ? 0.3f : 0.15f, Layer.Wary, 0.3f));
                     if (s % 4 == 3) into.Add(new Note(Instrument.Pizz, (s % 8 == 3 ? c.Third : c.Fifth) + 12, 0.35f, Layer.Wary, -0.35f));
+                    break;
+
+                case Theme.Stomach:
+                    // A slow oom-pah (26.6): the bass steps, plucked strings answer, and something bubbles in between.
+                    if (s % 8 == 0) into.Add(new Note(Instrument.Bass, s == 0 ? c.Root : c.Fifth, 0.7f, Layer.Base));
+                    if (s % 8 == 4)
+                    {
+                        into.Add(new Note(Instrument.Pizz, c.Third + 12, 0.35f, Layer.Base, -0.25f));
+                        into.Add(new Note(Instrument.Pizz, c.Fifth + 12, 0.3f, Layer.Base, 0.25f));
+                    }
+                    if (lead >= 0) into.Add(new Note(Instrument.Marimba, lead, 0.45f, Layer.Base, 0.1f));
+                    if (s == 7 || s == 10 || s == 15) into.Add(new Note(Instrument.Bubble, 0, s == 10 ? 0.2f : 0.35f, Layer.Base, s == 7 ? -0.4f : 0.4f));
+                    if (s % 2 == 0) into.Add(new Note(Instrument.Shaker, 0, s % 4 == 2 ? 0.3f : 0.15f, Layer.Wary, 0.3f));
+                    if (s % 8 == 6) into.Add(new Note(Instrument.Pizz, c.Root + 24, 0.3f, Layer.Wary, -0.35f));
                     break;
 
                 case Theme.Boss:

@@ -1,5 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
+using Lysogenic.Audio;
+using Lysogenic.Body;
 using Lysogenic.Combat;
 using Lysogenic.Core;
 using Lysogenic.Game;
@@ -124,6 +126,37 @@ namespace Lysogenic.Tests
             yield return new WaitForSeconds(0.2f);
             Assert.That(acid.Burning || acid.Sheltered, Is.False);
             Assert.That(GoalLine.Current.Id, Is.EqualTo("stomach-Fundus"));
+        }
+
+        [UnityTest, Timeout(60000)]
+        public IEnumerator ItGurglesGrowlsAndFizzes()
+        {
+            GameSession session = null;
+            yield return IntoTheStomach(s => session = s);
+            var sounds = Object.FindAnyObjectByType<HeartbeatSound>();
+            AcidTide acid = AcidTide.Current;
+            Vector3 dry = StomachRoute.Current.Chamber(StomachPart.Fundus).transform.position;
+            for (float t = 0f; t < 3f; t += Time.deltaTime) { Swimmer().Teleport(dry); yield return null; }
+            Assert.That(sounds.Where, Is.EqualTo(HeartbeatSound.Place.Stomach));
+            Assert.That(sounds.Bed.clip.name, Is.EqualTo("stomach_bed_loop"));
+            Assert.That(sounds.Bed.volume, Is.GreaterThan(0.1f));
+            Assert.That(sounds.Fizz.volume, Is.LessThan(0.01f), "no acid near the top");
+            Assert.That(HeartMusic.Current.Theme, Is.EqualTo(MusicScore.Theme.Stomach));
+
+            bool growled = false;
+            acid.Growled += () => growled = Sound.Last == Sfx.StomachGrowl;
+            acid.SkipTo(AcidMath.Stage.Rising, -AcidMath.WarnSeconds - 0.1f);
+            for (float t = 0f; !growled && t < 2f; t += Time.deltaTime) yield return null;
+            Assert.That(growled, Is.True, "a growl of its own before the acid comes");
+
+            acid.SkipTo(AcidMath.Stage.Low);
+            Vector3 antrum = StomachRoute.Current.Chamber(StomachPart.Antrum).transform.position;
+            for (float t = 0f; t < 1.5f; t += Time.deltaTime)
+            {
+                Swimmer().Teleport(new Vector3(antrum.x, acid.Level + 2f, antrum.z));
+                yield return null;
+            }
+            Assert.That(sounds.Fizz.volume, Is.GreaterThan(0.15f), "2 m over it you hear it");
         }
 
         [UnityTest, Timeout(60000)]

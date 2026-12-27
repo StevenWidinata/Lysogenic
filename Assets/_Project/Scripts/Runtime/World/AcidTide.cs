@@ -133,7 +133,7 @@ namespace Lysogenic.World
                 warned = Warning;
                 if (warned)
                 {
-                    Sound.Play(Sfx.Warn, 0.5f);
+                    Sound.Play(Sfx.StomachGrowl, 0.9f);
                     Captions.Show("acid", "[the stomach growls: acid is coming up]", AcidMath.WarnSeconds);
                     Growled?.Invoke();
                 }

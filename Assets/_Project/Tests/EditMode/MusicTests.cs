@@ -26,7 +26,7 @@ namespace Lysogenic.Tests
         [Test]
         public void MelodiesStayInKeyAndInRange()
         {
-            foreach (MusicScore.Theme t in new[] { MusicScore.Theme.Lungs, MusicScore.Theme.Bloodstream, MusicScore.Theme.Boss, MusicScore.Theme.Heart })
+            foreach (MusicScore.Theme t in new[] { MusicScore.Theme.Lungs, MusicScore.Theme.Bloodstream, MusicScore.Theme.Boss, MusicScore.Theme.Heart, MusicScore.Theme.Stomach })
             for (int bar = 0; bar < 16; bar++)
             {
                 int[] m = MusicScore.Melody(t, bar);
@@ -127,7 +127,7 @@ namespace Lysogenic.Tests
             foreach (MusicScore.Instrument i in System.Enum.GetValues(typeof(MusicScore.Instrument)))
                 Assert.That(have.ContainsKey(i), Is.True, $"{i} ({HeartMusic.FileName(i)}) has no samples");
             // Every note any theme plays is within 3 semitones of a sample (a bigger shift changes the sound too much).
-            foreach (MusicScore.Theme t in new[] { MusicScore.Theme.Lungs, MusicScore.Theme.Bloodstream, MusicScore.Theme.Boss, MusicScore.Theme.Heart })
+            foreach (MusicScore.Theme t in new[] { MusicScore.Theme.Lungs, MusicScore.Theme.Bloodstream, MusicScore.Theme.Boss, MusicScore.Theme.Heart, MusicScore.Theme.Stomach })
             for (int bar = 0; bar < 8; bar++)
             foreach (MusicScore.Note n in Bar(t, bar, out _).Where(n => !n.IsDrum))
                 Assert.That(have[n.Instrument].Min(m => Mathf.Abs(m - n.Midi)), Is.LessThanOrEqualTo(3), $"{t} {n.Instrument} {n.Midi}");

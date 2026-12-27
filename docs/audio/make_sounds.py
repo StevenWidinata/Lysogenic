@@ -395,6 +395,29 @@ def ui_denied(v):
     return lowpass(mix(t, at(t, 0.1)), 2000)
 
 
+@sound("stomach_growl", variants=2)
+def stomach_growl(v):
+    """The stomach growls: the acid is about to come up (26.6). A long, rolling rumble with bubbles in it.
+    Most of it is over 120 Hz: it's a warning, and laptop speakers can't play much below that."""
+    seed(2660 + v)
+    s = 2.4
+    f = np.interp(time(s), [0, s * 0.25, s * 0.5, s * 0.75, s], [125, 205, 150, 230, 110]) * (1 + 0.05 * v)
+    f = f * (1 + 0.05 * np.sin(2 * np.pi * 11 * time(s)))
+    roll = formants(saw(f, s, 28), 300, 720, 1500, 5.0) * swell(s, 0.45, 1.1)
+    # It catches as it goes, like a real one.
+    roll *= 0.7 + 0.3 * np.sin(2 * np.pi * (6 + 3 * time(s)) * time(s))
+    out = mix(highpass(roll, 130), 0.18 * sine(f * 0.5, s) * swell(s, 0.45, 1.2))
+    t = 0.3
+    while t < s - 0.3:
+        d = 0.08 + 0.07 * _synth._rng.random()
+        p = 300 + 380 * _synth._rng.random()
+        pop = sine(np.interp(time(d), [0, d], [p, p * 1.8]), d) * perc(d, d * 0.35) * 0.35
+        i = n_of(t)
+        out[i:i + len(pop)] += pop[: max(0, len(out) - i)]
+        t += 0.1 + 0.25 * _synth._rng.random()
+    return soft_clip(out, 1.6)
+
+
 # ---------------- The body (Phase 21.2): Resources/Audio/Body ----------------
 # Loops end in _loop and are seamless; the game sets their loudness every frame from what the body is doing.
 
@@ -447,6 +470,37 @@ def lungs_bed(v):
     tube = peak(air, 210, 6, 0.8)
     tube = peak(tube, 470, 8, 0.5)
     return loopable(tube, 1.0)
+
+
+@sound("stomach_bed_loop", folder="Body")
+def stomach_bed(v):
+    """The stomach's room tone (26.6): a close, wet hush with slow gurgles rolling through it."""
+    s = 10.0
+    out = 0.12 * lowpass(brown(s + 1), 260, order=3) + 0.6 * bandpass(pink(s + 1), 150, 700)
+    t = 0.3
+    while t < s:
+        d = 0.5 + 0.7 * _synth._rng.random()
+        lo = 140 + 80 * _synth._rng.random()
+        f = lo * (1 + 0.35 * np.sin(np.pi * time(d) / d)) * (1 + 0.08 * np.sin(2 * np.pi * 13 * time(d)))
+        g = formants(saw(f, d, 16), 340, 800, 1500, 6.0) * swell(d, 0.4, 1.4) * (0.15 + 0.2 * _synth._rng.random())
+        i = n_of(t)
+        out[i:i + len(g)] += g[: max(0, len(out) - i)]
+        t += 0.8 + 1.4 * _synth._rng.random()
+    return loopable(out, 1.0)
+
+
+@sound("acid_fizz_loop", folder="Body")
+def acid_fizz(v):
+    """The acid close by (26.6): a fine fizz with bubbles breaking in it. Louder the nearer its surface is."""
+    s = 5.0
+    out = 0.12 * bandpass(noise(s + 0.5), 2500, 9000)
+    for _ in range(420):
+        d = 0.012 + 0.03 * _synth._rng.random()
+        p = 700 + 2600 * _synth._rng.random()
+        pop = sine(np.interp(time(d), [0, d], [p, p * 1.5]), d) * perc(d, d * 0.3) * (0.15 + 0.5 * _synth._rng.random() ** 2)
+        i = n_of(_synth._rng.random() * (s + 0.4))
+        out[i:i + len(pop)] += pop[: max(0, len(out) - i)]
+    return loopable(out, 0.5)
 
 
 @sound("air_in_loop", folder="Body")

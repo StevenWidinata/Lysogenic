@@ -1,6 +1,7 @@
 using Lysogenic.Audio;
 using Lysogenic.Game;
 using Lysogenic.Movement;
+using Lysogenic.World;
 using UnityEngine;
 
 namespace Lysogenic.Body
@@ -10,8 +11,9 @@ namespace Lysogenic.Body
     /// <list type="bullet">
     /// <item>the heartbeat: a lub on every beat and a dub after it, timed from the heart rate, so a racing heart sounds
     /// tighter; in the bloodstream it's louder and each beat shoves the blood along with a surge;</item>
-    /// <item>each zone's room tone (a deep rumble in the vessels and, until 25.6 gives it its own, the heart; a hollow
-    /// hush in the lungs);</item>
+    /// <item>each zone's room tone (a deep rumble in the vessels and the heart, a hollow hush in the lungs, wet gurgles in
+    /// the stomach);</item>
+    /// <item>in the stomach, the acid's fizz, louder the nearer its surface is (26.6);</item>
     /// <item>in the lungs, air pouring in and back out with the breathing (and roaring in the cough);</item>
     /// <item>wind past you when you go fast, and wet steps on the wall while you crawl.</item>
     /// </list>
@@ -21,13 +23,13 @@ namespace Lysogenic.Body
     [RequireComponent(typeof(AudioSource))]
     public sealed class HeartbeatSound : MonoBehaviour
     {
-        public enum Place { None, Bloodstream, Lungs, Heart }
+        public enum Place { None, Bloodstream, Lungs, Heart, Stomach }
 
         [SerializeField, Range(0f, 1f)] private float volume = 0.55f;
 
-        private AudioSource source, bed, airIn, airOut, rush;
+        private AudioSource source, bed, airIn, airOut, rush, fizz;
         private AudioClip[] lubs, dubs, surges, squishes;
-        private AudioClip bloodBed, lungsBed;
+        private AudioClip bloodBed, lungsBed, stomachBed;
         private BodyRhythm rhythm;
         private float dubAt = -1f, surgeAt = -1f, nextStep;
         private SwimController swimmer;
@@ -37,6 +39,7 @@ namespace Lysogenic.Body
         public Place Where { get; private set; }
         /// <summary>The loops, for tests and the dev overlay.</summary>
         public AudioSource Bed => bed;
+        public AudioSource Fizz => fizz;
         public AudioSource AirIn => airIn;
         public AudioSource AirOut => airOut;
         public AudioSource Rush => rush;
@@ -54,7 +57,9 @@ namespace Lysogenic.Body
             squishes = Load("squish");
             bloodBed = Resources.Load<AudioClip>("Audio/Body/blood_bed_loop");
             lungsBed = Resources.Load<AudioClip>("Audio/Body/lungs_bed_loop");
+            stomachBed = Resources.Load<AudioClip>("Audio/Body/stomach_bed_loop");
             bed = Loop("Room Tone", null);
+            fizz = Loop("Acid", Resources.Load<AudioClip>("Audio/Body/acid_fizz_loop"));
             airIn = Loop("Air In", Resources.Load<AudioClip>("Audio/Body/air_in_loop"));
             airOut = Loop("Air Out", Resources.Load<AudioClip>("Audio/Body/air_out_loop"));
             rush = Loop("Rush", Resources.Load<AudioClip>("Audio/Body/rush_loop"));
@@ -123,7 +128,7 @@ namespace Lysogenic.Body
             float dt = Time.unscaledDeltaTime;
 
             // The room tone swaps when you change zone (at silence, so it doesn't jump).
-            AudioClip want = Where == Place.Lungs ? lungsBed : InBlood ? bloodBed : null;
+            AudioClip want = Where == Place.Lungs ? lungsBed : InBlood ? bloodBed : Where == Place.Stomach ? stomachBed : null;
             if (bed.clip != want)
             {
                 bed.volume = Mathf.MoveTowards(bed.volume, 0f, dt * 2f);
@@ -138,6 +143,9 @@ namespace Lysogenic.Body
             float flow = Where == Place.Lungs && rhythm != null ? rhythm.Sample(RhythmChannel.BreathFlow) : 0f;
             Ease(airIn, BodySoundMath.AirIn(flow) * k, dt, 6f);
             Ease(airOut, BodySoundMath.AirOut(flow) * k, dt, 6f);
+
+            AcidTide acid = Where == Place.Stomach ? AcidTide.Current : null;
+            Ease(fizz, (acid != null && swimmer != null ? BodySoundMath.Fizz(swimmer.transform.position.y - acid.Level) : 0f) * k, dt, 2f);
 
             float speed = swimmer != null && swimmer.isActiveAndEnabled ? swimmer.Velocity.magnitude : 0f;
             Ease(rush, BodySoundMath.Rush(speed) * k, dt, 4f);
@@ -182,6 +190,7 @@ namespace Lysogenic.Body
             if (zone.Contains("Lungs")) return Place.Lungs;
             if (zone.Contains("Bloodstream")) return Place.Bloodstream;
             if (zone.Contains("Heart")) return Place.Heart;
+            if (zone.Contains("Stomach")) return Place.Stomach;
             return Place.None;
         }
 
@@ -219,6 +228,13 @@ namespace Lysogenic.Body
 
         /// <summary>Air going back out: softer.</summary>
         public static float AirOut(float flow) => 0.35f * Mathf.Clamp01(-flow);
+
+        /// <summary>The acid, from how far you are above it, m: nothing from 14 m up, full at its surface and in it.</summary>
+        public static float Fizz(float above)
+        {
+            float k = 1f - Mathf.Clamp01(above / 14f);
+            return 0.45f * k * k;
+        }
 
         /// <summary>Wind past you: nothing at a swim, rising past 4 m/s, full by 14.</summary>
         public static float Rush(float speed)

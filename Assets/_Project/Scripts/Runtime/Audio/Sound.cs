@@ -89,6 +89,8 @@ namespace Lysogenic.Audio
         UiClose,
         /// <summary>Can't do that (not enough genetic material).</summary>
         UiDenied,
+        /// <summary>The stomach, before its acid comes up.</summary>
+        StomachGrowl,
     }
 
     /// <summary>

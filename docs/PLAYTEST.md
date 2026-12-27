@@ -62,6 +62,12 @@ New game now shows a "How to play" page first.
 3. In the game, press **Esc**, then **How to play**. Is it the same page, with **Back**? Does Esc take you back to the pause menu?
 4. With a gamepad plugged in, open it again: the keys should now be the pad's buttons.
 
+## Phase 26.6: what to try (five minutes, with sound on)
+
+1. Look away from the acid. Can you tell from the fizz alone whether it's coming closer?
+2. Does the growl sound like a stomach? Did it make you move?
+3. Leave the music on for a few minutes. Does it get annoying?
+
 ## Phase 26.5: what to try (five minutes)
 
 1. Does it look like a stomach, and different from the lungs and the heart?

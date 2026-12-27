@@ -10,7 +10,7 @@ namespace Lysogenic.Tests
         [Test]
         public void TheBodysSoundsAreAllThere()
         {
-            foreach (string n in new[] { "heart_lub_1", "heart_dub_1", "blood_surge_1", "squish_1", "blood_bed_loop", "lungs_bed_loop", "air_in_loop", "air_out_loop", "rush_loop" })
+            foreach (string n in new[] { "heart_lub_1", "heart_dub_1", "blood_surge_1", "squish_1", "blood_bed_loop", "lungs_bed_loop", "air_in_loop", "air_out_loop", "rush_loop", "stomach_bed_loop", "acid_fizz_loop" })
                 Assert.That(Resources.Load<AudioClip>("Audio/Body/" + n), Is.Not.Null, n);
         }
 
@@ -43,6 +43,14 @@ namespace Lysogenic.Tests
             Assert.That(BodySoundMath.Rush(3f), Is.EqualTo(0f), "no wind at a swim");
             Assert.That(BodySoundMath.Rush(9f), Is.InRange(0.05f, 0.45f));
             Assert.That(BodySoundMath.Rush(20f), Is.EqualTo(0.5f));
+        }
+
+        [Test]
+        public void TheAcidFizzesLouderTheNearerItIs()
+        {
+            Assert.That(BodySoundMath.Fizz(20f), Is.EqualTo(0f));
+            Assert.That(BodySoundMath.Fizz(3f), Is.GreaterThan(BodySoundMath.Fizz(8f)));
+            Assert.That(BodySoundMath.Fizz(-2f), Is.EqualTo(BodySoundMath.Fizz(0f)), "no louder under it");
         }
 
         [Test]

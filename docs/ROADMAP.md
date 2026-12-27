@@ -541,6 +541,8 @@ Each organ is its own phase, built the same way: **layout and signature mechanic
   - **Checked:** edit mode 397 of 397, and the whole play suite with 26.5 (see there).
 - **26.5 Built (2026-12-28):** the folds are made in code (`SandboxBuilder.StomachDressing.cs`, thick `StrandMesh` strands that taper at both ends); the pits and the Grumbler are modelled in `docs/art/stomach.blend`. None of it has a collider, and it keeps clear of openings, cells and everything in play. Pictures: `docs/art/frames/game-stomach-*.png`.
   - **Checked:** edit mode 397 of 397. The whole play suite, 226 tests in two halves: 224 passed, one gamepad test needs a window and can't run without one, and one failed. That one was the heart's dash test (virus, dashing on the lub: 1 of 4 through, 3 wanted), and it failed again when the class was run alone, that time for the bacterium. In most of the misses the test had never pressed dash, so they said nothing about the valve. It now counts four real dashes, and still fails if it can't get them; after that the heart's tests passed 18 of 18, with 36 of 36 dashes through.
+- **26.6 Built (2026-12-28):** `stomach_growl`, `stomach_bed_loop` and `acid_fizz_loop` in `docs/audio/make_sounds.py`, played by `AcidTide` and `HeartbeatSound`, and `MusicScore.Theme.Stomach`. **Nobody has listened to them yet:** only their length, loudness and pitch were measured.
+  - **Checked:** edit mode 398 of 398. The whole play suite, 227 tests in two halves: 226 passed, and one gamepad test needs a window and can't run without one. Lengths, loudness and pitch were measured, but nobody has listened to the sounds yet.
 
 ---
 
