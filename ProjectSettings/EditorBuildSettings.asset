@@ -24,6 +24,9 @@ EditorBuildSettings:
     path: Assets/_Project/Scenes/Zone_Stomach.unity
     guid: b4293c83249e2584ab431c653f4819f7
   - enabled: 1
+    path: Assets/_Project/Scenes/Zone_Intestines.unity
+    guid: 37e7b6e2522429947be797822f03f74f
+  - enabled: 1
     path: Assets/_Project/Scenes/Title.unity
     guid: 44427a117ad5dc041baa1f1cba7b012d
   - enabled: 1

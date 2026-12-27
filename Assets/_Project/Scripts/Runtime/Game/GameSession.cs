@@ -395,6 +395,19 @@ namespace Lysogenic.Game
             Travel(GoalLine.StomachZone, "from-bloodstream");
         }
 
+        /// <summary>For playtests (Shift+F6): everything up to the stomach taken, the intestines' level reached, and into them.</summary>
+        public void SkipToIntestines()
+        {
+            if (State != Mode.Playing || loadedZone == GoalLine.IntestinesZone) return;
+            state.SetFinished(BodyAtlas.Lungs, true);
+            state.SetFinished(BodyAtlas.Heart, true);
+            state.SetFinished(BodyAtlas.Stomach, true);
+            SetOrganRewards();
+            int missing = LevelMath.TotalFor(LevelMath.IntestinesGateLevel) - Experience.Exp;
+            if (missing > 0) Experience.Gain(missing, "dev");
+            Travel(GoalLine.IntestinesZone, "from-bloodstream");
+        }
+
         /// <summary>Back to how things were as you entered this organ: the clock, the cells, your spike, all of it.</summary>
         public void RestartOrgan()
         {

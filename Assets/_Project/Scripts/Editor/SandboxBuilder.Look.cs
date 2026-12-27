@@ -83,12 +83,24 @@ namespace Lysogenic.EditorTools
             Glow = 0.6f, Pulse = ZoneLook.Pulse.Heart, PulseDepth = 0.15f, Bloom = 0.55f, Saturation = 4f, Vignette = 0.3f,
         };
 
+        // The intestines (27.1): warm apricot, lit from outside like a hand over a torch, with a mossy green in the depths.
+        private static readonly LookPalette IntestinesLook = new()
+        {
+            Name = "Intestines",
+            TissueLit = ZoneLook.Hex(0xB87356), TissueShadow = ZoneLook.Hex(0x5B2F3F), Backlight = ZoneLook.Hex(0xFFD08A), GlowThrough = ZoneLook.Hex(0xF2A878),
+            Fluid = ZoneLook.Hex(0xFFE0A0) * 0.3f, Fog = ZoneLook.Hex(0x4F3A33), FogDensity = 0.015f,
+            Sky = ZoneLook.Hex(0xD9A98C), Equator = ZoneLook.Hex(0x8A5A4C), Ground = ZoneLook.Hex(0x4F5A35),
+            Key = ZoneLook.Hex(0xFFEBD2), KeyIntensity = 0.95f, KeyAngles = new Vector3(55f, 30f, 0f),
+            Glow = 0.6f, Pulse = ZoneLook.Pulse.Heart, PulseDepth = 0.12f, Bloom = 0.5f, Saturation = 4f, Vignette = 0.3f,
+        };
+
         // Walls, floors and chambers: coloured by the zone, glowing through in patches, no outline.
         private static readonly HashSet<string> TissueMaterials = new()
         {
             "Greybox_Tube", "Greybox_Airway", "Greybox_AirSacs", "Greybox_Junction", "Greybox_Sac",
             "Greybox_Wall", "Greybox_Floor", "Greybox_Ceiling", "Tissue_Cartilage", "Tissue_Alveoli",
             "Tissue_VesselFold", "Tissue_Valve", "Greybox_Heart", "Tissue_HeartMuscle", "Greybox_Stomach", "Tissue_Rugae",
+            "Greybox_Gut", "Tissue_GutFold",
         };
 
         // Flat things on walls: no outline.
@@ -229,6 +241,17 @@ namespace Lysogenic.EditorTools
                 m.SetFloat("_WetStrength", ridge ? 0.8f : 0.55f);
                 m.SetFloat("_RampOffset", ridge ? 0.25f : 0.45f);
                 m.SetFloat("_RampSoftness", 0.3f);
+            }
+
+            if (name is "Greybox_Gut" or "Tissue_GutFold")
+            {
+                // The intestines (27.1): smooth and wet, with a few broad patches of light through the wall; the folds a shade paler.
+                bool wall = name == "Greybox_Gut";
+                m.SetColor("_BaseColor", wall ? Color.white : new Color(1f, 0.95f, 0.9f));
+                m.SetFloat("_GlowPatches", wall ? 0.28f : 0f);
+                m.SetFloat("_PatchScale", 0.12f);
+                m.SetFloat("_WetStrength", wall ? 0.7f : 1f);
+                m.SetFloat("_RampOffset", wall ? 0.05f : 0.15f);
             }
 
             if (name is "Greybox_Stomach" or "Tissue_Rugae")

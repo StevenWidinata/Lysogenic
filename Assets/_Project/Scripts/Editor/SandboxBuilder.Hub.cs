@@ -28,6 +28,7 @@ namespace Lysogenic.EditorTools
         private static readonly Vector3 HeartVeinIn = new Vector3(1f, -0.35f, 0.25f).normalized;
         private static readonly Vector3 HeartGateDir = new Vector3(-1f, 0.1f, -0.2f).normalized;
         private static readonly Vector3 StomachGateDir = new Vector3(0.05f, -0.45f, -0.9f).normalized;
+        private static readonly Vector3 GutGateDir = new Vector3(-0.55f, 0.8f, 0.1f).normalized;
         private static readonly Vector3 LungArteryIn = new Vector3(-0.1f, -0.25f, -1f).normalized;
         private static readonly Vector3 LungVeinOut = new Vector3(1f, -0.2f, 0.1f).normalized;
         private static readonly Vector3 LungGateDir = new Vector3(-0.4f, 0.35f, 0.85f).normalized;
@@ -52,6 +53,7 @@ namespace Lysogenic.EditorTools
                 Port(HeartVeinIn, VeinRadius, JunctionChamber.PortFlow.In),
                 Port(HeartGateDir, StubRadius, JunctionChamber.PortFlow.None),
                 Port(StomachGateDir, StubRadius, JunctionChamber.PortFlow.None),
+                Port(GutGateDir, StubRadius, JunctionChamber.PortFlow.None),
                 PocketPort(HeartPocketDir));
             JunctionChamber lungJ = Junction("Lung Junction", root, LungJunction, LungJunctionRadius, junctionMat,
                 Port(LungArteryIn, ArteryRadius, JunctionChamber.PortFlow.In),
@@ -96,6 +98,10 @@ namespace Lysogenic.EditorTools
             // Phase 26.1: the stomach, off the heart junction too, once the heart is yours.
             ZoneGate stomachGate = GateStub("Stomach", root, HeartJunction, HeartJunctionRadius, StomachGateDir, pal, gateMat, lockedMat,
                 StomachZone, "from-bloodstream", "the stomach", requires: "Heart", level: Progression.LevelMath.StomachGateLevel);
+
+            // Phase 27.1: the intestines, once the stomach is yours.
+            ZoneGate gutGate = GateStub("Intestines", root, HeartJunction, HeartJunctionRadius, GutGateDir, pal, gateMat, lockedMat,
+                IntestinesZone, "from-bloodstream", "the intestines", requires: "Stomach", level: Progression.LevelMath.IntestinesGateLevel);
 
             // ---- The fast lane: red blood cells riding the whole loop ----
             var lane = new List<Vector3>();
@@ -145,6 +151,11 @@ namespace Lysogenic.EditorTools
             fromStomach.SetPositionAndRotation(HeartJunction + StomachGateDir * (HeartJunctionRadius - 4f), Quaternion.LookRotation(-StomachGateDir));
             fromStomach.gameObject.AddComponent<ZoneEntrance>().Configure("from-stomach");
 
+            var fromGut = new GameObject("Entrance: from the Intestines").transform;
+            fromGut.SetParent(root, false);
+            fromGut.SetPositionAndRotation(HeartJunction + GutGateDir * (HeartJunctionRadius - 4f), Quaternion.LookRotation(-GutGateDir));
+            fromGut.gameObject.AddComponent<ZoneEntrance>().Configure("from-intestines");
+
             // ---- Dressing (20.1): folds, lips, the valve and lumps from the Blender kit ----
             DressBloodstream(root, arteryTube, veinTube, heartJ, lungJ);
 
@@ -153,7 +164,7 @@ namespace Lysogenic.EditorTools
             zoneGo.AddComponent<Zone>().Configure("Bloodstream", new Vector3(170f, 90f, 250f), start);
 
             EditorSceneManager.SaveScene(scene, ProjectSetup.BloodstreamScene);
-            Debug.Log($"[Lysogenic] Bloodstream hub: loop {path.Length:0} m, gates: {lungsGate.Label}, {heartGate.Label} (needs the lungs and level {heartGate.RequiresLevel}), {stomachGate.Label} (needs the heart and level {stomachGate.RequiresLevel}).");
+            Debug.Log($"[Lysogenic] Bloodstream hub: loop {path.Length:0} m, gates: {lungsGate.Label}, {heartGate.Label} (needs the lungs and level {heartGate.RequiresLevel}), {stomachGate.Label} (needs the heart and level {stomachGate.RequiresLevel}), {gutGate.Label} (needs the stomach and level {gutGate.RequiresLevel}).");
         }
 
         private static JunctionChamber.Port Port(Vector3 dir, float vesselRadius, JunctionChamber.PortFlow flow) =>

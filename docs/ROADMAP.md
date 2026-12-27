@@ -544,6 +544,18 @@ Each organ is its own phase, built the same way: **layout and signature mechanic
 - **26.6 Built (2026-12-28):** `stomach_growl`, `stomach_bed_loop` and `acid_fizz_loop` in `docs/audio/make_sounds.py`, played by `AcidTide` and `HeartbeatSound`, and `MusicScore.Theme.Stomach`. **Nobody has listened to them yet:** only their length, loudness and pitch were measured.
   - **Checked:** edit mode 398 of 398. The whole play suite, 227 tests in two halves: 226 passed, and one gamepad test needs a window and can't run without one. Lengths, loudness and pitch were measured, but nobody has listened to the sounds yet.
 
+### Phase 27: Intestines
+- **Goal:** a fourth organ, where the neighbours matter more than the guards.
+- **Decided by Claude 2026-12-28, with the owner away and asking for no questions. Please check these:**
+  - **Order:** the intestines come after the stomach, and their gate asks for level 9.
+  - **Factions:** two kinds of gut bacteria hold patches of the wall. The Locals work for the body and crowd you out; the Squatters don't, and hide you. Phages, tiny viruses that only hunt bacteria, can be recruited to clear a patch of Locals.
+  - **Docking:** swap a gene with friendly bacteria, and the next cell opens for you whatever its shape.
+  - **Boss: the Gardener,** a Paneth cell. In a real gut these sit at the bottom of the crypts and keep the bacteria in order.
+  - **Finale:** the bacteria turn against the gut's lining.
+- **Parts:** 27.1 the way through and the squeeze, 27.2 the crowds and the phages, 27.3 cells and the gene swap, 27.4 the Gardener, 27.5 the finale, 27.6 art, 27.7 sound and the check.
+- **27.1 Built (2026-12-28):** `Zone_Intestines`, made by `SandboxBuilder.Intestines.cs`, the squeeze (`Peristalsis`, `PeristalsisMath`), the way through (`GutRoute`), the goal line, the gate off the heart junction, saving, three food chests and three resting cells, and the intestines on the body map. Shift+F6 goes straight there for testing. It borrows the stomach's music and room tone for now.
+  - **Checked:** edit tests 401 of 401; the intestines' seven play tests in the open editor; the whole play suite was run together with 27.2, below. Looked at in pictures.
+
 ---
 
 ## Milestone 4: Full game

@@ -39,7 +39,7 @@ namespace Lysogenic.Game
     public static class BodyAtlas
     {
         public const float FigureWidth = 200f, FigureHeight = 420f;
-        public const string Bloodstream = "Bloodstream", Lungs = "Lungs", Heart = "Heart", Stomach = "Stomach";
+        public const string Bloodstream = "Bloodstream", Lungs = "Lungs", Heart = "Heart", Stomach = "Stomach", Intestines = "Intestines";
 
         private static Rect E(float x, float y, float rx, float ry) => new(x, y, rx, ry);
 
@@ -53,8 +53,12 @@ namespace Lysogenic.Game
             Later("Eyes", "Tears and blinking wash them clean, flushing germs away.", E(88f, 54f, 5f, 4f), E(112f, 54f, 5f, 4f)),
             Later("Nose", "Hairs and mucus catch germs in the air you breathe, and a sneeze blasts them out.", E(100f, 64f, 5f, 6f)),
             Later("Mouth", "Saliva has proteins that fight germs. It's the way in for food, and for plenty of germs too.", E(100f, 75f, 10f, 4f)),
-            Organ("Intestines", null, "A long folded tube where food is broken down and taken into the blood. Trillions of helpful bacteria live there.",
-                E(100f, 236f, 27f, 17f)),
+            new BodyPart
+            {
+                Id = Intestines, Name = "Intestines", Kind = BodyPartKind.Organ, Zone = "Zone_Intestines", Requires = Stomach, RequiresLevel = LevelMath.IntestinesGateLevel,
+                Blurb = "A long folded tube where food is broken down and taken into the blood. Trillions of helpful bacteria live there.",
+                Shapes = new[] { E(100f, 236f, 27f, 17f) },
+            },
             Organ("Kidneys", null, "Two bean-shaped filters that clean the blood and make urine.", E(82f, 214f, 6f, 9f), E(118f, 214f, 6f, 9f)),
             Organ("Liver", null, "The body's chemical factory: it cleans the blood, stores energy and breaks down medicines.", E(84f, 196f, 22f, 11f)),
             new BodyPart

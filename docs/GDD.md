@@ -327,6 +327,8 @@ The world is connected zones that load one at a time, so it fits the memory limi
 
 **What the stomach sounds like (26.6):** a close, wet room tone with slow gurgles rolling through it. It growls, a real belly growl and not a beep, five seconds before the acid comes up, and the acid fizzes louder the nearer you are to its surface, so you can hear it coming with your eyes elsewhere. Its music is a slow oom-pah in F with bubbles in it.
 
+**The intestines (27.1; picked and tuned by Claude while the owner was away, so all of it is open to change):** they come after the stomach, and their gate asks for level 9. You go the way food goes, laid out as in a real belly: the duodenum, the coils of the small intestine, the ileum, a tight valve into the cecum, then up, across and down the wide large intestine and out by the sigmoid. The appendix hangs off the cecum, out of the current, with a resting cell in it: in a real gut it's thought to be a shelter for bacteria. Rings of muscle travel along every long stretch (the squeeze, peristalsis) and push whatever is ahead of them. Swim just ahead of one and it carries you; between two of them the way is still, so you can always go back; grip the wall and it goes past you.
+
 Every organ from the lungs on has a boss before its finale. The play order of zones 2 to 7 is still to be decided; the table shows one possible order. More of the body (eyes, mouth, nose, head, skin and hands, feet) comes after the eight organs (Phase 33).
 
 ## 8. Look and sound

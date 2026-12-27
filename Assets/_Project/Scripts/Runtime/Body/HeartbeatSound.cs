@@ -190,7 +190,7 @@ namespace Lysogenic.Body
             if (zone.Contains("Lungs")) return Place.Lungs;
             if (zone.Contains("Bloodstream")) return Place.Bloodstream;
             if (zone.Contains("Heart")) return Place.Heart;
-            if (zone.Contains("Stomach")) return Place.Stomach;
+            if (zone.Contains("Stomach") || zone.Contains("Intestines")) return Place.Stomach;
             return Place.None;
         }
 

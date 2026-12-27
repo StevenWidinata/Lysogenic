@@ -23,6 +23,7 @@ namespace Lysogenic.EditorTools
         private const string LungsZone = "Zone_Lungs";
         private const string HeartZone = "Zone_Heart";
         private const string StomachZone = "Zone_Stomach";
+        private const string IntestinesZone = "Zone_Intestines";
 
         [MenuItem("Lysogenic/Rebuild Game Scenes")]
         public static void BuildGame()
@@ -35,6 +36,7 @@ namespace Lysogenic.EditorTools
             BuildLungsZone(pal, gateMat);
             BuildHeartZone(pal, gateMat);
             BuildStomachZone(pal, gateMat);
+            BuildIntestinesZone(pal, gateMat);
             BuildTitleScene();
             BuildGameScene(pal);
 
@@ -50,11 +52,12 @@ namespace Lysogenic.EditorTools
                 new EditorBuildSettingsScene(ProjectSetup.LungsScene, true),
                 new EditorBuildSettingsScene(ProjectSetup.HeartScene, true),
                 new EditorBuildSettingsScene(ProjectSetup.StomachScene, true),
+                new EditorBuildSettingsScene(ProjectSetup.IntestinesScene, true),
                 new EditorBuildSettingsScene(ProjectSetup.TitleScene, true),
                 new EditorBuildSettingsScene(ScenePath, true),
             };
             EditorSceneManager.OpenScene(ProjectSetup.GameScene);
-            Debug.Log("[Lysogenic] Game scenes rebuilt: Game, Zone_Bloodstream, Zone_Lungs, Zone_Heart, Zone_Stomach, Title.");
+            Debug.Log("[Lysogenic] Game scenes rebuilt: Game, Zone_Bloodstream, Zone_Lungs, Zone_Heart, Zone_Stomach, Zone_Intestines, Title.");
         }
 
         private static void BuildGameScene(Palette pal)

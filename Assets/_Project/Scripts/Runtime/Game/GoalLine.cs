@@ -21,6 +21,7 @@ namespace Lysogenic.Game
         public const string BloodstreamZone = "Zone_Bloodstream";
         public const string HeartZone = "Zone_Heart";
         public const string StomachZone = "Zone_Stomach";
+        public const string IntestinesZone = "Zone_Intestines";
 
         /// <summary>Seconds without getting closer before the arrow shows. Tests shorten it.</summary>
         public static float LostAfter = 40f;
@@ -246,6 +247,15 @@ namespace Lysogenic.Game
                 return;
             }
 
+            if (zone == IntestinesZone && GutRoute.Current != null)
+            {
+                GutPart gut = GutRoute.Current.PartAt(at);
+                id = "gut-" + gut;
+                text = GoalMath.GutText(gut);
+                target = GutRoute.Current.NextFrom(at);
+                return;
+            }
+
             if (zone == StomachZone && StomachRoute.Current != null)
             {
                 AcidTide acid = AcidTide.Current;
@@ -342,6 +352,23 @@ namespace Lysogenic.Game
                     text = $"Grow to level {heart.RequiresLevel} to open the way to the heart. You're level {Experience.Level}.";
                     count = Experience.Level;
                     target = heart.transform.position;
+                    return;
+                }
+                if (session.IsOrganFinished(BodyAtlas.Stomach))
+                {
+                    ZoneGate gut = Gate(IntestinesZone);
+                    if (gut != null && !gut.IsOpen)
+                    {
+                        id = "grow";
+                        text = $"Grow to level {gut.RequiresLevel} to open the way to the intestines. You're level {Experience.Level}.";
+                        count = Experience.Level;
+                    }
+                    else
+                    {
+                        id = "end-of-slice";
+                        text = "The way to the intestines is open.";
+                    }
+                    if (gut != null) target = gut.transform.position;
                     return;
                 }
                 if (session.IsOrganFinished(BodyAtlas.Heart))
@@ -609,6 +636,19 @@ namespace Lysogenic.Game
 
         /// <summary>How many cells' worth are taken, colonies counted as they count towards control.</summary>
         public static int CellsHave(float infectedShare, int cells) => Mathf.RoundToInt(infectedShare * cells);
+
+        /// <summary>What to do in each part of the intestines (27.1).</summary>
+        public static string GutText(GutPart part) => part switch
+        {
+            GutPart.Duodenum => "The duodenum, the start of the small intestine. Go in: the gut squeezes the way food goes.",
+            GutPart.Jejunum => "The small intestine. Swim ahead of a ring as it squeezes, and it pushes you along.",
+            GutPart.Ileum => "The ileum. A tight valve leads on to the large intestine.",
+            GutPart.Cecum => "The cecum, where the large intestine begins. The way on is up. The appendix hangs below, out of the current.",
+            GutPart.Ascending => "The large intestine, going up. Ride the squeeze.",
+            GutPart.Transverse => "The top of the large intestine. The way on is down the other side.",
+            GutPart.Descending => "The large intestine, going down. Nearly there.",
+            _ => "The sigmoid, the last bend. The way out is below you.",
+        };
 
         /// <summary>What to do in each part of the stomach (26.1).</summary>
         public static string StomachText(StomachPart part) => part switch

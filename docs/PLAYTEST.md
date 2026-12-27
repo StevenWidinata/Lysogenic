@@ -62,6 +62,17 @@ New game now shows a "How to play" page first.
 3. In the game, press **Esc**, then **How to play**. Is it the same page, with **Back**? Does Esc take you back to the pause menu?
 4. With a gamepad plugged in, open it again: the keys should now be the pad's buttons.
 
+## Phase 27.1: what to try (about ten minutes)
+
+Start a new game and press **Shift+F6** for the intestines. Nothing hunts you there yet.
+
+1. Did you work out that a ring pushes you if you swim ahead of it? Is catching one fun?
+2. Try to go back the way you came. Annoying, or fair?
+3. Did you know where you were in the gut, or was it one long tube?
+4. Did you find the appendix?
+
+The question: **is it too long with nothing in it yet, or about right?** `WaveSpeed` and `PushSpeed` in `PeristalsisMath` change how fast it carries you.
+
 ## Phase 26.6: what to try (five minutes, with sound on)
 
 1. Look away from the acid. Can you tell from the fizz alone whether it's coming closer?
