@@ -52,6 +52,32 @@ namespace Lysogenic.Tests
             yield return SceneReset.ToEmpty();
         }
 
+        [UnityTest, Timeout(60000)]
+        public IEnumerator TheWiringLightsWithTheBeatAndTheDressingIsOnlyForLooks()
+        {
+            yield return IntoTheHeart();
+            HeartWiring wiring = Object.FindAnyObjectByType<HeartWiring>();
+            Assert.That(wiring, Is.Not.Null);
+            var strands = wiring.GetComponent<StrandMesh>();
+            Assert.That(strands.GetComponent<MeshFilter>().sharedMesh.vertexCount, Is.GreaterThan(1000), "made when it loads");
+            Assert.That(strands.transform.parent.GetComponentsInChildren<Collider>(true), Is.Empty, "nothing to bump into");
+            foreach (StrandMesh.Strand s in strands.Strands) Assert.That(s.endTime, Is.InRange(s.startTime, 0.5f), "the signal runs on, never back");
+
+            // It leaves the node just before the lub, and a skipped beat stays dark.
+            BodyRhythm body = BodyRhythm.Current;
+            yield return Dark(wiring, false);
+            Assert.That(wiring.Signal, Is.EqualTo(Mathf.Repeat(body.HeartPhase + 0.2f, 1f)).Within(0.1f));
+            body.SkipNextBeat();
+            yield return Dark(wiring, true);
+            yield return Dark(wiring, false);
+        }
+
+        private static IEnumerator Dark(HeartWiring wiring, bool dark)
+        {
+            for (float t = 0f; wiring.Lit == dark && t < 3f; t += Time.deltaTime) yield return null;
+            Assert.That(wiring.Lit, Is.EqualTo(!dark), dark ? "the missing beat is dark" : "lit");
+        }
+
         [UnityTest, Timeout(120000)]
         public IEnumerator EveryCellIsInReachAndClearOfTheOthers()
         {

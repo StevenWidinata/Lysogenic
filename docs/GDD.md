@@ -311,6 +311,8 @@ The world is connected zones that load one at a time, so it fits the memory limi
 
 **The heart's finale (25.4; the numbers are starting points):** it's ready once 60% of the heart's cells are yours (15 of 24) and the Pacekeeper is beaten. Leave by the aorta, come back in, and it starts in the right atrium. Each chamber's valve stays shut for a count of beats, always in fours, then opens once. The count is set by how far you have to go and how fast you are, so a slow germ gets more beats, not a harder run. Miss the valve and the backwash carries you to the start of that chamber, never further. The vessel through the lungs is a rest. Get out through the aortic valve and the heart is yours. From then on everything raises the alarm 30% slower, in every zone, because the blood that carries it is on your side.
 
+**The heart's look (25.5):** brick-red striped muscle against wine-dark shadow. The ventricles have muscle ridges and pillars with strings to the valves they hold, as in a real heart; the atria are smoother. Gold wiring runs along the walls from a node high in the right atrium, and the signal to beat runs down it in the real order: both atria, the valves, the ventricles, then the Pacekeeper's room. It leaves the node just before the lub, so the light tells you the beat is coming. On a skipped beat nothing lights. The Pacekeeper wears the same wiring.
+
 Every organ from the lungs on has a boss before its finale. The play order of zones 2 to 7 is still to be decided; the table shows one possible order. More of the body (eyes, mouth, nose, head, skin and hands, feet) comes after the eight organs (Phase 33).
 
 ## 8. Look and sound

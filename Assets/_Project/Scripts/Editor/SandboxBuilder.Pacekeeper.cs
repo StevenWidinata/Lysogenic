@@ -17,7 +17,7 @@ namespace Lysogenic.EditorTools
         private const float PaceRadius = 18f, PaceNeckRadius = 3.4f, PaceNeckLength = 8f, PacekeeperRadius = 3.8f;
         private static Vector3 PaceCentre => LeftVentricle + PaceNeckDir * (LeftVentricleRadius + PaceNeckLength + PaceRadius);
         private static readonly Color PacekeeperCalm = new(0.93f, 0.66f, 0.5f);
-        private static readonly ImmuneModel PacekeeperModel = new("CH_DustKeeper", 1.4f, "Character_Pacekeeper", PacekeeperCalm);
+        private static readonly ImmuneModel PacekeeperModel = new("CH_Pacekeeper", 1.4f, "Character_Pacekeeper", PacekeeperCalm);
 
         /// <summary>The neck from the left ventricle, the room at its end, and the wave that crosses it.</summary>
         private static JunctionChamber BuildPaceArena(Transform parent, Material wall)

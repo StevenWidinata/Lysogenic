@@ -61,12 +61,12 @@ namespace Lysogenic.EditorTools
             Glow = 0.7f, Pulse = ZoneLook.Pulse.Heart, PulseDepth = 0.35f, Bloom = 0.6f, Saturation = -5f, Vignette = 0.3f,
         };
 
-        // The heart (25.1): the bloodstream's warmth in darker muscle, beating harder. A stand-in until its art (25.5).
+        // The heart (25.5): brick-red muscle against wine-dark shadow, lit gold along its wiring, beating harder than anywhere.
         private static readonly LookPalette HeartLook = new()
         {
             Name = "Heart",
-            TissueLit = ZoneLook.Hex(0xB5324F), TissueShadow = ZoneLook.Hex(0x4A1030), Backlight = ZoneLook.Hex(0xFFA56B), GlowThrough = ZoneLook.Hex(0xE8503A),
-            Fluid = ZoneLook.Hex(0x6FE3FF) * 0.45f, Fog = ZoneLook.Hex(0x5E1838), FogDensity = 0.02f,
+            TissueLit = ZoneLook.Hex(0xB93A46), TissueShadow = ZoneLook.Hex(0x5E1634), Backlight = ZoneLook.Hex(0xFFA56B), GlowThrough = ZoneLook.Hex(0xE0543C),
+            Fluid = ZoneLook.Hex(0x6FE3FF) * 0.3f, Fog = ZoneLook.Hex(0x6A1A30), FogDensity = 0.016f,
             Sky = ZoneLook.Hex(0xD9788C), Equator = ZoneLook.Hex(0x7E2645), Ground = ZoneLook.Hex(0x330B22),
             Key = ZoneLook.Hex(0xFFD8BE), KeyIntensity = 1.0f, KeyAngles = new Vector3(55f, -20f, 0f),
             Glow = 0.75f, Pulse = ZoneLook.Pulse.Heart, PulseDepth = 0.6f, Bloom = 0.6f, Saturation = -2f, Vignette = 0.3f,
@@ -77,7 +77,7 @@ namespace Lysogenic.EditorTools
         {
             "Greybox_Tube", "Greybox_Airway", "Greybox_AirSacs", "Greybox_Junction", "Greybox_Sac",
             "Greybox_Wall", "Greybox_Floor", "Greybox_Ceiling", "Tissue_Cartilage", "Tissue_Alveoli",
-            "Tissue_VesselFold", "Tissue_Valve", "Greybox_Heart",
+            "Tissue_VesselFold", "Tissue_Valve", "Greybox_Heart", "Tissue_HeartMuscle",
         };
 
         // Flat things on walls: no outline.
@@ -92,6 +92,8 @@ namespace Lysogenic.EditorTools
             "Character_Camo",
             // The heart valves' leaflets and their pale free edges: thin sheets, with nothing for a hull to go round.
             "Greybox_HeartValve", "Greybox_HeartValveEdge",
+            // The strings from the pillars to the valves: too thin for an outline.
+            "Tissue_HeartString",
         };
 
         // Soft things that wobble: (depth, ripples, speed).
@@ -137,6 +139,7 @@ namespace Lysogenic.EditorTools
             m.SetFloat("_RimPower", 2.5f);
             m.SetFloat("_FluidRim", 0.35f);
             m.SetFloat("_GlowPatches", 0f);
+            m.SetFloat("_Fibres", 0f);
             m.SetFloat("_WetStrength", 0.7f);
             m.SetColor("_EmissionColor", Color.black);
             m.SetShaderPassEnabled(OutlinePass, !tissue && !FlatMaterials.Contains(name));
@@ -197,6 +200,30 @@ namespace Lysogenic.EditorTools
                 m.SetFloat("_GlowPatches", 0.7f);
                 m.SetFloat("_PatchScale", 0.3f);
                 m.SetFloat("_RampOffset", 0.5f);
+            }
+
+            if (name is "Greybox_Heart" or "Tissue_HeartMuscle")
+            {
+                // The heart's walls (25.5): muscle, striped along its fibres, with only a little light through it. The
+                // ridges and pillars standing on them are the same muscle, a shade paler so they read against it.
+                bool ridge = name == "Tissue_HeartMuscle";
+                m.SetColor("_BaseColor", ridge ? new Color(1f, 0.92f, 0.88f) : Color.white);
+                m.SetFloat("_Fibres", ridge ? 0.6f : 1f);
+                m.SetFloat("_GlowPatches", ridge ? 0.1f : 0.25f);
+                m.SetFloat("_PatchScale", 0.16f);
+                m.SetFloat("_WetStrength", ridge ? 0.8f : 0.55f);
+                m.SetFloat("_RampOffset", ridge ? 0.25f : 0.45f);
+                m.SetFloat("_RampSoftness", 0.3f);
+            }
+
+            if (name == "Tissue_HeartString")
+            {
+                // Pale cords, warm in shadow too, and no glints: on something this thin a glint is only a flicker.
+                m.SetColor("_ShadeColor", new Color(0.82f, 0.6f, 0.58f));
+                m.SetFloat("_WetStrength", 0f);
+                m.SetFloat("_FluidRim", 0f);
+                m.SetFloat("_Backlight", 0.2f);
+                m.SetFloat("_RampOffset", 0.25f);
             }
 
             if (name == "Tissue_VesselFold")

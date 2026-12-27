@@ -29,6 +29,7 @@ Shader "Lysogenic/Toon"
         _RimPower("Glow edge width (higher is thinner)", Range(0.5, 8)) = 2.5
         _FluidRim("Cool fluid rim", Range(0, 2)) = 0.35
         _GlowPatches("Glow patches through tissue", Range(0, 2)) = 0
+        _Fibres("Muscle stripes (the heart's walls)", Range(0, 1)) = 0
         _PatchScale("Patch size (higher is smaller)", Range(0.02, 2)) = 0.22
 
         [Header(Outline)]
@@ -185,7 +186,17 @@ Shader "Lysogenic/Toon"
                 if (_GlowPatches > 0.0h)
                 {
                     float3 p = i.positionWS * _PatchScale;
-                    half nse = LysoNoise(p + float3(0.0, _Time.y * 0.05, 0.0)) * 0.65h + LysoNoise(p * 2.7) * 0.35h;
+                    // Muscle: the fine noise is drawn out into long bands that wander up and down, lighting the
+                    // bands and darkening the grooves between them. The same two samples as everywhere else, so it costs no more.
+                    float3 fine = p * 2.7;
+                    if (_Fibres > 0.0h)
+                    {
+                        float3 w = i.positionWS;
+                        fine = float3(w.x * 0.16, w.y * 1.5 + sin(w.x * 0.23 + w.z * 0.17) * 1.6, w.z * 0.16);
+                    }
+                    half detail = LysoNoise(fine);
+                    color *= 1.0h + _Fibres * (smoothstep(0.32h, 0.62h, detail) * 0.75h - 0.25h);
+                    half nse = LysoNoise(p + float3(0.0, _Time.y * 0.05, 0.0)) * 0.65h + detail * 0.35h;
                     patches = smoothstep(0.46h, 0.8h, nse) * _GlowPatches;
                 }
                 half pulse = _LysoGlowPulse > 0.0h ? _LysoGlowPulse : 1.0h;

@@ -60,6 +60,12 @@ namespace Lysogenic.EditorTools
             body.sharedMaterial = GetMaterial(model.Material, model.Colour, 0.55f);
             foreach (Renderer r in body.GetComponentsInChildren<Renderer>(true))
             {
+                if (r.name.EndsWith("_Wires"))
+                {
+                    // The Pacekeeper (25.5) wears the heart's wiring, and it lights with every beat too.
+                    r.sharedMaterial = WireMaterial();
+                    r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                }
                 if (!r.name.EndsWith("_Nucleus")) continue;
                 r.name = "Nucleus";
                 r.sharedMaterial = mats.Nucleus;

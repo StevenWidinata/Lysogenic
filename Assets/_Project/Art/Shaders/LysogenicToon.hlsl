@@ -24,6 +24,7 @@ CBUFFER_START(UnityPerMaterial)
     half _RimPower;
     half _FluidRim;
     half _GlowPatches;
+    half _Fibres;
     half _PatchScale;
     half _OutlineWidth;
     half _WobbleAmp;

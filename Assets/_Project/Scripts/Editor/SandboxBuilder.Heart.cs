@@ -142,6 +142,7 @@ namespace Lysogenic.EditorTools
 
             FillHeart(r, pal, wall);
             BuildPacekeeper(r, paceRoom, pal.Immune);
+            DressHeart(r, ra, rv, la, lv, paceRoom);
 
             // Spots for "Shoot Style Frames": looking at each kind of valve from where you'd wait for it.
             ShotMarker("Tricuspid", r, RightAtrium - rightDown * 5f + Vector3.up * 2f, tricuspid.transform.position);

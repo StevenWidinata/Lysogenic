@@ -62,6 +62,15 @@ New game now shows a "How to play" page first.
 3. In the game, press **Esc**, then **How to play**. Is it the same page, with **Back**? Does Esc take you back to the pause menu?
 4. With a gamepad plugged in, open it again: the keys should now be the pad's buttons.
 
+## Phase 25.5: what to try (about five minutes)
+
+The heart has its real look now. **Shift+F8** from a new game goes straight there.
+
+1. Watch the gold wiring for a few beats. Did you notice the light reaches the valves just before they open?
+2. Can you still pick out cells, receptors and immune cells against the striped walls, straight away?
+3. Do the strings and pillars in the ventricles get in your way or hide anything? You can swim through them.
+4. Does the Pacekeeper look like its own character, or like the dust keeper in a costume?
+
 ## Phase 25.4: what to try (about ten minutes)
 
 The finale. You need 15 of the heart's 24 cells and the Pacekeeper beaten. Then leave by the aorta and come back in: it starts in the right atrium.
