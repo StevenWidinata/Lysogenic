@@ -42,6 +42,8 @@ namespace Lysogenic.World
         public float Level { get; private set; }
         public float Low => low;
         public float High => high;
+        /// <summary>Seconds until the acid covers a height, or -1 if that's more than <paramref name="most"/> away.</summary>
+        public float SecondsUntil(float height, float most) => AcidMath.SecondsUntil(Clock, (height - low) / (high - low), most);
         /// <summary>It's coming, or already up: somewhere below the high mark is no place to be.</summary>
         public bool Flooding => Warning || Stage == AcidMath.Stage.Rising || Stage == AcidMath.Stage.High;
         /// <summary>You're in it with nothing to protect you.</summary>

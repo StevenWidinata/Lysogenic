@@ -127,6 +127,11 @@ namespace Lysogenic.Infection
         }
         /// <summary>Its ring is open wide right now: docking is easier, faster and quieter.</summary>
         public bool IsOpenWide => Breathes && InhaleMath.IsOpen(InhaleMath.CurrentOpenness());
+        /// <summary>A stomach cell's receptor above the acid, m (negative under it); endless for any other cell.</summary>
+        public float AboveAcid => type != null && type.loosenedByAcid && World.AcidTide.Current != null
+            ? receptor.position.y - World.AcidTide.Current.Level : float.PositiveInfinity;
+        /// <summary>Covered by the stomach's acid: clamped shut (26.2).</summary>
+        public bool IsUnderAcid => AboveAcid < 0f;
         private BreathRing ring;
         private bool ringLooked;
 

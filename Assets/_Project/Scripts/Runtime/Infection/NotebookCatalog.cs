@@ -52,6 +52,10 @@ namespace Lysogenic.Infection
             Scanned("heart-lining-cell", NotebookSection.Cells),
             Scanned("fibroblast", NotebookSection.Cells),
             Scanned("purkinje-cell", NotebookSection.Cells),
+            Scanned("stomach-mucous-cell", NotebookSection.Cells),
+            Scanned("chief-cell", NotebookSection.Cells),
+            Scanned("parietal-cell", NotebookSection.Cells),
+            Scanned("g-cell", NotebookSection.Cells),
 
             Scanned("macrophage", NotebookSection.Immune),
             Scanned("neutrophil", NotebookSection.Immune),

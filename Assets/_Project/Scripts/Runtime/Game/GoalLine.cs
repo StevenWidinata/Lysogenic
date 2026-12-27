@@ -249,6 +249,12 @@ namespace Lysogenic.Game
             if (zone == StomachZone && StomachRoute.Current != null)
             {
                 AcidTide acid = AcidTide.Current;
+                if (docker != null && docker.IsInside && acid != null && at.y < acid.High && (acid.Flooding || at.y < acid.Level))
+                {
+                    id = "acid-inside";
+                    text = "The acid can't get in here. Stay in the cell until it drains.";
+                    return;
+                }
                 bool inReach = acid != null && at.y < acid.High && (acid.Flooding || at.y < acid.Level);
                 if (inReach && MucusCoat.Covers(at))
                 {

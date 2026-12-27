@@ -26,6 +26,8 @@ namespace Lysogenic.Infection
         [Min(1)] public int virionsNeeded = 1;
         [Tooltip("A heart cell (25.2): line the spike up, then press Dock on three heartbeats.")]
         public bool dockOnBeat;
+        [Tooltip("A stomach cell (26.2): looser the closer the acid is below it, clamped shut once it's covered.")]
+        public bool loosenedByAcid;
 
         [Header("Encyclopedia")]
         public EncyclopediaEntry entry = new();

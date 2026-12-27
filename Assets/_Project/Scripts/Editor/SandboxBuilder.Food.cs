@@ -26,6 +26,9 @@ namespace Lysogenic.EditorTools
         private static readonly Vector3 LungJunctionPocketDir = new Vector3(0.17f, 0.94f, -0.3f).normalized;
 
         // The heart (25.2): clear of its valves, vessels and other chambers.
+        private static readonly Vector3 StomachBodyPocketDir = new Vector3(-0.05f, -0.21f, 0.98f).normalized;
+        private static readonly Vector3 AntrumPocketDir = new Vector3(-0.88f, -0.19f, -0.44f).normalized;
+        private static readonly Vector3 FundusPocketDir = new Vector3(0.38f, 0.22f, -0.9f).normalized;
         private static readonly Vector3 RightVentriclePocketDir = new Vector3(-0.64f, -0.74f, -0.19f).normalized;
         private static readonly Vector3 LeftAtriumPocketDir = new Vector3(1f, -0.07f, 0.02f).normalized;
         private static readonly Vector3 LeftVentriclePocketDir = new Vector3(0.26f, -0.75f, -0.61f).normalized;

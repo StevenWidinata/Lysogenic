@@ -49,14 +49,15 @@ namespace Lysogenic.EditorTools
             Vector3 down = (Antrum - StomachBody).normalized, up = (Fundus - StomachBody).normalized, along = (Pylorus - Antrum).normalized;
             JunctionChamber body = Junction("Body", r, StomachBody, StomachBodyRadius, wall,
                 Port(StomachGateIn, StubRadius, JunctionChamber.PortFlow.None), Port(down, StomachShaft, JunctionChamber.PortFlow.None),
-                Port(up, StomachShaft, JunctionChamber.PortFlow.None));
+                Port(up, StomachShaft, JunctionChamber.PortFlow.None), PocketPort(StomachBodyPocketDir));
             JunctionChamber antrum = Junction("Antrum", r, Antrum, AntrumRadius, wall,
-                Port(-down, StomachShaft, JunctionChamber.PortFlow.None), Port(along, StomachCanal, JunctionChamber.PortFlow.None));
+                Port(-down, StomachShaft, JunctionChamber.PortFlow.None), Port(along, StomachCanal, JunctionChamber.PortFlow.None),
+                PocketPort(AntrumPocketDir));
             JunctionChamber pylorus = Junction("Pylorus", r, Pylorus, PylorusRadius, wall,
                 Port(-along, StomachCanal, JunctionChamber.PortFlow.None), Port(CurveOut, StomachCanal, JunctionChamber.PortFlow.None));
             JunctionChamber fundus = Junction("Fundus", r, Fundus, FundusRadius, wall,
                 Port(CurveIn, StomachCanal, JunctionChamber.PortFlow.None), Port(-up, StomachShaft, JunctionChamber.PortFlow.None),
-                Port(StomachGateOut, StubRadius, JunctionChamber.PortFlow.None));
+                Port(StomachGateOut, StubRadius, JunctionChamber.PortFlow.None), PocketPort(FundusPocketDir));
 
             var lips = new GameObject("Lips");
             lips.transform.SetParent(r, false);
@@ -132,6 +133,8 @@ namespace Lysogenic.EditorTools
             RestingCellOnChamber("Body", resting, StomachBody, StomachBodyRadius, new Vector3(0.75f, 0.1f, 0.65f), restLook);
             RestingCellOnChamber("Fundus", resting, Fundus, FundusRadius, new Vector3(-0.2f, -0.35f, -0.9f), restLook);
 
+            FillStomach(r, pal, wall);
+
             var routeGo = new GameObject("Route");
             routeGo.transform.SetParent(r, false);
             routeGo.AddComponent<StomachRoute>().Configure(new[] { body, antrum, pylorus, fundus }, curveTube, exit.transform);
@@ -147,6 +150,92 @@ namespace Lysogenic.EditorTools
 
             EditorSceneManager.SaveScene(scene, ProjectSetup.StomachScene);
             Debug.Log($"[Lysogenic] Stomach: lesser curve {curveTube.Path.Length:0} m, acid from {AcidLow} to {AcidHigh} m, {coats.childCount} coats of mucus.");
+        }
+
+        /// <summary>
+        /// Phase 26.2: what lives in the stomach, each kind where it's found in a real one (acid makers in the body and the
+        /// fundus, gastrin makers by the antrum). Most of it is low, where the acid reaches; the immune cells keep to the
+        /// dry fundus, round the way out.
+        /// </summary>
+        private static void FillStomach(Transform r, Palette pal, Material wall)
+        {
+            (CellType mucous, CellType chief, CellType parietal, CellType gastrin) = StomachCellTypes();
+            var cells = new GameObject("Host Cells").transform;
+            cells.SetParent(r, false);
+            void Cell(string name, CellType t, Vector3 centre, float radius, float x, float y, float z)
+            {
+                Vector3 dir = new Vector3(x, y, z).normalized;
+                HostCellObject(name, cells, centre + dir * (radius - 0.6f), -dir, t, pal.Cells, 0f, 0f);
+            }
+            Cell("Mucous Cell 1", mucous, StomachBody, StomachBodyRadius, -0.85f, -0.49f, 0.18f);
+            Cell("Mucous Cell 2", mucous, StomachBody, StomachBodyRadius, 0.22f, -0.51f, -0.83f);
+            Cell("Parietal Cell 1", parietal, StomachBody, StomachBodyRadius, -0.6f, -0.49f, -0.63f);
+            Cell("Chief Cell 1", chief, StomachBody, StomachBodyRadius, 0.89f, -0.43f, 0.14f);
+            Cell("Mucous Cell 3", mucous, StomachBody, StomachBodyRadius, -0.12f, 0.36f, -0.92f);
+            Cell("Parietal Cell 2", parietal, StomachBody, StomachBodyRadius, -0.47f, 0.76f, 0.44f);
+
+            Cell("Mucous Cell 4", mucous, Antrum, AntrumRadius, -0.39f, -0.6f, -0.7f);
+            Cell("G Cell 1", gastrin, Antrum, AntrumRadius, 0.47f, -0.66f, 0.58f);
+            Cell("Mucous Cell 5", mucous, Antrum, AntrumRadius, 0.82f, -0.52f, -0.23f);
+            Cell("G Cell 2", gastrin, Antrum, AntrumRadius, -0.32f, 0.55f, 0.77f);
+            Cell("Mucous Cell 6", mucous, Antrum, AntrumRadius, -0.3f, 0.26f, -0.92f);
+
+            Cell("G Cell 3", gastrin, Pylorus, PylorusRadius, 0.93f, -0.16f, 0.32f);
+            Cell("Mucous Cell 7", mucous, Pylorus, PylorusRadius, -0.56f, 0.52f, 0.65f);
+            Cell("Mucous Cell 8", mucous, Pylorus, PylorusRadius, -0.63f, -0.56f, 0.54f);
+
+            Cell("Chief Cell 2", chief, Fundus, FundusRadius, 0.35f, -0.28f, 0.89f);
+            Cell("Mucous Cell 9", mucous, Fundus, FundusRadius, -1f, 0.05f, 0f);
+            Cell("Parietal Cell 3", parietal, Fundus, FundusRadius, -0.43f, 0.6f, -0.67f);
+            Cell("Chief Cell 3", chief, Fundus, FundusRadius, 0.63f, 0.78f, 0f);
+
+            // The best chest (iron) is the one the acid floods.
+            FoodLook food = LoadFoodLook();
+            var pockets = new GameObject("Side Pockets").transform;
+            pockets.SetParent(r, false);
+            FoodPocket("Stomach Body", pockets, StomachBody, StomachBodyRadius, StomachBodyPocketDir, FoodChest.Nutrient.Sugar, wall, food);
+            FoodPocket("Antrum", pockets, Antrum, AntrumRadius, AntrumPocketDir, FoodChest.Nutrient.Iron, wall, food);
+            FoodPocket("Fundus", pockets, Fundus, FundusRadius, FundusPocketDir, FoodChest.Nutrient.Fat, wall, food);
+
+            BuildImmuneCells(r, pal.Immune, new ImmuneLayout
+            {
+                Macrophage = Fundus + new Vector3(3f, 3f, 4f),
+                MacrophageWander = 6f,
+                HighPatrol = Ring(Fundus + Vector3.up * 3f, 8f, 5),
+                LowPatrol = Ring(Fundus, 8.5f, 5),
+                ExtraPatrol = Ring(Fundus, 6f, 4, StomachGateOut),
+                Entrance = Fundus + StomachGateOut * (FundusRadius - 4f),
+                CloudCentre = Fundus,
+                CloudSize = Vector3.one * 18f,
+            });
+        }
+
+        /// <summary>The stomach's cell types (26.2). Acid under them loosens every one; what differs is the receptor.</summary>
+        private static (CellType mucous, CellType chief, CellType parietal, CellType gastrin) StomachCellTypes()
+        {
+            EnsureFolder(DataDir, "Cells");
+            CellType mucous = CellTypeAsset("StomachMucousCell", "Mucous cell", ReceptorShape.Wedge, 9f, 1f, 4f, 13f, 2f, 9f,
+                "stomach-mucous-cell", "Mucous cell",
+                "A cell of the stomach's surface, packed side by side with others like it.",
+                "It makes the thick mucus that keeps the acid off the stomach's own wall. The layer of cells is replaced every few days.",
+                "Its receptor fits your Wedge spike. Acid close below loosens it, so dock as the acid rises, and be inside before it's covered.");
+            CellType chief = CellTypeAsset("ChiefCell", "Chief cell", ReceptorShape.Block, 11f, 1.1f, 5f, 12f, 2.1f, 9f,
+                "chief-cell", "Chief cell",
+                "A cell deep in the stomach's glands, full of small packets waiting to be let out.",
+                "It makes pepsinogen. Acid turns that into pepsin, an enzyme that cuts proteins into pieces.",
+                "Its receptor is a Block. Grow a Block spike to open it, and use the acid: the closer it is below, the looser the lock.");
+            CellType parietal = CellTypeAsset("ParietalCell", "Parietal cell", ReceptorShape.Star, 15f, 1.3f, 6f, 12f, 2.2f, 9f,
+                "parietal-cell", "Parietal cell",
+                "A big, round cell crammed with mitochondria, because making acid takes a lot of energy.",
+                "It pumps out the stomach's acid, which kills most germs and helps to break down food.",
+                "Its receptor is a Star. Grow a Star spike to open it. Inside the cell that makes the acid, the acid can't touch you.");
+            CellType gastrin = CellTypeAsset("GCell", "G cell", ReceptorShape.Block, 10f, 1f, 5f, 13f, 2f, 9f,
+                "g-cell", "G cell",
+                "A small cell, found mostly in the antrum, that tastes what's in the stomach.",
+                "When food arrives it lets out gastrin, a hormone that tells the stomach to make more acid.",
+                "Its receptor is a Block. Most of them sit low, where the acid comes first: be quick, or wait inside until it drains.");
+            foreach (CellType t in new[] { mucous, chief, parietal, gastrin }) t.loosenedByAcid = true;
+            return (mucous, chief, parietal, gastrin);
         }
 
         /// <summary>A straight way between two chambers.</summary>

@@ -62,6 +62,14 @@ New game now shows a "How to play" page first.
 3. In the game, press **Esc**, then **How to play**. Is it the same page, with **Back**? Does Esc take you back to the pause menu?
 4. With a gamepad plugged in, open it again: the keys should now be the pad's buttons.
 
+## Phase 26.2: what to try (about ten minutes)
+
+1. Dock with a low cell while the acid is far away, then again just before it arrives. Could you feel the difference? Did the "Acid in N s" line help?
+2. Get caught by the acid on purpose. Is being pushed off clear, or does it feel like a bug?
+3. Sit inside a cell through a flood. Relief, or waiting around?
+
+The question: **do you wait for the acid on purpose, or just dock whenever?** If whenever, the bonus needs to be bigger.
+
 ## Phase 26.1: what to try (about ten minutes)
 
 Start a new game and press **Shift+F7** for the stomach. It's grey-box: plain walls, no cells and nobody hunting you yet.

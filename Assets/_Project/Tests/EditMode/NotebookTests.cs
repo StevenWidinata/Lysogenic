@@ -16,7 +16,7 @@ namespace Lysogenic.Tests
         {
             var ids = new HashSet<string>();
             foreach (NotebookSlot s in NotebookCatalog.All) Assert.That(ids.Add(s.Id), Is.True, $"{s.Id} twice");
-            Assert.That(NotebookCatalog.All.Count, Is.EqualTo(28), "19, plus the shape-shifter's and the bacterium's pages, the dust keeper's, jackpot cells', four heart cells (25.2) and the Pacekeeper's (25.3)");
+            Assert.That(NotebookCatalog.All.Count, Is.EqualTo(32), "19, plus the shape-shifter's and the bacterium's pages, the dust keeper's, jackpot cells', four heart cells (25.2), the Pacekeeper's (25.3) and four stomach cells (26.2)");
         }
 
         [Test]
@@ -50,7 +50,7 @@ namespace Lysogenic.Tests
         public void EveryCellTypeHasItsPageInTheCellsSection()
         {
             string[] guids = AssetDatabase.FindAssets("t:CellType", new[] { "Assets/_Project/Data/Cells" });
-            Assert.That(guids.Length, Is.EqualTo(9), "five in the lungs, four in the heart");
+            Assert.That(guids.Length, Is.EqualTo(13), "five in the lungs, four in the heart, four in the stomach");
             foreach (string g in guids)
             {
                 var type = AssetDatabase.LoadAssetAtPath<CellType>(AssetDatabase.GUIDToAssetPath(g));

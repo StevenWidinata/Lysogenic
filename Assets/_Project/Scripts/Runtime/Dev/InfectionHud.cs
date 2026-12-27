@@ -198,6 +198,14 @@ namespace Lysogenic.Dev
                     : docker.Fits ? $"<b>It fits.</b> Press {{Dock}} on the lub: {docker.BeatsLit} of {BeatMath.Presses}"
                     : fit;
             }
+            else if (docking != null && docking.Type.loosenedByAcid)
+            {
+                // A stomach cell (26.2): how loose the acid has made it, and how long until it's covered.
+                float left = World.AcidTide.Current != null ? World.AcidTide.Current.SecondsUntil(docking.Receptor.position.y, 9f) : -1f;
+                fit += left >= 0f ? $"   <color=#ffe9a0><b>Acid in {Mathf.CeilToInt(left)} s</b></color>"
+                    : AcidDockMath.Looseness(docking.AboveAcid) > 0.2f ? "   <color=#ffe9a0><b>Acid close: easier</b></color>"
+                    : "   <color=#b9a3b0>looser when acid is near</color>";
+            }
             else if (docking != null && docking.Breathes)
                 fit += docker.OpenWide ? "   <color=#ffe9a0><b>Ring open: easier</b></color>" : "   <color=#b9a3b0>ring shut: wait for a breath in</color>";
             UiStyle.Print(new Rect(box.x + 12f, box.y + 8f, box.width - 24f, 22f), fit, text);

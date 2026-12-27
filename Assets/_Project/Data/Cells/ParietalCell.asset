@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1569cdb723e51da4e93bde07288d91c1, type: 3}
+  m_Name: ParietalCell
+  m_EditorClassIdentifier: Lysogenic.Runtime::Lysogenic.Infection.CellType
+  displayName: Parietal cell
+  receptor: 5
+  wobbleAmplitude: 15
+  wobbleSpeed: 1.3
+  beatKick: 6
+  fitTolerance: 12
+  lockTime: 2.2
+  suspicionTime: 9
+  virionsNeeded: 1
+  dockOnBeat: 0
+  loosenedByAcid: 1
+  entry:
+    id: parietal-cell
+    title: Parietal cell
+    whatItIs: A big, round cell crammed with mitochondria, because making acid takes a lot of energy.
+    whatItDoes: It pumps out the stomach's acid, which kills most germs and helps to break down food.
+    whatItMeansForYou: Its receptor is a Star. Grow a Star spike to open it. Inside the cell that makes the acid, the acid can't touch you.

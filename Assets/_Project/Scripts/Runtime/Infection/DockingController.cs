@@ -426,6 +426,16 @@ namespace Lysogenic.Infection
                 return;
             }
 
+            // The acid got here first (26.2): the receptor clamps shut and you float off, upwards. Nobody is warned.
+            if (cell.IsUnderAcid)
+            {
+                Vector3 off = cell.Receptor.forward * 2f + Vector3.up * 3f;
+                cell.EndDock();
+                End(off);
+                Sound.Play(Sfx.Reject, 0.4f);
+                return;
+            }
+
             carrier.position = cell.DockPoint.position;
             Facing = -cell.Receptor.forward;
             if (followCamera != null) followCamera.RequestLook(-cell.Receptor.forward);
@@ -460,7 +470,12 @@ namespace Lysogenic.Infection
                 // Only the beats open it; time still makes it suspicious.
                 outcome = beat.IsOpen ? DockOutcome.Entered : meter.Step(dt, Fits, 0f);
             }
-            else outcome = meter.Step(dt, Fits, InhaleMath.LockRate(OpenWide), InhaleMath.SuspicionRate(OpenWide));
+            else
+            {
+                float loose = AcidDockMath.Looseness(cell.AboveAcid);
+                outcome = meter.Step(dt, Fits, InhaleMath.LockRate(OpenWide) * AcidDockMath.LockRate(loose),
+                    InhaleMath.SuspicionRate(OpenWide) * AcidDockMath.SuspicionRate(loose));
+            }
             switch (outcome)
             {
                 case DockOutcome.Entered:
@@ -520,6 +535,7 @@ namespace Lysogenic.Infection
                 return Genome.HasSpike(c.Type.receptor)
                     ? $"Its receptor is a {c.Type.receptor}. Your spike is a {spike}: swap to your {c.Type.receptor} spike in a resting cell or an infected one ({{SwapSpike}})."
                     : $"Its receptor is a {c.Type.receptor}. Your spike is a {spike}: grow a {c.Type.receptor} spike first (a mutation, {{Mutate}} inside an infected cell).";
+            if (c.IsUnderAcid) return $"The acid covers this {n}, and it's clamped shut. Wait for the acid to drop.";
             if (c.State == HostCell.CellState.Shielded) return $"Shielded by the alarm for {Mathf.CeilToInt(c.ShieldTimeLeft)} s.";
             int have = 1 + (swarm != null ? swarm.CountFollowingNear(c.transform.position, swarmHelpRadius) : 0);
             if (have < c.VirionsNeeded)

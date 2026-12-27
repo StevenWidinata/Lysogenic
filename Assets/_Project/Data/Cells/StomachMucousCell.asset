@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1569cdb723e51da4e93bde07288d91c1, type: 3}
+  m_Name: StomachMucousCell
+  m_EditorClassIdentifier: Lysogenic.Runtime::Lysogenic.Infection.CellType
+  displayName: Mucous cell
+  receptor: 3
+  wobbleAmplitude: 9
+  wobbleSpeed: 1
+  beatKick: 4
+  fitTolerance: 13
+  lockTime: 2
+  suspicionTime: 9
+  virionsNeeded: 1
+  dockOnBeat: 0
+  loosenedByAcid: 1
+  entry:
+    id: stomach-mucous-cell
+    title: Mucous cell
+    whatItIs: A cell of the stomach's surface, packed side by side with others like it.
+    whatItDoes: It makes the thick mucus that keeps the acid off the stomach's own wall. The layer of cells is replaced every few days.
+    whatItMeansForYou: Its receptor fits your Wedge spike. Acid close below loosens it, so dock as the acid rises, and be inside before it's covered.

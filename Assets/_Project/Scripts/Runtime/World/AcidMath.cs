@@ -55,6 +55,15 @@ namespace Lysogenic.World
             };
         }
 
+        /// <summary>Seconds from <paramref name="time"/> until it's past <paramref name="fill"/> of the way up (0 if it is now), or -1 if not within <paramref name="most"/>.</summary>
+        public static float SecondsUntil(float time, float fill, float most)
+        {
+            const float step = 0.1f;
+            for (float t = 0f; t <= most; t += step)
+                if (Fill(time + t) > fill) return t;
+            return -1f;
+        }
+
         /// <summary>The growl before it comes up.</summary>
         public static bool Warning(float time)
         {

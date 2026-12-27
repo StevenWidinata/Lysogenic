@@ -532,6 +532,8 @@ Each organ is its own phase, built the same way: **layout and signature mechanic
   - **Fixed on the way:** in a big chamber the goal arrow could point you back to the middle of the room once you'd passed it (`RouteMap`). It now goes straight across the room you're in.
   - **Not yet:** the acid only hurts you, not your copies or the immune cells.
   - **Checked:** edit mode 386 of 386. Play mode 210 tests in two halves: 206 passed on the first go, one gamepad menu test can't run without a window, and three failed in the half that shared the computer with two other Unity runs (a shove's distance, a slow scene load, a neutrophil's alert). Those three classes passed when run again on their own, 20 of 20.
+- **26.2 Built (2026-12-27):** docking against the acid (`AcidDockMath`), four cell types with notebook pages, 18 cells, three food chests (the best one is where it floods), and immune cells that keep to the dry fundus. The dock prompt says how long until the acid arrives.
+  - **Checked:** edit mode 389 of 389. Play mode 215 tests: 214 passed, and one gamepad menu test can't run without a window.
 
 ---
 

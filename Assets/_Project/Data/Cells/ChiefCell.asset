@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1569cdb723e51da4e93bde07288d91c1, type: 3}
+  m_Name: ChiefCell
+  m_EditorClassIdentifier: Lysogenic.Runtime::Lysogenic.Infection.CellType
+  displayName: Chief cell
+  receptor: 4
+  wobbleAmplitude: 11
+  wobbleSpeed: 1.1
+  beatKick: 5
+  fitTolerance: 12
+  lockTime: 2.1
+  suspicionTime: 9
+  virionsNeeded: 1
+  dockOnBeat: 0
+  loosenedByAcid: 1
+  entry:
+    id: chief-cell
+    title: Chief cell
+    whatItIs: A cell deep in the stomach's glands, full of small packets waiting to be let out.
+    whatItDoes: It makes pepsinogen. Acid turns that into pepsin, an enzyme that cuts proteins into pieces.
+    whatItMeansForYou: 'Its receptor is a Block. Grow a Block spike to open it, and use the acid: the closer it is below, the looser the lock.'
