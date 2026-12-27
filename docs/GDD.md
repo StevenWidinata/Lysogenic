@@ -333,6 +333,8 @@ The world is connected zones that load one at a time, so it fits the memory limi
 
 **The gut's cells and the gene swap (27.3; picked by Claude):** four kinds of cell, some of them in the middle of a patch of Locals, so you have to clear the patch first. Squatters carry a spare gene. Hold dock beside them and they hand it over (bacteria really do pass genes to their neighbours), and the next cell opens for you whatever its receptor; if you're the bacterium, your next colony starts further along instead. One gene at a time, and it's lost if you leave the gut.
 
+**The Gardener (27.4; picked by Claude):** the gut's boss, a Paneth cell, in a crypt off the ileum. In a real gut these sit at the bottom of the crypts and keep the bacteria in order with antimicrobial grains. It lunges, and it weeds: a spray over the whole room that only a patch of Squatters can shelter you from, once, because it kills that patch and Locals grow there instead. When it's hurt it does both, one after the other.
+
 Every organ from the lungs on has a boss before its finale. The play order of zones 2 to 7 is still to be decided; the table shows one possible order. More of the body (eyes, mouth, nose, head, skin and hands, feet) comes after the eight organs (Phase 33).
 
 ## 8. Look and sound

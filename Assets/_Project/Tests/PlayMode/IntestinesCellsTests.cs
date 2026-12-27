@@ -22,7 +22,7 @@ namespace Lysogenic.Tests
         {
             yield return IntoTheGut();
             var cells = new List<HostCell>(HostCell.Cells);
-            Assert.That(cells.Count, Is.EqualTo(17));
+            Assert.That(cells.Count, Is.EqualTo(23), "17 along the way and 6 in the crypt");
             int guarded = 0;
             foreach (HostCell c in cells)
             {
@@ -38,7 +38,8 @@ namespace Lysogenic.Tests
             Assert.That(guarded, Is.EqualTo(5));
             var agents = Object.FindObjectsByType<ImmuneAgent>(FindObjectsSortMode.None);
             Assert.That(agents, Is.Not.Empty);
-            foreach (ImmuneAgent a in agents) Assert.That(GutRoute.Current.PartAt(a.transform.position), Is.EqualTo(GutPart.Transverse), a.name);
+            foreach (ImmuneAgent a in agents)
+                if (a is not Gardener) Assert.That(GutRoute.Current.PartAt(a.transform.position), Is.EqualTo(GutPart.Transverse), a.name);
         }
 
         [UnityTest, Timeout(90000)]

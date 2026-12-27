@@ -249,6 +249,13 @@ namespace Lysogenic.Game
 
             if (zone == IntestinesZone && GutRoute.Current != null)
             {
+                Gardener gardener = Gardener.Current;
+                if (gardener != null && !gardener.IsBeaten && gardener.InArena(at))
+                {
+                    id = Gardener.Id;
+                    text = "Beat the Gardener. When it swells, hide among the Squatters. Hit its nucleus while it glows.";
+                    return;
+                }
                 GutPart gut = GutRoute.Current.PartAt(at);
                 id = "gut-" + gut;
                 text = GoalMath.GutText(gut);

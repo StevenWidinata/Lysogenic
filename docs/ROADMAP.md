@@ -559,6 +559,8 @@ Each organ is its own phase, built the same way: **layout and signature mechanic
   - **Checked:** edit tests 404 of 404; the whole play suite, 235 tests: 234 passed, and one gamepad menu test can't run without a window. Looked at in pictures.
 - **27.3 Built (2026-12-28):** 17 cells of four kinds (enterocyte, goblet cell, tuft cell, M cell), five of them among Locals, immune cells in the transverse colon, and the gene swap (`GutCrowd.Give`, `DockingController`). No colonies can be planted among Locals.
   - **Checked:** the gut's cell tests; the whole play suite was run with 27.6, below.
+- **27.4 Built (2026-12-28):** `Gardener` and `GardenerMath`, its crypt with six cells and five patches (`SandboxBuilder.Gardener.cs`), and two Notebook pages. It borrows the Grumbler's body and voice until 27.6 and 27.7.
+  - **Checked:** the Gardener's four play tests; the whole play suite was run with 27.6, below. Looked at in a picture.
 
 ---
 

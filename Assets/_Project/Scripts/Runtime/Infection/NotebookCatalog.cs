@@ -41,6 +41,8 @@ namespace Lysogenic.Infection
         public const string PacekeeperPage = "the-pacekeeper";
         /// <summary>The stomach boss (26.3).</summary>
         public const string GrumblerPage = "the-grumbler";
+        /// <summary>The gut boss (27.4).</summary>
+        public const string GardenerPage = "the-gardener";
         public const string JackpotPage = "jackpot-cells";
 
         private static readonly List<NotebookSlot> Slots = new()
@@ -67,6 +69,7 @@ namespace Lysogenic.Infection
             Scanned("neutrophil", NotebookSection.Immune),
             Scanned("killer-t-cell", NotebookSection.Immune),
             Scanned("mast-cell", NotebookSection.Immune),
+            Scanned("paneth-cell", NotebookSection.Immune),
             Written(Antibodies, NotebookSection.Immune, NotebookFind.Happens, "Antibodies",
                 "Y-shaped proteins made by the immune system. Each one is built to fit one shape, like a key cut for one lock.",
                 "They stick to any germ with the shape they were made for. That slows it down and marks it for other immune cells to eat.",
@@ -116,6 +119,10 @@ namespace Lysogenic.Infection
                 "The stomach boss: a mast cell grown huge, in a room of its own off the stomach's body. The giant size, and the temper, are made up for the game.",
                 "Real mast cells live in the stomach's lining. When they let their histamine go, the cells that make acid make more of it.",
                 "When it swells, the acid in its room is about to come up: get to the top, sit in the mucus, or be inside a cell. Late in the fight it lunges while the acid is up. Hit its glowing nucleus while it stalls and the acid drains."),
+            Written(GardenerPage, NotebookSection.Immune, NotebookFind.Happens, "The Gardener",
+                "The gut boss: a Paneth cell grown huge, in a crypt of its own off the ileum. The giant size is made up for the game, and so is the swimming about.",
+                "Real Paneth cells sit at the bottom of the small intestine's crypts and let out proteins that kill bacteria. That keeps the crypts nearly free of them, and guards the stem cells next door.",
+                "When it swells, it's about to spray the whole room. Get in among the Squatters: they take it for you, but that patch is gone, so bring phages to win the Locals' patches over. Hit its glowing nucleus while it stalls."),
             Written(JackpotPage, NotebookSection.Body, NotebookFind.Happens, "Jackpot cells",
                 "Golden lung cells with three rings round the receptor. Jackpot cells are made up for the game, and so are receptors that open and shut with the breath.",
                 "What's real: the lungs' air sacs stretch on every breath in and relax on the way out, and the cells lining them stretch with them.",
@@ -174,7 +181,7 @@ namespace Lysogenic.Infection
         /// <summary>What a blank slot says, with the level for a species' page.</summary>
         public static string FindHint(NotebookSlot slot) =>
             slot.Find == NotebookFind.Unlock ? $"Fills in at level {slot.UnlockLevel}, when you can play it"
-            : slot.Id is DustKeeperPage or PacekeeperPage or GrumblerPage ? "Fills in when you beat it" : FindHint(slot.Find);
+            : slot.Id is DustKeeperPage or PacekeeperPage or GrumblerPage or GardenerPage ? "Fills in when you beat it" : FindHint(slot.Find);
 
         /// <summary>The species' pages you've unlocked by reaching <paramref name="level"/>.</summary>
         public static IEnumerable<string> UnlockedBy(int level)

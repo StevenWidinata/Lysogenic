@@ -45,7 +45,7 @@ namespace Lysogenic.EditorTools
             Vector3 toCecum = (Cecum - Ileum).normalized;
             JunctionChamber duodenum = Junction("Duodenum", r, Duodenum, DuodenumRadius, wall,
                 Way(GutGateIn, StubRadius), Way(DuodenumOut, SmallGut), PocketPort(DuodenumPocketDir));
-            JunctionChamber ileum = Junction("Ileum", r, Ileum, IleumRadius, wall, Way(IleumIn, SmallGut), Way(toCecum, GutValve));
+            JunctionChamber ileum = Junction("Ileum", r, Ileum, IleumRadius, wall, Way(IleumIn, SmallGut), Way(toCecum, GutValve), Way(CryptNeckDir, CryptNeckRadius));
             JunctionChamber cecum = Junction("Cecum", r, Cecum, CecumRadius, wall, Way(-toCecum, GutValve), Way(CecumUp, LargeGut), Way(AppendixDir, GutValve));
             JunctionChamber transverse = Junction("Transverse", r, Transverse, TransverseRadius, wall,
                 Way(TransverseIn, LargeGut), Way(TransverseOut, LargeGut), PocketPort(TransversePocketDir));
@@ -53,9 +53,11 @@ namespace Lysogenic.EditorTools
             Vector3 appendixAt = Cecum + AppendixDir * 26f;
             JunctionChamber appendix = Junction("Appendix", r, appendixAt, AppendixRadius, wall, Way(-AppendixDir, GutValve));
 
+            JunctionChamber crypt = BuildCrypt(r, wall);
+
             var lips = new GameObject("Lips");
             lips.transform.SetParent(r, false);
-            foreach (JunctionChamber chamber in new[] { duodenum, ileum, cecum, transverse, sigmoid, appendix })
+            foreach (JunctionChamber chamber in new[] { duodenum, ileum, cecum, transverse, sigmoid, appendix, crypt })
                 PortLips(chamber, lips.transform, GetMaterial("Tissue_GutFold", Color.white, 0.7f));
 
             // ---- The long stretches ----
@@ -112,6 +114,7 @@ namespace Lysogenic.EditorTools
             FillGut(r, hosts, pal);
             BuildGutCrowds(r, new[] { duodenum, ileum, cecum, transverse, sigmoid }, new[] { jejunum, ascending, descending }, appendixAt);
             GuardedCells(r, hosts, pal);
+            BuildGardener(r, hosts, pal);
 
             zone.Configure("Intestines", new Vector3(170f, 190f, 120f), fromBlood);
             zone.SetOrgan(true);
@@ -124,6 +127,7 @@ namespace Lysogenic.EditorTools
             Transform patch = r.Find("Crowds/Locals 3"), others = r.Find("Crowds/Squatters 2");
             ShotMarker("Locals", r, patch.position + patch.up * 7f + patch.right * 3f, patch.position);
             ShotMarker("Squatters", r, others.position + others.up * 7f + others.right * 3f, others.position);
+            ShotMarker("Gardener", r, CryptCentre - CryptNeckDir * 13f + Vector3.up * 4f, CryptCentre);
             ShotMarker("Cecum", r, Cecum + new Vector3(6f, 5f, -6f), Cecum + AppendixDir * CecumRadius);
 
             EditorSceneManager.SaveScene(scene, ProjectSetup.IntestinesScene);

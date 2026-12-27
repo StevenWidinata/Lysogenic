@@ -70,6 +70,8 @@ namespace Lysogenic.EditorTools
             InTube(tubes[2], 0.35f, GutCrowd.Side.Locals);
             InTube(tubes[2], 0.68f, GutCrowd.Side.Squatters);
 
+            foreach (var c in CryptCrowds) Add(c.side, CryptCentre + c.dir.normalized * CryptRadius, -c.dir.normalized, 5f);
+
             // ---- Phages: one by the way in, so you meet one early; two in the appendix; the rest along the way ----
             var pack = new GameObject("Phages").transform;
             pack.SetParent(r, false);
@@ -78,8 +80,9 @@ namespace Lysogenic.EditorTools
                 rooms[0].transform.position + new Vector3(1f, -1f, 1f), rooms[1].transform.position + Vector3.up * 2f,
                 appendixAt + new Vector3(1.5f, 0f, 0f), appendixAt + new Vector3(-1.5f, 0.5f, 0f),
                 rooms[3].transform.position + Vector3.down * 3f, tubes[2].Path.Evaluate(tubes[2].Path.Length * 0.12f).Position,
+                CryptCentre - CryptNeckDir * 12f,
             };
-            var views = new Transform[GutCrowdMath.Pack + 2];
+            var views = new Transform[GutCrowdMath.Pack + 3];
             for (int i = 0; i < views.Length; i++) views[i] = PhageObject($"Phage {i + 1}", pack, i < homes.Length ? homes[i] : appendixAt);
             pack.gameObject.AddComponent<PhagePack>().Configure(views, homes);
             pack.gameObject.AddComponent<Lysogenic.Dev.GutHud>();

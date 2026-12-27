@@ -62,6 +62,16 @@ New game now shows a "How to play" page first.
 3. In the game, press **Esc**, then **How to play**. Is it the same page, with **Back**? Does Esc take you back to the pause menu?
 4. With a gamepad plugged in, open it again: the keys should now be the pad's buttons.
 
+## Phase 27.4: what to try (about ten minutes)
+
+Start a new game and press **Shift+F6** for the intestines. The Gardener's crypt is off the ileum, just before the valve into the large intestine.
+
+1. When it winds up to spray, did you know where to go?
+2. Did you notice the patch that sheltered you dies?
+3. How many tries did it take?
+
+The question: **is running out of shelter tense or unfair?**
+
 ## Phase 27.3: what to try (about fifteen minutes)
 
 Start a new game and press **Shift+F6** for the intestines.

@@ -21,6 +21,10 @@ namespace Lysogenic.World
         [SerializeField] private Transform locals, squatters;
 
         private float strength = 1f, bare = -1f, gaveAt = -1000f;
+        private Side next = Side.Squatters;
+
+        /// <summary>Filling up a patch they've just moved into.</summary>
+        private bool growing;
 
         public static IReadOnlyList<GutCrowd> All => all;
         /// <summary>The Squatters took over a patch of the Locals'.</summary>
@@ -96,10 +100,24 @@ namespace Lysogenic.World
         {
             if (side != Side.Locals || IsBare) return true;
             strength = Mathf.Max(0f, strength - share);
+            growing = false;
             if (strength > 0f) { Show(); return false; }
-            bare = 0f;
-            Show();
+            Clear(Side.Squatters);
             return true;
+        }
+
+        /// <summary>The Squatters here took a spray for you (27.4): they're gone, and the Locals move in.</summary>
+        public void WipeOut()
+        {
+            if (side == Side.Squatters && !IsBare) Clear(Side.Locals);
+        }
+
+        private void Clear(Side then)
+        {
+            strength = 0f;
+            bare = 0f;
+            next = then;
+            Show();
         }
 
         private void Update()
@@ -109,10 +127,13 @@ namespace Lysogenic.World
                 bare += Time.deltaTime;
                 if (bare < GutCrowdMath.Bare) return;
                 bare = -1f;
-                side = Side.Squatters;
-                Turned?.Invoke(this);
+                side = next;
+                if (side == Side.Squatters) Turned?.Invoke(this);
+                growing = true;
             }
-            if (side != Side.Squatters || strength >= 1f) return;
+            // Locals being eaten don't grow back; a patch they've just moved into fills up.
+            if (strength >= 1f) growing = false;
+            if (!growing || IsBare) return;
             strength = Mathf.Min(1f, strength + Time.deltaTime / GutCrowdMath.FillSeconds);
             Show();
         }
