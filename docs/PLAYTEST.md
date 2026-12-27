@@ -62,6 +62,16 @@ New game now shows a "How to play" page first.
 3. In the game, press **Esc**, then **How to play**. Is it the same page, with **Back**? Does Esc take you back to the pause menu?
 4. With a gamepad plugged in, open it again: the keys should now be the pad's buttons.
 
+## Phase 26.3: what to try (about ten minutes)
+
+From the stomach's body, find the narrow way off to the side.
+
+1. The first time it flares, did you know to climb?
+2. Did you find that the mucus works in here too?
+3. Is there enough time to hit its nucleus while the acid drains?
+
+The question: **is stage 3 (acid and lunge together) exciting or a mess?**
+
 ## Phase 26.2: what to try (about ten minutes)
 
 1. Dock with a low cell while the acid is far away, then again just before it arrives. Could you feel the difference? Did the "Acid in N s" line help?

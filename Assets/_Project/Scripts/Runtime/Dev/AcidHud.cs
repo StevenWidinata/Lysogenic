@@ -25,6 +25,7 @@ namespace Lysogenic.Dev
             bool below = you != null && you.transform.position.y < acid.High + 1f;
             Showing = acid.Burning ? "Acid! Get out of it"
                 : acid.Sheltered ? "The mucus keeps the acid off you"
+                : acid.IsDriven ? null
                 : below && (acid.Warning || acid.Stage == AcidMath.Stage.Rising) ? "The acid is coming up" : null;
         }
 

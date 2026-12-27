@@ -637,6 +637,32 @@ def pacekeeper_loop(v):
     return loopable(out, 1.0)
 
 
+@sound("grumbler_loop", folder="Immune")
+def grumbler_loop(v):
+    """The Grumbler: a huge empty belly. Slow rolling growls that rise and tail off, with bubbles coming up through them."""
+    s = 9.0
+    out = np.zeros(n_of(s + 1))
+    t = 0.2
+    while t < s:
+        d = 1.3 + _synth._rng.random() * 1.1
+        lo = 95 + _synth._rng.random() * 25
+        f = np.interp(time(d), [0, d * 0.45, d], [lo, lo * 1.5, lo * 0.85])
+        f = f * (1 + 0.06 * np.sin(2 * np.pi * 9 * time(d)))
+        roll = formants(saw(f, d, 24), 320, 760, 1700, 5.0) * env(d, 0.35, 0.5, 0.75, 0.45)
+        i = n_of(t)
+        out[i:i + len(roll)] += (0.8 * roll)[: max(0, len(out) - i)]
+        t += d * 0.8 + _synth._rng.random() * 0.7
+    t = 0.1
+    while t < s:
+        d = 0.07 + _synth._rng.random() * 0.06
+        p = 260 + _synth._rng.random() * 420
+        pop = sine(np.interp(time(d), [0, d], [p, p * 1.9]), d) * perc(d, d * 0.35) * (0.12 + 0.2 * _synth._rng.random())
+        i = n_of(t)
+        out[i:i + len(pop)] += pop[: max(0, len(out) - i)]
+        t += 0.1 + _synth._rng.random() * 0.45
+    return loopable(out, 1.0)
+
+
 @sound("macrophage_notice", folder="Sfx")
 def macrophage_notice(v):
     """The macrophage's "hm?": a low, wet, rising grumble."""

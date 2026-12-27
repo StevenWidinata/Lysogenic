@@ -39,6 +39,8 @@ namespace Lysogenic.Infection
         public const string DustKeeperPage = "the-dust-keeper";
         /// <summary>The heart boss (25.3).</summary>
         public const string PacekeeperPage = "the-pacekeeper";
+        /// <summary>The stomach boss (26.3).</summary>
+        public const string GrumblerPage = "the-grumbler";
         public const string JackpotPage = "jackpot-cells";
 
         private static readonly List<NotebookSlot> Slots = new()
@@ -60,6 +62,7 @@ namespace Lysogenic.Infection
             Scanned("macrophage", NotebookSection.Immune),
             Scanned("neutrophil", NotebookSection.Immune),
             Scanned("killer-t-cell", NotebookSection.Immune),
+            Scanned("mast-cell", NotebookSection.Immune),
             Written(Antibodies, NotebookSection.Immune, NotebookFind.Happens, "Antibodies",
                 "Y-shaped proteins made by the immune system. Each one is built to fit one shape, like a key cut for one lock.",
                 "They stick to any germ with the shape they were made for. That slows it down and marks it for other immune cells to eat.",
@@ -105,6 +108,10 @@ namespace Lysogenic.Infection
                 "The heart boss: a macrophage grown huge on the heart's wiring, in a room of its own under the left ventricle. The giant size, and choosing the beat, are made up for the game.",
                 "Real macrophages do live among the cells that carry the heart's signal, and they help the signal pass from the top of the heart to the bottom.",
                 "It only strikes on the big thump. The lunge goes along its line, so dash on the beat. When it swells, grip a wall and let the wave pass. Late in the fight it makes the heart skip: wait for the thump after the gap. Hit its glowing nucleus while it stalls."),
+            Written(GrumblerPage, NotebookSection.Immune, NotebookFind.Happens, "The Grumbler",
+                "The stomach boss: a mast cell grown huge, in a room of its own off the stomach's body. The giant size, and the temper, are made up for the game.",
+                "Real mast cells live in the stomach's lining. When they let their histamine go, the cells that make acid make more of it.",
+                "When it swells, the acid in its room is about to come up: get to the top, sit in the mucus, or be inside a cell. Late in the fight it lunges while the acid is up. Hit its glowing nucleus while it stalls and the acid drains."),
             Written(JackpotPage, NotebookSection.Body, NotebookFind.Happens, "Jackpot cells",
                 "Golden lung cells with three rings round the receptor. Jackpot cells are made up for the game, and so are receptors that open and shut with the breath.",
                 "What's real: the lungs' air sacs stretch on every breath in and relax on the way out, and the cells lining them stretch with them.",
@@ -163,7 +170,7 @@ namespace Lysogenic.Infection
         /// <summary>What a blank slot says, with the level for a species' page.</summary>
         public static string FindHint(NotebookSlot slot) =>
             slot.Find == NotebookFind.Unlock ? $"Fills in at level {slot.UnlockLevel}, when you can play it"
-            : slot.Id is DustKeeperPage or PacekeeperPage ? "Fills in when you beat it" : FindHint(slot.Find);
+            : slot.Id is DustKeeperPage or PacekeeperPage or GrumblerPage ? "Fills in when you beat it" : FindHint(slot.Find);
 
         /// <summary>The species' pages you've unlocked by reaching <paramref name="level"/>.</summary>
         public static IEnumerable<string> UnlockedBy(int level)

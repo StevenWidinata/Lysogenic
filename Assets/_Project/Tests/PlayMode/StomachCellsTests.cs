@@ -49,15 +49,15 @@ namespace Lysogenic.Tests
             yield return IntoTheStomach();
             var cells = new List<HostCell>();
             foreach (HostCell c in HostCell.Cells) if (c.Type.loosenedByAcid) cells.Add(c);
-            Assert.That(cells.Count, Is.EqualTo(18));
-            Assert.That(cells[0].Zone.CellCount, Is.EqualTo(18), "they all count towards the stomach");
+            Assert.That(cells.Count, Is.EqualTo(24), "18 on the way round, six in the Grumbler's room (26.3)");
+            Assert.That(cells[0].Zone.CellCount, Is.EqualTo(24), "they all count towards the stomach");
             Assert.That(FoodChest.All.Count, Is.EqualTo(3));
             AcidTide acid = AcidTide.Current;
             int low = 0;
             foreach (HostCell c in cells)
             {
                 Vector3 at = c.Receptor.position, out_ = c.Receptor.forward;
-                if (at.y < acid.High) low++;
+                if (at.y < acid.High && !Grumbler.Current.InArena(at)) low++;
                 Assert.That(at.y, Is.GreaterThan(acid.Low + 0.5f), $"{c.name} is out of the puddle at low acid");
                 Assert.That(Physics.Raycast(at + out_ * 0.3f, out_, 4f, ~0, QueryTriggerInteraction.Ignore), Is.False, $"{c.name} has open space in front");
                 foreach (HostCell other in cells)
@@ -71,7 +71,8 @@ namespace Lysogenic.Tests
             var agents = Object.FindObjectsByType<ImmuneAgent>(FindObjectsSortMode.None);
             Assert.That(agents, Is.Not.Empty);
             foreach (ImmuneAgent a in agents)
-                Assert.That(StomachRoute.Current.PartAt(a.transform.position), Is.EqualTo(StomachPart.Fundus), a.name);
+                if (a is not Grumbler)
+                    Assert.That(StomachRoute.Current.PartAt(a.transform.position), Is.EqualTo(StomachPart.Fundus), a.name);
         }
 
         [UnityTest, Timeout(60000)]

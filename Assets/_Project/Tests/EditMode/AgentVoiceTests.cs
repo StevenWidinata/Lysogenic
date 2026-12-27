@@ -35,6 +35,13 @@ namespace Lysogenic.Tests
     
 
         [Test]
+        public void EveryKindHasALoop()
+        {
+            Assert.That(AgentVoices.Clips.Length, Is.EqualTo(System.Enum.GetValues(typeof(AgentVoices.Kind)).Length));
+            foreach (string clip in AgentVoices.Clips) Assert.That(Resources.Load<AudioClip>("Audio/Immune/" + clip), Is.Not.Null, clip);
+        }
+
+        [Test]
         public void InAThinFogTheyCarryFurther()
         {
             float lungs = 0.042f, blood = 0.022f;

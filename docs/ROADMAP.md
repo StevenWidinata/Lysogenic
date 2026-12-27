@@ -534,6 +534,8 @@ Each organ is its own phase, built the same way: **layout and signature mechanic
   - **Checked:** edit mode 386 of 386. Play mode 210 tests in two halves: 206 passed on the first go, one gamepad menu test can't run without a window, and three failed in the half that shared the computer with two other Unity runs (a shove's distance, a slow scene load, a neutrophil's alert). Those three classes passed when run again on their own, 20 of 20.
 - **26.2 Built (2026-12-27):** docking against the acid (`AcidDockMath`), four cell types with notebook pages, 18 cells, three food chests (the best one is where it floods), and immune cells that keep to the dry fundus. The dock prompt says how long until the acid arrives.
   - **Checked:** edit mode 389 of 389. Play mode 215 tests: 214 passed, and one gamepad menu test can't run without a window.
+- **26.3 Built (2026-12-27):** `Grumbler` and its room (`SandboxBuilder.Grumbler.cs`), with six more cells, so the stomach has 24. `AcidTide.Drive` lets it take the acid off its clock. Its voice is `grumbler_loop` in `docs/audio/make_sounds.py`, with captions. Its body is the macrophage's model in purple until 26.5.
+  - **Checked:** edit mode 393 of 393, and the play tests for the Grumbler and the stomach's cells, 9 of 9. The whole play suite was run on 26.5, which contains this. Two things found later are fixed there: the stomach's scene had a second, blank zone that took the cells for itself (so the organ could never have been taken), and the flare test could be swallowed by a lunge.
 
 ---
 

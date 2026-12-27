@@ -119,6 +119,7 @@ namespace Lysogenic.EditorTools
             { "Character_TCell", new Vector3(0.016f, 3f, 1.4f) },
             { "Character_DustKeeper", new Vector3(0.012f, 2.5f, 0.9f) },
             { "Character_Pacekeeper", new Vector3(0.012f, 2.5f, 1.1f) },
+            { "Character_Grumbler", new Vector3(0.018f, 3f, 1.5f) },
             { "Greybox_CellBody", new Vector3(0.012f, 2.5f, 0.8f) },
             { "Greybox_CellInfected", new Vector3(0.016f, 2.5f, 1.4f) },
             { "Greybox_Colony", new Vector3(0.02f, 4f, 1.1f) },
@@ -135,6 +136,7 @@ namespace Lysogenic.EditorTools
             { "Character_TCell", new Color(0.58f, 0.7f, 0.9f) },
             { "Character_DustKeeper", new Color(0.86f, 0.74f, 0.62f) },
             { "Character_Pacekeeper", new Color(0.9f, 0.58f, 0.46f) },
+            { "Character_Grumbler", new Color(0.68f, 0.56f, 0.88f) },
         };
 
         /// <summary>Give a toon material its role's settings. Called for every material GetMaterial makes.</summary>

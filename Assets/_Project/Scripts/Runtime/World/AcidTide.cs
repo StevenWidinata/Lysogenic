@@ -31,13 +31,17 @@ namespace Lysogenic.World
         private int burnt;
         private bool warned, under;
         private float squeezeClock;
+        private bool settling;
+        private float drivenTo, drivenSpeed;
 
         public static AcidTide Current { get; private set; }
 
         /// <summary>Seconds into the acid's cycle.</summary>
         public float Clock { get; private set; }
         public AcidMath.Stage Stage => AcidMath.StageAt(Clock);
-        public bool Warning => AcidMath.Warning(Clock);
+        public bool Warning => !IsDriven && AcidMath.Warning(Clock);
+        /// <summary>The Grumbler has hold of it (26.3): the clock waits at the start of its low spell.</summary>
+        public bool IsDriven { get; private set; }
         /// <summary>How high the surface is now, in the world.</summary>
         public float Level { get; private set; }
         public float Low => low;
@@ -53,7 +57,7 @@ namespace Lysogenic.World
         /// <summary>How close the next plate is to going, 0 to 1.</summary>
         public float Burn => Mathf.Clamp01(burn / AcidMath.Needed(burnt));
         /// <summary>How hard the stomach is squeezing, 0 to 1.</summary>
-        public float Squeeze => AcidMath.Squeeze(squeezeClock);
+        public float Squeeze => IsDriven ? 0f : AcidMath.Squeeze(squeezeClock);
 
         /// <summary>The growl: the acid is about to come up.</summary>
         public event Action Growled;
@@ -82,20 +86,43 @@ namespace Lysogenic.World
             if (under && ZoneLook.Active != null) ZoneLook.Active.ApplySceneSettings();
         }
 
+        /// <summary>Take it off the clock and move it to a height, at this speed. Call it every frame, or whenever that changes.</summary>
+        public void Drive(float height, float speed)
+        {
+            IsDriven = true;
+            drivenTo = height;
+            drivenSpeed = speed;
+            Clock = 0f;
+        }
+
+        /// <summary>Back to the clock: it runs off quickly to where that says, with a whole low spell ahead.</summary>
+        public void LetGo()
+        {
+            settling = IsDriven;
+            IsDriven = false;
+        }
+
         /// <summary>Jump the clock to where <paramref name="stage"/> starts, or some seconds into it (tests, and the finale).</summary>
         public void SkipTo(AcidMath.Stage stage, float secondsIn = 0f)
         {
             Clock = AcidMath.StartOf(stage) + secondsIn;
             Level = Mathf.Lerp(low, high, AcidMath.Fill(Clock));
-            warned = false;
+            warned = settling = false;
         }
 
         private void Update()
         {
             float dt = Time.deltaTime;
-            Clock = Mathf.Repeat(Clock + dt, AcidMath.Cycle);
+            if (!IsDriven) Clock = Mathf.Repeat(Clock + dt, AcidMath.Cycle);
             squeezeClock += dt;
-            Level = Mathf.Lerp(low, high, AcidMath.Fill(Clock));
+            float byClock = Mathf.Lerp(low, high, AcidMath.Fill(Clock));
+            if (IsDriven) Level = Mathf.MoveTowards(Level, drivenTo, drivenSpeed * dt);
+            else if (settling)
+            {
+                Level = Mathf.MoveTowards(Level, byClock, 25f * dt);
+                settling = Level != byClock;
+            }
+            else Level = byClock;
             if (surface != null)
             {
                 Vector3 p = surface.position;

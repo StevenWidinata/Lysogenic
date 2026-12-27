@@ -49,7 +49,8 @@ namespace Lysogenic.EditorTools
             Vector3 down = (Antrum - StomachBody).normalized, up = (Fundus - StomachBody).normalized, along = (Pylorus - Antrum).normalized;
             JunctionChamber body = Junction("Body", r, StomachBody, StomachBodyRadius, wall,
                 Port(StomachGateIn, StubRadius, JunctionChamber.PortFlow.None), Port(down, StomachShaft, JunctionChamber.PortFlow.None),
-                Port(up, StomachShaft, JunctionChamber.PortFlow.None), PocketPort(StomachBodyPocketDir));
+                Port(up, StomachShaft, JunctionChamber.PortFlow.None), PocketPort(StomachBodyPocketDir),
+                Port(GrumbleNeckDir, GrumbleNeckRadius, JunctionChamber.PortFlow.None));
             JunctionChamber antrum = Junction("Antrum", r, Antrum, AntrumRadius, wall,
                 Port(-down, StomachShaft, JunctionChamber.PortFlow.None), Port(along, StomachCanal, JunctionChamber.PortFlow.None),
                 PocketPort(AntrumPocketDir));
@@ -92,8 +93,8 @@ namespace Lysogenic.EditorTools
             flat.name = "Surface";
             Object.DestroyImmediate(flat.GetComponent<Collider>());
             flat.transform.SetParent(acidGo.transform, false);
-            flat.transform.SetPositionAndRotation(new Vector3(20f, AcidLow, 8f), Quaternion.Euler(90f, 0f, 0f));
-            flat.transform.localScale = new Vector3(110f, 80f, 1f);
+            flat.transform.SetPositionAndRotation(new Vector3(20f, AcidLow, -5f), Quaternion.Euler(90f, 0f, 0f));
+            flat.transform.localScale = new Vector3(120f, 125f, 1f);
             var flatView = flat.GetComponent<MeshRenderer>();
             flatView.sharedMaterial = GetMaterial("Stomach_Acid", new Color(0.62f, 0.8f, 0.16f, 0.72f), 0f, "Lysogenic/StomachAcid");
             flatView.shadowCastingMode = ShadowCastingMode.Off;
@@ -112,6 +113,8 @@ namespace Lysogenic.EditorTools
             Coat("Pylorus 2", coats, Pylorus, PylorusRadius, new Vector3(0.6f, -0.5f, -0.62f), mucus);
             TubePath.Sample foot = curveTube.Path.Evaluate(8f);
             CoatAt("Lesser Curve", coats, foot.Position + foot.Normal * (foot.Radius - 0.3f), -foot.Normal, mucus);
+
+            BuildGrumbleRoom(r, wall, mucus, coats);
 
             // ---- Crumbs that ride the acid up ----
             Material crust = GetMaterial("Stomach_Crumb", ZoneLook.Hex(0xD9A35B), 0.25f);
@@ -140,11 +143,12 @@ namespace Lysogenic.EditorTools
             routeGo.AddComponent<StomachRoute>().Configure(new[] { body, antrum, pylorus, fundus }, curveTube, exit.transform);
 
             Zone zone = root.AddComponent<Zone>();
-            zone.Configure("Stomach", new Vector3(150f, 150f, 130f), fromBlood);
+            zone.Configure("Stomach", new Vector3(150f, 150f, 150f), fromBlood);
             zone.SetOrgan(true);
             zone.ConfigureAlert(0.2f, 0.045f, 0.11f, 4f);
 
             ShotMarker("Body", r, StomachBody + new Vector3(-9f, 7f, -8f), StomachBody + new Vector3(3f, -10f, 3f));
+            ShotMarker("Grumbler", r, GrumbleCentre - GrumbleNeckDir * 13f + Vector3.up * 5f, GrumbleCentre);
             ShotMarker("Antrum", r, Antrum + new Vector3(-7f, 5f, -6f), Antrum + new Vector3(5f, -5f, 6f));
             ShotMarker("Fundus", r, Fundus + new Vector3(6f, 2f, -7f), Fundus + StomachGateOut * FundusRadius);
 
@@ -189,6 +193,8 @@ namespace Lysogenic.EditorTools
             Cell("Parietal Cell 3", parietal, Fundus, FundusRadius, -0.43f, 0.6f, -0.67f);
             Cell("Chief Cell 3", chief, Fundus, FundusRadius, 0.63f, 0.78f, 0f);
 
+            GrumbleCells(Cell, mucous, chief, parietal);
+
             // The best chest (iron) is the one the acid floods.
             FoodLook food = LoadFoodLook();
             var pockets = new GameObject("Side Pockets").transform;
@@ -208,6 +214,7 @@ namespace Lysogenic.EditorTools
                 CloudCentre = Fundus,
                 CloudSize = Vector3.one * 18f,
             });
+            BuildGrumbler(r, pal.Immune);
         }
 
         /// <summary>The stomach's cell types (26.2). Acid under them loosens every one; what differs is the receptor.</summary>

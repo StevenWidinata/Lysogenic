@@ -249,6 +249,13 @@ namespace Lysogenic.Game
             if (zone == StomachZone && StomachRoute.Current != null)
             {
                 AcidTide acid = AcidTide.Current;
+                Grumbler grumbler = Grumbler.Current;
+                if (grumbler != null && !grumbler.IsBeaten && grumbler.InArena(at))
+                {
+                    id = Grumbler.Id;
+                    text = "Beat the Grumbler. When it swells, the acid comes up: climb. Hit its nucleus while it glows.";
+                    return;
+                }
                 if (docker != null && docker.IsInside && acid != null && at.y < acid.High && (acid.Flooding || at.y < acid.Level))
                 {
                     id = "acid-inside";

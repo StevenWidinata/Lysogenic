@@ -97,6 +97,7 @@ namespace Lysogenic.Game
             Audio.AgentVoices.Kind.Neutrophil => hunting ? "a neutrophil ticking fast" : "a neutrophil ticking",
             Audio.AgentVoices.Kind.DustKeeper => hunting ? "the dust keeper roaring" : "the dust keeper rumbling",
             Audio.AgentVoices.Kind.Pacekeeper => hunting ? "the Pacekeeper thumping closer" : "the Pacekeeper thumping in time",
+            Audio.AgentVoices.Kind.Grumbler => hunting ? "the Grumbler's belly growling closer" : "the Grumbler grumbling",
             _ => hunting ? "a T cell's hum rising" : "a T cell humming",
         };
 
