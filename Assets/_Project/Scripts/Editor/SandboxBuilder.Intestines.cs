@@ -115,6 +115,7 @@ namespace Lysogenic.EditorTools
             BuildGutCrowds(r, new[] { duodenum, ileum, cecum, transverse, sigmoid }, new[] { jejunum, ascending, descending }, appendixAt, zone, routeGo);
             GuardedCells(r, hosts, pal);
             BuildGardener(r, hosts, pal);
+            DressGut(r, new[] { duodenum, ileum, crypt }, jejunum, new[] { cecum, transverse, sigmoid }, new[] { ascending, descending });
 
             zone.Configure("Intestines", new Vector3(170f, 190f, 120f), fromBlood);
             zone.SetOrgan(true);

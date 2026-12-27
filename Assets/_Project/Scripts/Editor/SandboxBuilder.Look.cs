@@ -100,7 +100,7 @@ namespace Lysogenic.EditorTools
             "Greybox_Tube", "Greybox_Airway", "Greybox_AirSacs", "Greybox_Junction", "Greybox_Sac",
             "Greybox_Wall", "Greybox_Floor", "Greybox_Ceiling", "Tissue_Cartilage", "Tissue_Alveoli",
             "Tissue_VesselFold", "Tissue_Valve", "Greybox_Heart", "Tissue_HeartMuscle", "Greybox_Stomach", "Tissue_Rugae",
-            "Greybox_Gut", "Tissue_GutFold",
+            "Greybox_Gut", "Tissue_GutFold", "Tissue_Villi",
         };
 
         // Flat things on walls: no outline.
@@ -135,6 +135,7 @@ namespace Lysogenic.EditorTools
             { "Character_Gardener", new Vector3(0.018f, 3f, 1.5f) },
             // The same wobble as the body they sit in, or they'd come loose from it.
             { "Character_Granules", new Vector3(0.018f, 3f, 1.5f) },
+            { "Character_GardenerGrains", new Vector3(0.018f, 3f, 1.5f) },
             { "Greybox_CellBody", new Vector3(0.012f, 2.5f, 0.8f) },
             { "Greybox_CellInfected", new Vector3(0.016f, 2.5f, 1.4f) },
             { "Greybox_Colony", new Vector3(0.02f, 4f, 1.1f) },
@@ -245,11 +246,11 @@ namespace Lysogenic.EditorTools
                 m.SetFloat("_RampSoftness", 0.3f);
             }
 
-            if (name is "Greybox_Gut" or "Tissue_GutFold")
+            if (name is "Greybox_Gut" or "Tissue_GutFold" or "Tissue_Villi")
             {
                 // The intestines (27.1): smooth and wet, with a few broad patches of light through the wall; the folds a shade paler.
                 bool wall = name == "Greybox_Gut";
-                m.SetColor("_BaseColor", wall ? Color.white : new Color(1f, 0.95f, 0.9f));
+                m.SetColor("_BaseColor", wall ? Color.white : name == "Tissue_Villi" ? new Color(1f, 0.84f, 0.84f) : new Color(1f, 0.95f, 0.9f));
                 m.SetFloat("_GlowPatches", wall ? 0.28f : 0f);
                 m.SetFloat("_PatchScale", 0.12f);
                 m.SetFloat("_WetStrength", wall ? 0.7f : 1f);

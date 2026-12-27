@@ -563,6 +563,8 @@ Each organ is its own phase, built the same way: **layout and signature mechanic
   - **Checked:** the Gardener's four play tests; the whole play suite was run with 27.6, below. Looked at in a picture.
 - **27.5 Built (2026-12-28):** `GutRun` and `GutRunMath`, its goal lines, and the reward (`ImmuneTarget.Quiet`, 0.85 of your usual visibility). You start with 32 s and each patch adds 20, up to 45: the first try (40, 25 and 60) never left the test robot under 33 s.
   - **Checked:** its six play tests: the test robot finishes as all three species in 62 to 76 s, with 23 to 25 s left at the closest; the whole play suite was run with 27.6, below.
+- **27.6 Built (2026-12-28):** the villi and the Gardener are modelled in `docs/art/gut.blend`; the bands and pouches are made in code (`SandboxBuilder.GutDressing.cs`). No colliders, and clear of everything in play. The villi are 604 tufts and about 370,000 triangles over the whole zone. **The frame rate with them has not been measured yet.** Pictures: `docs/art/frames/game-intestines-*.png`.
+  - **Checked:** edit tests 408 of 408; the whole play suite, 249 tests: 248 passed, and one gamepad menu test can't run without a window. Looked at in pictures.
 
 ---
 

@@ -17,8 +17,8 @@ namespace Lysogenic.EditorTools
         private const float CryptRadius = 18f, CryptNeckRadius = 3.4f, CryptNeckLength = 8f, GardenerRadius = 3.8f;
         private static Vector3 CryptCentre => Ileum + CryptNeckDir * (IleumRadius + CryptNeckLength + CryptRadius);
         private static readonly Color GardenerCalm = new(0.52f, 0.82f, 0.7f);
-        /// <summary>Borrows the Grumbler's body in another colour until its own (27.6).</summary>
-        private static readonly ImmuneModel GardenerModel = new("CH_Grumbler", 1.3f, "Character_Gardener", GardenerCalm);
+        /// <summary>A Paneth cell: wide at the foot, its grains crowded at the crown (27.6, docs/art/gut.blend).</summary>
+        private static readonly ImmuneModel GardenerModel = new("CH_Gardener", 1.3f, "Character_Gardener", GardenerCalm);
 
         private static JunctionChamber BuildCrypt(Transform parent, Material wall)
         {

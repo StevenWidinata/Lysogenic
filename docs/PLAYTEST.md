@@ -62,6 +62,17 @@ New game now shows a "How to play" page first.
 3. In the game, press **Esc**, then **How to play**. Is it the same page, with **Back**? Does Esc take you back to the pause menu?
 4. With a gamepad plugged in, open it again: the keys should now be the pad's buttons.
 
+## Phase 27.6: what to try (about five minutes)
+
+Start a new game and press **Shift+F6** for the intestines.
+
+1. Could you tell the small intestine from the large one at a glance?
+2. Do the villi ever hide something you needed to see?
+3. Does the Gardener look like a boss?
+4. Does the game slow down anywhere in the small intestine?
+
+The question: **does it look like a gut, in a good way?**
+
 ## Phase 27.5: what to try (about fifteen minutes)
 
 Beat the Gardener and take 14 cells, then go to the cecum.

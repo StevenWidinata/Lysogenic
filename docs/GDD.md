@@ -337,6 +337,8 @@ The world is connected zones that load one at a time, so it fits the memory limi
 
 **The gut's finale (27.5; picked by Claude):** with 14 cells taken and the Gardener beaten, the Squatters are ready to turn on the gut. You run the length of the large intestine with the squeeze pushing harder than usual and three phages at your side, and turn five patches of Locals before the clock runs out. Each patch buys time. Running out costs you the last patch, not the run. Taking the gut makes you a little harder to see everywhere, because the immune system is used to things from the gut.
 
+**What the gut looks like (27.6):** the two halves look different, as they do in a body. The small intestine is covered in villi, soft pink fingers that take in food. The large one has none; three long bands of muscle gather it into pouches. The Gardener is tall, green and wide at the foot, with its orange grains crowded at the top and its nucleus showing on its back.
+
 Every organ from the lungs on has a boss before its finale. The play order of zones 2 to 7 is still to be decided; the table shows one possible order. More of the body (eyes, mouth, nose, head, skin and hands, feet) comes after the eight organs (Phase 33).
 
 ## 8. Look and sound
