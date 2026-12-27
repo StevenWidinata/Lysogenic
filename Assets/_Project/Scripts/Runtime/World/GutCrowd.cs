@@ -20,11 +20,19 @@ namespace Lysogenic.World
         [SerializeField] private float radius = 5f;
         [SerializeField] private Transform locals, squatters;
 
-        private float strength = 1f, bare = -1f;
+        private float strength = 1f, bare = -1f, gaveAt = -1000f;
 
         public static IReadOnlyList<GutCrowd> All => all;
         /// <summary>The Squatters took over a patch of the Locals'.</summary>
         public static event Action<GutCrowd> Turned;
+
+        /// <summary>
+        /// You carry a gene from the Squatters (27.3): the next cell opens whatever its receptor, or the bacterium's next
+        /// colony starts a size bigger. It lasts until it's used, or until you leave the gut.
+        /// </summary>
+        public static bool HasGene { get; private set; }
+        /// <summary>This patch has a gene to give you now.</summary>
+        public bool CanGive => side == Side.Squatters && strength >= 1f && !HasGene && Time.time - gaveAt >= GutCrowdMath.NextGene;
 
         public Side Holds => side;
         public float Radius => radius;
@@ -37,6 +45,7 @@ namespace Lysogenic.World
         {
             all.Clear();
             Turned = null;
+            HasGene = false;
         }
 
         public void Configure(Side holder, float size, Transform localsView, Transform squattersView)
@@ -58,6 +67,7 @@ namespace Lysogenic.World
         private void OnDisable()
         {
             all.Remove(this);
+            if (all.Count == 0) HasGene = false;
             FlowField.Unregister(this);
         }
 
@@ -69,6 +79,17 @@ namespace Lysogenic.World
             bare = -1f;
             Show();
         }
+
+        /// <summary>Swap genes with them. False if they have none to give, or you still carry one.</summary>
+        public bool Give()
+        {
+            if (!CanGive) return false;
+            gaveAt = Time.time;
+            HasGene = true;
+            return true;
+        }
+
+        public static void UseGene() => HasGene = false;
 
         /// <summary>Eaten from the inside. True once there's nothing left of them.</summary>
         public bool Eat(float share)

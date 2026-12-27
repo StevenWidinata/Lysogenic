@@ -557,6 +557,8 @@ Each organ is its own phase, built the same way: **layout and signature mechanic
   - **Checked:** edit tests 401 of 401; the intestines' seven play tests in the open editor; the whole play suite was run together with 27.2, below. Looked at in pictures.
 - **27.2 Built (2026-12-28):** `GutCrowd` and `GutCrowdMath` (the patches), `PhagePack` (the phages), `SandboxBuilder.GutCrowds.cs`, a line on screen for both (`GutHud`), and cleared patches in the save.
   - **Checked:** edit tests 404 of 404; the whole play suite, 235 tests: 234 passed, and one gamepad menu test can't run without a window. Looked at in pictures.
+- **27.3 Built (2026-12-28):** 17 cells of four kinds (enterocyte, goblet cell, tuft cell, M cell), five of them among Locals, immune cells in the transverse colon, and the gene swap (`GutCrowd.Give`, `DockingController`). No colonies can be planted among Locals.
+  - **Checked:** the gut's cell tests; the whole play suite was run with 27.6, below.
 
 ---
 

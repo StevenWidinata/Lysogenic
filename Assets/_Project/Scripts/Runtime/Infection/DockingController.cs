@@ -91,6 +91,8 @@ namespace Lysogenic.Infection
         public RestingCell RestingCandidate { get; private set; }
         /// <summary>The nearest full food chest in reach while you're free (when it's nearer than any cell), for prompts.</summary>
         public FoodChest ChestCandidate { get; private set; }
+        /// <summary>The Squatters you're among that have a gene to swap (27.3), when nothing else is in reach.</summary>
+        public GutCrowd GeneCandidate { get; private set; }
         /// <summary>The food chest you're latched onto, or null.</summary>
         public FoodChest Absorbing => chest;
         public bool IsAbsorbing => !ReferenceEquals(chest, null);
@@ -207,6 +209,12 @@ namespace Lysogenic.Infection
             if (RestingCandidate != null)
             {
                 BeginRest(RestingCandidate);
+                return true;
+            }
+            if (GeneCandidate != null)
+            {
+                if (GeneCandidate.Give()) Sound.Play(Sfx.Absorb, 0.7f);
+                GeneCandidate = null;
                 return true;
             }
             if (PlayerSpecies.BuildsColonies) return PressAsBacterium();
@@ -349,6 +357,7 @@ namespace Lysogenic.Infection
                     : RestingCandidate != null ? RestPrompt(RestingCandidate)
                     : Candidate == null ? "" : WhyNot(Candidate) ?? $"{{Dock}} dock with the {Candidate.ScanName.ToLowerInvariant()}";
                 if (PlayerSpecies.BuildsColonies) BacteriumCandidates();
+                FindGene();
                 WakeInput();
                 Keyboard k = Keyboard.current;
                 HostCell back = RespawnCell;
@@ -359,6 +368,7 @@ namespace Lysogenic.Infection
             WakeAllProgress = 0f;
             RestingCandidate = null;
             ChestCandidate = null;
+            GeneCandidate = null;
             if (cell == null) { ForceEnd(); return; }
             Candidate = null;
             Prompt = "";
@@ -383,6 +393,20 @@ namespace Lysogenic.Infection
                     if (burst.WasPressedThisFrame()) BurstAndLeave();
                     break;
             }
+        }
+
+        /// <summary>Among the Squatters with nothing else to use Dock on: swap genes with them (27.3).</summary>
+        private void FindGene()
+        {
+            GeneCandidate = null;
+            if (ChestCandidate != null || RestingCandidate != null || ColonyCandidate != null) return;
+            // A cell you can already open comes first; one you can't is a reason to swap.
+            if (!PlayerSpecies.BuildsColonies && Candidate != null && WhyNot(Candidate) == null) return;
+            GutCrowd friends = GutCrowd.At(transform.position, GutCrowd.Side.Squatters);
+            if (friends == null || !friends.CanGive) return;
+            GeneCandidate = friends;
+            Prompt = PlayerSpecies.BuildsColonies ? "{Dock} swap genes with the Squatters: your next colony starts a size bigger"
+                : "{Dock} swap genes with the Squatters: the next cell opens for you, whatever its receptor";
         }
 
         /// <summary>Outside a cell: tap Burst on a sleeping cell to wake it, hold Burst to wake them all.</summary>
@@ -484,6 +508,7 @@ namespace Lysogenic.Infection
                     // Copies that helped force the way in go in with you.
                     if (swarm != null && cell.VirionsNeeded > 1) swarm.Consume(cell.transform.position, cell.VirionsNeeded - 1);
                     cell.Infect(spike);
+                    GutCrowd.UseGene();
                     history.Remove(cell);
                     history.Add(cell);
                     State = Phase.Entering;
@@ -531,7 +556,7 @@ namespace Lysogenic.Infection
             if (c.State == HostCell.CellState.Cleared) return $"A T cell cleared this {n} out. Nothing left in it.";
             if (c.State == HostCell.CellState.Sleeping) return $"This {n} is asleep with you inside. {{Burst}} (aimed at it) wakes it.";
             if (!Encyclopedia.IsKnown(c.Entry)) return $"Scan the {n} first: hold {{Scan}} on it.";
-            if (!ReceptorMath.Fits(spike, c.Type.receptor))
+            if (!ReceptorMath.Fits(spike, c.Type.receptor) && !GutCrowd.HasGene)
                 return Genome.HasSpike(c.Type.receptor)
                     ? $"Its receptor is a {c.Type.receptor}. Your spike is a {spike}: swap to your {c.Type.receptor} spike in a resting cell or an infected one ({{SwapSpike}})."
                     : $"Its receptor is a {c.Type.receptor}. Your spike is a {spike}: grow a {c.Type.receptor} spike first (a mutation, {{Mutate}} inside an infected cell).";

@@ -62,6 +62,16 @@ New game now shows a "How to play" page first.
 3. In the game, press **Esc**, then **How to play**. Is it the same page, with **Back**? Does Esc take you back to the pause menu?
 4. With a gamepad plugged in, open it again: the keys should now be the pad's buttons.
 
+## Phase 27.3: what to try (about fifteen minutes)
+
+Start a new game and press **Shift+F6** for the intestines.
+
+1. Take a cell that sits in the middle of a blue patch. Did you know you had to clear it first?
+2. Hold dock beside a green patch to get its gene, then dock with any cell. Did you understand what the gene did?
+3. Do you go looking for genes, or just change your shape as usual?
+
+The question: **does the gene swap save you trouble, or add some?**
+
 ## Phase 27.2: what to try (about ten minutes)
 
 Start a new game and press **Shift+F6** for the intestines.

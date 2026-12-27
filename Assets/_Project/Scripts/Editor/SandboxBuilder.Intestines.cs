@@ -107,7 +107,11 @@ namespace Lysogenic.EditorTools
             routeGo.transform.SetParent(r, false);
             routeGo.AddComponent<GutRoute>().Configure(new[] { duodenum, ileum, cecum, transverse, sigmoid }, new[] { jejunum, ascending, descending }, exit.transform);
 
+            var hosts = new GameObject("Host Cells").transform;
+            hosts.SetParent(r, false);
+            FillGut(r, hosts, pal);
             BuildGutCrowds(r, new[] { duodenum, ileum, cecum, transverse, sigmoid }, new[] { jejunum, ascending, descending }, appendixAt);
+            GuardedCells(r, hosts, pal);
 
             zone.Configure("Intestines", new Vector3(170f, 190f, 120f), fromBlood);
             zone.SetOrgan(true);

@@ -427,7 +427,7 @@ namespace Lysogenic.Game
         private HostCell NeedsSwap(Zone zone, Vector3 at, ref HostCell next, out RestingCell rest)
         {
             rest = null;
-            if (docker == null || docker.State != DockingController.Phase.None || PlayerSpecies.CurrentId == SpeciesCatalog.ShapeShifter) return null;
+            if (docker == null || docker.State != DockingController.Phase.None || PlayerSpecies.CurrentId == SpeciesCatalog.ShapeShifter || GutCrowd.HasGene) return null;
             float restAway = float.MaxValue;
             foreach (RestingCell r in RestingCell.All)
             {
@@ -458,7 +458,7 @@ namespace Lysogenic.Game
         }
 
         /// <summary>You've grown a spike for this receptor (worn or not).</summary>
-        private bool Fits(ReceptorShape receptor) => Genome.HasSpike(receptor) || (docker != null && docker.Spike == receptor);
+        private bool Fits(ReceptorShape receptor) => GutCrowd.HasGene || Genome.HasSpike(receptor) || (docker != null && docker.Spike == receptor);
 
         private static ZoneGate Gate(string zone)
         {

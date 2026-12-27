@@ -58,6 +58,10 @@ namespace Lysogenic.Infection
             Scanned("chief-cell", NotebookSection.Cells),
             Scanned("parietal-cell", NotebookSection.Cells),
             Scanned("g-cell", NotebookSection.Cells),
+            Scanned("enterocyte", NotebookSection.Cells),
+            Scanned("gut-goblet-cell", NotebookSection.Cells),
+            Scanned("tuft-cell", NotebookSection.Cells),
+            Scanned("m-cell", NotebookSection.Cells),
 
             Scanned("macrophage", NotebookSection.Immune),
             Scanned("neutrophil", NotebookSection.Immune),

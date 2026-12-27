@@ -29,6 +29,7 @@ namespace Lysogenic.Dev
             Showing = crowded ? (pack.Eating > 0 ? "The phages are eating the Locals" : pack.Following > 0 ? "The Locals crowd you out" : "The Locals crowd you out. Find a phage to clear them")
                 : GutCrowd.At(at, GutCrowd.Side.Squatters) != null ? "The Squatters hide you"
                 : pack.Eating > 0 ? "The phages are eating the Locals"
+                : GutCrowd.HasGene ? "You carry a borrowed gene"
                 : pack.Following > 0 ? (pack.Following == 1 ? "1 phage follows you" : $"{pack.Following} phages follow you") : null;
         }
 

@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1569cdb723e51da4e93bde07288d91c1, type: 3}
+  m_Name: MCell
+  m_EditorClassIdentifier: Lysogenic.Runtime::Lysogenic.Infection.CellType
+  displayName: M cell
+  receptor: 3
+  wobbleAmplitude: 9
+  wobbleSpeed: 0.6
+  beatKick: 3
+  fitTolerance: 16
+  lockTime: 1.4
+  suspicionTime: 5
+  virionsNeeded: 1
+  dockOnBeat: 0
+  loosenedByAcid: 0
+  entry:
+    id: m-cell
+    title: M cell
+    whatItIs: A cell that picks up samples from the gut and passes them to the immune cells waiting below.
+    whatItDoes: The body uses it to keep an eye on what's in the gut. Some germs use the same door to get in.
+    whatItMeansForYou: Its receptor fits your Wedge spike and it opens fast, but it gets suspicious fast too.

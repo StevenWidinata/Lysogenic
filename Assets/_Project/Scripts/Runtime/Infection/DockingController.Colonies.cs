@@ -143,6 +143,11 @@ namespace Lysogenic.Infection
                 Prompt = $"Too close to your colony ({d:0} m). Colonies need {Colony.MinSpacing:0} m between them.";
                 return;
             }
+            if (GutCrowd.At(plantPoint, GutCrowd.Side.Locals) != null)
+            {
+                Prompt = "The Locals leave no room here. Bring a phage to clear them, then plant.";
+                return;
+            }
             CanPlantHere = true;
             Prompt = "Hold {Dock}: plant a colony here: a safe room to hide, heal and mutate in. You can't move while you do.";
         }
@@ -256,7 +261,8 @@ namespace Lysogenic.Infection
             plantT = 0f;
             Colony c = gold != null
                 ? Colony.Create(plantPoint, plantNormal, colonyMaterial, Colony.Origin.Planted, null, ColonyMath.Mat, 0f, golden: true)
-                : Colony.Create(plantPoint, plantNormal, colonyMaterial, planted: true);
+                : Colony.Create(plantPoint, plantNormal, colonyMaterial, Colony.Origin.Planted, null, GutCrowd.HasGene ? ColonyMath.Mound : ColonyMath.Seedling);
+            if (gold == null) GutCrowd.UseGene();
             if (gold != null) gold.Use();
             swimmer.ReleaseHold(plantNormal * 1.2f);
             Sound.Play(Sfx.Enter, 0.6f);

@@ -17,6 +17,8 @@ namespace Lysogenic.World
         public const float Bare = 2.5f, FillSeconds = 3f;
         /// <summary>Phages join you this close, m, and go for a patch of Locals this close to you.</summary>
         public const float JoinRange = 2.6f, HuntRange = 9f;
+        /// <summary>Seconds before a patch of Squatters that gave you a gene has another.</summary>
+        public const float NextGene = 90f;
         /// <summary>The most that follow you at once.</summary>
         public const int Pack = 6;
 
