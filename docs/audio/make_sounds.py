@@ -617,6 +617,26 @@ def dustkeeper_loop(v):
     return loopable(mix(rumble, breaths), 1.0)
 
 
+@sound("pacekeeper_loop", folder="Immune")
+def pacekeeper_loop(v):
+    """The Pacekeeper: a low growl with the buzz of live wiring in it, crackling now and then. No pulse of its own:
+    the heartbeat it sets is its rhythm, and a second one would only blur it."""
+    s = 8.0
+    # Kept above the heartbeat (which lives under 150 Hz): you have to hear the lub through it, and small speakers have
+    # to be able to play it.
+    wobble = 1 + 0.012 * np.sin(2 * np.pi * 0.37 * time(s + 1))
+    growl = bandpass(saw(110 * wobble, s + 1, 18), 210, 900) * 0.6
+    hum = (sine(330, s + 1) + 0.7 * sine(331.6, s + 1) + 0.35 * sine(662, s + 1)) * 0.16
+    out = mix(growl * (0.75 + 0.25 * np.sin(2 * np.pi * 0.25 * time(s + 1))), hum)
+    t = 0.3
+    while t < s:
+        spark = bandpass(noise(0.05), 1800, 6500) * perc(0.05, 0.012) * (0.5 + 0.7 * _synth._rng.random())
+        i = n_of(t)
+        out[i:i + len(spark)] += spark[: max(0, len(out) - i)]
+        t += 0.12 if _synth._rng.random() < 0.4 else 0.5 + _synth._rng.random() * 0.9
+    return loopable(out, 1.0)
+
+
 @sound("macrophage_notice", folder="Sfx")
 def macrophage_notice(v):
     """The macrophage's "hm?": a low, wet, rising grumble."""

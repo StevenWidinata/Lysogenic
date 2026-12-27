@@ -197,8 +197,8 @@ namespace Lysogenic.World
                 Wait = 0f;
                 return;
             }
-            Openness = ValveMath.Openness(kind, body.HeartPhase, body.DubAt, body.HeartRate);
-            Wait = ValveMath.Wait(kind, body.HeartPhase, body.DubAt, body.HeartRate);
+            Openness = ValveMath.Openness(kind, body.HeartPhaseNow, body.DubAt, body.HeartRate);
+            Wait = ValveMath.Wait(kind, body.HeartPhaseNow, body.DubAt, body.HeartRate);
         }
 
         private void FixedUpdate()

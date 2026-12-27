@@ -91,6 +91,27 @@ namespace Lysogenic.Tests
         }
 
         [Test]
+        public void HavingSwappedItDoesntTellYouToSwapBack()
+        {
+            // In a resting cell with a cell for each spike about as far off, whichever is nearer.
+            foreach ((float wedge, float block) in new[] { (12f, 12f), (10f, 14f), (14f, 10f), (30f, 18f) })
+            {
+                bool wearingBlock = false;
+                int swaps = 0;
+                bool? advisedBlock = null;
+                for (int i = 0; i < 20; i++)
+                {
+                    float other = wearingBlock ? wedge : block, worn = wearingBlock ? block : wedge;
+                    if (!GoalMath.WorthSwapping(other, worn, saying: advisedBlock == !wearingBlock, done: advisedBlock == wearingBlock)) break;
+                    advisedBlock = wearingBlock = !wearingBlock;
+                    swaps++;
+                }
+                Assert.That(swaps, Is.LessThanOrEqualTo(1), $"wedge {wedge} m, block {block} m");
+            }
+            Assert.That(GoalMath.WorthSwapping(10f, 40f, false, true), Is.True, "a much nearer cell still changes its mind");
+        }
+
+        [Test]
         public void TheOpeningBreathCarriesYouDownAndTopsOut()
         {
             const float seconds = 5f, peak = 6.5f;

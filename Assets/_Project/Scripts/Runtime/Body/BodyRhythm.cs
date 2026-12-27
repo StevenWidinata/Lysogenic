@@ -58,6 +58,13 @@ namespace Lysogenic.Body
         /// <summary>The breath rate it's easing towards, with every modifier applied (per minute).</summary>
         public float BreathRateTarget => breath?.TargetRate ?? breathRate;
         public float HeartPhase => heart?.Phase ?? 0f;
+        /// <summary>
+        /// The phase at this very moment, for physics. <see cref="HeartPhase"/> moves once a frame, and a slow frame runs
+        /// many physics steps: read from there, everything on the beat would stand still for the whole of it.
+        /// </summary>
+        public float HeartPhaseNow =>
+            Still ? HeartPhase : Mathf.Repeat(HeartPhase + Mathf.Max(0f, Time.time - steppedAt) * HeartRate / 60f, 1f);
+        private float steppedAt;
         public float BreathPhase => breath?.Phase ?? 0f;
         public bool IsInhaling => !Still && BreathPhase < inhaleShare;
         /// <summary>
@@ -87,6 +94,7 @@ namespace Lysogenic.Body
         private void OnEnable()
         {
             Current = this;
+            steppedAt = Time.time;
             heart ??= new RhythmCycle(heartRate);
             breath ??= new RhythmCycle(breathRate, 0.75f);
         }
@@ -119,6 +127,7 @@ namespace Lysogenic.Body
         private void Update()
         {
             float dt = Time.deltaTime;
+            steppedAt = Time.time;
             Vector2 mul = Vector2.one;
             foreach (Vector2 m in modifiers.Values) mul = Vector2.Scale(mul, m);
             heart.TargetRate = heartRate * mul.x;

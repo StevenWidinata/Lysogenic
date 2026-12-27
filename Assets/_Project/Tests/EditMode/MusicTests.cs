@@ -26,7 +26,7 @@ namespace Lysogenic.Tests
         [Test]
         public void MelodiesStayInKeyAndInRange()
         {
-            foreach (MusicScore.Theme t in new[] { MusicScore.Theme.Lungs, MusicScore.Theme.Bloodstream, MusicScore.Theme.Boss })
+            foreach (MusicScore.Theme t in new[] { MusicScore.Theme.Lungs, MusicScore.Theme.Bloodstream, MusicScore.Theme.Boss, MusicScore.Theme.Heart })
             for (int bar = 0; bar < 16; bar++)
             {
                 int[] m = MusicScore.Melody(t, bar);
@@ -80,6 +80,20 @@ namespace Lysogenic.Tests
         }
 
         [Test]
+        public void TheHeartsTuneLeavesTheBeatToTheValves()
+        {
+            for (int bar = 0; bar < 8; bar++)
+            for (int s = 0; s < MusicScore.StepsPerBar; s += MusicScore.StepsPerBeat)
+            {
+                var step = new List<MusicScore.Note>();
+                MusicScore.At(MusicScore.Theme.Heart, bar * MusicScore.StepsPerBar + s, step);
+                Assert.That(step.Any(n => n.Layer == MusicScore.Layer.Base && n.Instrument == MusicScore.Instrument.Marimba), Is.False, $"bar {bar} step {s}: the tune covers the lub");
+                Assert.That(step.Any(n => n.Layer == MusicScore.Layer.Base && n.Instrument == MusicScore.Instrument.TomLow), Is.True, "a drum lands with it");
+            }
+            Assert.That(Enumerable.Range(0, 8).Sum(b => Bar(MusicScore.Theme.Heart, b, out _).Count(n => n.Instrument == MusicScore.Instrument.Marimba)), Is.GreaterThan(12), "and there is a tune");
+        }
+
+        [Test]
         public void LayersFollowTheDanger()
         {
             var w = new float[MusicScore.LayerCount];
@@ -113,7 +127,7 @@ namespace Lysogenic.Tests
             foreach (MusicScore.Instrument i in System.Enum.GetValues(typeof(MusicScore.Instrument)))
                 Assert.That(have.ContainsKey(i), Is.True, $"{i} ({HeartMusic.FileName(i)}) has no samples");
             // Every note any theme plays is within 3 semitones of a sample (a bigger shift changes the sound too much).
-            foreach (MusicScore.Theme t in new[] { MusicScore.Theme.Lungs, MusicScore.Theme.Bloodstream, MusicScore.Theme.Boss })
+            foreach (MusicScore.Theme t in new[] { MusicScore.Theme.Lungs, MusicScore.Theme.Bloodstream, MusicScore.Theme.Boss, MusicScore.Theme.Heart })
             for (int bar = 0; bar < 8; bar++)
             foreach (MusicScore.Note n in Bar(t, bar, out _).Where(n => !n.IsDrum))
                 Assert.That(have[n.Instrument].Min(m => Mathf.Abs(m - n.Midi)), Is.LessThanOrEqualTo(3), $"{t} {n.Instrument} {n.Midi}");

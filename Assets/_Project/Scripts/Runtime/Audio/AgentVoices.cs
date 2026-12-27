@@ -7,7 +7,8 @@ namespace Lysogenic.Audio
 {
     /// <summary>
     /// Every immune cell near you can be heard (Phase 21.4): the macrophage's gurgling belly, the neutrophil's nervous
-    /// ticking, the T cell's watchful hum, the dust keeper's rumble and wheeze. The nearest few each get a looping voice,
+    /// ticking, the T cell's watchful hum, the dust keeper's rumble and wheeze, the
+    /// Pacekeeper's growl with live wiring in it. The nearest few each get a looping voice,
     /// louder as they come and panned to their side, out to further than you can see in the fog, so you hear danger
     /// before it's on screen. A cell hunting you sounds higher and louder; one that's dazed, slower.
     /// Made at startup and kept across scenes; needs nothing in any scene.
@@ -50,8 +51,6 @@ namespace Lysogenic.Audio
                 loops[i] = Resources.Load<AudioClip>("Audio/Immune/" + names[i]);
                 if (loops[i] != null && loops[i].loadState == AudioDataLoadState.Unloaded) loops[i].LoadAudioData();
             }
-            // The Pacekeeper borrows the dust keeper's rumble until it has its own (25.6).
-            if (loops[4] == null) loops[4] = loops[3];
             for (int i = 0; i < Voices; i++)
             {
                 var s = gameObject.AddComponent<AudioSource>();

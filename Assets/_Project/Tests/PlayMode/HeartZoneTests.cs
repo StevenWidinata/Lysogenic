@@ -141,6 +141,35 @@ namespace Lysogenic.Tests
             }
         }
 
+        [UnityTest, Timeout(60000)]
+        public IEnumerator ASlowFrameDoesntHoldAValveOpenOrShut()
+        {
+            yield return IntoTheHeart();
+            BodyRhythm body = BodyRhythm.Current;
+            foreach (HeartValve valve in HeartValve.All)
+            {
+                float beat = 60f / body.HeartRate, open = ValveMath.OpenShare(valve.Kind, body.DubAt, body.HeartRate) * beat;
+                float changed = -1f, start = Time.fixedTime;
+                bool was = valve.IsOpen;
+                int spells = 0, step = 0;
+                while (Time.fixedTime - start < 7f)
+                {
+                    // A quarter-second hitch now and then, out of step with the beat.
+                    if (++step % 29 == 0) System.Threading.Thread.Sleep(250);
+                    yield return new WaitForFixedUpdate();
+                    if (valve.IsOpen == was) continue;
+                    if (changed >= 0f)
+                    {
+                        spells++;
+                        Assert.That(Time.fixedTime - changed, Is.EqualTo(was ? open : beat - open).Within(0.07f), $"{valve.name}, {(was ? "open" : "shut")}");
+                    }
+                    was = valve.IsOpen;
+                    changed = Time.fixedTime;
+                }
+                Assert.That(spells, Is.GreaterThan(8), valve.name);
+            }
+        }
+
         [UnityTest, Timeout(240000)]
         public IEnumerator ACrawlerGrippingTheWallStepsThroughEitherWay([Values(1, -1)] int way)
         {

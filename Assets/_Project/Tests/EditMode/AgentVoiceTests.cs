@@ -10,7 +10,7 @@ namespace Lysogenic.Tests
         [Test]
         public void EveryKindHasItsLoopAndItsOwnHm()
         {
-            foreach (string n in new[] { "macrophage_loop", "neutrophil_loop", "tcell_loop", "dustkeeper_loop" })
+            foreach (string n in new[] { "macrophage_loop", "neutrophil_loop", "tcell_loop", "dustkeeper_loop", "pacekeeper_loop" })
             {
                 AudioClip c = Resources.Load<AudioClip>("Audio/Immune/" + n);
                 Assert.That(c, Is.Not.Null, n);

@@ -313,6 +313,8 @@ The world is connected zones that load one at a time, so it fits the memory limi
 
 **The heart's look (25.5):** brick-red striped muscle against wine-dark shadow. The ventricles have muscle ridges and pillars with strings to the valves they hold, as in a real heart; the atria are smoother. Gold wiring runs along the walls from a node high in the right atrium, and the signal to beat runs down it in the real order: both atria, the valves, the ventricles, then the Pacekeeper's room. It leaves the node just before the lub, so the light tells you the beat is coming. On a skipped beat nothing lights. The Pacekeeper wears the same wiring.
 
+**The heart's sound (25.6):** the heart has its own music, built round the valves: a low drum lands with each lub, and the tune plays only between beats, so it never covers the sound you're timing. The Pacekeeper has its own voice, a growl with live wiring crackling in it, kept above the pitch of the heartbeat for the same reason.
+
 Every organ from the lungs on has a boss before its finale. The play order of zones 2 to 7 is still to be decided; the table shows one possible order. More of the body (eyes, mouth, nose, head, skin and hands, feet) comes after the eight organs (Phase 33).
 
 ## 8. Look and sound

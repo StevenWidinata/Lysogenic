@@ -297,6 +297,9 @@ namespace Lysogenic.Game
             return alone ?? any ?? other;
         }
 
+        /// <summary>The spike it last told you to swap to.</summary>
+        private ReceptorShape? advised;
+
         /// <summary>
         /// The cell worth swapping spikes for, with the resting cell to do it in, or null if the spike you're wearing will
         /// do: there's a cell for it you can open alone, no farther than going to rest and on to the other one.
@@ -324,9 +327,11 @@ namespace Lysogenic.Game
                 if (wearing && d < dWorn) { dWorn = d; worn = c; }
                 else if (!wearing && d < dOther) { dOther = d; other = c; }
             }
-            // Once it says to swap it takes a clearly nearer cell to change its mind, so the line doesn't flicker.
-            float keep = Id == "swap-spike" ? 15f : 0f;
-            if (other != null && (worn == null || restAway + dOther < dWorn + keep)) return other;
+            if (other != null && (worn == null || GoalMath.WorthSwapping(restAway + dOther, dWorn, saying: advised == other.Type.receptor, done: advised == docker.Spike)))
+            {
+                advised = other.Type.receptor;
+                return other;
+            }
             // No swap: point at a cell for the spike you're wearing.
             if (worn != null) next = worn;
             return null;
@@ -496,6 +501,18 @@ namespace Lysogenic.Game
     {
         /// <summary>Cells needed to reach a share of the organ (14 of the lungs' 23 at 60%).</summary>
         public static int CellsNeeded(int cells, float share) => Mathf.CeilToInt(cells * share - 1e-4f);
+
+        /// <summary>How much nearer a cell must be to change the line's mind about which spike to wear, m.</summary>
+        public const float ChangeMind = 15f;
+
+        /// <summary>
+        /// Is it worth swapping spikes for a cell <paramref name="toOther"/> m away (by way of a resting cell), with one
+        /// for the spike you're wearing <paramref name="toWorn"/> m away? Whatever it said last gets the benefit of the
+        /// doubt, both while it's <paramref name="saying"/> to swap and once you've <paramref name="done"/> it. Otherwise
+        /// it would flicker, or have you swapping back and forth in the resting cell.
+        /// </summary>
+        public static bool WorthSwapping(float toOther, float toWorn, bool saying, bool done) =>
+            toOther < toWorn + (done ? -ChangeMind : saying ? ChangeMind : 0f);
 
         /// <summary>How many cells' worth are taken, colonies counted as they count towards control.</summary>
         public static int CellsHave(float infectedShare, int cells) => Mathf.RoundToInt(infectedShare * cells);

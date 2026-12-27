@@ -62,6 +62,14 @@ New game now shows a "How to play" page first.
 3. In the game, press **Esc**, then **How to play**. Is it the same page, with **Back**? Does Esc take you back to the pause menu?
 4. With a gamepad plugged in, open it again: the keys should now be the pad's buttons.
 
+## Phase 25.6: what to try (about five minutes)
+
+Sound on, headphones if you have them.
+
+1. In the heart, can you hear the lub and dub clearly through the music?
+2. Go near the Pacekeeper's room. Can you tell it's in there before you see it?
+3. In the fight, does its growl ever hide the beat?
+
 ## Phase 25.5: what to try (about five minutes)
 
 The heart has its real look now. **Shift+F8** from a new game goes straight there.
