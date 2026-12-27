@@ -14,6 +14,8 @@ namespace Lysogenic.World
         private Vector3 lastPosition;
 
         public Vector3 LatchPoint => transform.TransformPoint(latchOffset);
+        /// <summary>Cling somewhere else on it, in its local space.</summary>
+        public void SetLatch(Vector3 local) => latchOffset = local;
         public Vector3 Velocity { get; private set; }
         public bool Occupied { get; set; }
         /// <summary>It's about to run out of path (the end of an open vessel): it can't be grabbed, and lets you go.</summary>

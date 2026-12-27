@@ -144,7 +144,7 @@ namespace Lysogenic.Audio
             // The heart borrows the bloodstream's theme until it gets its own (25.6).
             if (zone.Contains("Heart")) return MusicScore.Theme.Heart;
             if (zone.Contains("Bloodstream")) return MusicScore.Theme.Bloodstream;
-            if (zone.Contains("Lungs")) return MusicScore.Theme.Lungs;
+            if (zone.Contains("Lungs") || zone.Contains("Stomach")) return MusicScore.Theme.Lungs;
             return MusicScore.Theme.None;
         }
 

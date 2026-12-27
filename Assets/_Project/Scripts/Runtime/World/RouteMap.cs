@@ -134,7 +134,7 @@ namespace Lysogenic.World
 
         /// <summary>
         /// The way from <paramref name="from"/> to <paramref name="to"/> as points along the tubes' centre lines and
-        /// through the chambers' middles, starting at <paramref name="from"/> and ending at <paramref name="to"/>.
+        /// through the middles of the chambers in between, starting at <paramref name="from"/> and ending at <paramref name="to"/>.
         /// Empty if the two aren't connected.
         /// </summary>
         public List<Vector3> Route(Vector3 from, Vector3 to)
@@ -227,7 +227,10 @@ namespace Lysogenic.World
             for (int i = 0; i < chain.Count; i++)
             {
                 int n = chain[i];
-                if (nodes[n].Room) points.Add(nodes[n].Centre);
+                // Not the room you're in or the one you're going to: those are open, so it's straight across. By way of the
+                // middle, someone already past it would be sent back to it, and never get out of a big room.
+                bool yours = (i == 0 && a.Tube < 0) || (i == chain.Count - 1 && b.Tube < 0);
+                if (nodes[n].Room && !yours) points.Add(nodes[n].Centre);
                 if (i + 1 < chain.Count)
                 {
                     int next = chain[i + 1];

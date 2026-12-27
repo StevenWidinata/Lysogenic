@@ -62,6 +62,17 @@ New game now shows a "How to play" page first.
 3. In the game, press **Esc**, then **How to play**. Is it the same page, with **Back**? Does Esc take you back to the pause menu?
 4. With a gamepad plugged in, open it again: the keys should now be the pad's buttons.
 
+## Phase 26.1: what to try (about ten minutes)
+
+Start a new game and press **Shift+F7** for the stomach. It's grey-box: plain walls, no cells and nobody hunting you yet.
+
+1. Go down to the antrum and wait for the growl. Did you know what it meant? Did you have time to get out?
+2. Ride a crumb up on the acid. Fun, or fiddly to catch?
+3. Sit out a flood in a coat of mucus. Did you work out that it protects you, without reading this?
+4. Go all the way round to the top. Does the squeeze feel like the stomach moving, or just annoying?
+
+The question: **is a minute between floods too long, too short or about right?**
+
 ## Phase 25.6: what to try (about five minutes)
 
 Sound on, headphones if you have them.

@@ -352,7 +352,7 @@ namespace Lysogenic.Infection
                 WakeInput();
                 Keyboard k = Keyboard.current;
                 HostCell back = RespawnCell;
-                if (k != null && k.f7Key.wasPressedThisFrame && back != null) swimmer.Teleport(back.ExitPoint);
+                if (k != null && k.f7Key.wasPressedThisFrame && !k.shiftKey.isPressed && back != null) swimmer.Teleport(back.ExitPoint);
                 return;
             }
             AimedSleeping = null;

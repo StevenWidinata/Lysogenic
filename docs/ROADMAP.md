@@ -520,6 +520,19 @@ Each organ is its own phase, built the same way: **layout and signature mechanic
 - **25.6 Built (2026-12-27):** the heart's music theme (`MusicScore.Theme.Heart`) and the Pacekeeper's loop (`pacekeeper_loop` in `docs/audio/make_sounds.py`). The notebook pages came with 25.2 and 25.3.
   - **Checked:** edit mode 380 of 380. Play mode in two halves, 194 tests: 190 passed, one gamepad menu test can't run without a window, and three failed. Two of those were real bugs, both fixed here. The goal line could send you back and forth between two spikes in a resting cell (there since 22.5). And a slow frame held a heart valve open too long, because the beat moves once a frame while physics runs on: now the valves keep exact time, and a test with quarter-second hitches checks it. The third, a jackpot test, passed when run by itself. The affected tests all pass on a rerun (29 of 29).
 
+### Phase 26: Stomach
+- **Goal:** a third organ, where you're always watching the level of the acid.
+- **Decided by Claude 2026-12-27, with the owner away and asking for no questions. Please check these:**
+  - **Order:** the stomach comes after the heart (the GDD's table has it third), and its gate asks for level 7.
+  - **Boss: the Grumbler,** a mast cell stuffed with histamine. In a real stomach, histamine is what tells the lining to make acid, so when it loses its temper the acid comes up.
+  - **Docking:** cells sit where the acid reaches, so you race it: get in before it covers the cell.
+  - **Finale:** a huge meal lands, and you escape upward from the antrum with the flood behind you.
+- **Parts:** 26.1 the way round and the acid, 26.2 cells, 26.3 the Grumbler, 26.4 the finale, 26.5 art, 26.6 sound, notebook pages and the check.
+- **26.1 Built (2026-12-27):** `Zone_Stomach`, made by `SandboxBuilder.Stomach.cs`. The acid (`AcidTide`, `AcidMath`), coats of mucus (`MucusCoat`), floating crumbs (`FloatingCrumb`), the squeeze, the goal line, a readout for the acid, the gate off the heart junction, saving, and the stomach on the body map. Shift+F7 goes straight there for testing.
+  - **Fixed on the way:** in a big chamber the goal arrow could point you back to the middle of the room once you'd passed it (`RouteMap`). It now goes straight across the room you're in.
+  - **Not yet:** the acid only hurts you, not your copies or the immune cells.
+  - **Checked:** edit mode 386 of 386. Play mode 210 tests in two halves: 206 passed on the first go, one gamepad menu test can't run without a window, and three failed in the half that shared the computer with two other Unity runs (a shove's distance, a slow scene load, a neutrophil's alert). Those three classes passed when run again on their own, 20 of 20.
+
 ---
 
 ## Milestone 4: Full game

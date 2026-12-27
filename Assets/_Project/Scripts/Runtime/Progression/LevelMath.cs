@@ -14,6 +14,8 @@ namespace Lysogenic.Progression
         public const int MaxLevel = 30;
         /// <summary>The level the heart gate asks for (decided 2026-12-09).</summary>
         public const int HeartGateLevel = 5;
+        /// <summary>The level the stomach gate asks for (26.1, a starting number).</summary>
+        public const int StomachGateLevel = 7;
         /// <summary>Levels that each add a shell plate: 5 at the start, 8 at the most.</summary>
         public static readonly int[] PlateLevels = { 3, 6, 10 };
         /// <summary>Every this many levels, rams do one more damage.</summary>

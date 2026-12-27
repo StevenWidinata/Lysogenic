@@ -36,7 +36,6 @@ Material:
     - _Cull: 2
     - _DstBlend: 0
     - _DstBlendAlpha: 0
-    - _Fibres: 0
     - _FluidRim: 0.4
     - _GlowPatches: 0
     - _OutlineWidth: 4

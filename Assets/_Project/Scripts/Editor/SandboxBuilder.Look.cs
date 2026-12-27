@@ -72,12 +72,23 @@ namespace Lysogenic.EditorTools
             Glow = 0.75f, Pulse = ZoneLook.Pulse.Heart, PulseDepth = 0.6f, Bloom = 0.6f, Saturation = -2f, Vignette = 0.3f,
         };
 
+        // The stomach (26.1): dark mauve folds with the acid's green light coming up from under them.
+        private static readonly LookPalette StomachLook = new()
+        {
+            Name = "Stomach",
+            TissueLit = ZoneLook.Hex(0xA8617E), TissueShadow = ZoneLook.Hex(0x4A2348), Backlight = ZoneLook.Hex(0xE8E07A), GlowThrough = ZoneLook.Hex(0xC98A7A),
+            Fluid = ZoneLook.Hex(0xC8F06A) * 0.35f, Fog = ZoneLook.Hex(0x4B2C4F), FogDensity = 0.016f,
+            Sky = ZoneLook.Hex(0xC39AB4), Equator = ZoneLook.Hex(0x74496B), Ground = ZoneLook.Hex(0x5E7A2A),
+            Key = ZoneLook.Hex(0xFFEBD2), KeyIntensity = 0.95f, KeyAngles = new Vector3(60f, -25f, 0f),
+            Glow = 0.6f, Pulse = ZoneLook.Pulse.Heart, PulseDepth = 0.15f, Bloom = 0.55f, Saturation = 4f, Vignette = 0.3f,
+        };
+
         // Walls, floors and chambers: coloured by the zone, glowing through in patches, no outline.
         private static readonly HashSet<string> TissueMaterials = new()
         {
             "Greybox_Tube", "Greybox_Airway", "Greybox_AirSacs", "Greybox_Junction", "Greybox_Sac",
             "Greybox_Wall", "Greybox_Floor", "Greybox_Ceiling", "Tissue_Cartilage", "Tissue_Alveoli",
-            "Tissue_VesselFold", "Tissue_Valve", "Greybox_Heart", "Tissue_HeartMuscle",
+            "Tissue_VesselFold", "Tissue_Valve", "Greybox_Heart", "Tissue_HeartMuscle", "Greybox_Stomach",
         };
 
         // Flat things on walls: no outline.

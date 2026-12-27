@@ -21,6 +21,9 @@ EditorBuildSettings:
     path: Assets/_Project/Scenes/Zone_Heart.unity
     guid: 90f5d64dabdaff04386a8a110eae2f1a
   - enabled: 1
+    path: Assets/_Project/Scenes/Zone_Stomach.unity
+    guid: b4293c83249e2584ab431c653f4819f7
+  - enabled: 1
     path: Assets/_Project/Scenes/Title.unity
     guid: 44427a117ad5dc041baa1f1cba7b012d
   - enabled: 1

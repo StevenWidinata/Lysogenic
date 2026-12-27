@@ -75,7 +75,10 @@ namespace Lysogenic.Tests
         public void TheOtherOrgansAreLockedTheHubIsOpenAndTheRestComeLater()
         {
             var all = new HashSet<string> { "Lungs", "Heart" };
-            foreach (string id in new[] { "Brain", "Stomach", "Intestines", "Liver", "Kidneys" })
+            Assert.That(State(BodyAtlas.Stomach, new HashSet<string> { "Lungs" }), Is.EqualTo(BodyPartState.Locked), "the heart comes first");
+            Assert.That(State(BodyAtlas.Stomach, all, exp: Strong), Is.EqualTo(BodyPartState.Locked), "and it needs a higher level than the heart");
+            Assert.That(State(BodyAtlas.Stomach, all, exp: LevelMath.TotalFor(LevelMath.StomachGateLevel)), Is.EqualTo(BodyPartState.Open));
+            foreach (string id in new[] { "Brain", "Intestines", "Liver", "Kidneys" })
                 Assert.That(State(id, all), Is.EqualTo(BodyPartState.Locked), id);
             Assert.That(State(BodyAtlas.Bloodstream, None), Is.EqualTo(BodyPartState.Open));
             foreach (string id in new[] { "Eyes", "Nose", "Mouth", "Skin and hands", "Feet" })

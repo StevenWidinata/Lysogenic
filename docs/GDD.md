@@ -315,6 +315,8 @@ The world is connected zones that load one at a time, so it fits the memory limi
 
 **The heart's sound (25.6):** the heart has its own music, built round the valves: a low drum lands with each lub, and the tune plays only between beats, so it never covers the sound you're timing. The Pacekeeper has its own voice, a growl with live wiring crackling in it, kept above the pitch of the heartbeat for the same reason.
 
+**The stomach (26.1; picked and tuned by Claude while the owner was away, so all of it is open to change):** it comes after the heart, and its gate asks for level 7. You come in at the side of the stomach's body and go round it: down to the antrum, along to the pylorus, up the lesser curve to the fundus at the top, and out. A shaft joins the fundus back to the body, so it's a loop. The acid is one surface through all of it, on a clock of about a minute: low, up with a meal, full, and down again. The stomach growls 5 s before it rises, which is enough for any species to get out from the very bottom. In the acid you lose a shell plate after 1.5 s and another every 1.75 s; a quick dip costs nothing. Three things keep it off you: getting above the high mark, holding on to the wall inside a coat of mucus (it's what stops a real stomach digesting itself), or riding a crumb that floats up on the acid. About three times a minute the stomach squeezes and pushes anything loose downwards, as a real one does; gripping the wall holds.
+
 Every organ from the lungs on has a boss before its finale. The play order of zones 2 to 7 is still to be decided; the table shows one possible order. More of the body (eyes, mouth, nose, head, skin and hands, feet) comes after the eight organs (Phase 33).
 
 ## 8. Look and sound

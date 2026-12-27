@@ -398,6 +398,20 @@ namespace Lysogenic.Immune
         }
 
         /// <summary>
+        /// Burnt by something you're in (the stomach's acid, 26.1): it takes <paramref name="damage"/> plates, wherever you
+        /// face and whether or not the shield is up, and doesn't shove you. Returns true if it landed.
+        /// </summary>
+        public bool Burn(int damage, string by)
+        {
+            if (!CanBeCaught) return false;
+            if (!plates.TakeHit(DifficultyMath.Plates(damage, GameSettings.Difficulty), by)) return false;
+            LastStruckBy = by;
+            LastStruckAt = Time.time;
+            Struck?.Invoke();
+            return true;
+        }
+
+        /// <summary>
         /// Popped: back to the last resting cell you lit (else the zone's start), every plate back, nothing else
         /// lost. The zone you were popped in calms down: its alert drops to nothing and its immune cells go back
         /// to their patrols.

@@ -20,6 +20,7 @@ namespace Lysogenic.Game
         public const string LungsZone = "Zone_Lungs";
         public const string BloodstreamZone = "Zone_Bloodstream";
         public const string HeartZone = "Zone_Heart";
+        public const string StomachZone = "Zone_Stomach";
 
         /// <summary>Seconds without getting closer before the arrow shows. Tests shorten it.</summary>
         public static float LostAfter = 40f;
@@ -42,6 +43,7 @@ namespace Lysogenic.Game
         private GUIStyle textStyle, handStyle;
 
         public static GoalLine Current { get; private set; }
+        public SwimController Swimmer => swimmer;
 
         /// <summary>The goal's id ("first-cell", "take-lungs", "dust-keeper", "hold-on", "way-out", ...), or null.</summary>
         public string Id { get; private set; }
@@ -244,6 +246,37 @@ namespace Lysogenic.Game
                 return;
             }
 
+            if (zone == StomachZone && StomachRoute.Current != null)
+            {
+                AcidTide acid = AcidTide.Current;
+                bool inReach = acid != null && at.y < acid.High && (acid.Flooding || at.y < acid.Level);
+                if (inReach && MucusCoat.Covers(at))
+                {
+                    id = "acid-covered";
+                    text = "The mucus covers you. Hold on to the wall until the acid drains.";
+                    target = MucusCoat.Nearest(at).transform.position;
+                    return;
+                }
+                if (inReach)
+                {
+                    id = "acid";
+                    text = "The acid is coming up. Climb, ride a crumb ({Dock}), or hold on to the wall in a coat of mucus.";
+                    target = StomachRoute.Current.SafetyFrom(at);
+                    return;
+                }
+                StomachPart part = StomachRoute.Current.PartAt(at);
+                if (part == StomachPart.Body && acid != null && acid.Level > StomachRoute.Current.NextFrom(part).y)
+                {
+                    id = "acid-wait";
+                    text = "The antrum below is full of acid. Wait up here until it drains.";
+                    return;
+                }
+                id = "stomach-" + part;
+                text = GoalMath.StomachText(part);
+                target = StomachRoute.Current.NextFrom(part);
+                return;
+            }
+
             if (zone == BloodstreamZone)
             {
                 if (!session.IsOrganFinished("Lungs"))
@@ -264,8 +297,19 @@ namespace Lysogenic.Game
                 }
                 if (session.IsOrganFinished(BodyAtlas.Heart))
                 {
-                    id = "end-of-slice";
-                    text = "The lungs and the heart are yours. That's as far as it goes for now.";
+                    ZoneGate stomach = Gate(StomachZone);
+                    if (stomach != null && !stomach.IsOpen)
+                    {
+                        id = "grow";
+                        text = $"Grow to level {stomach.RequiresLevel} to open the way to the stomach. You're level {Experience.Level}.";
+                        count = Experience.Level;
+                    }
+                    else
+                    {
+                        id = "end-of-slice";
+                        text = "The way to the stomach is open.";
+                    }
+                    if (stomach != null) target = stomach.transform.position;
                     return;
                 }
                 id = "end-of-slice";
@@ -516,6 +560,16 @@ namespace Lysogenic.Game
 
         /// <summary>How many cells' worth are taken, colonies counted as they count towards control.</summary>
         public static int CellsHave(float infectedShare, int cells) => Mathf.RoundToInt(infectedShare * cells);
+
+        /// <summary>What to do in each part of the stomach (26.1).</summary>
+        public static string StomachText(StomachPart part) => part switch
+        {
+            StomachPart.Body => "The body of the stomach. The antrum is below: go down once the acid has drained.",
+            StomachPart.Antrum => "The antrum, the lowest part. Get through to the pylorus before the next meal.",
+            StomachPart.Pylorus => "The pylorus. The way on is up, along the lesser curve.",
+            StomachPart.LesserCurve => "The lesser curve. Keep climbing: the top half stays dry.",
+            _ => "The fundus, at the very top. The acid never gets here. The way out is above you.",
+        };
 
         /// <summary>What to do in each part of the heart (25.1): which half of the beat its valve opens on.</summary>
         public static string HeartText(HeartPart part) => part switch

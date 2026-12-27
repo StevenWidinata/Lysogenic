@@ -71,6 +71,21 @@ namespace Lysogenic.Tests
         }
 
         [Test]
+        public void PastTheMiddleOfABigRoomItDoesntSendYouBack()
+        {
+            var map = new RouteMap();
+            map.AddRoom(Vector3.zero, 17f);
+            map.AddTube(Tube(new Vector3(0f, -16f, 0f), new Vector3(0f, -40f, 0f)));
+            var goal = new Vector3(0f, -38f, 0f);
+            for (float y = 14f; y > -15f; y -= 1f)
+            {
+                var at = new Vector3(2f, y, 0f);
+                Vector3 next = RouteMap.PointAlong(map.Route(at, goal), 6f);
+                Assert.That(next.y, Is.LessThan(y - 4f), $"from {y} m it still leads on down");
+            }
+        }
+
+        [Test]
         public void ADeadEndAndAStartInAChamberWork()
         {
             RouteMap map = Junction();
