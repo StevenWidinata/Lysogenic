@@ -66,7 +66,7 @@ namespace Lysogenic.Game
             },
             new BodyPart
             {
-                Id = Heart, Name = "Heart", Kind = BodyPartKind.Organ, Requires = Lungs, RequiresLevel = LevelMath.HeartGateLevel,
+                Id = Heart, Name = "Heart", Kind = BodyPartKind.Organ, Zone = "Zone_Heart", Requires = Lungs, RequiresLevel = LevelMath.HeartGateLevel,
                 Blurb = "A muscle about the size of a fist that pumps blood round the body, roughly once a second.",
                 Shapes = new[] { E(107f, 162f, 10f, 11f) },
             },

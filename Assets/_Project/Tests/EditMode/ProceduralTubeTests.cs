@@ -60,6 +60,21 @@ namespace Lysogenic.Tests
         }
 
         [Test]
+        public void ACentringCurrentDrawsYouInFromTheWallAndLeavesTheMiddleAlone()
+        {
+            ProceduralTube tube = MakeTube();
+            TubePath.Sample s = tube.Path.Evaluate(5f);
+            Vector3 atWall = s.Position + s.Normal * s.Radius * 0.9f;
+            tube.TrySample(atWall, out Vector3 plain);
+            Assert.That(Vector3.Dot(plain, s.Normal), Is.EqualTo(0f).Within(0.3f), "off unless a vessel asks for it");
+            tube.ConfigureFlow(2.5f, 7f, inward: 6f);
+            tube.TrySample(atWall, out Vector3 drawn);
+            Assert.That(Vector3.Dot(drawn, s.Normal), Is.LessThan(-4f));
+            tube.TrySample(s.Position, out Vector3 middle);
+            Assert.That(Mathf.Abs(Vector3.Dot(middle, s.Normal)), Is.LessThan(0.1f));
+        }
+
+        [Test]
         public void NoCurrentFarOutsideTheTube()
         {
             ProceduralTube tube = MakeTube();

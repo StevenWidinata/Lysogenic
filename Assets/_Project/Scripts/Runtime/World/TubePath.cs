@@ -157,13 +157,19 @@ namespace Lysogenic.World
         /// How far past the nearer end a position lies, along the path's direction there (0 if it's beside the path,
         /// or the path is a loop). Lets an open vessel stop pushing once you've swum out of its mouth.
         /// </summary>
-        public float BeyondEnds(Vector3 position)
+        public float BeyondEnds(Vector3 position) => Closed ? 0f : BeyondEnds(position, Nearest(position));
+
+        /// <summary>
+        /// The same, when you already have the <see cref="Nearest"/> sample. Only an end that is the nearest part of the
+        /// path counts: a vessel that curves round behind its own start is still beside itself there, not past the end.
+        /// </summary>
+        public float BeyondEnds(Vector3 position, Sample nearest)
         {
             if (Closed) return 0f;
             Sample first = samples[0], last = samples[samples.Length - 1];
-            float before = Vector3.Dot(first.Position - position, first.Tangent);
-            float after = Vector3.Dot(position - last.Position, last.Tangent);
-            return Mathf.Max(0f, Mathf.Max(before, after));
+            if (nearest.Distance <= first.Distance + 0.01f) return Mathf.Max(0f, Vector3.Dot(first.Position - position, first.Tangent));
+            if (nearest.Distance >= last.Distance - 0.01f) return Mathf.Max(0f, Vector3.Dot(position - last.Position, last.Tangent));
+            return 0f;
         }
 
         private static float Project(Vector3 a, Vector3 b, Vector3 p)

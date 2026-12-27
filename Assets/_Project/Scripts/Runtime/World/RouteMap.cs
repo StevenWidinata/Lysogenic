@@ -118,7 +118,7 @@ namespace Lysogenic.World
             for (int i = 0; i < tubes.Count; i++)
             {
                 TubePath.Sample s = tubes[i].Path.Nearest(p);
-                float outside = Vector3.Distance(p, s.Position) - s.Radius + tubes[i].Path.BeyondEnds(p);
+                float outside = Vector3.Distance(p, s.Position) - s.Radius + tubes[i].Path.BeyondEnds(p, s);
                 if (outside < best) { best = outside; place.Tube = i; place.Along = s.Distance; }
             }
             for (int i = 0; i < nodes.Count; i++)

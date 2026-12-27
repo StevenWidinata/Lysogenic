@@ -141,7 +141,8 @@ namespace Lysogenic.Audio
             if (boss != null && !boss.IsBeaten && boss.isActiveAndEnabled && boss.PlayerInArena) return MusicScore.Theme.Boss;
             string zone = session != null ? session.ZoneName : null;
             if (string.IsNullOrEmpty(zone)) return MusicScore.Theme.None;
-            if (zone.Contains("Bloodstream")) return MusicScore.Theme.Bloodstream;
+            // The heart borrows the bloodstream's theme until it gets its own (25.6).
+            if (zone.Contains("Bloodstream") || zone.Contains("Heart")) return MusicScore.Theme.Bloodstream;
             if (zone.Contains("Lungs")) return MusicScore.Theme.Lungs;
             return MusicScore.Theme.None;
         }

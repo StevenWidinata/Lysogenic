@@ -89,7 +89,7 @@ namespace Lysogenic.EditorTools
             ZoneGate lungsGate = GateStub("Lungs", root, LungJunction, LungJunctionRadius, LungGateDir, pal, gateMat, lockedMat,
                 LungsZone, "from-bloodstream", "the lungs", requires: null);
             ZoneGate heartGate = GateStub("Heart", root, HeartJunction, HeartJunctionRadius, HeartGateDir, pal, gateMat, lockedMat,
-                "Zone_Heart", "from-bloodstream", "the heart", requires: "Lungs", level: Progression.LevelMath.HeartGateLevel);
+                HeartZone, "from-bloodstream", "the heart", requires: "Lungs", level: Progression.LevelMath.HeartGateLevel);
 
             // ---- The fast lane: red blood cells riding the whole loop ----
             var lane = new List<Vector3>();
@@ -129,6 +129,10 @@ namespace Lysogenic.EditorTools
             fromLungs.SetParent(root, false);
             fromLungs.SetPositionAndRotation(lungsMouth, Quaternion.LookRotation(-LungGateDir));
             fromLungs.gameObject.AddComponent<ZoneEntrance>().Configure("from-lungs");
+            var fromHeart = new GameObject("Entrance: from the Heart").transform;
+            fromHeart.SetParent(root, false);
+            fromHeart.SetPositionAndRotation(HeartJunction + HeartGateDir * (HeartJunctionRadius - 4f), Quaternion.LookRotation(-HeartGateDir));
+            fromHeart.gameObject.AddComponent<ZoneEntrance>().Configure("from-heart");
 
             // ---- Dressing (20.1): folds, lips, the valve and lumps from the Blender kit ----
             DressBloodstream(root, arteryTube, veinTube, heartJ, lungJ);

@@ -360,6 +360,16 @@ namespace Lysogenic.Game
             StartCoroutine(EnterZone(zone, entrance, false, applyGlobal: false));
         }
 
+        /// <summary>For playtests (Shift+F8): the lungs taken, the heart gate's level reached, and into the heart.</summary>
+        public void SkipToHeart()
+        {
+            if (State != Mode.Playing || loadedZone == GoalLine.HeartZone) return;
+            state.SetFinished(BodyAtlas.Lungs, true);
+            int missing = LevelMath.TotalFor(LevelMath.HeartGateLevel) - Experience.Exp;
+            if (missing > 0) Experience.Gain(missing, "dev");
+            Travel(GoalLine.HeartZone, "from-bloodstream");
+        }
+
         /// <summary>Back to how things were as you entered this organ: the clock, the cells, your spike, all of it.</summary>
         public void RestartOrgan()
         {

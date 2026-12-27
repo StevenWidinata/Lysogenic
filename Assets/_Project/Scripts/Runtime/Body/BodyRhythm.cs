@@ -57,6 +57,11 @@ namespace Lysogenic.Body
         public float HeartPhase => heart?.Phase ?? 0f;
         public float BreathPhase => breath?.Phase ?? 0f;
         public bool IsInhaling => !Still && BreathPhase < inhaleShare;
+        /// <summary>
+        /// Where in the beat the "dub" lands. The heart's own zone moves it later (25.1): there the two sounds are its
+        /// valves shutting, and you need the time between them to get through.
+        /// </summary>
+        public float DubAt { get; set; } = RhythmMath.DubAt;
 
         /// <summary>
         /// Debug: freeze every piece in a neutral pose (half-full lungs, closed valves, no pulse),
@@ -126,7 +131,7 @@ namespace Lysogenic.Body
             float hp = HeartPhase - phaseOffset, bp = BreathPhase - phaseOffset;
             return channel switch
             {
-                RhythmChannel.HeartPulse => RhythmMath.HeartPulse(hp),
+                RhythmChannel.HeartPulse => RhythmMath.HeartPulse(hp, DubAt),
                 RhythmChannel.HeartValve => RhythmMath.ValveOpen(hp, valveOpenShare),
                 RhythmChannel.BreathFullness => RhythmMath.BreathFullness(bp, inhaleShare),
                 RhythmChannel.BreathFlow => RhythmMath.BreathFlow(bp, inhaleShare),

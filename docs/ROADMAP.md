@@ -448,8 +448,21 @@ Built to final quality. This is the part shown to the world.
   - **The loading page** (`Assets/WebGLTemplates/Lysogenic/index.html`): the host's head cut down the middle on lab paper, and you are the progress bar, breathed in through the nose and down to the windpipe, where the title picks up. It lifts when the title is really on screen (`Core/WebPage.cs`). It says what's wrong, with a way to reload, if the game can't download, the browser is too old or there is no WebGL 2. Unity's splash screen is off. The fonts are the game's, cut down to 18 KB by `docs/perf/web_fonts.sh`.
   - **Loading time** (`docs/perf/load.py`, two runs each on a simulated 20 Mbps connection, Chrome): the game is running after 7.5 to 8.1 s (10.1 to 11.9 before), and the title shows at 8.4 to 9.1 s.
   - **Checked:** all 288 edit-mode tests and 158 of 159 play-mode tests pass (the other needs a screen to draw on). A gamepad walk through every menu, a new game, saving and continuing works, and the console is empty: the two missing-file messages were the tab icon, which now exists.
-- **23.3 Written, not measured yet (2026-12-24):** a Graphics page in the settings with three presets (`Core/WebQuality.cs`): Fast (60% resolution, no glow), Balanced (80%, the look since 20.6, and the default) and Sharp (100%, with the far focus back). The benchmark takes `&quality=` and `&sound=0`. LB and RB in the settings go straight to a page's first control, and the notes on paper went from 2.96:1 contrast to 6.85:1. A first set of timings was thrown out, because other programs had the processor at 100%.
-- **23.4 Written, not measured yet (2026-12-24):** the benchmark also plays the two busiest moments: a full swarm of 30, sent out and called back, and the dust keeper's last stage with that swarm around you, through a slam and a big breath. `BROWSER=chrome`, `msedge` or `firefox` runs `bench.py`, `load.py` and `pad_walk.py` in that browser (`docs/perf/browser.py`).
+- **23.3 Built (2026-12-24), measured 2026-12-25 (below):** a Graphics page in the settings with three presets (`Core/WebQuality.cs`): Fast (60% resolution, no glow), Balanced (80%, the look since 20.6, and the default) and Sharp (100%, with the far focus back). The benchmark takes `&quality=` and `&sound=0`. LB and RB in the settings go straight to a page's first control, and the notes on paper went from 2.96:1 contrast to 6.85:1. A first set of timings was thrown out, because other programs had the processor at 100%.
+- **23.4 Built (2026-12-24), measured 2026-12-25:** the benchmark also plays the two busiest moments: a full swarm of 30, sent out and called back, and the dust keeper's last stage with that swarm around you, through a slam and a big breath. `BROWSER=chrome`, `msedge` or `firefox` runs `bench.py`, `load.py` and `pad_walk.py` in that browser (`docs/perf/browser.py`).
+  - **Framerate** (`build-24b`, Intel UHD, 1920x1080, a quiet processor; average fps, two runs each with a slash between them):
+
+    | | title | lungs-tour | lungs-busy | cough-warning | cough-blasts | swarm-full | boss-stage-3 | bloodstream-tour |
+    |---|---|---|---|---|---|---|---|---|
+    | Chromium, Fast | 75 / 70 | 69 / 72 | 74 / 73 | 77 / 74 | 81 / 81 | 68 / 67 | 77 / 73 | 75 / 80 |
+    | Chromium, Balanced | 61 / 60 | 58 / 56 | 62 / 60 | 65 / 59 | 61 / 64 | 45 / 51 | 65 / 52 | 59 / 60 |
+    | Chromium, Sharp | 44 / 43 | 42 / 41 | 44 / 44 | 50 / 48 | 49 / 48 | 39 / 38 | 47 / 45 | 47 / 45 |
+    | Edge, Balanced | 53 / 57 | 53 / 54 | 56 / 57 | 62 / 69 | 61 / 63 | 47 / 52 | 56 / 57 | 59 / 57 |
+    | Firefox, Balanced | 51 / 56 | 51 / 54 | 54 / 56 | 55 / 64 | 58 / 63 | 46 / 49 | 50 / 51 | 56 / 57 |
+
+    **Balanced sits just under the 60 fps target** on this laptop: 52 to 65 in Chromium, and 45 to 52 in any browser with all 30 of the swarm out. Fast, timed in Chromium only, is over 60 everywhere. Firefox is a few fps behind and less even: about one frame in twenty takes 30 ms or more. Sound costs less than two runs differ by.
+  - **Loading** (`load.py`, 12.1 MB on a simulated 20 Mbps, two runs each): the title shows after 7.9 to 8.0 s in Chromium, 7.3 to 7.4 s in Edge and 7.9 s in Firefox. No errors and no missing files in any of them.
+  - **These numbers are from before the invisible-materials fix in 25.1,** so the breath rings and sight cones weren't being drawn.
 
 ### Phase 24: Slice release and playtest
 - **Goal:** real players, real feedback.
@@ -491,6 +504,9 @@ Each organ is its own phase, built the same way: **layout and signature mechanic
   - **25.4 The finale:** the four-chamber run, and what taking the heart changes.
   - **25.5 Art:** the heart's palette, its Blender pieces and the Pacekeeper's look.
   - **25.6 Sound, notebook pages and the check:** tests, the browser build and its framerate, and the playtest notes.
+- **25.1 Built (2026-12-27):** `Zone_Heart`, made by `SandboxBuilder.Heart.cs`. Four chambers, four valves that open on the beat (`HeartValve`, `ValveMath`), the fast vessel round through the lungs with red blood cells to ride, and the aorta back to the bloodstream. The heart gate in the bloodstream leads there once the lungs are taken, and Shift+F8 goes straight there for testing. `HeartRoute` knows which part you're in, for the goal line. Saving inside works, and the heart is on the body map.
+  - **Fixed on the way:** the breath rings, sight cones and shock rings weren't drawn at all, because their materials had the pass they use switched off. `MaterialTests` fails if that comes back.
+  - **Checked:** all 312 edit-mode tests pass, and 177 play-mode tests with none failing (one more needs a screen to draw on).
 
 ---
 

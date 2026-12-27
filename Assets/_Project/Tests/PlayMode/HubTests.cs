@@ -66,7 +66,7 @@ namespace Lysogenic.Tests
             Assert.That(heart.IsOpen, Is.True);
             Assert.That(heart.LockedReason, Is.Null);
             Assert.That(Barrier(heart).enabled, Is.False);
-            Assert.That(heart.LeadsSomewhere, Is.False, "the heart isn't built yet, so the open gate still goes nowhere");
+            Assert.That(heart.LeadsSomewhere, Is.True, "and there's a heart behind it (25.1)");
 
             // Kept across a quit and continue.
             SceneManager.LoadScene("Game", LoadSceneMode.Single);

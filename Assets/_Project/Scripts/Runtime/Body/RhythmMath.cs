@@ -45,11 +45,11 @@ namespace Lysogenic.Body
                 : mark > before || mark <= after;
         }
 
-        /// <summary>Lub-dub: a strong spike at phase 0 and a softer one at <see cref="DubAt"/>, 0 in between.</summary>
-        public static float HeartPulse(float phase)
+        /// <summary>Lub-dub: a strong spike at phase 0 and a softer one at <paramref name="dubAt"/>, 0 in between.</summary>
+        public static float HeartPulse(float phase, float dubAt = DubAt)
         {
             float lub = Bump(phase, 0f, 0.05f);
-            float dub = 0.6f * Bump(phase, DubAt, 0.045f);
+            float dub = 0.6f * Bump(phase, dubAt, 0.045f);
             return Mathf.Max(lub, dub);
         }
 

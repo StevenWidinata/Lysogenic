@@ -102,6 +102,9 @@ namespace Lysogenic.Game
                 () => BodyMapScreen.Current != null && BodyMapScreen.Current.EverOpened, wait: 20f, anytime: true);
             Add("lungs-taken", "The lungs are yours. The way out to the bloodstream, off the right air sacs, is open.",
                 () => LungsCough.Current != null && LungsCough.Current.JustFinished, () => takenTime > 6f, wait: 0f, anytime: true);
+            // The heart's valves (25.1): only for someone who keeps getting thrown back.
+            Add("valve", "A shut valve pushes you off. Stay close and watch the ring of light: when it reaches the rim, the valve opens. Dash ({Dash}) then.",
+                () => HeartRoute.Current != null && HeartValve.Missed >= 2, () => HeartValve.PassedOutlets > 0, wait: 0.5f, anytime: true);
             // The least urgent: a jackpot nearby (18.2), once you've been inside a cell and know how docking goes
             // (one sits just below where the opening breath leaves you, 22.4).
             Add("jackpot", "A golden <b>jackpot</b> cell. Its lock only fills on breaths in: dock, line your spike up and hold it through three breaths in a row.",

@@ -23,6 +23,7 @@ namespace Lysogenic.EditorTools
         public const string GameScene = ScenesDir + "/Game.unity";
         public const string BloodstreamScene = ScenesDir + "/Zone_Bloodstream.unity";
         public const string LungsScene = ScenesDir + "/Zone_Lungs.unity";
+        public const string HeartScene = ScenesDir + "/Zone_Heart.unity";
         public const string TitleScene = ScenesDir + "/Title.unity";
         private const string InputAsset = Root + "/Settings/Input/LysogenicInput.inputactions";
         private const string WebGLBuildDir = "Builds/WebGL";
@@ -54,7 +55,7 @@ namespace Lysogenic.EditorTools
             var options = new BuildPlayerOptions
             {
                 // The game: boot, the persistent Game scene and its zones. The Sandbox stays editor-only.
-                scenes = new[] { BootScene, GameScene, BloodstreamScene, LungsScene, TitleScene },
+                scenes = new[] { BootScene, GameScene, BloodstreamScene, LungsScene, HeartScene, TitleScene },
                 locationPathName = WebGLBuildDir,
                 target = BuildTarget.WebGL,
                 options = BuildOptions.None
@@ -127,7 +128,7 @@ namespace Lysogenic.EditorTools
             {
                 report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
                 {
-                    scenes = new[] { BootScene, GameScene, BloodstreamScene, LungsScene, TitleScene },
+                    scenes = new[] { BootScene, GameScene, BloodstreamScene, LungsScene, HeartScene, TitleScene },
                     locationPathName = "Builds/WebGLDev",
                     target = BuildTarget.WebGL,
                     options = BuildOptions.Development

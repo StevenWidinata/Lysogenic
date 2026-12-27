@@ -60,7 +60,9 @@ namespace Lysogenic.Dev
                     c.Advance(c.NextIn + 0.01f);
             }
             else if (k.f9Key.wasPressedThisFrame && Lysogenic.Immune.BodyClock.Current != null) Lysogenic.Immune.BodyClock.Current.SkipToNextStage();
-            if (k.f8Key.wasPressedThisFrame)
+            // Shift+F8: straight to the heart (25.1), with what its gate asks for.
+            if (k.f8Key.wasPressedThisFrame && shiftHeld) Lysogenic.Game.GameSession.Current?.SkipToHeart();
+            else if (k.f8Key.wasPressedThisFrame)
             {
                 immuneOff = !immuneOff;
                 foreach (Lysogenic.Immune.ImmuneAgent a in Object.FindObjectsByType<Lysogenic.Immune.ImmuneAgent>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))

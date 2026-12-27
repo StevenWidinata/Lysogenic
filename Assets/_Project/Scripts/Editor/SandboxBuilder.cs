@@ -915,7 +915,9 @@ namespace Lysogenic.EditorTools
             m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
             m.renderQueue = (int)RenderQueue.Transparent;
             // See-through things get no outline: the inverted hull would draw a solid plum shell behind them.
-            m.SetShaderPassEnabled(OutlinePass, false);
+            // Only the toon shader's second pass is an outline: on URP's Unlit the pass of that name is the only one that
+            // draws, and switching it off hid the breath rings, the sight cones and the shock ring from 19.2 to 25.1.
+            m.SetShaderPassEnabled(OutlinePass, m.shader.name != ToonShader);
             EditorUtility.SetDirty(m);
         }
 

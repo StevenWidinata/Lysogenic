@@ -95,6 +95,17 @@ namespace Lysogenic.Tests
         }
 
         [Test]
+        public void AVesselThatCurvesBackBehindItsOwnStartIsntPastItsEnd()
+        {
+            // The heart's lung vessel (25.1): out along +Z, round, and back past where it began.
+            var path = new TubePath(new[] { Vector3.zero, new Vector3(0f, 0f, 20f), new Vector3(30f, 0f, 20f), new Vector3(30f, 0f, -20f) },
+                new[] { 4f, 4f, 4f, 4f }, 16, closed: false);
+            Assert.That(path.BeyondEnds(new Vector3(30f, 0f, -10f)), Is.EqualTo(0f), "beside the far leg, though behind the start");
+            Assert.That(path.BeyondEnds(new Vector3(0f, 0f, -5f)), Is.GreaterThan(4f), "really out of the start");
+            Assert.That(path.BeyondEnds(new Vector3(30f, 0f, -25f)), Is.GreaterThan(4f), "really out of the end");
+        }
+
+        [Test]
         public void NearestOnAnOpenPathClampsToTheEnds()
         {
             var p = new[] { new Vector3(0, 0, 0), new Vector3(0, 0, 10), new Vector3(0, 0, 20) };

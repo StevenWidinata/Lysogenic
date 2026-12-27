@@ -67,7 +67,8 @@ namespace Lysogenic.Tests
             Assert.That(BodyAtlas.StatusLine(heart, BodyPartState.Locked, None.Contains, 0),
                 Is.EqualTo("Locked. Take over the lungs and reach level 5 (you're level 1, 140 exp to go) to open its gate."));
             Assert.That(State(BodyAtlas.Heart, lungs, exp: Strong), Is.EqualTo(BodyPartState.Open));
-            Assert.That(BodyAtlas.StatusLine(heart, BodyPartState.Open, lungs.Contains, Strong), Does.Contain("isn't in this version yet"));
+            Assert.That(BodyAtlas.StatusLine(heart, BodyPartState.Open, lungs.Contains, Strong), Is.EqualTo("Open."));
+            Assert.That(BodyAtlas.ForZone("Zone_Heart"), Is.SameAs(heart), "the map shows you in it");
         }
 
         [Test]

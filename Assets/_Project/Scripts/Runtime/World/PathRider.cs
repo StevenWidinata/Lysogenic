@@ -24,7 +24,12 @@ namespace Lysogenic.World
         [SerializeField] private float speedScale = 0.9f;
         [SerializeField] private float tumbleSpeed = 25f;
 
+        /// <summary>On an open path, metres over which it shrinks away at the far end and grows back in at the start.</summary>
+        private const float EndLength = 3f;
+
         private Rigidbody rb;
+        private Rideable ride;
+        private Vector3 fullSize;
         private float tumble;
         private IRidePath path;
 
@@ -43,6 +48,8 @@ namespace Lysogenic.World
             rb.isKinematic = true;
             rb.interpolation = RigidbodyInterpolation.Interpolate;
             path = route as IRidePath;
+            ride = GetComponent<Rideable>();
+            fullSize = transform.localScale;
         }
 
         private void FixedUpdate()
@@ -53,7 +60,7 @@ namespace Lysogenic.World
             // Wider offset from the centre means slower fluid, same profile as the swimmer feels.
             float speed = path.RideSpeed(s, radialOffset) * speedScale;
             distance += speed * dt;
-            if (!path.Path.Closed && distance > path.Path.Length) distance = 0f;
+            if (!path.Path.Closed) AtTheEnds(path.Path.Length);
             angle += 6f * dt;
             tumble += tumbleSpeed * dt;
 
@@ -63,6 +70,15 @@ namespace Lysogenic.World
             Quaternion rot = Quaternion.LookRotation(s.Tangent, -side) * Quaternion.Euler(tumble * 0.3f, 0f, Mathf.Sin(tumble * 0.05f) * 12f);
             rb.MovePosition(pos);
             rb.MoveRotation(rot);
+        }
+
+        /// <summary>An open path: let go of whoever's riding near the end, shrink away and start again.</summary>
+        private void AtTheEnds(float length)
+        {
+            if (distance > length) distance = 0f;
+            float left = Mathf.Min(distance, length - distance);
+            transform.localScale = fullSize * Mathf.Clamp(left / EndLength, 0.05f, 1f);
+            if (ride != null) ride.Ending = length - distance < EndLength;
         }
     }
 }

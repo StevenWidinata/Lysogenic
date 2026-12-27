@@ -29,6 +29,8 @@ namespace Lysogenic.World
         [SerializeField] private float maxFlowSpeed = 7f;
         [Tooltip("How much slower the fluid is at the wall than on the centre line (0 = same, 1 = still at the wall).")]
         [SerializeField, Range(0f, 1f)] private float wallSlowdown = 0.6f;
+        [Tooltip("How fast the current carries things in from the wall towards the middle, m/s: keeps a drifting swimmer off the outside of a bend.")]
+        [SerializeField] private float centring;
 
         private Mesh mesh;
 
@@ -44,10 +46,11 @@ namespace Lysogenic.World
         }
 
         /// <summary>Settings for the current; the defaults suit a medium vessel.</summary>
-        public void ConfigureFlow(float baseSpeed, float maxSpeed)
+        public void ConfigureFlow(float baseSpeed, float maxSpeed, float inward = 0f)
         {
             baseFlowSpeed = baseSpeed;
             maxFlowSpeed = maxSpeed;
+            centring = inward;
         }
 
         /// <summary>A red blood cell this far out from the centre line drifts this fast (slower near the wall).</summary>
@@ -69,9 +72,10 @@ namespace Lysogenic.World
             float off = Vector3.Distance(position, s.Position) / s.Radius;
             if (off > 1.25f) return false;
             // Out of an open vessel's mouth: the junction it opens into decides what the fluid does there.
-            if (Path.BeyondEnds(position) > 0.25f) return false;
+            if (Path.BeyondEnds(position, s) > 0.25f) return false;
             float profile = 1f - wallSlowdown * Mathf.Clamp01(off * off);
             flow = s.Tangent * (FlowSpeedAt(s.Radius) * profile * FlowMultiplier);
+            if (centring > 0f) flow += (s.Position - position) / s.Radius * centring;
             return true;
         }
 

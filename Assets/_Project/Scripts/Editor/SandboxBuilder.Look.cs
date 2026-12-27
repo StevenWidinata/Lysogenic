@@ -61,12 +61,23 @@ namespace Lysogenic.EditorTools
             Glow = 0.7f, Pulse = ZoneLook.Pulse.Heart, PulseDepth = 0.35f, Bloom = 0.6f, Saturation = -5f, Vignette = 0.3f,
         };
 
+        // The heart (25.1): the bloodstream's warmth in darker muscle, beating harder. A stand-in until its art (25.5).
+        private static readonly LookPalette HeartLook = new()
+        {
+            Name = "Heart",
+            TissueLit = ZoneLook.Hex(0xB5324F), TissueShadow = ZoneLook.Hex(0x4A1030), Backlight = ZoneLook.Hex(0xFFA56B), GlowThrough = ZoneLook.Hex(0xE8503A),
+            Fluid = ZoneLook.Hex(0x6FE3FF) * 0.45f, Fog = ZoneLook.Hex(0x5E1838), FogDensity = 0.02f,
+            Sky = ZoneLook.Hex(0xD9788C), Equator = ZoneLook.Hex(0x7E2645), Ground = ZoneLook.Hex(0x330B22),
+            Key = ZoneLook.Hex(0xFFD8BE), KeyIntensity = 1.0f, KeyAngles = new Vector3(55f, -20f, 0f),
+            Glow = 0.75f, Pulse = ZoneLook.Pulse.Heart, PulseDepth = 0.6f, Bloom = 0.6f, Saturation = -2f, Vignette = 0.3f,
+        };
+
         // Walls, floors and chambers: coloured by the zone, glowing through in patches, no outline.
         private static readonly HashSet<string> TissueMaterials = new()
         {
             "Greybox_Tube", "Greybox_Airway", "Greybox_AirSacs", "Greybox_Junction", "Greybox_Sac",
             "Greybox_Wall", "Greybox_Floor", "Greybox_Ceiling", "Tissue_Cartilage", "Tissue_Alveoli",
-            "Tissue_VesselFold", "Tissue_Valve",
+            "Tissue_VesselFold", "Tissue_Valve", "Greybox_Heart",
         };
 
         // Flat things on walls: no outline.
@@ -79,6 +90,8 @@ namespace Lysogenic.EditorTools
             "Character_Dust",
             // Slow alarm's camouflage blotches: markings on the shell, not things stuck to it.
             "Character_Camo",
+            // The heart valves' leaflets and their pale free edges: thin sheets, with nothing for a hull to go round.
+            "Greybox_HeartValve", "Greybox_HeartValveEdge",
         };
 
         // Soft things that wobble: (depth, ripples, speed).

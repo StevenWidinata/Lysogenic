@@ -37,7 +37,6 @@ Material:
   - MOTIONVECTORS
   - DepthOnly
   - SHADOWCASTER
-  - SRPDEFAULTUNLIT
   m_LockedProperties: 
   m_SavedProperties:
     serializedVersion: 3

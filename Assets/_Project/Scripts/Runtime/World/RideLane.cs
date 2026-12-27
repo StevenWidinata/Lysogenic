@@ -4,7 +4,7 @@ namespace Lysogenic.World
 {
     /// <summary>
     /// The fast lane: an invisible loop that red blood cells ride through several vessels and the junctions between
-    /// them. Riders go with whatever the blood is doing there (so they surge on the heartbeat and slow in the
+    /// them (or an open run down one vessel, 25.1). Riders go with whatever the blood is doing there (so they surge on the heartbeat and slow in the
     /// junctions), but never slower than a floor, and a bit faster than the fluid itself: hitching a ride should beat
     /// swimming.
     /// </summary>
@@ -17,14 +17,18 @@ namespace Lysogenic.World
         [Tooltip("Never slower than this, m/s (in a junction the blood barely moves).")]
         [SerializeField] private float minSpeed = 3f;
 
+        [Tooltip("A loop, or an open run whose riders start again from the beginning.")]
+        [SerializeField] private bool loop = true;
+
         public TubePath Path { get; private set; }
 
-        public void Configure(Vector3[] worldPoints, float[] laneRadii, float speedBoost, float floor)
+        public void Configure(Vector3[] worldPoints, float[] laneRadii, float speedBoost, float floor, bool closed = true)
         {
             points = worldPoints;
             radii = laneRadii;
             boost = speedBoost;
             minSpeed = floor;
+            loop = closed;
             Build();
         }
 
@@ -33,7 +37,7 @@ namespace Lysogenic.World
         private void Build()
         {
             if (points == null || radii == null || points.Length < 3 || radii.Length != points.Length) return;
-            Path = new TubePath(points, radii, 16);
+            Path = new TubePath(points, radii, 16, loop);
         }
 
         public float RideSpeed(TubePath.Sample at, float radialOffset)

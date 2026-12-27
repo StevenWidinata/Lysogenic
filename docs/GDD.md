@@ -303,6 +303,8 @@ The world is connected zones that load one at a time, so it fits the memory limi
 
 **The heart (decided 2026-12-25):** its boss is the Pacekeeper, a macrophage that lives on the heart's wiring and sets the beat, speeding it up and skipping beats. Getting into a heart cell takes three presses on the beat; a miss costs that beat, not the try. You go through in the blood's real order: right atrium, right ventricle, a short ride through a lung vessel, left atrium, left ventricle. In the finale you do all four on one beat sequence, and a missed valve throws you back to the start of the chamber you're in.
 
+**The heart's valves (25.1; the timing is a real heart's, the feel is Claude's starting point for the owner to judge):** the two sounds of a heartbeat are its valves shutting. The valves into the ventricles open on the dub and shut on the lub; the valves out of them open on the lub and shut on the dub, so a ventricle's two are never open together at rest. Inside the heart the dub comes later in the beat than elsewhere, to leave room between the two. A shut valve is solid and pushes you off. The valves into the ventricles let you through if you swim with the blood; the ones out need a dash as they open, and throw you back if you rush at them too late. A ring of light reaches the rim as a valve opens, so it can be seen as well as heard. Gripping the wall beats the current, as everywhere, so a crawler can get through either way.
+
 Every organ from the lungs on has a boss before its finale. The play order of zones 2 to 7 is still to be decided; the table shows one possible order. More of the body (eyes, mouth, nose, head, skin and hands, feet) comes after the eight organs (Phase 33).
 
 ## 8. Look and sound

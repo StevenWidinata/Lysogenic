@@ -10,7 +10,8 @@ namespace Lysogenic.Body
     /// <list type="bullet">
     /// <item>the heartbeat: a lub on every beat and a dub after it, timed from the heart rate, so a racing heart sounds
     /// tighter; in the bloodstream it's louder and each beat shoves the blood along with a surge;</item>
-    /// <item>each zone's room tone (a deep rumble in the vessels, a hollow hush in the lungs);</item>
+    /// <item>each zone's room tone (a deep rumble in the vessels and, until 25.6 gives it its own, the heart; a hollow
+    /// hush in the lungs);</item>
     /// <item>in the lungs, air pouring in and back out with the breathing (and roaring in the cough);</item>
     /// <item>wind past you when you go fast, and wet steps on the wall while you crawl.</item>
     /// </list>
@@ -20,7 +21,7 @@ namespace Lysogenic.Body
     [RequireComponent(typeof(AudioSource))]
     public sealed class HeartbeatSound : MonoBehaviour
     {
-        public enum Place { None, Bloodstream, Lungs }
+        public enum Place { None, Bloodstream, Lungs, Heart }
 
         [SerializeField, Range(0f, 1f)] private float volume = 0.55f;
 
@@ -122,7 +123,7 @@ namespace Lysogenic.Body
             float dt = Time.unscaledDeltaTime;
 
             // The room tone swaps when you change zone (at silence, so it doesn't jump).
-            AudioClip want = Where == Place.Lungs ? lungsBed : Where == Place.Bloodstream ? bloodBed : null;
+            AudioClip want = Where == Place.Lungs ? lungsBed : InBlood ? bloodBed : null;
             if (bed.clip != want)
             {
                 bed.volume = Mathf.MoveTowards(bed.volume, 0f, dt * 2f);
@@ -160,7 +161,10 @@ namespace Lysogenic.Body
             s.volume = Mathf.MoveTowards(s.volume, Mathf.Clamp01(to), dt * rate);
         }
 
-        private float Loudness() => Where == Place.Bloodstream ? 1f : 0.7f;
+        /// <summary>In the vessels or the heart itself: the beat is louder and shoves the blood along.</summary>
+        private bool InBlood => Where == Place.Bloodstream || Where == Place.Heart;
+
+        private float Loudness() => InBlood ? 1f : 0.7f;
 
         private Place Find()
         {
@@ -177,6 +181,7 @@ namespace Lysogenic.Body
             if (string.IsNullOrEmpty(zone)) return Place.None;
             if (zone.Contains("Lungs")) return Place.Lungs;
             if (zone.Contains("Bloodstream")) return Place.Bloodstream;
+            if (zone.Contains("Heart")) return Place.Heart;
             return Place.None;
         }
 
@@ -201,8 +206,8 @@ namespace Lysogenic.Body
             Beats++;
             Shot(lubs, volume * Loudness(), 1f);
             float beat = 60f / Mathf.Max(30f, rhythm.HeartRate);
-            dubAt = Time.time + RhythmMath.DubAt * beat;
-            if (Where == Place.Bloodstream) surgeAt = Time.time + RhythmMath.DubAt * beat * 0.5f;
+            dubAt = Time.time + rhythm.DubAt * beat;
+            if (InBlood) surgeAt = Time.time + RhythmMath.DubAt * beat * 0.5f;
         }
     }
 

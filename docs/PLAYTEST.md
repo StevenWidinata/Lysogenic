@@ -42,6 +42,7 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 | Body map | M | |
 | Back to your last infected cell (dev) | F7 | |
 | Immune cells on/off (dev) | F8 | |
+| Dev: count the lungs as taken, reach level 5 and go straight to the heart | Shift+F8 | |
 | Skip to the next body stage (dev) | F9 | |
 | Dev: grow every colony of yours here a size (a mat buds) | Shift+F9 | |
 | Dev: in the lungs before the cough, start the cough now; anywhere else, count the lungs as taken or not | F10 | |
@@ -60,6 +61,22 @@ New game now shows a "How to play" page first.
 2. Press **Esc**: it goes back to the title. Click New game again and press **Start**.
 3. In the game, press **Esc**, then **How to play**. Is it the same page, with **Back**? Does Esc take you back to the pause menu?
 4. With a gamepad plugged in, open it again: the keys should now be the pad's buttons.
+
+## Phase 25.1: what to try (about ten minutes)
+
+The way through the heart, in grey-box: no cells, nobody hunting you, no boss yet, and its colours, music and room sound are stand-ins. Turn the sound on. Start a new game and press **Shift+F8** to go straight there, or swim through the heart gate in the bloodstream once you've earned it.
+
+You go the way the blood does: right atrium, right ventricle, round a vessel through the lungs, left atrium, left ventricle, and out by the aorta. Between them are four valves. The two into the ventricles open on the **dub**, the softer second thump; the two out of them open on the **lub**, the big one. A ring of light grows while a valve is shut and reaches the rim as it opens.
+
+1. Get through without reading any more than the goal line. How many times were you thrown back, and by which valve?
+2. Close your eyes at a valve for a few beats. **Can you tell from the sound alone when it opens?**
+3. The valves into the ventricles let you through if you just swim with the blood; the ones out of them need a dash. Is that a fair step up, or should all four need the dash?
+4. Try gripping the wall beside a shut valve and crawling through when it opens. It works in both directions, on purpose: gripping beats any current everywhere else too. Does it feel like a clever trick or like cheating?
+5. Ride a red blood cell round the lung vessel (**E**). It lets go of you just before the left atrium.
+6. Look for places where you can slip out of the walls, or get stuck. Please tell me if you find one.
+7. Save and quit inside, then continue. Open the body map (**M**): the heart is on it now.
+
+The question: **did you start moving to the heartbeat, or were you just waiting for doors?**
 
 ## Phase 20.5: what to try (about ten minutes)
 
@@ -688,7 +705,7 @@ The bloodstream is now a hub laid out like the real pulmonary circuit. You start
 
 1. Press **F10**, leave the lungs by the red gate, then grab a red blood cell (**E**) and ride it all the way round once without swimming. Does riding feel faster and better than swimming?
 2. Find the lungs gate (mint, off the lung junction), go through, then come back out. You arrive back at the lung junction.
-3. Find the heart gate off the heart junction. With the lungs counted as taken (**F10**) it's mint and open, but says the heart isn't built yet. Press **F10** again and it turns red and solid.
+3. Find the heart gate off the heart junction. With the lungs counted as taken (**F10**) it's mint and open, and since 25.1 it leads into the heart. Press **F10** again and it turns red and solid.
 4. Try swimming against the flow in the narrow part of the vein. You shouldn't make it. That's on purpose: it pushes you round the loop.
 5. Try crawling on a junction's wall, and look for places where you can slip out of the vessels (please tell me if you find one).
 

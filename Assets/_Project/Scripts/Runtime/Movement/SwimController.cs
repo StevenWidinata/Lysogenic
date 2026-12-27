@@ -105,6 +105,11 @@ namespace Lysogenic.Movement
             }
             if (Riding != null)
             {
+                if (Riding.Ending)
+                {
+                    Release();
+                    return;
+                }
                 rb.MovePosition(Riding.LatchPoint);
                 return;
             }

@@ -16,6 +16,8 @@ namespace Lysogenic.World
         public Vector3 LatchPoint => transform.TransformPoint(latchOffset);
         public Vector3 Velocity { get; private set; }
         public bool Occupied { get; set; }
+        /// <summary>It's about to run out of path (the end of an open vessel): it can't be grabbed, and lets you go.</summary>
+        public bool Ending { get; set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics() => All.Clear();
@@ -40,7 +42,7 @@ namespace Lysogenic.World
             float bestSq = reach * reach;
             foreach (Rideable r in All)
             {
-                if (r.Occupied) continue;
+                if (r.Occupied || r.Ending) continue;
                 float sq = (r.LatchPoint - position).sqrMagnitude;
                 if (sq < bestSq) { bestSq = sq; best = r; }
             }

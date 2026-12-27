@@ -13,14 +13,15 @@ namespace Lysogenic.EditorTools
 {
     /// <summary>
     /// Phase 10: the game proper, split into scenes. Boot loads Game (player, camera, body clock, HUD, menus),
-    /// which loads one zone at a time on top: the Lungs, where a new game starts (SandboxBuilder.Lungs.cs), and the
-    /// Bloodstream hub (SandboxBuilder.Hub.cs). Gates join them.
+    /// which loads one zone at a time on top: the Lungs, where a new game starts (SandboxBuilder.Lungs.cs), the
+    /// Bloodstream hub (SandboxBuilder.Hub.cs) and the Heart (SandboxBuilder.Heart.cs). Gates join them.
     /// </summary>
     public static partial class SandboxBuilder
     {
         private const string BootScenePath = "Assets/_Project/Scenes/Boot.unity";
         private const string BloodstreamZone = "Zone_Bloodstream";
         private const string LungsZone = "Zone_Lungs";
+        private const string HeartZone = "Zone_Heart";
 
         [MenuItem("Lysogenic/Rebuild Game Scenes")]
         public static void BuildGame()
@@ -31,6 +32,7 @@ namespace Lysogenic.EditorTools
 
             BuildBloodstreamZone(pal, gateMat);
             BuildLungsZone(pal, gateMat);
+            BuildHeartZone(pal, gateMat);
             BuildTitleScene();
             BuildGameScene(pal);
 
@@ -44,11 +46,12 @@ namespace Lysogenic.EditorTools
                 new EditorBuildSettingsScene(ProjectSetup.GameScene, true),
                 new EditorBuildSettingsScene(ProjectSetup.BloodstreamScene, true),
                 new EditorBuildSettingsScene(ProjectSetup.LungsScene, true),
+                new EditorBuildSettingsScene(ProjectSetup.HeartScene, true),
                 new EditorBuildSettingsScene(ProjectSetup.TitleScene, true),
                 new EditorBuildSettingsScene(ScenePath, true),
             };
             EditorSceneManager.OpenScene(ProjectSetup.GameScene);
-            Debug.Log("[Lysogenic] Game scenes rebuilt: Game, Zone_Bloodstream, Zone_Lungs, Title.");
+            Debug.Log("[Lysogenic] Game scenes rebuilt: Game, Zone_Bloodstream, Zone_Lungs, Zone_Heart, Title.");
         }
 
         private static void BuildGameScene(Palette pal)

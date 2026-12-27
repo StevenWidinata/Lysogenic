@@ -19,6 +19,7 @@ namespace Lysogenic.Game
     {
         public const string LungsZone = "Zone_Lungs";
         public const string BloodstreamZone = "Zone_Bloodstream";
+        public const string HeartZone = "Zone_Heart";
 
         /// <summary>Seconds without getting closer before the arrow shows. Tests shorten it.</summary>
         public static float LostAfter = 40f;
@@ -190,6 +191,16 @@ namespace Lysogenic.Game
                 return;
             }
 
+            if (zone == HeartZone && HeartRoute.Current != null)
+            {
+                // 25.1: the way through, a part at a time. Its cells and its boss come later.
+                HeartPart part = HeartRoute.Current.PartAt(at);
+                id = "heart-" + part;
+                text = GoalMath.HeartText(part);
+                target = HeartRoute.Current.NextFrom(part);
+                return;
+            }
+
             if (zone == BloodstreamZone)
             {
                 if (!session.IsOrganFinished("Lungs"))
@@ -199,7 +210,7 @@ namespace Lysogenic.Game
                     target = GatePosition(LungsZone);
                     return;
                 }
-                ZoneGate heart = Gate("Zone_Heart");
+                ZoneGate heart = Gate(HeartZone);
                 if (heart != null && !heart.IsOpen)
                 {
                     id = "grow";
@@ -439,5 +450,16 @@ namespace Lysogenic.Game
 
         /// <summary>How many cells' worth are taken, colonies counted as they count towards control.</summary>
         public static int CellsHave(float infectedShare, int cells) => Mathf.RoundToInt(infectedShare * cells);
+
+        /// <summary>What to do in each part of the heart (25.1): which half of the beat its valve opens on.</summary>
+        public static string HeartText(HeartPart part) => part switch
+        {
+            HeartPart.RightAtrium => "Right atrium. Its valve opens on the dub, the beat's second, softer thump. Go through with the blood.",
+            HeartPart.RightVentricle => "Right ventricle. This valve opens on the lub, the big thump. Wait close to it, then dash ({Dash}) as it opens.",
+            HeartPart.LungVessel => "A vessel through the lungs. Ride it round to the left side of the heart.",
+            HeartPart.LeftAtrium => "Left atrium. Go through on the dub, like the first valve.",
+            HeartPart.LeftVentricle => "Left ventricle. One valve left: dash ({Dash}) on the lub and you're out.",
+            _ => "The aorta, the way out. It carries you back to the bloodstream.",
+        };
     }
 }
