@@ -64,6 +64,20 @@ namespace Lysogenic.Immune
             }
         }
 
+        /// <summary>At least this many follow you now: spares first, then any still waiting somewhere.</summary>
+        public void Call(int atLeast, Vector3 to)
+        {
+            foreach (Phase from in new[] { Phase.Spare, Phase.Waiting })
+                foreach (Phage p in phages)
+                {
+                    if (Following + Count(Phase.Hunting) + Eating >= atLeast) return;
+                    if (p.State != from) continue;
+                    p.State = Phase.Following;
+                    p.View.position = to;
+                    p.View.gameObject.SetActive(true);
+                }
+        }
+
         private void OnDisable()
         {
             if (Current == this) Current = null;

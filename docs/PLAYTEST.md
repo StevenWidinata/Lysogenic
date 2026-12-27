@@ -62,6 +62,16 @@ New game now shows a "How to play" page first.
 3. In the game, press **Esc**, then **How to play**. Is it the same page, with **Back**? Does Esc take you back to the pause menu?
 4. With a gamepad plugged in, open it again: the keys should now be the pad's buttons.
 
+## Phase 27.5: what to try (about fifteen minutes)
+
+Beat the Gardener and take 14 cells, then go to the cecum.
+
+1. Did you know what to do when it started?
+2. How much time was left at the closest?
+3. If the clock ran out, did losing one patch feel fair?
+
+The question: **too easy, too hard, or about right?** `StartSeconds` and `SecondsPerPatch` in `GutRunMath` change it.
+
 ## Phase 27.4: what to try (about ten minutes)
 
 Start a new game and press **Shift+F6** for the intestines. The Gardener's crypt is off the ileum, just before the valve into the large intestine.

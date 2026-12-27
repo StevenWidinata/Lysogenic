@@ -10,7 +10,7 @@ namespace Lysogenic.EditorTools
     /// <summary>Phase 27.2: the patches of bacteria on the gut's walls, and the phages waiting about, in grey-box.</summary>
     public static partial class SandboxBuilder
     {
-        private static void BuildGutCrowds(Transform r, JunctionChamber[] rooms, ProceduralTube[] tubes, Vector3 appendixAt)
+        private static void BuildGutCrowds(Transform r, JunctionChamber[] rooms, ProceduralTube[] tubes, Vector3 appendixAt, Zone zone, GameObject route)
         {
             var group = new GameObject("Crowds").transform;
             group.SetParent(r, false);
@@ -71,6 +71,21 @@ namespace Lysogenic.EditorTools
             InTube(tubes[2], 0.68f, GutCrowd.Side.Squatters);
 
             foreach (var c in CryptCrowds) Add(c.side, CryptCentre + c.dir.normalized * CryptRadius, -c.dir.normalized, 5f);
+
+            // ---- The finale (27.5): the Locals' first patch in each part of the large intestine, in order ----
+            GutCrowd LocalsNear(Vector3 centre, float off)
+            {
+                foreach (GutCrowd c in group.GetComponentsInChildren<GutCrowd>())
+                    if (c.Holds == GutCrowd.Side.Locals && Vector3.Distance(c.transform.position, centre) < off) return c;
+                throw new System.InvalidOperationException("No Locals there");
+            }
+            Vector3 On(ProceduralTube t, float share) => t.Path.Evaluate(t.Path.Length * share).Position;
+            route.AddComponent<Lysogenic.Game.GutRun>().Configure(zone, new[]
+            {
+                LocalsNear(rooms[2].transform.position, CecumRadius + 0.5f), LocalsNear(On(tubes[1], 0.68f), LargeGut + 0.5f),
+                LocalsNear(rooms[3].transform.position, TransverseRadius + 0.5f), LocalsNear(On(tubes[2], 0.35f), LargeGut + 0.5f),
+                LocalsNear(rooms[4].transform.position, SigmoidRadius + 0.5f),
+            }, new[] { tubes[1].GetComponent<Peristalsis>(), tubes[2].GetComponent<Peristalsis>() });
 
             // ---- Phages: one by the way in, so you meet one early; two in the appendix; the rest along the way ----
             var pack = new GameObject("Phages").transform;

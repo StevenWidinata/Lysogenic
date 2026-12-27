@@ -118,10 +118,12 @@ namespace Lysogenic.Immune
         /// <summary>0 hidden, about 0.5 crawling, 1 swimming in the open.</summary>
         /// <summary>Planting on a golden patch (18.3): nothing notices you while you do.</summary>
         public bool Unnoticed { get; set; }
+        /// <summary>How visible you are in every zone, compared with usual: less once the gut is yours (27.5).</summary>
+        public static float Quiet { get; set; } = 1f;
         public float Visibility => IsHidden || IsSwallowed || Unnoticed ? 0f
             : (swimmer.IsCrawling ? crawlVisibility : 1f) * (1f + visibilityPerAntibody * Genome.AntibodyEffect * Stuck)
               * (InMucus ? mucusVisibility : 1f) * (IsFrozen ? frozenVisibility : 1f) * Genome.Visibility
-              * (GutCrowd.At(transform.position, GutCrowd.Side.Squatters) != null ? GutCrowdMath.HiddenShare : 1f);
+              * (GutCrowd.At(transform.position, GutCrowd.Side.Squatters) != null ? GutCrowdMath.HiddenShare : 1f) * Quiet;
         /// <summary>Keeping still near an immune cell that isn't after you: a little harder to spot.</summary>
         public bool IsFrozen => freeze != null && freeze.IsFrozen;
         public bool CanBeCaught => !IsHidden && !IsSwallowed && Time.time >= safeUntil;
@@ -160,7 +162,11 @@ namespace Lysogenic.Immune
         public event Action Respawned;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics() => Current = null;
+        private static void ResetStatics()
+        {
+            Current = null;
+            Quiet = 1f;
+        }
 
         private void Awake()
         {

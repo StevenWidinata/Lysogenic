@@ -561,6 +561,8 @@ Each organ is its own phase, built the same way: **layout and signature mechanic
   - **Checked:** the gut's cell tests; the whole play suite was run with 27.6, below.
 - **27.4 Built (2026-12-28):** `Gardener` and `GardenerMath`, its crypt with six cells and five patches (`SandboxBuilder.Gardener.cs`), and two Notebook pages. It borrows the Grumbler's body and voice until 27.6 and 27.7.
   - **Checked:** the Gardener's four play tests; the whole play suite was run with 27.6, below. Looked at in a picture.
+- **27.5 Built (2026-12-28):** `GutRun` and `GutRunMath`, its goal lines, and the reward (`ImmuneTarget.Quiet`, 0.85 of your usual visibility). You start with 32 s and each patch adds 20, up to 45: the first try (40, 25 and 60) never left the test robot under 33 s.
+  - **Checked:** its six play tests: the test robot finishes as all three species in 62 to 76 s, with 23 to 25 s left at the closest; the whole play suite was run with 27.6, below.
 
 ---
 

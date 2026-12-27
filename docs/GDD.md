@@ -335,6 +335,8 @@ The world is connected zones that load one at a time, so it fits the memory limi
 
 **The Gardener (27.4; picked by Claude):** the gut's boss, a Paneth cell, in a crypt off the ileum. In a real gut these sit at the bottom of the crypts and keep the bacteria in order with antimicrobial grains. It lunges, and it weeds: a spray over the whole room that only a patch of Squatters can shelter you from, once, because it kills that patch and Locals grow there instead. When it's hurt it does both, one after the other.
 
+**The gut's finale (27.5; picked by Claude):** with 14 cells taken and the Gardener beaten, the Squatters are ready to turn on the gut. You run the length of the large intestine with the squeeze pushing harder than usual and three phages at your side, and turn five patches of Locals before the clock runs out. Each patch buys time. Running out costs you the last patch, not the run. Taking the gut makes you a little harder to see everywhere, because the immune system is used to things from the gut.
+
 Every organ from the lungs on has a boss before its finale. The play order of zones 2 to 7 is still to be decided; the table shows one possible order. More of the body (eyes, mouth, nose, head, skin and hands, feet) comes after the eight organs (Phase 33).
 
 ## 8. Look and sound

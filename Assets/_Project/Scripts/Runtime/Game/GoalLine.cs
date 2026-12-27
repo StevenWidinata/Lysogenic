@@ -256,10 +256,50 @@ namespace Lysogenic.Game
                     text = "Beat the Gardener. When it swells, hide among the Squatters. Hit its nucleus while it glows.";
                     return;
                 }
-                GutPart gut = GutRoute.Current.PartAt(at);
+                GutRoute way = GutRoute.Current;
+                GutPart gut = way.PartAt(at);
+                GutRun run = GutRun.Current;
+                if (session.IsOrganFinished(BodyAtlas.Intestines))
+                {
+                    id = "gut-taken";
+                    text = "The intestines are yours. Leave by the sigmoid when you like.";
+                    target = way.NextFrom(at);
+                    return;
+                }
+                if (run != null && run.Next != null)
+                {
+                    GutCrowd patch = run.Next;
+                    id = run.State == GutRun.Phase.Running ? "gut-run" : "gut-run-again";
+                    text = run.State == GutRun.Phase.Running ? "Bring the phages to the Locals' patches, all the way along the large intestine, before the time is up."
+                        : "The Locals held on. Go back to the nearest patch they still have, and it starts again.";
+                    count = run.Won;
+                    GutPart there = way.PartAt(patch.transform.position);
+                    target = gut == there ? patch.transform.position + patch.transform.up * 3f : way.Toward(there, at);
+                    return;
+                }
+                if (run != null && run.State == GutRun.Phase.Ready)
+                {
+                    id = "gut-run-ready";
+                    text = "Nobody keeps the bacteria in order now. Go to the cecum, then turn the large intestine against its lining.";
+                    target = way.Toward(GutPart.Cecum, at);
+                    return;
+                }
+                if (run != null && run.State == GutRun.Phase.WaitingForBoss && gardener != null)
+                {
+                    id = "find-gardener";
+                    text = "Enough of the gut is yours. Beat the Gardener: its crypt is off the ileum.";
+                    target = gut == GutPart.Ileum ? gardener.ArenaCentre : way.Toward(GutPart.Ileum, at);
+                    return;
+                }
                 id = "gut-" + gut;
                 text = GoalMath.GutText(gut);
-                target = GutRoute.Current.NextFrom(at);
+                target = way.NextFrom(at);
+                Zone gutZone = Zone.At(way.Chamber(GutPart.Duodenum).transform.position);
+                if (run != null && gutZone != null && gutZone.TakenCount > 0)
+                {
+                    count = GoalMath.CellsHave(gutZone.InfectedShare, gutZone.CellCount);
+                    text = $"Take the intestines: {count} of {GoalMath.CellsNeeded(gutZone.CellCount, run.Threshold)} cells. {text}";
+                }
                 return;
             }
 
@@ -359,6 +399,12 @@ namespace Lysogenic.Game
                     text = $"Grow to level {heart.RequiresLevel} to open the way to the heart. You're level {Experience.Level}.";
                     count = Experience.Level;
                     target = heart.transform.position;
+                    return;
+                }
+                if (session.IsOrganFinished(BodyAtlas.Intestines))
+                {
+                    id = "end-of-slice";
+                    text = "The lungs, the heart, the stomach and the intestines are yours. That's as far as the body goes for now.";
                     return;
                 }
                 if (session.IsOrganFinished(BodyAtlas.Stomach))

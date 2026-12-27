@@ -15,7 +15,7 @@ namespace Lysogenic.World
         private float clock;
 
         public ProceduralTube Tube => tube != null ? tube : tube = GetComponent<ProceduralTube>();
-        /// <summary>1 as usual, 0 to stop it (tests, and the finale).</summary>
+        /// <summary>How hard it pushes: 1 as usual, 0 to stop it (tests), more in the finale.</summary>
         public float Strength { get; set; } = 1f;
 
         public void Configure(Transform[] ringViews)
@@ -40,7 +40,7 @@ namespace Lysogenic.World
             for (int i = 0; i < rings.Length; i++)
             {
                 float d = PeristalsisMath.RingAt(i, clock, path.Length);
-                float tight = PeristalsisMath.Tightness(d, path.Length) * Strength;
+                float tight = PeristalsisMath.Tightness(d, path.Length) * Mathf.Min(1f, Strength);
                 bool show = tight > 0.01f;
                 if (rings[i].gameObject.activeSelf != show) rings[i].gameObject.SetActive(show);
                 if (!show) continue;

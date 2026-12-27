@@ -26,7 +26,11 @@ namespace Lysogenic.Dev
             if (pack == null || you == null || you.IsHidden) return;
             Vector3 at = you.transform.position;
             crowded = GutCrowd.At(at, GutCrowd.Side.Locals) != null;
-            Showing = crowded ? (pack.Eating > 0 ? "The phages are eating the Locals" : pack.Following > 0 ? "The Locals crowd you out" : "The Locals crowd you out. Find a phage to clear them")
+            GutRun run = GutRun.Current;
+            bool running = run != null && run.State == GutRun.Phase.Running;
+            Showing = run != null && run.JustFinished ? "The intestines are yours. With the bacteria on your side, you're harder to notice everywhere."
+                : running && !crowded ? $"{run.Won} of {run.Patches} patches won, {Mathf.CeilToInt(run.SecondsLeft)} s left"
+                : crowded ? (pack.Eating > 0 ? "The phages are eating the Locals" : pack.Following > 0 ? "The Locals crowd you out" : "The Locals crowd you out. Find a phage to clear them")
                 : GutCrowd.At(at, GutCrowd.Side.Squatters) != null ? "The Squatters hide you"
                 : pack.Eating > 0 ? "The phages are eating the Locals"
                 : GutCrowd.HasGene ? "You carry a borrowed gene"
@@ -40,7 +44,7 @@ namespace Lysogenic.Dev
             if (session != null && session.State != GameSession.Mode.Playing) return;
             UiStyle.Begin();
             label ??= UiStyle.Label(17, UiStyle.PlateText, TextAnchor.MiddleCenter);
-            float w = 460f, h = crowded ? 58f : 40f, x = (Screen.width - w) * 0.5f, y = 14f;
+            float w = Showing.Length > 60 ? 760f : 460f, h = crowded ? 58f : 40f, x = (Screen.width - w) * 0.5f, y = 14f;
             UiStyle.PlateAt(new Rect(x, y, w, h));
             UiStyle.Print(new Rect(x, y + 4f, w, 32f), Showing, label);
             if (!crowded) return;

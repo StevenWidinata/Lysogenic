@@ -112,6 +112,16 @@ namespace Lysogenic.World
             if (side == Side.Squatters && !IsBare) Clear(Side.Locals);
         }
 
+        /// <summary>The Locals hold this one again, at full strength, whoever had it (the finale, 27.5).</summary>
+        public void DigIn()
+        {
+            side = Side.Locals;
+            strength = 1f;
+            bare = -1f;
+            growing = false;
+            Show();
+        }
+
         private void Clear(Side then)
         {
             strength = 0f;

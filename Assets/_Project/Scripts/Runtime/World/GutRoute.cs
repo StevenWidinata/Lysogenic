@@ -75,6 +75,27 @@ namespace Lysogenic.World
 
         private const float Ahead = 14f;
 
+        /// <summary>
+        /// Where to head to reach <paramref name="goal"/>, on or back. Off the way (the crypt, the appendix, a pocket),
+        /// back to the chamber it hangs off first.
+        /// </summary>
+        public Vector3 Toward(GutPart goal, Vector3 at)
+        {
+            GutPart part = PartAt(at);
+            JunctionChamber room = Chamber(part);
+            if (room != null && Vector3.Distance(at, room.transform.position) > room.Radius + 2f) return room.transform.position;
+            if (part == goal) return room != null ? room.transform.position : Tube(part).Path.Evaluate(Tube(part).Path.Length * 0.5f).Position;
+            if (part < goal) return part == GutPart.Sigmoid ? WayOut : NextFrom(at);
+            ProceduralTube here = Tube(part);
+            if (here != null)
+            {
+                float d = here.Path.Nearest(at).Distance - Ahead;
+                return d > 0f ? here.Path.Evaluate(d).Position : Chamber(part - 1).transform.position;
+            }
+            ProceduralTube back = Tube(part - 1);
+            return back != null ? back.Path.Evaluate(back.Path.Length - Ahead).Position : Chamber(part - 1).transform.position;
+        }
+
         /// <summary>Where to head from a point: always the way the food goes, a little ahead in the long stretches.</summary>
         public Vector3 NextFrom(Vector3 at)
         {

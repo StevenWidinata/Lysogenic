@@ -345,12 +345,13 @@ namespace Lysogenic.Game
 
         /// <summary>
         /// What taking an organ changes in every zone: with the heart, alarms build slower (25.4); with the stomach, sugar
-        /// and fat pay double (26.4).
+        /// and fat pay double (26.4); with the intestines, you're harder to notice (27.5).
         /// </summary>
         private void SetOrganRewards()
         {
             Zone.AlertGain = IsOrganFinished(BodyAtlas.Heart) ? HeartRunMath.AlertGainAfter : 1f;
             FoodChest.Worth = IsOrganFinished(BodyAtlas.Stomach) ? StomachRunMath.FoodAfter : 1;
+            Lysogenic.Immune.ImmuneTarget.Quiet = IsOrganFinished(BodyAtlas.Intestines) ? GutRunMath.VisibilityAfter : 1f;
         }
 
         // ---- Tutorial ----

@@ -112,7 +112,7 @@ namespace Lysogenic.EditorTools
             var hosts = new GameObject("Host Cells").transform;
             hosts.SetParent(r, false);
             FillGut(r, hosts, pal);
-            BuildGutCrowds(r, new[] { duodenum, ileum, cecum, transverse, sigmoid }, new[] { jejunum, ascending, descending }, appendixAt);
+            BuildGutCrowds(r, new[] { duodenum, ileum, cecum, transverse, sigmoid }, new[] { jejunum, ascending, descending }, appendixAt, zone, routeGo);
             GuardedCells(r, hosts, pal);
             BuildGardener(r, hosts, pal);
 
