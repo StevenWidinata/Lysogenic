@@ -411,6 +411,17 @@ namespace Lysogenic.Game
             Travel(GoalLine.IntestinesZone, "from-bloodstream");
         }
 
+        /// <summary>For playtests (Shift+F4): everything up to the intestines taken, the liver's level reached, and into it.</summary>
+        public void SkipToLiver()
+        {
+            if (State != Mode.Playing || loadedZone == GoalLine.LiverZone) return;
+            foreach (string organ in new[] { BodyAtlas.Lungs, BodyAtlas.Heart, BodyAtlas.Stomach, BodyAtlas.Intestines }) state.SetFinished(organ, true);
+            SetOrganRewards();
+            int missing = LevelMath.TotalFor(LevelMath.LiverGateLevel) - Experience.Exp;
+            if (missing > 0) Experience.Gain(missing, "dev");
+            Travel(GoalLine.LiverZone, "from-bloodstream");
+        }
+
         /// <summary>Back to how things were as you entered this organ: the clock, the cells, your spike, all of it.</summary>
         public void RestartOrgan()
         {

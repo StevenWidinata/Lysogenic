@@ -94,13 +94,24 @@ namespace Lysogenic.EditorTools
             Glow = 0.6f, Pulse = ZoneLook.Pulse.Heart, PulseDepth = 0.12f, Bloom = 0.5f, Saturation = 4f, Vignette = 0.3f,
         };
 
+        // The liver (28.1): deep maroon, with the olive gold of bile glowing through it.
+        private static readonly LookPalette LiverLook = new()
+        {
+            Name = "Liver",
+            TissueLit = ZoneLook.Hex(0x6B2836), TissueShadow = ZoneLook.Hex(0x2B1330), Backlight = ZoneLook.Hex(0xC9B550), GlowThrough = ZoneLook.Hex(0xB59332),
+            Fluid = ZoneLook.Hex(0xE8D27A) * 0.3f, Fog = ZoneLook.Hex(0x2C1826), FogDensity = 0.016f,
+            Sky = ZoneLook.Hex(0x8F525C), Equator = ZoneLook.Hex(0x552A3A), Ground = ZoneLook.Hex(0x4A4F1C),
+            Key = ZoneLook.Hex(0xFFE6BE), KeyIntensity = 0.85f, KeyAngles = new Vector3(50f, -25f, 0f),
+            Glow = 0.65f, Pulse = ZoneLook.Pulse.Heart, PulseDepth = 0.12f, Bloom = 0.5f, Saturation = 4f, Vignette = 0.32f,
+        };
+
         // Walls, floors and chambers: coloured by the zone, glowing through in patches, no outline.
         private static readonly HashSet<string> TissueMaterials = new()
         {
             "Greybox_Tube", "Greybox_Airway", "Greybox_AirSacs", "Greybox_Junction", "Greybox_Sac",
             "Greybox_Wall", "Greybox_Floor", "Greybox_Ceiling", "Tissue_Cartilage", "Tissue_Alveoli",
             "Tissue_VesselFold", "Tissue_Valve", "Greybox_Heart", "Tissue_HeartMuscle", "Greybox_Stomach", "Tissue_Rugae",
-            "Greybox_Gut", "Tissue_GutFold", "Tissue_Villi",
+            "Greybox_Gut", "Tissue_GutFold", "Tissue_Villi", "Greybox_Liver", "Tissue_LiverFold",
         };
 
         // Flat things on walls: no outline.
@@ -255,6 +266,17 @@ namespace Lysogenic.EditorTools
                 m.SetFloat("_PatchScale", 0.12f);
                 m.SetFloat("_WetStrength", wall ? 0.7f : 1f);
                 m.SetFloat("_RampOffset", wall ? 0.05f : 0.15f);
+            }
+
+            if (name is "Greybox_Liver" or "Tissue_LiverFold")
+            {
+                // The liver (28.1): dense and smooth, with a lot of small patches of light between its cells.
+                bool wall = name == "Greybox_Liver";
+                m.SetColor("_BaseColor", wall ? Color.white : new Color(1f, 0.9f, 0.82f));
+                m.SetFloat("_GlowPatches", wall ? 0.35f : 0f);
+                m.SetFloat("_PatchScale", 0.3f);
+                m.SetFloat("_WetStrength", wall ? 0.6f : 0.9f);
+                m.SetFloat("_RampOffset", wall ? 0.08f : 0.18f);
             }
 
             if (name is "Greybox_Stomach" or "Tissue_Rugae")

@@ -18,6 +18,8 @@ namespace Lysogenic.Progression
         public const int StomachGateLevel = 7;
         /// <summary>The level the intestines' gate asks for (27.1, a starting number).</summary>
         public const int IntestinesGateLevel = 9;
+        /// <summary>The level the liver's gate asks for (28.1, a starting number).</summary>
+        public const int LiverGateLevel = 11;
         /// <summary>Levels that each add a shell plate: 5 at the start, 8 at the most.</summary>
         public static readonly int[] PlateLevels = { 3, 6, 10 };
         /// <summary>Every this many levels, rams do one more damage.</summary>

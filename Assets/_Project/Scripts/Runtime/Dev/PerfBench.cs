@@ -16,7 +16,8 @@ namespace Lysogenic.Dev
     /// <summary>
     /// Phase 20.6's framerate check. Add <c>?bench</c> to the page's address and the game plays itself: a new game,
     /// a tour of the lungs, a busy moment (cells bursting, immune cells popping, you being hit), the cough, a full
-    /// swarm, the dust keeper's last stage, then a tour of the bloodstream. Each part's frame times go to the console as one <c>[Bench]</c> line, which the test script
+    /// swarm, the dust keeper's last stage, then tours of the bloodstream and the later organs (only those with
+    /// <c>?bench&amp;organs=only</c>). Each part's frame times go to the console as one <c>[Bench]</c> line, which the test script
     /// reads. Nothing here runs in a normal game.
     /// </summary>
     public sealed class PerfBench : MonoBehaviour
@@ -69,6 +70,8 @@ namespace Lysogenic.Dev
         // &quality=fast|balanced|sharp runs one of the settings' presets, &sound=0 plays no effects or music (Phase 23.3).
 
         private bool Off(string knob) => knobs.Contains(knob + "=0");
+
+        // &organs=only skips the lungs and the bloodstream.
 
         private void ApplyPipelineKnobs()
         {
@@ -156,17 +159,31 @@ namespace Lysogenic.Dev
 
             var swim = FindAnyObjectByType<SwimController>();
             var cam = FindAnyObjectByType<Cameras.ThirdPersonCamera>();
-            yield return Tour("lungs-tour", swim, cam, 7, 2.2f);
-            yield return Busy(swim, cam);
-            yield return Cough(cam);
-            yield return Swarm(swim, cam);
-            yield return Boss(swim, cam);
+            if (!knobs.Contains("organs=only"))
+            {
+                yield return Tour("lungs-tour", swim, cam, 7, 2.2f);
+                yield return Busy(swim, cam);
+                yield return Cough(cam);
+                yield return Swarm(swim, cam);
+                yield return Boss(swim, cam);
 
-            session.Travel("Zone_Bloodstream", "from-lungs");
-            yield return null;
-            yield return WaitForPlay(session);
-            yield return new WaitForSecondsRealtime(1.5f);
-            yield return Tour("bloodstream-tour", swim, cam, 7, 2.2f);
+                session.Travel("Zone_Bloodstream", "from-lungs");
+                yield return null;
+                yield return WaitForPlay(session);
+                yield return new WaitForSecondsRealtime(1.5f);
+                yield return Tour("bloodstream-tour", swim, cam, 7, 2.2f);
+            }
+            // The later organs (Phase 27.7): past every cell, so both halves of the gut are in it.
+            foreach ((string zone, string name, int stops) in new[]
+                     { ("Zone_Heart", "heart-tour", 7), ("Zone_Stomach", "stomach-tour", 7), ("Zone_Intestines", "gut-tour", 10), ("Zone_Liver", "liver-tour", 5) })
+            {
+                session.Travel(zone, "from-bloodstream");
+                yield return null;
+                yield return WaitForPlay(session);
+                if (session.ZoneName != zone) { Finish($"{zone} never loaded"); yield break; }
+                yield return new WaitForSecondsRealtime(1.5f);
+                yield return Tour(name, swim, cam, stops, 2.2f);
+            }
             Finish(null);
         }
 

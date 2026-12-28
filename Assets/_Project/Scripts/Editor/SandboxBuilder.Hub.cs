@@ -29,6 +29,7 @@ namespace Lysogenic.EditorTools
         private static readonly Vector3 HeartGateDir = new Vector3(-1f, 0.1f, -0.2f).normalized;
         private static readonly Vector3 StomachGateDir = new Vector3(0.05f, -0.45f, -0.9f).normalized;
         private static readonly Vector3 GutGateDir = new Vector3(-0.55f, 0.8f, 0.1f).normalized;
+        private static readonly Vector3 LiverGateDir = new Vector3(0.75f, 0.62f, 0.15f).normalized;
         private static readonly Vector3 LungArteryIn = new Vector3(-0.1f, -0.25f, -1f).normalized;
         private static readonly Vector3 LungVeinOut = new Vector3(1f, -0.2f, 0.1f).normalized;
         private static readonly Vector3 LungGateDir = new Vector3(-0.4f, 0.35f, 0.85f).normalized;
@@ -54,6 +55,7 @@ namespace Lysogenic.EditorTools
                 Port(HeartGateDir, StubRadius, JunctionChamber.PortFlow.None),
                 Port(StomachGateDir, StubRadius, JunctionChamber.PortFlow.None),
                 Port(GutGateDir, StubRadius, JunctionChamber.PortFlow.None),
+                Port(LiverGateDir, StubRadius, JunctionChamber.PortFlow.None),
                 PocketPort(HeartPocketDir));
             JunctionChamber lungJ = Junction("Lung Junction", root, LungJunction, LungJunctionRadius, junctionMat,
                 Port(LungArteryIn, ArteryRadius, JunctionChamber.PortFlow.In),
@@ -102,6 +104,10 @@ namespace Lysogenic.EditorTools
             // Phase 27.1: the intestines, once the stomach is yours.
             ZoneGate gutGate = GateStub("Intestines", root, HeartJunction, HeartJunctionRadius, GutGateDir, pal, gateMat, lockedMat,
                 IntestinesZone, "from-bloodstream", "the intestines", requires: "Stomach", level: Progression.LevelMath.IntestinesGateLevel);
+
+            // Phase 28.1: the liver, once the intestines are yours.
+            ZoneGate liverGate = GateStub("Liver", root, HeartJunction, HeartJunctionRadius, LiverGateDir, pal, gateMat, lockedMat,
+                LiverZone, "from-bloodstream", "the liver", requires: "Intestines", level: Progression.LevelMath.LiverGateLevel);
 
             // ---- The fast lane: red blood cells riding the whole loop ----
             var lane = new List<Vector3>();
@@ -156,6 +162,11 @@ namespace Lysogenic.EditorTools
             fromGut.SetPositionAndRotation(HeartJunction + GutGateDir * (HeartJunctionRadius - 4f), Quaternion.LookRotation(-GutGateDir));
             fromGut.gameObject.AddComponent<ZoneEntrance>().Configure("from-intestines");
 
+            var fromLiver = new GameObject("Entrance: from the Liver").transform;
+            fromLiver.SetParent(root, false);
+            fromLiver.SetPositionAndRotation(HeartJunction + LiverGateDir * (HeartJunctionRadius - 4f), Quaternion.LookRotation(-LiverGateDir));
+            fromLiver.gameObject.AddComponent<ZoneEntrance>().Configure("from-liver");
+
             // ---- Dressing (20.1): folds, lips, the valve and lumps from the Blender kit ----
             DressBloodstream(root, arteryTube, veinTube, heartJ, lungJ);
 
@@ -164,7 +175,7 @@ namespace Lysogenic.EditorTools
             zoneGo.AddComponent<Zone>().Configure("Bloodstream", new Vector3(170f, 90f, 250f), start);
 
             EditorSceneManager.SaveScene(scene, ProjectSetup.BloodstreamScene);
-            Debug.Log($"[Lysogenic] Bloodstream hub: loop {path.Length:0} m, gates: {lungsGate.Label}, {heartGate.Label} (needs the lungs and level {heartGate.RequiresLevel}), {stomachGate.Label} (needs the heart and level {stomachGate.RequiresLevel}), {gutGate.Label} (needs the stomach and level {gutGate.RequiresLevel}).");
+            Debug.Log($"[Lysogenic] Bloodstream hub: loop {path.Length:0} m, gates: {lungsGate.Label}, {heartGate.Label} (needs the lungs and level {heartGate.RequiresLevel}), {stomachGate.Label} (needs the heart and level {stomachGate.RequiresLevel}), {gutGate.Label} (needs the stomach and level {gutGate.RequiresLevel}), {liverGate.Label} (needs the intestines and level {liverGate.RequiresLevel}).");
         }
 
         private static JunctionChamber.Port Port(Vector3 dir, float vesselRadius, JunctionChamber.PortFlow flow) =>

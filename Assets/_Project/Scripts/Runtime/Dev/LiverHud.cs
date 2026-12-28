@@ -1,0 +1,39 @@
+using Lysogenic.Game;
+using Lysogenic.World;
+using UnityEngine;
+
+namespace Lysogenic.Dev
+{
+    /// <summary>The liver in words (Phase 28.1), top centre: that its cells are breaking you down, and how soon it costs a plate.</summary>
+    public sealed class LiverHud : MonoBehaviour
+    {
+        private GUIStyle label;
+
+        /// <summary>What it's showing (tests): null when hidden.</summary>
+        public string Showing { get; private set; }
+        private float bar;
+
+        private void Update()
+        {
+            bar = Detox.Current != null ? Detox.Current.Hold : 0f;
+            Showing = bar > 0f ? "The liver is breaking you down. Keep moving" : null;
+        }
+
+        private void OnGUI()
+        {
+            if (Showing == null) return;
+            GameSession session = GameSession.Current;
+            if (session != null && session.State != GameSession.Mode.Playing) return;
+            UiStyle.Begin();
+            label ??= UiStyle.Label(17, UiStyle.PlateText, TextAnchor.MiddleCenter);
+            float w = 460f, h = bar > 0f ? 58f : 40f, x = (Screen.width - w) * 0.5f, y = 14f;
+            UiStyle.PlateAt(new Rect(x, y, w, h));
+            UiStyle.Print(new Rect(x, y + 4f, w, 32f), Showing, label);
+            if (bar <= 0f) return;
+            var track = new Rect(x + 24f, y + 40f, w - 48f, 8f);
+            UiStyle.Rounded(track, UiStyle.PlateTrack, 4f);
+            track.width *= bar;
+            if (track.width > 1f) UiStyle.Rounded(track, UiStyle.Gold, 4f);
+        }
+    }
+}

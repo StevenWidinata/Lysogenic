@@ -149,7 +149,7 @@ namespace Lysogenic.Tests
             session.Travel("Zone_Bloodstream", "from-intestines");
             yield return UntilZone(session, "Zone_Bloodstream");
             Assert.That(ImmuneTarget.Quiet, Is.EqualTo(GutRunMath.VisibilityAfter), "in the other zones too");
-            Assert.That(GoalLine.Current.Id, Is.EqualTo("end-of-slice"));
+            Assert.That(GoalLine.Current.Id, Is.EqualTo("grow"), "the liver is next, and it asks for more");
             session.Travel("Zone_Intestines", "from-bloodstream");
             yield return UntilZone(session, "Zone_Intestines");
             yield return new WaitForSeconds(0.5f);

@@ -567,6 +567,11 @@ Each organ is its own phase, built the same way: **layout and signature mechanic
   - **Checked:** edit tests 408 of 408; the whole play suite, 249 tests: 248 passed, and one gamepad menu test can't run without a window. Looked at in pictures.
 - **27.7 Built (2026-12-28):** `gut_bed_loop`, `gut_squeeze_loop` and `gardener_loop` in `docs/audio/make_sounds.py`, played by `HeartbeatSound` and `AgentVoices`, and `MusicScore.Theme.Intestines`. **Nobody has listened to them yet.**
   - **Checked:** edit tests 408 of 408 and the intestines' nine play tests; the rest of the play suite has not been run since 27.6. The sounds' loudness and pitch were measured next to the stomach's.
+### Phase 28: Liver (in progress)
+- **Decided by Claude (2026-12-28), while the owner was away and asked not to be consulted:** the layout, dressing as food, the Inspector, the enzyme stores and the reward. The GDD's line for the liver (break down what stays put, disguise yourself as a nutrient, medicine arrives) is unchanged. All of it is open to change.
+- **Parts:** 28.1 the way through and being broken down, 28.2 cells and dressing as food, 28.3 the Inspector, 28.4 the finale, 28.5 art, 28.6 sound and the check.
+- **28.1 Built (2026-12-28):** `LiverRoute`, `Detox` and `DetoxMath`, `LiverHud`, `SandboxBuilder.Liver.cs`, its gate in the bloodstream (after the intestines, level 11), its goal lines and its place on the body map. **Shift+F4** goes straight there. It borrows the gut's music until 28.6.
+  - **Checked:** the zone's own play tests pass. The browser build works (13.5 MB to download, against a limit of 15) and ran at 56.6 fps on integrated graphics at 1920x1080, before the liver had its art, with the slowest frame 168 ms. The whole play suite was run once for 28.1 to 28.4 together (see 28.4).
 
 ---
 

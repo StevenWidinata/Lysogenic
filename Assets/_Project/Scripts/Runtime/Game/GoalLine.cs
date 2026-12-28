@@ -22,6 +22,7 @@ namespace Lysogenic.Game
         public const string HeartZone = "Zone_Heart";
         public const string StomachZone = "Zone_Stomach";
         public const string IntestinesZone = "Zone_Intestines";
+        public const string LiverZone = "Zone_Liver";
 
         /// <summary>Seconds without getting closer before the arrow shows. Tests shorten it.</summary>
         public static float LostAfter = 40f;
@@ -247,6 +248,15 @@ namespace Lysogenic.Game
                 return;
             }
 
+            if (zone == LiverZone && LiverRoute.Current != null)
+            {
+                LiverPart liver = LiverRoute.Current.PartAt(at);
+                id = "liver-" + liver;
+                text = GoalMath.LiverText(liver);
+                target = LiverRoute.Current.NextFrom(at);
+                return;
+            }
+
             if (zone == IntestinesZone && GutRoute.Current != null)
             {
                 Gardener gardener = Gardener.Current;
@@ -403,8 +413,19 @@ namespace Lysogenic.Game
                 }
                 if (session.IsOrganFinished(BodyAtlas.Intestines))
                 {
-                    id = "end-of-slice";
-                    text = "The lungs, the heart, the stomach and the intestines are yours. That's as far as the body goes for now.";
+                    ZoneGate liverGate = Gate(LiverZone);
+                    if (liverGate != null && !liverGate.IsOpen)
+                    {
+                        id = "grow";
+                        text = $"Grow to level {liverGate.RequiresLevel} to open the way to the liver. You're level {Experience.Level}.";
+                        count = Experience.Level;
+                    }
+                    else
+                    {
+                        id = "end-of-slice";
+                        text = "The way to the liver is open.";
+                    }
+                    if (liverGate != null) target = liverGate.transform.position;
                     return;
                 }
                 if (session.IsOrganFinished(BodyAtlas.Stomach))
@@ -689,6 +710,17 @@ namespace Lysogenic.Game
 
         /// <summary>How many cells' worth are taken, colonies counted as they count towards control.</summary>
         public static int CellsHave(float infectedShare, int cells) => Mathf.RoundToInt(infectedShare * cells);
+
+        /// <summary>What to do in each part of the liver (28.1).</summary>
+        public static string LiverText(LiverPart part) => part switch
+        {
+            LiverPart.PortalVein => "The portal vein: all the blood from the gut comes in here. Go on between the liver's cells, either side.",
+            LiverPart.Sinusoids => "The liver breaks down whatever stays put. Keep moving.",
+            LiverPart.Lobule => "The lobule, in among the liver's cells. The way on is ahead; the gallbladder, below, is safe to rest in.",
+            LiverPart.Venules => "On to the central vein. Don't stop here either.",
+            LiverPart.CentralVein => "The central vein. Nothing breaks you down here, and the way out is ahead.",
+            _ => "The gallbladder. Nothing breaks you down here. The way back is up the bile duct.",
+        };
 
         /// <summary>What to do in each part of the intestines (27.1).</summary>
         public static string GutText(GutPart part) => part switch

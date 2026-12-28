@@ -81,7 +81,10 @@ namespace Lysogenic.Tests
             int gutExp = LevelMath.TotalFor(LevelMath.IntestinesGateLevel);
             Assert.That(State(BodyAtlas.Intestines, all, exp: gutExp), Is.EqualTo(BodyPartState.Locked), "the stomach comes first");
             Assert.That(State(BodyAtlas.Intestines, new HashSet<string> { "Lungs", "Heart", "Stomach" }, exp: gutExp), Is.EqualTo(BodyPartState.Open));
-            foreach (string id in new[] { "Brain", "Liver", "Kidneys" })
+            int liverExp = LevelMath.TotalFor(LevelMath.LiverGateLevel);
+            Assert.That(State(BodyAtlas.Liver, new HashSet<string> { "Lungs", "Heart", "Stomach" }, exp: liverExp), Is.EqualTo(BodyPartState.Locked), "the intestines come first");
+            Assert.That(State(BodyAtlas.Liver, new HashSet<string> { "Lungs", "Heart", "Stomach", "Intestines" }, exp: liverExp), Is.EqualTo(BodyPartState.Open));
+            foreach (string id in new[] { "Brain", "Kidneys" })
                 Assert.That(State(id, all), Is.EqualTo(BodyPartState.Locked), id);
             Assert.That(State(BodyAtlas.Bloodstream, None), Is.EqualTo(BodyPartState.Open));
             foreach (string id in new[] { "Eyes", "Nose", "Mouth", "Skin and hands", "Feet" })

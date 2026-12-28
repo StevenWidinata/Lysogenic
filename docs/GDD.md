@@ -341,6 +341,8 @@ The world is connected zones that load one at a time, so it fits the memory limi
 
 **What the gut sounds like (27.7):** a close, wet hush with runs of small bubbles, the squeeze creaking past while it has hold of you, the Gardener humming to itself as it works with its grains rattling, and a busy little march for music.
 
+**The liver (28.1; picked by Claude):** laid out like one of its own lobules. You come in by the portal vein, which brings the blood from the gut, squeeze between the liver's cells along one of two narrow sinusoids to the lobule, and leave by the central vein. The liver breaks down whatever stays put: stop between its cells and drops of enzyme gather round you, and after seven seconds it costs a plate. Keep moving, even slowly, and it leaves you alone. The gallbladder, off the lobule, is a safe place to stop.
+
 Every organ from the lungs on has a boss before its finale. The play order of zones 2 to 7 is still to be decided; the table shows one possible order. More of the body (eyes, mouth, nose, head, skin and hands, feet) comes after the eight organs (Phase 33).
 
 ## 8. Look and sound
