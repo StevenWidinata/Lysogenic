@@ -77,6 +77,13 @@ Read this section before writing any code. If you are a new person (or a new Cla
 
 ### Where things stand
 
+- **Paused here on 2026-12-29, in Phase 31 (story and endings).** This is the newest note; the ones under it are older.
+  - **Pushed:** everything up to 30.6. The eight organs are built, the brain last. Its download is 14.93 MB of 15 with gzip.
+  - **31.1, the host's day, is written but not committed:** it's only in the working folder on the owner's laptop (`HostDay.cs`, a ten-minute day, night and sleep). 463 of 463 quick tests pass, and the second half of the play suite, 173 of 173. The first half was stopped before it finished. **Next: run the first half, then commit and push.**
+  - **31.2, the host's lines, is a draft,** not in the project and never compiled. The draft (`draft312/apply.py` puts it in), the notes for both parts (`docs.py`) and the test and build scripts are in `Builds/claude-handoff/` on the same laptop (git ignores it). The scripts point at the old scratch folder, so fix their paths first.
+  - **Then:** 31.3 the sneeze ending, 31.4 the hidden ending, 31.5 New Game+. The game doesn't yet record whether you play loud or quiet; 31.3 needs it.
+  - **Waiting on the owner:** upload `Builds/lysogenic-web-brotli-test.zip` to itch.io as a restricted page and see whether it starts. It's 12.3 MB, and at 20 Mbit/s it starts in 6.8 s against 7.9 s. If it starts there, switch the game to Brotli; until then it stays on gzip. Also listen to the gut, liver, kidney and brain sounds (`docs/audio/listen.html`).
+  - **Measure again:** 30.6's speed run was slower nearly everywhere (brain 53 fps, kidneys 44, liver 42), and the gut has been about 44 twice, down from 58. The cause isn't known.
 - **Picking this up mid-phase?** Start with [docs/HANDOFF.md](docs/HANDOFF.md): what is done, what is half done, and how to build and test.
 - **In progress (2026-12-26): Phase 22.6, clearer first minutes,** from the owner's own playtest ("too ambiguous, I don't know how to play"). Done: 22.6a, a how-to-play sheet after New game and on the pause menu (`Game/HowToPlay.cs`), and calmer lining cells (they swing 8 degrees, not 18, and fit within 15, not 11). Next: 22.6b, a guided first minute of five steps, and 22.6c, the goal line at the top centre; the plan and what is still to fold in are in the ROADMAP under 22.6.
 - **Last commit:** Phase 23.2, smaller sounds and models and a loading page in the game's style: a 12.1 MB download (2026-12-24). Everything committed is pushed.
