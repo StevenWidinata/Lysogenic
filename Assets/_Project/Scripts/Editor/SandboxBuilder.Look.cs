@@ -170,6 +170,7 @@ namespace Lysogenic.EditorTools
             { "Character_Gardener", new Vector3(0.018f, 3f, 1.5f) },
             { "Character_Inspector", new Vector3(0.012f, 2.5f, 1f) },
             { "Character_Sifter", new Vector3(0.012f, 2.5f, 1f) },
+            { "Character_Pruner", new Vector3(0.012f, 2.5f, 1f) },
             { "Character_Sieve", new Vector3(0.012f, 2.5f, 1f) },
             { "Character_SifterVessels", new Vector3(0.012f, 2.5f, 1f) },
             { "Character_SifterCatch", new Vector3(0.012f, 2.5f, 1f) },
@@ -198,6 +199,7 @@ namespace Lysogenic.EditorTools
             { "Character_Gardener", new Color(0.4f, 0.72f, 0.62f) },
             { "Character_Inspector", new Color(0.72f, 0.54f, 0.36f) },
             { "Character_Sifter", new Color(0.46f, 0.4f, 0.72f) },
+            { "Character_Pruner", new Color(0.78f, 0.5f, 0.36f) },
         };
 
         /// <summary>Give a toon material its role's settings. Called for every material GetMaterial makes.</summary>

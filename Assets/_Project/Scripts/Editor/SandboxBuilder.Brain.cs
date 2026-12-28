@@ -42,13 +42,16 @@ namespace Lysogenic.EditorTools
             Vector3 toSinus = (Sinus - Cortex).normalized;
             JunctionChamber postrema = Junction("Area Postrema", r, AreaPostrema, PostremaRadius, wall, Way(BrainGateIn, StubRadius), Way(TractOut), PocketPort(PostremaPocketDir));
             JunctionChamber thalamus = Junction("Thalamus", r, Thalamus, ThalamusRadius, wall, Way(TractIn), Way(RadiationOut), Way(FornixIn));
-            JunctionChamber cortex = Junction("Cortex", r, Cortex, CortexRadius, wall, Way(RadiationIn), Way(toSinus), Way(PerforantOut), PocketPort(CortexPocketDir));
+            JunctionChamber cortex = Junction("Cortex", r, Cortex, CortexRadius, wall, Way(RadiationIn), Way(toSinus), Way(PerforantOut), PocketPort(CortexPocketDir),
+                Way(PruneNeckDir, PruneNeckRadius));
             JunctionChamber sinus = Junction("Great Sinus", r, Sinus, SinusRadius, wall, Way(-toSinus), Way(BrainGateOut, StubRadius));
             JunctionChamber hippocampus = Junction("Hippocampus", r, Hippocampus, HippocampusRadius, wall, Way(PerforantIn), Way(FornixOut), PocketPort(HippocampusPocketDir));
 
+            JunctionChamber pruneRoom = BuildPruneRoom(r, wall);
+
             var lips = new GameObject("Lips");
             lips.transform.SetParent(r, false);
-            foreach (JunctionChamber chamber in new[] { postrema, thalamus, cortex, sinus, hippocampus })
+            foreach (JunctionChamber chamber in new[] { postrema, thalamus, cortex, sinus, hippocampus, pruneRoom })
                 PortLips(chamber, lips.transform, GetMaterial("Tissue_BrainFold", Color.white, 0.7f));
 
             // ---- The nerves ----
@@ -99,6 +102,7 @@ namespace Lysogenic.EditorTools
             RestingCellOnChamber("Great Sinus", resting, Sinus, SinusRadius, new Vector3(0.95f, 0.1f, 0.1f), restLook);
 
             FillBrain(r, pal);
+            BuildPruner(r, pal);
 
             FoodLook food = LoadFoodLook();
             var pockets = new GameObject("Side Pockets").transform;
@@ -112,7 +116,7 @@ namespace Lysogenic.EditorTools
             routeGo.AddComponent<BrainRoute>().Configure(new[] { postrema, thalamus, cortex, sinus, hippocampus }, ways, exit.transform);
             routeGo.AddComponent<Lysogenic.Dev.BrainHud>();
 
-            zone.Configure("Brain", new Vector3(260f, 280f, 480f), fromBlood);
+            zone.Configure("Brain", new Vector3(260f, 320f, 480f), fromBlood);
             zone.SetOrgan(true);
             zone.ConfigureAlert(0.2f, 0.045f, 0.11f, 4f);
 
@@ -124,6 +128,7 @@ namespace Lysogenic.EditorTools
             ShotMarker("Hippocampus", r, Hippocampus + new Vector3(4f, 5f, 8f), Hippocampus + new Vector3(-4f, -4f, -9f));
             Vector3 cellDir = new Vector3(0.11f, 0.01f, 0.99f).normalized;
             ShotMarker("Cell", r, Thalamus + cellDir * (ThalamusRadius - 8f) + Vector3.up * 1f, Thalamus + cellDir * ThalamusRadius);
+            ShotMarker("Pruner", r, PruneCentre + new Vector3(-6f, 4f, 12f), PruneCentre);
             ShotMarker("Sinus", r, Sinus + new Vector3(3f, 2f, -8f), Sinus + new Vector3(0f, 1f, 10f));
 
             EditorSceneManager.SaveScene(scene, ProjectSetup.BrainScene);

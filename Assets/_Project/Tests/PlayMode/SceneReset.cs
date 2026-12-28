@@ -1,4 +1,7 @@
 using System.Collections;
+using Lysogenic.Immune;
+using Lysogenic.Infection;
+using Lysogenic.World;
 using UnityEngine.SceneManagement;
 
 namespace Lysogenic.Tests
@@ -11,6 +14,12 @@ namespace Lysogenic.Tests
     {
         public static IEnumerator ToEmpty()
         {
+            // What taking an organ changes for good: skipping ahead to a later one switches these on.
+            Zone.AlertGain = 1f;
+            FoodChest.Worth = 1;
+            ImmuneTarget.Quiet = 1f;
+            Lysogenic.Species.SpeciesAbilities.SkillWait = 1f;
+            BodySize.Everywhere = false;
             Scene empty = SceneManager.CreateScene("Empty " + System.Guid.NewGuid().ToString("N"));
             SceneManager.SetActiveScene(empty);
             for (int i = SceneManager.sceneCount - 1; i >= 0; i--)

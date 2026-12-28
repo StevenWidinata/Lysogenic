@@ -53,10 +53,10 @@ namespace Lysogenic.Tests
         }
 
         [UnityTest, Timeout(60000)]
-        public IEnumerator FifteenCellsWithRoomInFrontAndTheGuardsKeepToTheCortex()
+        public IEnumerator TwentyCellsWithRoomInFrontAndTheGuardsKeepToTheCortex()
         {
             yield return IntoTheBrain();
-            Assert.That(HostCell.Cells.Count, Is.EqualTo(15));
+            Assert.That(HostCell.Cells.Count, Is.EqualTo(20), "15 along the way and 5 in the Pruner's room");
             foreach (HostCell c in HostCell.Cells)
             {
                 Assert.That(c.Fires, Is.True, c.name);

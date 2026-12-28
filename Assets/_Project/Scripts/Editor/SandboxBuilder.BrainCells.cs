@@ -74,6 +74,13 @@ namespace Lysogenic.EditorTools
             Cell("Pyramidal Neuron 6", pyramidal, Hippocampus, HippocampusRadius, 0.29f, -0.92f, -0.24f);
             Cell("Interneuron 5", inter, Hippocampus, HippocampusRadius, -0.19f, 0.35f, 0.92f);
 
+            // In the Pruner's room.
+            Cell("Pyramidal Neuron 7", pyramidal, PruneCentre, PruneRadius, 0.9f, 0.3f, 0.1f);
+            Cell("Pyramidal Neuron 8", pyramidal, PruneCentre, PruneRadius, -0.6f, -0.5f, 0.6f);
+            Cell("Relay Neuron 5", relay, PruneCentre, PruneRadius, 0.3f, -0.2f, -0.9f);
+            Cell("Relay Neuron 6", relay, PruneCentre, PruneRadius, -0.9f, 0.1f, -0.4f);
+            Cell("Interneuron 6", inter, PruneCentre, PruneRadius, 0.3f, 0.6f, 0.75f);
+
             Vector3 post = Cortex;
             BuildImmuneCells(r, pal.Immune, new ImmuneLayout
             {

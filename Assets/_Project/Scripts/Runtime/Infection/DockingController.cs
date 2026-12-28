@@ -219,6 +219,8 @@ namespace Lysogenic.Infection
             // Inside a macrophage, the only way out is breaking free.
             Immune.ImmuneTarget caught = Immune.ImmuneTarget.Current;
             if (caught != null && caught.gameObject == gameObject && caught.IsSwallowed) return false;
+            // The brain's boss is listening for a pattern (30.3): that comes before anything in reach.
+            if (Immune.Pruner.Current != null && Immune.Pruner.Current.TakePress()) return true;
             if (ChestCandidate != null)
             {
                 BeginAbsorb(ChestCandidate);

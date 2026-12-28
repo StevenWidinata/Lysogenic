@@ -252,6 +252,13 @@ namespace Lysogenic.Game
 
             if (zone == BrainZone && BrainRoute.Current != null)
             {
+                Pruner pruner = Pruner.Current;
+                if (pruner != null && !pruner.IsBeaten && pruner.InArena(at))
+                {
+                    id = Pruner.Id;
+                    text = "Beat the Pruner. When it fires a pattern, tap {Dock} the same way. Hit its nucleus while it glows.";
+                    return;
+                }
                 BrainRoute nerves = BrainRoute.Current;
                 BrainPart brain = nerves.PartAt(at);
                 id = "brain-" + brain;

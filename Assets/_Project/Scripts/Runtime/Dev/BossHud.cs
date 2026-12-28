@@ -81,6 +81,9 @@ namespace Lysogenic.Dev
             toastAt = Time.unscaledTime;
         }
 
+        /// <summary>Where the bar and what it's telling you end, px, so other notes can sit under it (30.3).</summary>
+        public static float Bottom { get; private set; } = 84f;
+
         private void Update()
         {
             Boss k = Boss.Current;
@@ -88,6 +91,7 @@ namespace Lysogenic.Dev
             if (show) shownAt = Time.unscaledTime;
             Showing = show ? $"{k.Title}: stage {k.Stage} of {DustKeeperMath.Stages}, {k.Health}/{k.MaxHealth}" : null;
             BarUp = Showing != null;
+            Bottom = 84f + (show && k.MoveHint() != null ? 34f : 0f) + (show && k is Pruner { Pattern: not null } ? 36f : 0f);
         }
 
         private void OnGUI()
@@ -119,6 +123,7 @@ namespace Lysogenic.Dev
                     UiStyle.Print(new Rect(x, y, w, 22f), tell, small);
                     y += 34f;
                 }
+                if (k is Pruner { Pattern: not null } pruner) y = FiringRow(pruner, x, y, w);
             }
             else if (k != null && !k.IsBeaten && LungsCough.Current != null && LungsCough.Current.WaitingForBoss)
             {
@@ -132,6 +137,23 @@ namespace Lysogenic.Dev
                 UiStyle.PlateAt(new Rect(x - 10f, y - 4f, w + 20f, 28f));
                 UiStyle.Print(new Rect(x, y, w, 22f), toast, small);
             }
+        }
+
+        /// <summary>What the Pruner fires (30.3), as over its head: close together for a quick gap, far apart for a long one.</summary>
+        private static float FiringRow(Pruner pruner, float x, float y, float w)
+        {
+            const float dot = 16f, quick = 28f, slow = 72f;
+            string gaps = pruner.Gaps;
+            float width = dot;
+            foreach (char g in gaps) width += g == 'l' ? slow : quick;
+            float at = x + (w - width) * 0.5f;
+            UiStyle.PlateAt(new Rect(at - 16f, y - 4f, width + 32f, dot + 16f));
+            for (int i = 0; i <= gaps.Length; i++)
+            {
+                Fill(new Rect(at, y + 4f, dot, dot), pruner.ColourOf(i));
+                if (i < gaps.Length) at += gaps[i] == 'l' ? slow : quick;
+            }
+            return y + dot + 20f;
         }
 
         private void MakeStyles()
