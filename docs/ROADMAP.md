@@ -592,6 +592,8 @@ Each organ is its own phase, built the same way: **layout and signature mechanic
   - **Checked:** edit tests 428 of 428; the Sifter and the kidneys' cells 10 of 10. The full play suite was run once for 29.1 to 29.3 together, on 29.3: 283 of 284, none failed (the other is the menu test that needs a window).
 - **29.4 Built (2026-12-28):** `KidneyRun` and `KidneyRunMath`, the two filters that are only there for the chase, the flood (grey-box balls of water until 29.5), its goal lines and readout, and the reward (`BodySize.Everywhere`).
   - **Checked:** edit tests 431 of 431; the full play suite 290 of 291, none failed (the other is the menu test that needs a window). Following the goal line, the shape-shifter gets through in 28.6 s, the virus in 34.3 s and the bacterium in 39.3 s, never closer than 11 m to the flood. Once, in the open editor, the virus slowed down before the first flaps and was caught; it didn't happen again in 15 goes at that stretch or 8 whole chases, and the cause isn't known. The test now logs where it slows. Nobody has looked at the flood in motion yet.
+- **29.5 Built (2026-12-28):** the kit and the Sifter's body (`docs/art/kidney.blend`), `SandboxBuilder.KidneyDressing.cs`, and foam on the flood. Only looks: no colliders, and clear of every cell and checkpoint.
+  - **Checked:** edit tests 434 of 434; the full play suite 290 of 291, none failed (the other is the menu test that needs a window). The browser download is 14.4 MB of the 15 MB budget, up from 14.1 at 28.6. In the browser on integrated graphics at 1920x1080, low quality, the kidneys average 55.6 fps, worst frame 38 ms, no errors. The flood has only been looked at in stills.
 
 ---
 

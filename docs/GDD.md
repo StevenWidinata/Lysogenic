@@ -361,6 +361,8 @@ The world is connected zones that load one at a time, so it fits the memory limi
 
 **The filtration chase (29.4; picked by Claude, open to change):** the kidneys' finale. With 11 cells taken and the Sifter beaten, the host drinks two litres of water, and a flood of it comes through the nephron behind you from the glomerulus. Two more filters shut for the chase, so the five you meet go small, big, small, big, small. The flood swims at 70% of your own top speed and catches up a little if you get far ahead. If it catches you, you lose a plate and it washes you back to the last chamber you got to, not to the start. Get back into the blood at the renal vein and the kidneys are yours. From then on you can change size in every zone, where a third press brings you back to your usual size.
 
+**The kidneys' look (29.5; picked by Claude, open to change):** a nephron dressed as a real one is. Tiny blood vessels wind round the glomerulus, and podocytes sit on them with their feet laced over. The tubules have a soft brush, and beside the loop of Henle a red vessel runs down and a violet one up. The slit filters are laced feet, and the flap filters are six overlapping petals. The flood is amber water, churning with foam. The Sifter is a mesangial cell: stout arms holding two loops of blood vessel together, a scowl, and a sieve on its head with its last catch in it.
+
 Every organ from the lungs on has a boss before its finale. The play order of zones 2 to 7 is still to be decided; the table shows one possible order. More of the body (eyes, mouth, nose, head, skin and hands, feet) comes after the eight organs (Phase 33).
 
 ## 8. Look and sound

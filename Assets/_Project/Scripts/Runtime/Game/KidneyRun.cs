@@ -248,6 +248,8 @@ namespace Lysogenic.Game
                 int k = Mathf.Min((int)d, way.Count - 1), next = Mathf.Min(k + 1, way.Count - 1);
                 Vector4 p = Vector4.Lerp(way[k], way[next], d - (int)d);
                 water[i].position = p;
+                // Tumbling, so the foam churns.
+                water[i].rotation = Quaternion.Euler(Time.time * 95f + i * 70f, i * 50f, Time.time * 40f);
                 // Its front face is at the front, not its middle.
                 water[i].localScale = Vector3.one * (2f * p.w * (0.94f + 0.05f * Mathf.Sin(Time.time * 5f + i)));
             }

@@ -62,6 +62,16 @@ New game now shows a "How to play" page first.
 3. In the game, press **Esc**, then **How to play**. Is it the same page, with **Back**? Does Esc take you back to the pause menu?
 4. With a gamepad plugged in, open it again: the keys should now be the pad's buttons.
 
+## Phase 29.5: what to try (about ten minutes)
+
+Swim through the kidneys and visit the Sifter's room.
+
+1. Could you still pick out the cells you can take from the ones on the wall?
+2. From a distance, could you tell a slit filter from a flap filter?
+3. What did you think the thing on the Sifter's head was?
+
+The question: **does it look like one place, and is anything in the way of playing?**
+
 ## Phase 29.4: what to try (about fifteen minutes)
 
 Beat the Sifter and take 11 cells, then go back to the first chamber.

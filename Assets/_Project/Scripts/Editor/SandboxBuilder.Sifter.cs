@@ -13,8 +13,8 @@ namespace Lysogenic.EditorTools
         private const float SiftRadius = 18f, SiftNeckRadius = 3.4f, SiftNeckLength = 8f, SifterRadius = 3.8f;
         private static Vector3 SiftCentre => Glomerulus + SiftNeckDir * (GlomerulusRadius + SiftNeckLength + SiftRadius);
         private static readonly Color SifterCalm = new(0.62f, 0.58f, 0.9f);
-        /// <summary>It borrows the dust keeper's body until 29.5.</summary>
-        private static readonly ImmuneModel SifterModel = new("CH_DustKeeper", 1.4f, "Character_Sifter", SifterCalm);
+        /// <summary>A mesangial cell: arms that hold two loops of blood vessel together, and a sieve on its head (29.5, docs/art/kidney.blend).</summary>
+        private static readonly ImmuneModel SifterModel = new("CH_Sifter", 1.5f, "Character_Sifter", SifterCalm);
 
         private static JunctionChamber BuildSiftRoom(Transform parent, Material wall)
         {

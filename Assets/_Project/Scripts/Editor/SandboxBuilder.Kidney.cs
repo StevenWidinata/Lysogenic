@@ -98,6 +98,8 @@ namespace Lysogenic.EditorTools
                 Object.DestroyImmediate(ball.GetComponent<Collider>());
                 ball.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
                 balls[i] = ball.transform;
+                // Foam on the front of it.
+                if (i < 2) KitPiece("SK_Foam", ball.transform, Glomerulus, Quaternion.identity, Vector3.one, GetMaterial("Kidney_Foam", new Color(1f, 0.96f, 0.84f), 0.6f), KidneyKitDir);
             }
             flood.AddComponent<Lysogenic.Game.KidneyRun>().Configure(zone, chaseOnly, balls);
 
@@ -126,6 +128,7 @@ namespace Lysogenic.EditorTools
             FoodPocket("Glomerulus", pockets, Glomerulus, GlomerulusRadius, GlomerulusPocketDir, FoodChest.Nutrient.Iron, wall, food);
             FoodPocket("Distal Tubule", pockets, Distal, DistalRadius, DistalPocketDir, FoodChest.Nutrient.Sugar, wall, food);
             FoodPocket("Renal Vein", pockets, RenalVein, RenalRadius, RenalPocketDir, FoodChest.Nutrient.Fat, wall, food);
+            DressKidneys(r, glomerulus, capsule, distal, vein, pelvis, siftRoom, ways);
 
             var routeGo = new GameObject("Route");
             routeGo.transform.SetParent(r, false);
@@ -140,6 +143,7 @@ namespace Lysogenic.EditorTools
             ShotMarker("Slits", r, ways[0].Path.Evaluate(3f).Position, ways[0].Path.Evaluate(20f).Position);
             ShotMarker("Descending", r, ways[1].Path.Evaluate(14f).Position, ways[1].Path.Evaluate(26f).Position);
             ShotMarker("Flaps", r, ways[2].Path.Evaluate(ways[2].Path.Length - 17f).Position, ways[2].Path.Evaluate(ways[2].Path.Length - 9f).Position);
+            ShotMarker("Capsule", r, Capsule + new Vector3(2f, 3f, -7f), Capsule + new Vector3(-2f, -3f, 6f));
             ShotMarker("Distal", r, Distal + new Vector3(4f, 5f, -9f), Distal + new Vector3(-1f, 0f, 9f));
             Vector3 cellDir = new Vector3(-0.9f, -0.1f, -0.35f).normalized;
             ShotMarker("Cell", r, Glomerulus + cellDir * (GlomerulusRadius - 8f) + Vector3.up * 1.5f, Glomerulus + cellDir * GlomerulusRadius);
@@ -185,14 +189,7 @@ namespace Lysogenic.EditorTools
             {
                 // The feet of the podocytes, laced across the hole with slits between them.
                 Material finger = GetMaterial("Kidney_Slit", new Color(0.97f, 0.8f, 0.72f), 0.8f);
-                const int bars = 7;
-                for (int i = 0; i < bars; i++)
-                {
-                    float x = (i - (bars - 1) * 0.5f) * (2f * radius / bars), half = Mathf.Sqrt(Mathf.Max(0.2f, radius * radius - x * x));
-                    Transform bar = Piece(PrimitiveType.Capsule, $"Foot {i + 1}", go.transform, finger).transform;
-                    bar.localPosition = new Vector3(x, 0f, 0f);
-                    bar.localScale = new Vector3(0.34f, half + 0.15f, 0.34f);
-                }
+                KitPiece("SK_FilterFeet", go.transform, at.Position, go.transform.rotation * Quaternion.Euler(90f, 0f, 0f), Vector3.one * radius, finger, KidneyKitDir).name = "Feet";
             }
             else
             {
@@ -206,9 +203,7 @@ namespace Lysogenic.EditorTools
                     hinge.SetParent(go.transform, false);
                     hinge.localPosition = outward * radius;
                     hinge.localRotation = Quaternion.LookRotation(Vector3.forward, -outward);
-                    Transform petal = Piece(PrimitiveType.Sphere, "Petal", hinge, flap).transform;
-                    petal.localPosition = new Vector3(0f, radius * 0.48f, 0f);
-                    petal.localScale = new Vector3(radius * 1.05f, radius * 1.02f, 0.35f);
+                    KitPiece("SK_FilterFlap", hinge, hinge.position, hinge.rotation, Vector3.one * radius, flap, KidneyKitDir).name = "Petal";
                     petals.Add(hinge);
                 }
             }
