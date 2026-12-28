@@ -111,7 +111,7 @@ namespace Lysogenic.EditorTools
             "Greybox_Tube", "Greybox_Airway", "Greybox_AirSacs", "Greybox_Junction", "Greybox_Sac",
             "Greybox_Wall", "Greybox_Floor", "Greybox_Ceiling", "Tissue_Cartilage", "Tissue_Alveoli",
             "Tissue_VesselFold", "Tissue_Valve", "Greybox_Heart", "Tissue_HeartMuscle", "Greybox_Stomach", "Tissue_Rugae",
-            "Greybox_Gut", "Tissue_GutFold", "Tissue_Villi", "Greybox_Liver", "Tissue_LiverFold",
+            "Greybox_Gut", "Tissue_GutFold", "Tissue_Villi", "Greybox_Liver", "Tissue_LiverFold", "Tissue_LiverCells",
         };
 
         // Flat things on walls: no outline.
@@ -145,6 +145,8 @@ namespace Lysogenic.EditorTools
             { "Character_Grumbler", new Vector3(0.018f, 3f, 1.5f) },
             { "Character_Gardener", new Vector3(0.018f, 3f, 1.5f) },
             { "Character_Inspector", new Vector3(0.012f, 2.5f, 1f) },
+            { "Character_InspectorCells", new Vector3(0.012f, 2.5f, 1f) },
+            { "Character_Monocle", new Vector3(0.012f, 2.5f, 1f) },
             // The same wobble as the body they sit in, or they'd come loose from it.
             { "Character_Granules", new Vector3(0.018f, 3f, 1.5f) },
             { "Character_GardenerGrains", new Vector3(0.018f, 3f, 1.5f) },

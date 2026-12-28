@@ -16,8 +16,8 @@ namespace Lysogenic.EditorTools
         private const float CheckRadius = 18f, CheckNeckRadius = 3.4f, CheckNeckLength = 8f, InspectorRadius = 3.8f;
         private static Vector3 CheckCentre => Lobule + CheckNeckDir * (LobuleRadius + CheckNeckLength + CheckRadius);
         private static readonly Color InspectorCalm = new(0.86f, 0.74f, 0.42f);
-        /// <summary>Borrows the dust keeper's body in another colour until its own (28.5): both are macrophages.</summary>
-        private static readonly ImmuneModel InspectorModel = new("CH_DustKeeper", 1.4f, "Character_Inspector", InspectorCalm);
+        /// <summary>A Kupffer cell: arms that hold on to the wall of a blood channel, old red cells inside, and a monocle (28.5, docs/art/liver.blend).</summary>
+        private static readonly ImmuneModel InspectorModel = new("CH_Inspector", 1.35f, "Character_Inspector", InspectorCalm);
 
         private static JunctionChamber BuildCheckpoint(Transform parent, Material wall)
         {

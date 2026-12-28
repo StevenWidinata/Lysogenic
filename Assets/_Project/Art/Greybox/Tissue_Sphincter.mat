@@ -32,11 +32,9 @@ Material:
     m_Floats:
     - _Backlight: 0.45
     - _Blend: 0
-    - _Bristle: 0
     - _Cull: 2
     - _DstBlend: 0
     - _DstBlendAlpha: 0
-    - _Fibres: 0
     - _FluidRim: 0.35
     - _GlowPatches: 0.5
     - _OutlineWidth: 4
@@ -57,10 +55,8 @@ Material:
     - _ZoneTissue: 1
     m_Colors:
     - _BaseColor: {r: 0.84, g: 0.6, b: 0.7, a: 1}
-    - _Bulge: {r: 0, g: 0, b: 0, a: 0}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _OutlineColor: {r: 0.14117648, g: 0.07058824, b: 0.18039216, a: 1}
-    - _Reach: {r: 0, g: 0, b: 0, a: 0}
     - _ShadeColor: {r: 0.62, g: 0.5, b: 0.68, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

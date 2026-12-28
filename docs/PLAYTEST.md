@@ -62,6 +62,16 @@ New game now shows a "How to play" page first.
 3. In the game, press **Esc**, then **How to play**. Is it the same page, with **Back**? Does Esc take you back to the pause menu?
 4. With a gamepad plugged in, open it again: the keys should now be the pad's buttons.
 
+## Phase 28.5: what to try (about five minutes)
+
+Start a new game and press **Shift+F4** for the liver.
+
+1. Does it look different enough from the gut and the bloodstream?
+2. Do the cells on the walls ever make a real cell hard to spot?
+3. Does the Inspector look like it's checking on you?
+
+The question: **would you know this was a liver?**
+
 ## Phase 28.4: what to try (about fifteen minutes)
 
 Beat the Inspector and take 11 cells, then go back to the portal vein.

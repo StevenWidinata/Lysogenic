@@ -578,6 +578,8 @@ Each organ is its own phase, built the same way: **layout and signature mechanic
   - **Checked:** the Inspector's and the cells' play tests, 8 of 8, and 414 of 415 edit tests. The one that failed had the old number of notebook cells in it and has been corrected. The whole play suite was run with 28.4.
 - **28.4 Built (2026-12-28):** `LiverRun` and `LiverRunMath`, `EnzymeStore`, `MedicineFlow`, `SandboxBuilder.LiverRun.cs`, its goal lines, and the reward (`SpeciesAbilities.SkillWait`).
   - **Checked:** edit mode 417 of 417. The whole play suite in two halves: 268 of 269 passed and none failed (one gamepad menu test can't run without a window). Test players of all three species finish the finale in 59 to 69 seconds; the closest had 13.5 seconds left.
+- **28.5 Built (2026-12-28):** the Inspector and the cells are modelled in `docs/art/liver.blend`; the bile threads and the gallbladder's folds are made in code (`SandboxBuilder.LiverDressing.cs`). No colliders, and clear of everything in play. About 280,000 triangles over the whole zone, fewer than the gut. Pictures: `docs/art/frames/game-liver-*.png`.
+  - **Checked:** with 28.6's sound already in, edit mode 419 of 419 and the liver's play tests, 20 of 20. The whole play suite and the frame rate with the art in are checked with 28.6.
 
 ---
 

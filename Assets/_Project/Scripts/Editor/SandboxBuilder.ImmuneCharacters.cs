@@ -67,7 +67,10 @@ namespace Lysogenic.EditorTools
                     r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 }
                 // The Grumbler's histamine, in grains (26.5).
-                if (r.name.EndsWith("_Granules")) r.sharedMaterial = r.name.StartsWith("GD_")
+                if (r.name.EndsWith("_Monocle")) r.sharedMaterial = GetMaterial("Character_Monocle", new Color(1f, 0.85f, 0.4f), 0.95f);
+                if (r.name.EndsWith("_Granules")) r.sharedMaterial = r.name.StartsWith("IN_")
+                    ? GetMaterial("Character_InspectorCells", new Color(0.78f, 0.16f, 0.16f), 0.7f)
+                    : r.name.StartsWith("GD_")
                     ? GetMaterial("Character_GardenerGrains", new Color(0.98f, 0.62f, 0.45f), 0.7f)
                     : GetMaterial("Character_Granules", new Color(0.5f, 0.27f, 0.72f), 0.7f);
                 if (!r.name.EndsWith("_Nucleus")) continue;
