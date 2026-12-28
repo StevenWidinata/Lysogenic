@@ -19,10 +19,10 @@ namespace Lysogenic.Tests
     {
 
         [UnityTest, Timeout(60000)]
-        public IEnumerator ThirteenCellsAndTheGuardsKeepToTheLobule()
+        public IEnumerator EighteenCellsAndTheGuardsKeepToTheLobule()
         {
             yield return IntoTheLiver();
-            Assert.That(HostCell.Cells.Count, Is.EqualTo(13));
+            Assert.That(HostCell.Cells.Count, Is.EqualTo(18), "13 along the way and 5 in the Inspector's room");
             foreach (HostCell c in HostCell.Cells)
             {
                 Vector3 at = c.Receptor.position, out_ = c.Receptor.forward;
@@ -33,7 +33,7 @@ namespace Lysogenic.Tests
                     Assert.That(Vector3.Distance(c.transform.position, rest.transform.position), Is.GreaterThan(5f), $"{c.name} and {rest.name}");
             }
             foreach (ImmuneAgent a in Object.FindObjectsByType<ImmuneAgent>(FindObjectsSortMode.None))
-                Assert.That(LiverRoute.Current.PartAt(a.transform.position), Is.EqualTo(LiverPart.Lobule), a.name);
+                if (a is not Inspector) Assert.That(LiverRoute.Current.PartAt(a.transform.position), Is.EqualTo(LiverPart.Lobule), a.name);
         }
 
         [UnityTest, Timeout(90000)]

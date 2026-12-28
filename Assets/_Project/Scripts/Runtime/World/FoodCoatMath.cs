@@ -7,7 +7,7 @@ namespace Lysogenic.World
     public static class FoodCoatMath
     {
         /// <summary>Seconds a disguise lasts, and seconds before the nutrient it was made of drifts back.</summary>
-        public const float Lasts = 35f, Back = 20f;
+        public const float Lasts = 35f, Back = 12f;
         /// <summary>Metres at which you pick one up.</summary>
         public const float Reach = 1.9f;
         /// <summary>How visible you are in one, compared with outside.</summary>

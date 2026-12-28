@@ -345,6 +345,8 @@ The world is connected zones that load one at a time, so it fits the memory limi
 
 **Dressing as food (28.2; picked by Claude):** sugar, fat and iron drift through the liver. Swim into some and it wraps round you for 35 seconds. The liver takes you for food, so it stops breaking you down, you're harder to see, and the cells that take that food open for you whatever their receptor. Each cell has its food hanging over it. A hit knocks the disguise off, and getting into a cell uses it up. Hepatitis B does something close to this: it gets in through a door meant for bile salts.
 
+**The Inspector (28.3; picked by Claude):** the liver's boss, a Kupffer cell, in a room off the lobule. In a real liver these macrophages sit in the blood channels and check what comes in from the gut. It lunges, and it inspects: a food appears over its head, then it looks the whole room over. Dressed as that food you pass, and it keeps the food; anyone else loses a plate. When it's hurt it looks and then lunges anyway.
+
 Every organ from the lungs on has a boss before its finale. The play order of zones 2 to 7 is still to be decided; the table shows one possible order. More of the body (eyes, mouth, nose, head, skin and hands, feet) comes after the eight organs (Phase 33).
 
 ## 8. Look and sound

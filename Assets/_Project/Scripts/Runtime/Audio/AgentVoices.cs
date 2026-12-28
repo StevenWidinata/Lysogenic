@@ -15,7 +15,7 @@ namespace Lysogenic.Audio
     /// </summary>
     public sealed class AgentVoices : MonoBehaviour
     {
-        public enum Kind { Macrophage, Neutrophil, TCell, DustKeeper, Pacekeeper, Grumbler, Gardener }
+        public enum Kind { Macrophage, Neutrophil, TCell, DustKeeper, Pacekeeper, Grumbler, Gardener, Inspector }
 
         private const int Voices = 5;
 
@@ -26,8 +26,8 @@ namespace Lysogenic.Audio
         }
 
         private readonly Voice[] voices = new Voice[Voices];
-        /// <summary>Each kind's loop, in the order of <see cref="Kind"/>.</summary>
-        public static readonly string[] Clips = { "macrophage_loop", "neutrophil_loop", "tcell_loop", "dustkeeper_loop", "pacekeeper_loop", "grumbler_loop", "gardener_loop" };
+        /// <summary>Each kind's loop, in the order of <see cref="Kind"/>. The Inspector borrows the dust keeper's until 28.6.</summary>
+        public static readonly string[] Clips = { "macrophage_loop", "neutrophil_loop", "tcell_loop", "dustkeeper_loop", "pacekeeper_loop", "grumbler_loop", "gardener_loop", "dustkeeper_loop" };
         private readonly AudioClip[] loops = new AudioClip[Clips.Length];
         private readonly List<ImmuneAgent> near = new();
 
@@ -73,6 +73,7 @@ namespace Lysogenic.Audio
             Pacekeeper => Kind.Pacekeeper,
             Grumbler => Kind.Grumbler,
             Gardener => Kind.Gardener,
+            Inspector => Kind.Inspector,
             Boss => Kind.DustKeeper,
             Macrophage => Kind.Macrophage,
             Neutrophil => Kind.Neutrophil,
@@ -165,7 +166,7 @@ namespace Lysogenic.Audio
         /// <summary>Metres at which its voice has faded to nothing: past the lungs' fog, so you hear it first.</summary>
         public static float Range(AgentVoices.Kind k) => k switch
         {
-            AgentVoices.Kind.DustKeeper or AgentVoices.Kind.Pacekeeper or AgentVoices.Kind.Grumbler or AgentVoices.Kind.Gardener => 70f,
+            AgentVoices.Kind.DustKeeper or AgentVoices.Kind.Pacekeeper or AgentVoices.Kind.Grumbler or AgentVoices.Kind.Gardener or AgentVoices.Kind.Inspector => 70f,
             AgentVoices.Kind.Macrophage => 45f,
             AgentVoices.Kind.Neutrophil => 40f,
             _ => 40f,
@@ -188,7 +189,7 @@ namespace Lysogenic.Audio
 
         public static float Base(AgentVoices.Kind k) => k switch
         {
-            AgentVoices.Kind.DustKeeper or AgentVoices.Kind.Pacekeeper or AgentVoices.Kind.Grumbler or AgentVoices.Kind.Gardener => 0.8f,
+            AgentVoices.Kind.DustKeeper or AgentVoices.Kind.Pacekeeper or AgentVoices.Kind.Grumbler or AgentVoices.Kind.Gardener or AgentVoices.Kind.Inspector => 0.8f,
             AgentVoices.Kind.Macrophage => 0.6f,
             AgentVoices.Kind.Neutrophil => 0.5f,
             _ => 0.45f,

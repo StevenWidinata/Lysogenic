@@ -37,8 +37,6 @@ namespace Lysogenic.EditorTools
             var signs = new GameObject("What They Take").transform;
             signs.SetParent(r, false);
             FoodLook food = LoadFoodLook();
-            Material Skin(FoodChest.Nutrient n) => n == FoodChest.Nutrient.Sugar ? food.Sugar : n == FoodChest.Nutrient.Fat ? food.Fat : food.Iron;
-
             void Cell(string name, CellType t, Vector3 centre, float radius, float x, float y, float z)
             {
                 Vector3 dir = new Vector3(x, y, z).normalized, at = centre + dir * (radius - LiverCellSunk);
@@ -46,7 +44,7 @@ namespace Lysogenic.EditorTools
                 // Off to one side of its receptor, so it doesn't sit where you dock.
                 FoodChest.Nutrient n = FoodCoatMath.Wants(t.entry.id).Value;
                 Vector3 across = Vector3.ProjectOnPlane(Mathf.Abs(dir.y) < 0.8f ? Vector3.up : Vector3.forward, dir).normalized;
-                NutrientView($"{name} takes {FoodCoatMath.Name(n)}", signs, at - dir * 1.2f + across * 2.5f, n, Skin(n), 0.42f);
+                NutrientView($"{name} takes {FoodCoatMath.Name(n)}", signs, at - dir * 1.2f + across * 2.5f, n, Skin(food, n), 0.42f);
             }
             Cell("Hepatocyte 1", hepatocyte, PortalVein, PortalRadius, -0.9f, 0.15f, -0.35f);
             Cell("Sinusoid Lining Cell 1", lining, PortalVein, PortalRadius, -0.35f, -0.9f, 0.3f);
@@ -61,6 +59,12 @@ namespace Lysogenic.EditorTools
             Cell("Sinusoid Lining Cell 3", lining, CentralVein, CentralRadius, 0.35f, 0.9f, -0.25f);
             Cell("Stellate Cell 3", stellate, CentralVein, CentralRadius, -0.7f, -0.45f, 0.55f);
             Cell("Sinusoid Lining Cell 4", lining, Lobule + BileDir * 40f, GallbladderRadius, -0.75f, -0.5f, -0.4f);
+            // In the Inspector's room.
+            Cell("Hepatocyte 7", hepatocyte, CheckCentre, CheckRadius, 0.45f, 0.65f, 0.6f);
+            Cell("Hepatocyte 8", hepatocyte, CheckCentre, CheckRadius, 0.5f, -0.6f, -0.6f);
+            Cell("Stellate Cell 4", stellate, CheckCentre, CheckRadius, 0.45f, 0.6f, -0.65f);
+            Cell("Sinusoid Lining Cell 5", lining, CheckCentre, CheckRadius, 0.45f, -0.65f, 0.6f);
+            Cell("Sinusoid Lining Cell 6", lining, CheckCentre, CheckRadius, 0.98f, 0f, 0.05f);
 
             // ---- Food to dress up in ----
             var group = new GameObject("Disguises").transform;
@@ -72,13 +76,14 @@ namespace Lysogenic.EditorTools
                 (FoodChest.Nutrient.Fat, On(0, 0.7f)), (FoodChest.Nutrient.Sugar, On(1, 0.7f)),
                 (FoodChest.Nutrient.Sugar, Lobule + new Vector3(6f, 3f, 2f)), (FoodChest.Nutrient.Fat, Lobule + new Vector3(-6f, -3f, 3f)), (FoodChest.Nutrient.Iron, Lobule + new Vector3(-3f, 7f, -3f)),
                 (FoodChest.Nutrient.Fat, On(2, 0.6f)), (FoodChest.Nutrient.Sugar, On(3, 0.6f)), (FoodChest.Nutrient.Iron, CentralVein + new Vector3(3f, 3f, -2f)),
+                (FoodChest.Nutrient.Sugar, CheckCentre + new Vector3(2f, 9f, -5f)), (FoodChest.Nutrient.Iron, CheckCentre + new Vector3(3f, -9f, -4f)), (FoodChest.Nutrient.Fat, CheckCentre + new Vector3(-2f, 1f, 11f)),
             };
             var motes = new Transform[loose.Length];
             var kinds = new FoodChest.Nutrient[loose.Length];
             for (int i = 0; i < loose.Length; i++)
             {
                 kinds[i] = loose[i].kind;
-                motes[i] = NutrientView($"Loose {FoodCoatMath.Name(kinds[i])} {i + 1}", group, loose[i].at, kinds[i], Skin(kinds[i]), 0.8f);
+                motes[i] = NutrientView($"Loose {FoodCoatMath.Name(kinds[i])} {i + 1}", group, loose[i].at, kinds[i], Skin(food, kinds[i]), 0.8f);
             }
             var coats = new GameObject[3];
             for (int k = 0; k < coats.Length; k++)
@@ -90,7 +95,7 @@ namespace Lysogenic.EditorTools
                 for (int i = 0; i < 16; i++)
                 {
                     float up = 1f - 2f * (i + 0.5f) / 16f, around = i * 2.39996f, flat = Mathf.Sqrt(1f - up * up);
-                    Transform piece = NutrientView($"Piece {i + 1}", coat, Vector3.zero, kind, Skin(kind), 0.34f);
+                    Transform piece = NutrientView($"Piece {i + 1}", coat, Vector3.zero, kind, Skin(food, kind), 0.34f);
                     piece.localPosition = new Vector3(Mathf.Cos(around) * flat, up, Mathf.Sin(around) * flat) * 1.25f;
                 }
                 coat.gameObject.SetActive(false);

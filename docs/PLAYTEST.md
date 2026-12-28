@@ -62,6 +62,16 @@ New game now shows a "How to play" page first.
 3. In the game, press **Esc**, then **How to play**. Is it the same page, with **Back**? Does Esc take you back to the pause menu?
 4. With a gamepad plugged in, open it again: the keys should now be the pad's buttons.
 
+## Phase 28.3: what to try (about ten minutes)
+
+Start a new game and press **Shift+F4** for the liver. The Inspector's room is off the lobule, on the right.
+
+1. When it asked for something, did you know what to do?
+2. Was there enough time to fetch it?
+3. How many tries did it take?
+
+The question: **does the inspection feel like a clever trick or an errand?**
+
 ## Phase 28.2: what to try (about ten minutes)
 
 Start a new game and press **Shift+F4** for the liver.

@@ -250,6 +250,13 @@ namespace Lysogenic.Game
 
             if (zone == LiverZone && LiverRoute.Current != null)
             {
+                Inspector inspector = Inspector.Current;
+                if (inspector != null && !inspector.IsBeaten && inspector.InArena(at))
+                {
+                    id = Inspector.Id;
+                    text = "Beat the Inspector. Dress as the food over its head before it looks. Hit its nucleus while it glows.";
+                    return;
+                }
                 LiverPart liver = LiverRoute.Current.PartAt(at);
                 id = "liver-" + liver;
                 text = GoalMath.LiverText(liver);

@@ -43,6 +43,8 @@ namespace Lysogenic.Infection
         public const string GrumblerPage = "the-grumbler";
         /// <summary>The gut boss (27.4).</summary>
         public const string GardenerPage = "the-gardener";
+        /// <summary>The liver boss (28.3).</summary>
+        public const string InspectorPage = "the-inspector";
         public const string JackpotPage = "jackpot-cells";
 
         private static readonly List<NotebookSlot> Slots = new()
@@ -72,6 +74,11 @@ namespace Lysogenic.Infection
             Scanned("neutrophil", NotebookSection.Immune),
             Scanned("killer-t-cell", NotebookSection.Immune),
             Scanned("mast-cell", NotebookSection.Immune),
+            Scanned("kupffer-cell", NotebookSection.Immune),
+            Written(InspectorPage, NotebookSection.Immune, NotebookFind.Happens, "The Inspector",
+                "The liver boss: a Kupffer cell grown huge, with a room of its own off the lobule. The giant size is made up for the game, and so are the inspections.",
+                "Real Kupffer cells wait in the liver's blood channels and grab germs and waste as the blood goes slowly past. Blood from the gut passes them before it reaches the rest of the body.",
+                "A food appears over its head: swim into some of the same before it looks, and it lets you by and stalls. Anything else costs a plate. Hit its glowing nucleus while it stalls."),
             Scanned("paneth-cell", NotebookSection.Immune),
             Written(Antibodies, NotebookSection.Immune, NotebookFind.Happens, "Antibodies",
                 "Y-shaped proteins made by the immune system. Each one is built to fit one shape, like a key cut for one lock.",
@@ -184,7 +191,7 @@ namespace Lysogenic.Infection
         /// <summary>What a blank slot says, with the level for a species' page.</summary>
         public static string FindHint(NotebookSlot slot) =>
             slot.Find == NotebookFind.Unlock ? $"Fills in at level {slot.UnlockLevel}, when you can play it"
-            : slot.Id is DustKeeperPage or PacekeeperPage or GrumblerPage or GardenerPage ? "Fills in when you beat it" : FindHint(slot.Find);
+            : slot.Id is DustKeeperPage or PacekeeperPage or GrumblerPage or GardenerPage or InspectorPage ? "Fills in when you beat it" : FindHint(slot.Find);
 
         /// <summary>The species' pages you've unlocked by reaching <paramref name="level"/>.</summary>
         public static IEnumerable<string> UnlockedBy(int level)

@@ -46,14 +46,16 @@ namespace Lysogenic.EditorTools
                 Way(LiverGateIn, StubRadius), Way(PortalOut(-1), Sinusoid), Way(PortalOut(1), Sinusoid), PocketPort(PortalPocketDir));
             JunctionChamber lobule = Junction("Lobule", r, Lobule, LobuleRadius, wall,
                 Way(LobuleIn(-1), Sinusoid), Way(LobuleIn(1), Sinusoid), Way(LobuleOut(-1), Sinusoid), Way(LobuleOut(1), Sinusoid),
-                Way(BileDir, BileDuct), PocketPort(LobulePocketDir));
+                Way(BileDir, BileDuct), Way(CheckNeckDir, CheckNeckRadius), PocketPort(LobulePocketDir));
             JunctionChamber central = Junction("Central Vein", r, CentralVein, CentralRadius, wall,
                 Way(CentralIn(-1), Sinusoid), Way(CentralIn(1), Sinusoid), Way(LiverGateOut, StubRadius), PocketPort(CentralPocketDir));
             JunctionChamber gallbladder = Junction("Gallbladder", r, gallbladderAt, GallbladderRadius, wall, Way(-BileDir, BileDuct));
 
+            JunctionChamber checkpoint = BuildCheckpoint(r, wall);
+
             var lips = new GameObject("Lips");
             lips.transform.SetParent(r, false);
-            foreach (JunctionChamber chamber in new[] { portal, lobule, central, gallbladder })
+            foreach (JunctionChamber chamber in new[] { portal, lobule, central, gallbladder, checkpoint })
                 PortLips(chamber, lips.transform, GetMaterial("Tissue_LiverFold", Color.white, 0.7f));
 
             // ---- Two ways each time, round either side ----
@@ -118,6 +120,7 @@ namespace Lysogenic.EditorTools
             detox.gameObject.AddComponent<Lysogenic.Dev.LiverHud>();
 
             FillLiver(r, pal, ways);
+            BuildInspector(r, pal);
 
             zone.Configure("Liver", new Vector3(150f, 150f, 260f), fromBlood);
             zone.SetOrgan(true);
@@ -127,6 +130,7 @@ namespace Lysogenic.EditorTools
             ShotMarker("Sinusoid", r, ways[0].Path.Evaluate(8f).Position, ways[0].Path.Evaluate(18f).Position);
             ShotMarker("Lobule", r, Lobule + new Vector3(4f, 6f, -11f), Lobule + new Vector3(-2f, -4f, 8f));
             ShotMarker("Cells", r, Lobule + new Vector3(1f, -3f, -2f), Lobule + new Vector3(-0.55f, -0.75f, 0.35f).normalized * LobuleRadius);
+            ShotMarker("Inspector", r, CheckCentre - CheckNeckDir * 13f + Vector3.up * 4f, CheckCentre);
             ShotMarker("Gallbladder", r, gallbladderAt + new Vector3(-5f, 2f, -4f), gallbladderAt + new Vector3(5f, -4f, 3f));
 
             EditorSceneManager.SaveScene(scene, ProjectSetup.LiverScene);

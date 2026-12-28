@@ -574,6 +574,8 @@ Each organ is its own phase, built the same way: **layout and signature mechanic
   - **Checked:** the zone's own play tests pass. The browser build works (13.5 MB to download, against a limit of 15) and ran at 56.6 fps on integrated graphics at 1920x1080, before the liver had its art, with the slowest frame 168 ms. The whole play suite was run once for 28.1 to 28.4 together (see 28.4).
 - **28.2 Built (2026-12-28):** `FoodCoat` and `FoodCoatMath`, 13 cells of three kinds (hepatocyte, stellate cell, sinusoid lining cell) with their food over them, loose food, immune cells in the lobule, and three Notebook pages (`SandboxBuilder.LiverCells.cs`).
   - **Checked:** the liver's cell and zone play tests, 8 of 8. The whole play suite was run with 28.4.
+- **28.3 Built (2026-12-28):** `Inspector` and `InspectorMath`, its room with five more cells (`SandboxBuilder.Inspector.cs`), and two Notebook pages. It never asks for the same food twice running, and food drifts back after 12 s instead of 20 so there's always some for the next inspection. It borrows the dust keeper's body and voice until 28.5 and 28.6.
+  - **Checked:** the Inspector's and the cells' play tests, 8 of 8, and 414 of 415 edit tests. The one that failed had the old number of notebook cells in it and has been corrected. The whole play suite was run with 28.4.
 
 ---
 

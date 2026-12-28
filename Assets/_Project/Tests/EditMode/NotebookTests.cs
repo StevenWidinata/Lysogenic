@@ -16,7 +16,7 @@ namespace Lysogenic.Tests
         {
             var ids = new HashSet<string>();
             foreach (NotebookSlot s in NotebookCatalog.All) Assert.That(ids.Add(s.Id), Is.True, $"{s.Id} twice");
-            Assert.That(NotebookCatalog.All.Count, Is.EqualTo(43), "19, plus the shape-shifter's and the bacterium's pages, the dust keeper's, jackpot cells', four heart cells (25.2), the Pacekeeper's (25.3) four stomach cells (26.2), the mast cell and the Grumbler (26.3), four gut cells (27.3), the Paneth cell and the Gardener (27.4), three liver cells (28.2)");
+            Assert.That(NotebookCatalog.All.Count, Is.EqualTo(45), "19, plus the shape-shifter's and the bacterium's pages, the dust keeper's, jackpot cells', four heart cells (25.2), the Pacekeeper's (25.3) four stomach cells (26.2), the mast cell and the Grumbler (26.3), four gut cells (27.3), the Paneth cell and the Gardener (27.4), three liver cells (28.2), the Kupffer cell and the Inspector (28.3)");
         }
 
         [Test]
