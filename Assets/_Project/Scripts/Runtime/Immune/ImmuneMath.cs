@@ -87,7 +87,7 @@ namespace Lysogenic.Immune
 
         public void Scale(float factor) => Value = Mathf.Clamp01(Value * factor);
 
-        public void Step(float dt, bool seen, bool hidden, float gain = 1f)
+        public void Step(float dt, bool seen, bool hidden, float gain = 1f, float calming = 1f)
         {
             if (seen)
             {
@@ -96,7 +96,7 @@ namespace Lysogenic.Immune
             }
             sinceRaised += dt;
             if (sinceRaised < quietDelay) return;
-            Value = Mathf.Max(0f, Value - (hidden ? hiddenDecayRate : decayRate) * dt);
+            Value = Mathf.Max(0f, Value - (hidden ? hiddenDecayRate : decayRate) * calming * dt);
         }
     }
 }

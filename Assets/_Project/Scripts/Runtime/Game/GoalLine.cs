@@ -261,9 +261,56 @@ namespace Lysogenic.Game
                 }
                 BrainRoute nerves = BrainRoute.Current;
                 BrainPart brain = nerves.PartAt(at);
+                BrainRun escape = BrainRun.Current;
+                target = nerves.NextFrom(at);
+                if (session.IsOrganFinished(BodyAtlas.Brain))
+                {
+                    id = "brain-taken";
+                    text = "The brain is yours. Leave by the great sinus when you like.";
+                    return;
+                }
+                if (escape != null && escape.State == BrainRun.Phase.Running)
+                {
+                    if (escape.IsOpen)
+                    {
+                        id = "barrier-open";
+                        text = "The barrier's down. Swim out to the great sinus!";
+                        return;
+                    }
+                    if (escape.Spark > 0f && nerves.ByTheBarrier(at))
+                    {
+                        id = "barrier-spark";
+                        text = "Touch the barrier while your spark lasts. Keep away from the microglia: they snip at it.";
+                        target = escape.BarrierAt;
+                        return;
+                    }
+                    id = "barrier-round";
+                    text = "The barrier's shut. Ride the signals round by the hippocampus and the thalamus, and bring a spark back here.";
+                    target = nerves.RoundFrom(at);
+                    return;
+                }
+                if (escape != null && escape.State == BrainRun.Phase.Ready)
+                {
+                    id = "brain-run-ready";
+                    text = "The host's head is throbbing. Go to the cortex, and be ready to break out.";
+                    if (brain == BrainPart.Cortex) target = nerves.Chamber(BrainPart.Cortex).transform.position;
+                    return;
+                }
+                if (escape != null && escape.State == BrainRun.Phase.WaitingForBoss && pruner != null)
+                {
+                    id = "find-pruner";
+                    text = "Enough of the brain is yours. Beat the Pruner: its room is over the cortex.";
+                    if (brain == BrainPart.Cortex) target = pruner.ArenaCentre;
+                    return;
+                }
                 id = "brain-" + brain;
                 text = GoalMath.BrainText(brain);
-                target = nerves.NextFrom(at);
+                Zone brainZone = Zone.At(nerves.Chamber(BrainPart.Cortex).transform.position);
+                if (escape != null && brainZone != null && brainZone.TakenCount > 0)
+                {
+                    count = GoalMath.CellsHave(brainZone.InfectedShare, brainZone.CellCount);
+                    text = $"Take the brain: {count} of {GoalMath.CellsNeeded(brainZone.CellCount, escape.Threshold)} cells. {text}";
+                }
                 return;
             }
 
@@ -525,6 +572,12 @@ namespace Lysogenic.Game
                     text = $"Grow to level {heart.RequiresLevel} to open the way to the heart. You're level {Experience.Level}.";
                     count = Experience.Level;
                     target = heart.transform.position;
+                    return;
+                }
+                if (session.IsOrganFinished(BodyAtlas.Brain))
+                {
+                    id = "end-of-slice";
+                    text = "Every organ there is so far is yours. Go wherever you like.";
                     return;
                 }
                 if (session.IsOrganFinished(BodyAtlas.Kidneys))

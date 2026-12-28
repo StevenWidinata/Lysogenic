@@ -36,6 +36,8 @@ namespace Lysogenic.Infection
         /// alarm, and a heart you've taken doesn't hurry it along.
         /// </summary>
         public static float AlertGain { get; set; } = 1f;
+        /// <summary>How fast alarms calm down everywhere, compared with usual (the brain's reward, 30.4).</summary>
+        public static float Calming { get; set; } = 1f;
 
         private AlertMeter alert = new();
         private bool seenThisFrame;
@@ -53,6 +55,7 @@ namespace Lysogenic.Infection
         {
             All.Clear();
             AlertGain = 1f;
+            Calming = 1f;
         }
 
         public void Configure(string zoneName, Vector3 boxSize, Transform spawn)
@@ -103,7 +106,7 @@ namespace Lysogenic.Infection
         {
             ImmuneTarget player = ImmuneTarget.Current;
             bool hidden = player != null && player.IsHidden && Contains(player.transform.position);
-            alert.Step(Time.deltaTime, seenThisFrame, hidden, AlertGain);
+            alert.Step(Time.deltaTime, seenThisFrame, hidden, AlertGain, Calming);
             seenThisFrame = false;
         }
 

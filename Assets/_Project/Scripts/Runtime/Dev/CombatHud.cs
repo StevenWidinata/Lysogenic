@@ -40,6 +40,8 @@ namespace Lysogenic.Dev
 
         private void OnPopped(ImmuneAgent a)
         {
+            // A beaten boss stays beaten, and the boss bar says so.
+            if (a is Boss) return;
             toast = $"{a.ScanName} popped! Another one swims in after about a minute.";
             toastAt = Time.unscaledTime;
         }

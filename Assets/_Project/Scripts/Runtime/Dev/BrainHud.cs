@@ -22,7 +22,21 @@ namespace Lysogenic.Dev
                 GameObject you = GameObject.FindWithTag("Player");
                 if (you != null) swimmer = you.GetComponent<SwimController>();
             }
-            Showing = swimmer != null && NerveSignal.Of(swimmer.NearbyRide) != null ? Prompts.Fill("{Dock}  <b>Ride the signal</b>") : null;
+            BrainRun run = BrainRun.Current;
+            Showing = swimmer != null && NerveSignal.Of(swimmer.NearbyRide) != null ? Prompts.Fill("{Dock}  <b>Ride the signal</b>")
+                : run == null ? null
+                : run.JustFinished ? "The brain is yours. Alarms calm down faster in every zone now."
+                : run.State != BrainRun.Phase.Running ? null
+                : run.IsOpen ? "The barrier's down. Swim out!"
+                : Status(run);
+        }
+
+        private static string Status(BrainRun run)
+        {
+            string text = $"Barrier: {run.Broken} of {BrainRunMath.Seams} seams broken";
+            if (run.Spark > 0f) text += $"   <b>spark: {Mathf.CeilToInt(run.Spark)} s</b>";
+            if (run.MendsIn is { } left && left < BrainRunMath.MendWarning) text += $"   one mends in {Mathf.CeilToInt(left)} s";
+            return text;
         }
 
         private void OnGUI()
@@ -32,7 +46,7 @@ namespace Lysogenic.Dev
             if (session != null && session.State != GameSession.Mode.Playing) return;
             UiStyle.Begin();
             label ??= UiStyle.Label(17, UiStyle.PlateText, TextAnchor.MiddleCenter);
-            float w = 320f, x = (Screen.width - w) * 0.5f, y = 14f;
+            float w = 620f, x = (Screen.width - w) * 0.5f, y = 14f;
             UiStyle.PlateAt(new Rect(x, y, w, 40f));
             UiStyle.Print(new Rect(x, y + 4f, w, 32f), Showing, label);
         }

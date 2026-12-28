@@ -62,6 +62,16 @@ New game now shows a "How to play" page first.
 3. In the game, press **Esc**, then **How to play**. Is it the same page, with **Back**? Does Esc take you back to the pause menu?
 4. With a gamepad plugged in, open it again: the keys should now be the pad's buttons.
 
+## Phase 30.4: what to try (about fifteen minutes)
+
+Start a new game and press **Shift+F2** for the brain. Take 12 cells, beat the Pruner, then go to the cortex.
+
+1. Did you understand that you had to bring a spark round?
+2. Was the third lap still fun, or one too many?
+3. Could you see a gap between the microglia?
+
+The question: **is going round for a spark exciting, or a chore?** `Seams`, `SparkSeconds` and `SnipSeconds` in `BrainRunMath` change it most.
+
 ## Phase 30.3: what to try (about ten minutes)
 
 Start a new game and press **Shift+F2** for the brain, ride to the cortex, then take the narrow neck in its roof.

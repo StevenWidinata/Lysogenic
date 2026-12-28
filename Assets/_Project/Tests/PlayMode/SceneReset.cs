@@ -16,6 +16,7 @@ namespace Lysogenic.Tests
         {
             // What taking an organ changes for good: skipping ahead to a later one switches these on.
             Zone.AlertGain = 1f;
+            Zone.Calming = 1f;
             FoodChest.Worth = 1;
             ImmuneTarget.Quiet = 1f;
             Lysogenic.Species.SpeciesAbilities.SkillWait = 1f;

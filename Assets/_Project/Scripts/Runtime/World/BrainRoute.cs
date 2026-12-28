@@ -63,6 +63,12 @@ namespace Lysogenic.World
             return best;
         }
 
+        /// <summary>In the cortex, or up against the barrier in the mouth of the vein, which counts as the vein (30.4).</summary>
+        public bool ByTheBarrier(Vector3 at) => PartAt(at) is BrainPart.Cortex or BrainPart.BridgingVein;
+
+        /// <summary>Where to head from a point to go round the loop: cortex, hippocampus, thalamus and back (the finale, 30.4).</summary>
+        public Vector3 RoundFrom(Vector3 at) => ByTheBarrier(at) ? Tube(BrainPart.PerforantPath).Path.Evaluate(0f).Position : NextFrom(at);
+
         /// <summary>Where to head from a point to get out, always the way the signals run.</summary>
         public Vector3 NextFrom(Vector3 at)
         {
