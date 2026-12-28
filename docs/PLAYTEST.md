@@ -62,6 +62,16 @@ New game now shows a "How to play" page first.
 3. In the game, press **Esc**, then **How to play**. Is it the same page, with **Back**? Does Esc take you back to the pause menu?
 4. With a gamepad plugged in, open it again: the keys should now be the pad's buttons.
 
+## Phase 29.1: what to try (about five minutes)
+
+Start a new game and press **Shift+F3** for the kidneys.
+
+1. At the first filter, did you work out what to do before it told you?
+2. Can you tell slits from flaps from a distance?
+3. Did you notice that currents treat you differently when you're small or big?
+
+The question: **is changing size fun to do, or just a key to press at a door?**
+
 ## Phase 28.6: what to try (about five minutes)
 
 Start a new game and press **Shift+F4** for the liver. Wear headphones.

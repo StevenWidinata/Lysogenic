@@ -22,7 +22,7 @@ namespace Lysogenic.Movement
         private Rigidbody rb;
         private CrawlController crawler;
         private DockingController docker;
-        private InputAction move, vertical, dock;
+        private InputAction move, vertical, dock, resize;
         private float strokeTime;
         private Vector3 burstVelocity;
         private float burstUntil = -1f;
@@ -70,6 +70,7 @@ namespace Lysogenic.Movement
             move = actions.FindAction("Player/Move", true);
             vertical = actions.FindAction("Player/Vertical", true);
             dock = actions.FindAction("Player/Dock", true);
+            resize = actions.FindAction("Player/SwapSpike", true);
             if (cameraTransform == null && Camera.main != null) cameraTransform = Camera.main.transform;
         }
 
@@ -89,6 +90,10 @@ namespace Lysogenic.Movement
                 else if (Riding != null) Release();
                 else if (NearbyRide != null) Latch(NearbyRide);
             }
+
+            // Out in the open the spike-swap control changes your size, where that's possible (29.1).
+            if (resize.WasPressedThisFrame() && !IsHeld && BodySize.Change()) Lysogenic.Audio.Sound.Play(Lysogenic.Audio.Sfx.Fit, 0.45f);
+            BodySize.Step(Time.deltaTime);
 
             float effort = Riding == null && !IsCrawling && !IsHeld ? Intent.magnitude : 0f;
             strokeTime += Time.deltaTime * settings.strokeFrequency * Mathf.Lerp(0.35f, 1f, effort);
@@ -114,7 +119,7 @@ namespace Lysogenic.Movement
                 return;
             }
 
-            Flow = FlowField.Sample(rb.position);
+            Flow = FlowField.Sample(rb.position) * BodySize.Flow;
             if (IsBursting)
             {
                 rb.linearVelocity = burstVelocity;

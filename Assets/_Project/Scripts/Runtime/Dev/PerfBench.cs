@@ -175,7 +175,7 @@ namespace Lysogenic.Dev
             }
             // The later organs (Phase 27.7): past every cell, so both halves of the gut are in it.
             foreach ((string zone, string name, int stops) in new[]
-                     { ("Zone_Heart", "heart-tour", 7), ("Zone_Stomach", "stomach-tour", 7), ("Zone_Intestines", "gut-tour", 10), ("Zone_Liver", "liver-tour", 5) })
+                     { ("Zone_Heart", "heart-tour", 7), ("Zone_Stomach", "stomach-tour", 7), ("Zone_Intestines", "gut-tour", 10), ("Zone_Liver", "liver-tour", 5), ("Zone_Kidneys", "kidneys-tour", 6) })
             {
                 session.Travel(zone, "from-bloodstream");
                 yield return null;

@@ -30,6 +30,9 @@ EditorBuildSettings:
     path: Assets/_Project/Scenes/Zone_Liver.unity
     guid: c456a485cbb085e4c9969d4cd93edc7e
   - enabled: 1
+    path: Assets/_Project/Scenes/Zone_Kidneys.unity
+    guid: 8e6f899020ed96d4293bff0f3510eb81
+  - enabled: 1
     path: Assets/_Project/Scenes/Title.unity
     guid: 44427a117ad5dc041baa1f1cba7b012d
   - enabled: 1

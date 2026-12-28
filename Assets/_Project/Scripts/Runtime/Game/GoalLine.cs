@@ -23,6 +23,7 @@ namespace Lysogenic.Game
         public const string StomachZone = "Zone_Stomach";
         public const string IntestinesZone = "Zone_Intestines";
         public const string LiverZone = "Zone_Liver";
+        public const string KidneysZone = "Zone_Kidneys";
 
         /// <summary>Seconds without getting closer before the arrow shows. Tests shorten it.</summary>
         public static float LostAfter = 40f;
@@ -248,6 +249,16 @@ namespace Lysogenic.Game
                 return;
             }
 
+            if (zone == KidneysZone && KidneyRoute.Current != null)
+            {
+                KidneyRoute nephron = KidneyRoute.Current;
+                KidneyPart kidney = nephron.PartAt(at);
+                id = "kidney-" + kidney;
+                text = GoalMath.KidneyText(kidney);
+                target = nephron.NextFrom(at);
+                return;
+            }
+
             if (zone == LiverZone && LiverRoute.Current != null)
             {
                 Inspector inspector = Inspector.Current;
@@ -460,8 +471,19 @@ namespace Lysogenic.Game
                 }
                 if (session.IsOrganFinished(BodyAtlas.Liver))
                 {
-                    id = "end-of-slice";
-                    text = "The kidneys aren't in this build yet. That's as far as it goes for now.";
+                    ZoneGate kidneyGate = Gate(KidneysZone);
+                    if (kidneyGate != null && !kidneyGate.IsOpen)
+                    {
+                        id = "grow";
+                        text = $"Grow to level {kidneyGate.RequiresLevel} to open the way to the kidneys. You're level {Experience.Level}.";
+                        count = Experience.Level;
+                    }
+                    else
+                    {
+                        id = "end-of-slice";
+                        text = "The way to the kidneys is open.";
+                    }
+                    if (kidneyGate != null) target = kidneyGate.transform.position;
                     return;
                 }
                 if (session.IsOrganFinished(BodyAtlas.Intestines))
@@ -766,6 +788,22 @@ namespace Lysogenic.Game
 
         /// <summary>Where one of the finale's stores is, in words (28.4).</summary>
         public static string StorePlace(LiverPart part) => part switch { LiverPart.Lobule => "lobule", LiverPart.CentralVein => "central vein", _ => "portal vein" };
+
+        /// <summary>What to do in each part of the kidneys (29.1).</summary>
+        public static string KidneyText(KidneyPart part) => part switch
+        {
+            KidneyPart.Glomerulus => "The glomerulus: the kidneys filter the blood here. The way on is through the slits.",
+            KidneyPart.Slits => "Only small things get through the slits. {SwapSpike} makes you small, then big.",
+            KidneyPart.Capsule => "Bowman's capsule catches what the filter lets through. Follow it down.",
+            KidneyPart.DescendingLimb => "Down the loop of Henle. Small things get carried along faster.",
+            KidneyPart.LoopOfHenle => "The bottom of the loop. The way on is up the other side.",
+            KidneyPart.AscendingLimb => "Up again. The flaps at the top only give to something big: {SwapSpike}.",
+            KidneyPart.DistalTubule => "What the body keeps goes back to the blood, straight ahead. The rest goes down to the renal pelvis.",
+            KidneyPart.Reabsorption => "One more set of slits, then you're back in the blood. Be small: {SwapSpike}.",
+            KidneyPart.RenalVein => "The renal vein. The way out is ahead.",
+            KidneyPart.CollectingDuct => "The collecting duct, down to where the urine gathers. The flaps want you big: {SwapSpike}.",
+            _ => "The renal pelvis. It's a dead end for you, but a quiet one.",
+        };
 
         /// <summary>What to do in each part of the liver (28.1).</summary>
         public static string LiverText(LiverPart part) => part switch

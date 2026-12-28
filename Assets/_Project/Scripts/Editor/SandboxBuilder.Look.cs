@@ -105,13 +105,24 @@ namespace Lysogenic.EditorTools
             Glow = 0.65f, Pulse = ZoneLook.Pulse.Heart, PulseDepth = 0.12f, Bloom = 0.5f, Saturation = 4f, Vignette = 0.32f,
         };
 
+        // The kidneys (29.1): mauve and violet, with the amber of what they filter shining through.
+        private static readonly LookPalette KidneyLook = new()
+        {
+            Name = "Kidneys",
+            TissueLit = ZoneLook.Hex(0x9A5F88), TissueShadow = ZoneLook.Hex(0x34204F), Backlight = ZoneLook.Hex(0xFFC76B), GlowThrough = ZoneLook.Hex(0xF0A046),
+            Fluid = ZoneLook.Hex(0xFFD98A) * 0.35f, Fog = ZoneLook.Hex(0x33224A), FogDensity = 0.014f,
+            Sky = ZoneLook.Hex(0xB58AB8), Equator = ZoneLook.Hex(0x6C4A78), Ground = ZoneLook.Hex(0x7A5A2E),
+            Key = ZoneLook.Hex(0xFFEBC8), KeyIntensity = 0.95f, KeyAngles = new Vector3(50f, -25f, 0f),
+            Glow = 0.7f, Pulse = ZoneLook.Pulse.Heart, PulseDepth = 0.1f, Bloom = 0.5f, Saturation = 5f, Vignette = 0.3f,
+        };
+
         // Walls, floors and chambers: coloured by the zone, glowing through in patches, no outline.
         private static readonly HashSet<string> TissueMaterials = new()
         {
             "Greybox_Tube", "Greybox_Airway", "Greybox_AirSacs", "Greybox_Junction", "Greybox_Sac",
             "Greybox_Wall", "Greybox_Floor", "Greybox_Ceiling", "Tissue_Cartilage", "Tissue_Alveoli",
             "Tissue_VesselFold", "Tissue_Valve", "Greybox_Heart", "Tissue_HeartMuscle", "Greybox_Stomach", "Tissue_Rugae",
-            "Greybox_Gut", "Tissue_GutFold", "Tissue_Villi", "Greybox_Liver", "Tissue_LiverFold", "Tissue_LiverCells",
+            "Greybox_Gut", "Tissue_GutFold", "Tissue_Villi", "Greybox_Liver", "Tissue_LiverFold", "Tissue_LiverCells", "Greybox_Kidney", "Tissue_KidneyFold",
         };
 
         // Flat things on walls: no outline.
@@ -270,6 +281,17 @@ namespace Lysogenic.EditorTools
                 m.SetFloat("_PatchScale", 0.12f);
                 m.SetFloat("_WetStrength", wall ? 0.7f : 1f);
                 m.SetFloat("_RampOffset", wall ? 0.05f : 0.15f);
+            }
+
+            if (name is "Greybox_Kidney" or "Tissue_KidneyFold")
+            {
+                // The kidneys (29.1): smooth thin tubes, with the light of the filtrate behind them.
+                bool wall = name == "Greybox_Kidney";
+                m.SetColor("_BaseColor", wall ? Color.white : new Color(1f, 0.93f, 0.9f));
+                m.SetFloat("_GlowPatches", wall ? 0.4f : 0f);
+                m.SetFloat("_PatchScale", 0.2f);
+                m.SetFloat("_WetStrength", wall ? 0.7f : 1f);
+                m.SetFloat("_RampOffset", wall ? 0.08f : 0.18f);
             }
 
             if (name is "Greybox_Liver" or "Tissue_LiverFold")

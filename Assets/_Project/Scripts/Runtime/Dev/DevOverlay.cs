@@ -60,6 +60,8 @@ namespace Lysogenic.Dev
                     c.Advance(c.NextIn + 0.01f);
             }
             else if (k.f9Key.wasPressedThisFrame && Lysogenic.Immune.BodyClock.Current != null) Lysogenic.Immune.BodyClock.Current.SkipToNextStage();
+            // Shift+F3: straight to the kidneys (29.1).
+            if (k.f3Key.wasPressedThisFrame && shiftHeld) Lysogenic.Game.GameSession.Current?.SkipToKidneys();
             // Shift+F4: straight to the liver (28.1).
             if (k.f4Key.wasPressedThisFrame && shiftHeld) Lysogenic.Game.GameSession.Current?.SkipToLiver();
             // Shift+F6: straight to the intestines (27.1).

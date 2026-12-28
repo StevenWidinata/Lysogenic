@@ -353,6 +353,8 @@ The world is connected zones that load one at a time, so it fits the memory limi
 
 **What the liver sounds like (28.6):** slow blood, a low hum and work ticking over far off. It fizzes round you while it breaks you down. The Inspector sniffs, then says a long doubtful "hmm". Medicine clacks: it's the only sound in here that isn't wet. The music is on tiptoe.
 
+**The kidneys (29.1; picked by Claude, so all of it is open to change):** they come after the liver, and their gate asks for level 13. You go through one nephron, the kidney's own filter, in its real order: the glomerulus, Bowman's capsule, down the loop of Henle and up again, the distal tubule, and back into the blood at the renal vein. The collecting duct leads off to the renal pelvis. In here the spike-swap control changes your size: small, then big, and so on. Small is harder to see, but currents carry you off more. Big stands up to a current, but everything sees it coming. Four filters go right across the tubes. Slits only let the small through; flaps only give to something big. The lights round a filter are green when you'd fit and orange when you wouldn't. Outside the kidneys you go back to your usual size. In a real kidney the slits, between the feet of the podocytes, do sort by size; the flaps and changing size are the game's.
+
 Every organ from the lungs on has a boss before its finale. The play order of zones 2 to 7 is still to be decided; the table shows one possible order. More of the body (eyes, mouth, nose, head, skin and hands, feet) comes after the eight organs (Phase 33).
 
 ## 8. Look and sound

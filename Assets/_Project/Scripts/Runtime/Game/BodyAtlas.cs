@@ -39,7 +39,7 @@ namespace Lysogenic.Game
     public static class BodyAtlas
     {
         public const float FigureWidth = 200f, FigureHeight = 420f;
-        public const string Bloodstream = "Bloodstream", Lungs = "Lungs", Heart = "Heart", Stomach = "Stomach", Intestines = "Intestines", Liver = "Liver";
+        public const string Bloodstream = "Bloodstream", Lungs = "Lungs", Heart = "Heart", Stomach = "Stomach", Intestines = "Intestines", Liver = "Liver", Kidneys = "Kidneys";
 
         private static Rect E(float x, float y, float rx, float ry) => new(x, y, rx, ry);
 
@@ -59,7 +59,12 @@ namespace Lysogenic.Game
                 Blurb = "A long folded tube where food is broken down and taken into the blood. Trillions of helpful bacteria live there.",
                 Shapes = new[] { E(100f, 236f, 27f, 17f) },
             },
-            Organ("Kidneys", null, "Two bean-shaped filters that clean the blood and make urine.", E(82f, 214f, 6f, 9f), E(118f, 214f, 6f, 9f)),
+            new BodyPart
+            {
+                Id = Kidneys, Name = "Kidneys", Kind = BodyPartKind.Organ, Zone = "Zone_Kidneys", Requires = Liver, RequiresLevel = LevelMath.KidneysGateLevel,
+                Blurb = "Two bean-shaped filters that clean the blood and make urine.",
+                Shapes = new[] { E(82f, 214f, 6f, 9f), E(118f, 214f, 6f, 9f) },
+            },
             new BodyPart
             {
                 Id = Liver, Name = "Liver", Kind = BodyPartKind.Organ, Zone = "Zone_Liver", Requires = Intestines, RequiresLevel = LevelMath.LiverGateLevel,

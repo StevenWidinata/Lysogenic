@@ -582,6 +582,10 @@ Each organ is its own phase, built the same way: **layout and signature mechanic
   - **Checked:** with 28.6's sound already in, edit mode 419 of 419 and the liver's play tests, 20 of 20. The whole play suite and the frame rate with the art in are checked with 28.6.
 - **28.6 Built (2026-12-28):** `liver_bed_loop`, `detox_loop`, `medicine_loop` and `inspector_loop` in `docs/audio/make_sounds.py`, played by `HeartbeatSound` and `AgentVoices`, and `MusicScore.Theme.Liver`. **Nobody has listened to them yet.**
   - **Checked:** edit mode 419 of 419. The whole play suite in two halves: 269 of 270 passed and none failed (one gamepad menu test can't run without a window). The browser build works (14.1 MB, against a limit of 15). On integrated graphics at 1920x1080, with all the art in: heart 61 fps, stomach 59, gut 60, liver 53, with no frame in the liver slower than 34 ms. That run covers the gut's frame rate that 27.6 left open. An earlier run the same day, before the liver had its art, had hitches of up to 168 ms that this one didn't.
+### Phase 29: Kidneys (in progress)
+- **Decided by Claude (2026-12-28):** the layout, changing size on the spike-swap control, and the two kinds of filter. The GDD's line for the kidneys (filters that reject the wrong size, shrink or swell to fit, the filtration chase) is unchanged. All of it is open to change.
+- **29.1 Built (2026-12-28):** `KidneyRoute`, `BodySize`, `SizeFilter`, `KidneyHud`, `SandboxBuilder.Kidney.cs`, its gate in the bloodstream (after the liver, level 13), its goal lines and its place on the body map. **Shift+F3** goes straight there. It's grey-box: no cells to infect, boss, art or sound of its own yet.
+  - **Checked:** edit tests 422 of 422; the kidneys' play tests 4 of 4, through in 40 s following the goal line. The full play suite was run once for 29.1 to 29.3 together, on 29.3: 283 of 284, none failed (the other is the menu test that needs a window).
 
 ---
 

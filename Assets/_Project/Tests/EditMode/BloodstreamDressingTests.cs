@@ -85,7 +85,7 @@ namespace Lysogenic.Tests
         public void EveryGateHasItsRing()
         {
             ZoneGate[] gates = All<ZoneGate>();
-            Assert.AreEqual(5, gates.Length, "the lungs, the heart, the stomach, the intestines and the liver (28.1)");
+            Assert.AreEqual(6, gates.Length, "the lungs, the heart, the stomach, the intestines, the liver and the kidneys (29.1)");
             foreach (ZoneGate g in gates)
                 Assert.IsNotNull(g.transform.Find("Gate Ring"), $"{g.name} has no ring");
         }

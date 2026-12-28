@@ -343,7 +343,9 @@ namespace Lysogenic.Movement
             scale = Vector3.Scale(Vector3.Scale(scale, wave), pose.Scale);
             scale = Vector3.Scale(scale, MotionMath.Stretch(1f + squeeze.Value));
             scale = Vector3.Scale(scale, MotionMath.Stretch(1f + Mathf.Clamp(pop.Value, -0.45f, 0.6f)));
-            transform.localScale = scale;
+            transform.localScale = scale * BodySize.Shown;
+            // Feet on the wall, whatever your size.
+            offset.y += 0.35f * (BodySize.Shown - 1f) * crawlBlend;
 
             // The way it faces.
             Vector3 upHint = Mathf.Abs(Vector3.Dot(facing.normalized, up)) > 0.95f && transform.parent != null
