@@ -10,7 +10,7 @@ namespace Lysogenic.Audio
     /// </summary>
     public static class MusicScore
     {
-        public enum Theme { None, Lungs, Bloodstream, Boss, Heart, Stomach, Intestines, Liver, Kidneys }
+        public enum Theme { None, Lungs, Bloodstream, Boss, Heart, Stomach, Intestines, Liver, Kidneys, Brain }
 
         /// <summary>What each note belongs to: the layers come and go with the danger you're in.</summary>
         public enum Layer { Base, Wary, Alarmed, Fight }
@@ -65,6 +65,8 @@ namespace Lysogenic.Audio
         private static readonly Chord[] LiverChords = { new(45, true), new(43, false), new(45, true), new(41, false) };
         // The kidneys: water running down and climbing back (F, G, Am, Em).
         private static readonly Chord[] KidneyChords = { new(41, false), new(43, false), new(45, true), new(40, true) };
+        // The brain: a thought that keeps coming back to where it began (C, Em, F, Em).
+        private static readonly Chord[] BrainChords = { new(48, false), new(40, true), new(41, false), new(40, true) };
         private static readonly Chord[] BossChords = { new(38, true), new(38, true), new(34, false), new(33, false) };
 
         // Pentatonic for the zones (C D E G A), harmonic minor for the boss (D E F G A Bb C#).
@@ -83,7 +85,7 @@ namespace Lysogenic.Audio
 
         public static Chord ChordFor(Theme theme, int bar)
         {
-            Chord[] set = theme == Theme.Bloodstream ? BloodChords : theme == Theme.Boss ? BossChords : theme == Theme.Heart ? HeartChords : theme == Theme.Stomach ? StomachChords : theme == Theme.Intestines ? GutChords : theme == Theme.Liver ? LiverChords : theme == Theme.Kidneys ? KidneyChords : LungsChords;
+            Chord[] set = theme == Theme.Bloodstream ? BloodChords : theme == Theme.Boss ? BossChords : theme == Theme.Heart ? HeartChords : theme == Theme.Stomach ? StomachChords : theme == Theme.Intestines ? GutChords : theme == Theme.Liver ? LiverChords : theme == Theme.Kidneys ? KidneyChords : theme == Theme.Brain ? BrainChords : LungsChords;
             return set[Mod(bar, BarsPerPhrase)];
         }
 
@@ -215,6 +217,18 @@ namespace Lysogenic.Audio
                     if (s == 11) into.Add(new Note(Instrument.Bubble, 0, 0.25f, Layer.Base, 0.4f));
                     if (s % 4 == 2) into.Add(new Note(Instrument.Shaker, 0, 0.18f, Layer.Wary, -0.3f));
                     if (s == 12 || s == 13) into.Add(new Note(Instrument.Pizz, c.Fifth + 12, 0.32f, Layer.Wary, 0.35f));
+                    break;
+
+                case Theme.Brain:
+                    // Nerve cells calling to each other (30.6): the marimba fires the relay neurons' own pattern, quick, quick,
+                    // long, on one side, a plucked string answers it a moment later on the other, and the kalimba thinks out loud.
+                    if (s is 0 or 1 or 2 or 6) into.Add(new Note(Instrument.Marimba, s == 6 ? c.Fifth + 12 : c.Root + 12, s == 0 ? 0.42f : 0.32f, Layer.Base, -0.45f));
+                    if (s is 8 or 9 or 10 or 14) into.Add(new Note(Instrument.Pizz, s == 14 ? c.Third + 12 : c.Fifth + 12, s == 8 ? 0.38f : 0.28f, Layer.Base, 0.45f));
+                    if (s == 0) into.Add(new Note(Instrument.Bass, c.Root, 0.5f, Layer.Base));
+                    if (s == 11) into.Add(new Note(Instrument.Bass, c.Fifth - 12, 0.35f, Layer.Base));
+                    if (lead >= 0) into.Add(new Note(Instrument.Kalimba, lead, 0.45f, Layer.Base, 0.1f));
+                    if (s % 4 == 2) into.Add(new Note(Instrument.Hat, 0, 0.16f, Layer.Wary, 0.3f));
+                    if (s is 4 or 5 or 12 or 13) into.Add(new Note(Instrument.Pizz, c.Root + 12, 0.28f, Layer.Wary, -0.2f));
                     break;
 
                 case Theme.Kidneys:

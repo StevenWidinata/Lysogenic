@@ -121,7 +121,7 @@ namespace Lysogenic.Immune
             if (pattern.Step(dt, out bool gaveUp))
             {
                 flashed[pattern.Fired - 1] = Time.time;
-                Sound.PlayNear(Sfx.Fit, transform.position, 0.9f, 60f);
+                Sound.PlayNear(Sfx.Spike, transform.position, 0.9f, 60f);
             }
             if (gaveUp) Missed();
             waited = pattern.Listening && pattern.Copied == 0 ? waited + dt : 0f;
@@ -133,7 +133,7 @@ namespace Lysogenic.Immune
         {
             if (Pattern == null || !PlayerInArena) return false;
             FiringPress press = pattern.Press(true);
-            if (press is FiringPress.Right or FiringPress.Open) Sound.Play(Sfx.Fit, 0.6f);
+            if (press is FiringPress.Right or FiringPress.Open) Sound.Play(Sfx.Spike, 0.6f);
             else if (press is FiringPress.TooSoon or FiringPress.TooLate) Missed();
             if (press == FiringPress.Open) StartStall();
             return true;
@@ -150,7 +150,8 @@ namespace Lysogenic.Immune
             hitYou = false;
             reach = 0f;
             waveFrom = transform.position;
-            Sound.PlayNear(Sfx.Slam, waveFrom, 1f, 70f);
+            Sound.PlayNear(Sfx.Snip, waveFrom, 1f, 70f);
+            Sound.PlayNear(Sfx.Slam, waveFrom, 0.8f, 70f);
             SetMode(Mode.Lunge);
         }
 

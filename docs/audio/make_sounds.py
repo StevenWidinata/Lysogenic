@@ -152,6 +152,53 @@ def flaps(v):
     return soft_clip(mix(out, at(thump(85, 0.22, 0.6, 0.1) * 0.6, 0.24)), 1.2)
 
 
+# ---------------- The brain (30.6) ----------------
+
+@sound("spike")
+def spike(v):
+    """A nerve cell fires, or you copy it: one dry electric tick with a clear note in it, so a rhythm can be copied by ear."""
+    tick = highpass(noise(0.02), 2500) * perc(0.02, 0.003) * 0.6
+    zap = blip(1900, 880, 0.05, tri, decay=0.012) * 0.7
+    note = sine(np.full(n_of(0.16), hz("A5")), 0.16) * perc(0.16, 0.035) * 0.5
+    return mix(tick, zap, note)
+
+
+@sound("spark")
+def spark(v):
+    """You burst out of a nerve and keep its spark: a crackle that opens into a bright rising fifth."""
+    s = 0.55
+    out = np.zeros(n_of(s))
+    for k in range(7):
+        x = highpass(noise(0.015), 3000) * perc(0.015, 0.003) * (0.45 - 0.05 * k)
+        i = n_of(0.2 * _synth._rng.random())
+        out[i:i + len(x)] += x
+    return mix(out, at(bell(hz("A5"), 0.35) * 0.3, 0.05), at(bell(hz("E6"), 0.4) * 0.35, 0.14))
+
+
+@sound("snip")
+def snip(v):
+    """Shears close on your spark: two blades scrape, then clack."""
+    scrape = bandpass(noise(0.11), 3200, 8000) * swell(0.11, 0.8, 1.6) * 0.45
+    clack = mix(highpass(noise(0.03), 1800) * perc(0.03, 0.005) * 0.9, sum(sine(np.full(n_of(0.14), f), 0.14) * a for f, a in ((1730, 0.25), (2610, 0.18), (3940, 0.1))) * perc(0.14, 0.03))
+    return mix(scrape, at(clack, 0.1))
+
+
+@sound("seam")
+def seam(v):
+    """A seam in the barrier goes: stitches popping one after another, faster and faster, and a deep rubbery snap."""
+    s = 0.9
+    out = np.zeros(n_of(s))
+    t, gap = 0.0, 0.085
+    for k in range(7):
+        x = pluck(180 + 28 * k, 0.12, 0.6) * (0.3 + 0.04 * k)
+        i = n_of(t)
+        out[i:i + len(x)] += x[: max(0, len(out) - i)]
+        t += gap
+        gap *= 0.82
+    boom = mix(thump(62, 0.4, 0.7, 0.4), bandpass(noise(0.12), 500, 2600) * perc(0.12, 0.03) * 0.5)
+    return soft_clip(mix(out, at(boom, t)), 1.2)
+
+
 # ---------------- Immune cells noticing you ----------------
 
 @sound("notice")
@@ -637,6 +684,38 @@ def kidney_bed(v):
     return loopable(out, 1.0)
 
 
+@sound("brain_bed_loop", folder="Body")
+def brain_bed(v):
+    """The brain's room tone (30.6): a soft slow hum that swells and sinks like brain waves, and nerve cells crackling far off."""
+    s = 6.0
+    n = s + 0.8
+    t = time(n)
+    waves = 0.6 + 0.4 * np.sin(2 * np.pi * t / 3.0)
+    out = 0.12 * lowpass(brown(n), 160, order=3) + (0.07 * sine(np.full(n_of(n), 110.0), n) + 0.045 * sine(np.full(n_of(n), 164.8), n)) * waves
+    at_ = 0.1
+    while at_ < s:
+        # A little burst from one cell somewhere, dull because it's far away.
+        gap, loud, f = 0.03 + 0.05 * _synth._rng.random(), 0.03 + 0.07 * _synth._rng.random(), 700 + 900 * _synth._rng.random()
+        for k in range(1 + int(5 * _synth._rng.random())):
+            x = blip(f * 1.5, f, 0.05, tri, decay=0.008) * loud
+            i = n_of(at_ + k * gap)
+            out[i:i + len(x)] += x[: max(0, len(out) - i)]
+        at_ += 0.25 + 0.5 * _synth._rng.random()
+    return loopable(out, 0.8)
+
+
+@sound("signal_loop", folder="Body")
+def signal_rush(v):
+    """A signal going by, or you inside it (30.6): an electric rush with a buzz in it, leaping from gap to gap."""
+    s = 3.25
+    n = s + 0.3
+    leap = 0.55 + 0.45 * np.sin(2 * np.pi * 4.0 * time(n)) ** 2
+    buzz = lowpass(saw(np.full(n_of(n), 110.0), n, 20), 1500) * 0.35 * leap
+    rush = bandpass(pink(n), 700, 3600) * 0.9 * leap
+    ring = sine(np.full(n_of(n), 660.0), n) * 0.12 * leap
+    return loopable(mix(buzz, rush, ring), 0.3)
+
+
 @sound("flood_loop", folder="Body")
 def flood(v):
     """The flood behind you (29.6): a big body of water rolling through a pipe, low and churning, with froth on top."""
@@ -902,6 +981,27 @@ def sifter_loop(v):
             f = np.interp(time(d), [0, d], [f0, f1]) * (1 + 0.006 * np.sin(2 * np.pi * 5 * time(d)))
             add(lowpass(formants(saw(f, d, 24), 280, 850, 2100, 5.0), 1700) * swell(d, 0.3, 1.1) * 0.95, k * 3.0 + at_)
     return loopable(out, 0.8)
+
+
+@sound("pruner_loop", folder="Immune")
+def pruner_loop(v):
+    """The Pruner (30.6): its shears go snip-snip, snip, while it mutters to itself in a fussy, pinched little voice."""
+    s = 5.0
+    out = np.zeros(n_of(s + 0.6))
+
+    def add(x, at):
+        i = n_of(at)
+        out[i:i + len(x)] += x[: max(0, len(out) - i)]
+
+    for t, loud in ((0.1, 1.0), (0.38, 0.8), (1.05, 0.9), (2.6, 1.0), (2.85, 0.8), (3.1, 0.8)):
+        add(bandpass(noise(0.09), 2600, 7000) * swell(0.09, 0.8, 1.6) * 0.3 * loud, t)
+        add((highpass(noise(0.03), 1600) * perc(0.03, 0.005) * 0.7 + 0.0) * loud, t + 0.08)
+        add(sum(sine(np.full(n_of(0.1), f), 0.1) * a for f, a in ((1730, 0.2), (2610, 0.12))) * perc(0.1, 0.022) * loud, t + 0.08)
+    for t, d, f0, f1, vowel in ((1.4, 0.16, 185, 208, (400, 1700)), (1.6, 0.14, 208, 185, (300, 2100)), (1.78, 0.34, 220, 165, (550, 1400)),
+                                (3.5, 0.15, 196, 220, (400, 1700)), (3.7, 0.13, 220, 208, (300, 2100)), (3.88, 0.14, 185, 196, (500, 1500)), (4.08, 0.45, 233, 156, (600, 1200))):
+        f = np.interp(time(d), [0, d], [f0, f1]) * (1 + 0.012 * np.sin(2 * np.pi * 7 * time(d)))
+        add(lowpass(formants(saw(f, d, 24), vowel[0], vowel[1], 2700, 6.0), 3000) * swell(d, 0.3, 1.0) * 0.9, t)
+    return loopable(out, 0.6)
 
 
 @sound("grumbler_loop", folder="Immune")

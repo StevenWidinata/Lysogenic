@@ -62,6 +62,16 @@ New game now shows a "How to play" page first.
 3. In the game, press **Esc**, then **How to play**. Is it the same page, with **Back**? Does Esc take you back to the pause menu?
 4. With a gamepad plugged in, open it again: the keys should now be the pad's buttons.
 
+## Phase 30.6: what to try (about ten minutes)
+
+Start a new game and press **Shift+F2** for the brain, with headphones if you can. Ride a signal, take a neuron or two, then fight the Pruner.
+
+1. Can you copy a pattern with your eyes shut?
+2. Is a signal going by exciting, or just noise?
+3. Does the Pruner's muttering get on your nerves?
+
+The question: **does the brain sound like a place where things are being thought?** Every sound is on one page, `docs/audio/listen.html`.
+
 ## Phase 30.5: what to try (about ten minutes)
 
 Start a new game and press **Shift+F2** for the brain. Swim through every room, then go and see the Pruner over the cortex.

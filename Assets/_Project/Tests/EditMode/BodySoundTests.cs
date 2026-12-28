@@ -10,7 +10,7 @@ namespace Lysogenic.Tests
         [Test]
         public void TheBodysSoundsAreAllThere()
         {
-            foreach (string n in new[] { "heart_lub_1", "heart_dub_1", "blood_surge_1", "squish_1", "blood_bed_loop", "lungs_bed_loop", "air_in_loop", "air_out_loop", "rush_loop", "stomach_bed_loop", "gut_bed_loop", "gut_squeeze_loop", "liver_bed_loop", "detox_loop", "medicine_loop", "kidney_bed_loop", "flood_loop", "acid_fizz_loop" })
+            foreach (string n in new[] { "heart_lub_1", "heart_dub_1", "blood_surge_1", "squish_1", "blood_bed_loop", "lungs_bed_loop", "air_in_loop", "air_out_loop", "rush_loop", "stomach_bed_loop", "gut_bed_loop", "gut_squeeze_loop", "liver_bed_loop", "detox_loop", "medicine_loop", "kidney_bed_loop", "flood_loop", "brain_bed_loop", "signal_loop", "acid_fizz_loop" })
                 Assert.That(Resources.Load<AudioClip>("Audio/Body/" + n), Is.Not.Null, n);
         }
 
@@ -51,6 +51,14 @@ namespace Lysogenic.Tests
             Assert.That(BodySoundMath.Fizz(20f), Is.EqualTo(0f));
             Assert.That(BodySoundMath.Fizz(3f), Is.GreaterThan(BodySoundMath.Fizz(8f)));
             Assert.That(BodySoundMath.Fizz(-2f), Is.EqualTo(BodySoundMath.Fizz(0f)), "no louder under it");
+        }
+
+        [Test]
+        public void ASignalIsLoudestWhenYoureInIt()
+        {
+            Assert.That(BodySoundMath.Signal(0f), Is.EqualTo(0.5f));
+            Assert.That(BodySoundMath.Signal(4f), Is.GreaterThan(BodySoundMath.Signal(12f)));
+            Assert.That(BodySoundMath.Signal(float.MaxValue), Is.EqualTo(0f), "none running");
         }
 
         [Test]

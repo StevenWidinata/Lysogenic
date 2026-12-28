@@ -99,6 +99,14 @@ namespace Lysogenic.Audio
         Slip,
         /// <summary>A filter's flaps folded back for you.</summary>
         Flaps,
+        /// <summary>A nerve cell fired, or you copied it (30.6).</summary>
+        Spike,
+        /// <summary>You kept a signal's spark.</summary>
+        Spark,
+        /// <summary>A microglia snipped some of it off.</summary>
+        Snip,
+        /// <summary>A seam in the barrier snapped.</summary>
+        Seam,
     }
 
     /// <summary>

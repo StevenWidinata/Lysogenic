@@ -160,7 +160,7 @@ namespace Lysogenic.Game
                 Spark = Mathf.Max(0f, Spark - BrainRunMath.SnipSeconds);
                 Snipped++;
                 snippedAt = clock;
-                Sound.Play(Sfx.Warn, 0.6f);
+                Sound.Play(Sfx.Snip, 0.8f);
                 Captions.Show("snip", Spark > 0f ? "[snip: a microglia trims your spark]" : "[snip: a microglia takes the last of your spark]", 2.5f);
                 return;
             }
@@ -181,7 +181,7 @@ namespace Lysogenic.Game
             sinceBroken = 0f;
             Broken++;
             Show();
-            Sound.Play(Sfx.Slam, 0.9f);
+            Sound.Play(Sfx.Seam, 0.9f);
             Captions.Show("barrier", IsOpen ? "[the barrier bursts open]" : "[a seam in the barrier snaps]", 3f);
             if (IsOpen) HostVoice.Say("Ow. Something just popped.", 3f);
         }
@@ -194,7 +194,7 @@ namespace Lysogenic.Game
             if (now == null && riding != null && (riding.State == NerveSignal.Phase.Resting || riding.Distance > riding.Nerve.Path.Length - NerveSignal.LetGo - 1f))
             {
                 Spark = BrainRunMath.SparkSeconds;
-                Sound.Play(Sfx.Absorb, 0.6f);
+                Sound.Play(Sfx.Spark, 0.6f);
             }
             riding = now;
             bool lit = Spark > 0f && !you.IsHidden;

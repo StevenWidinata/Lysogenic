@@ -117,6 +117,29 @@ namespace Lysogenic.Tests
         }
 
         [UnityTest, Timeout(60000)]
+        public IEnumerator YouHearTheBrainAndTheSignalYouRide()
+        {
+            yield return IntoTheBrain();
+            var sounds = Object.FindAnyObjectByType<Lysogenic.Body.HeartbeatSound>();
+            for (float t = 0f; (sounds.Bed.clip == null || sounds.Bed.clip.name != "brain_bed_loop") && t < 4f; t += Time.deltaTime) yield return null;
+            Assert.That(sounds.Bed.clip.name, Is.EqualTo("brain_bed_loop"));
+            Assert.That(Lysogenic.Audio.HeartMusic.Current.Theme, Is.EqualTo(Lysogenic.Audio.MusicScore.Theme.Brain));
+            NerveSignal signal = NerveSignal.Signals[0];
+            for (float t = 0f; signal.State != NerveSignal.Phase.Resting && t < 12f; t += Time.deltaTime) yield return null;
+            Swimmer().Teleport(signal.Nerve.Path.Evaluate(0f).Position);
+            for (float t = 0f; signal.State != NerveSignal.Phase.Building && t < 3f; t += Time.deltaTime) yield return null;
+            float quiet = sounds.Signal.volume;
+            yield return new WaitForSeconds(0.3f);
+            Send(Vector2.zero, dock: true);
+            yield return null;
+            yield return null;
+            Send(Vector2.zero);
+            float loudest = 0f;
+            for (float t = 0f; t < 5f; t += Time.deltaTime) { loudest = Mathf.Max(loudest, sounds.Signal.volume); yield return null; }
+            Assert.That(loudest, Is.GreaterThan(quiet + 0.1f), "a rush all round you");
+        }
+
+        [UnityTest, Timeout(60000)]
         public IEnumerator OneGoingByShovesYouTheWayItsGoing()
         {
             yield return IntoTheBrain();

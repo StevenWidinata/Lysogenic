@@ -18,6 +18,7 @@ namespace Lysogenic.Body
     /// <item>in the liver, slow blood and far-off work, fizzing while it breaks you down, and beads clacking while there's
     /// medicine in it (28.6);</item>
     /// <item>in the kidneys, water trickling through thin pipes, and the flood behind you, louder the closer it is (29.6);</item>
+    /// <item>in the brain, a slow hum with nerve cells crackling far off, and every signal that goes by (30.6);</item>
     /// <item>in the lungs, air pouring in and back out with the breathing (and roaring in the cough);</item>
     /// <item>wind past you when you go fast, and wet steps on the wall while you crawl.</item>
     /// </list>
@@ -27,13 +28,13 @@ namespace Lysogenic.Body
     [RequireComponent(typeof(AudioSource))]
     public sealed class HeartbeatSound : MonoBehaviour
     {
-        public enum Place { None, Bloodstream, Lungs, Heart, Stomach, Intestines, Liver, Kidneys }
+        public enum Place { None, Bloodstream, Lungs, Heart, Stomach, Intestines, Liver, Kidneys, Brain }
 
         [SerializeField, Range(0f, 1f)] private float volume = 0.55f;
 
-        private AudioSource source, bed, airIn, airOut, rush, fizz, squeeze, detox, medicine, flood;
+        private AudioSource source, bed, airIn, airOut, rush, fizz, squeeze, detox, medicine, flood, signal;
         private AudioClip[] lubs, dubs, surges, squishes;
-        private AudioClip bloodBed, lungsBed, stomachBed, gutBed, liverBed, kidneyBed;
+        private AudioClip bloodBed, lungsBed, stomachBed, gutBed, liverBed, kidneyBed, brainBed;
         private BodyRhythm rhythm;
         private float dubAt = -1f, surgeAt = -1f, nextStep;
         private SwimController swimmer;
@@ -48,6 +49,7 @@ namespace Lysogenic.Body
         public AudioSource Detoxing => detox;
         public AudioSource Medicine => medicine;
         public AudioSource Flood => flood;
+        public AudioSource Signal => signal;
         public AudioSource AirIn => airIn;
         public AudioSource AirOut => airOut;
         public AudioSource Rush => rush;
@@ -69,7 +71,9 @@ namespace Lysogenic.Body
             gutBed = Resources.Load<AudioClip>("Audio/Body/gut_bed_loop");
             liverBed = Resources.Load<AudioClip>("Audio/Body/liver_bed_loop");
             kidneyBed = Resources.Load<AudioClip>("Audio/Body/kidney_bed_loop");
+            brainBed = Resources.Load<AudioClip>("Audio/Body/brain_bed_loop");
             bed = Loop("Room Tone", null);
+            signal = Loop("Signal", Resources.Load<AudioClip>("Audio/Body/signal_loop"));
             flood = Loop("Flood", Resources.Load<AudioClip>("Audio/Body/flood_loop"));
             detox = Loop("Detox", Resources.Load<AudioClip>("Audio/Body/detox_loop"));
             medicine = Loop("Medicine", Resources.Load<AudioClip>("Audio/Body/medicine_loop"));
@@ -143,7 +147,7 @@ namespace Lysogenic.Body
             float dt = Time.unscaledDeltaTime;
 
             // The room tone swaps when you change zone (at silence, so it doesn't jump).
-            AudioClip want = Where == Place.Lungs ? lungsBed : InBlood ? bloodBed : Where == Place.Stomach ? stomachBed : Where == Place.Intestines ? gutBed : Where == Place.Liver ? liverBed : Where == Place.Kidneys ? kidneyBed : null;
+            AudioClip want = Where == Place.Lungs ? lungsBed : InBlood ? bloodBed : Where == Place.Stomach ? stomachBed : Where == Place.Intestines ? gutBed : Where == Place.Liver ? liverBed : Where == Place.Kidneys ? kidneyBed : Where == Place.Brain ? brainBed : null;
             if (bed.clip != want)
             {
                 bed.volume = Mathf.MoveTowards(bed.volume, 0f, dt * 2f);
@@ -167,6 +171,8 @@ namespace Lysogenic.Body
 
             KidneyRun chase = Where == Place.Kidneys ? KidneyRun.Current : null;
             Ease(flood, (chase != null && chase.State == KidneyRun.Phase.Running ? BodySoundMath.Flood(chase.Gap) : 0f) * k, dt, 1.5f);
+
+            Ease(signal, (Where == Place.Brain && swimmer != null ? BodySoundMath.Signal(NearestSignal(swimmer.transform.position)) : 0f) * k, dt, 4f);
 
             bool inGut = Where == Place.Intestines && swimmer != null;
             Ease(squeeze, (inGut ? 0.45f * Peristalsis.PushAt(swimmer.transform.position) : 0f) * k, dt, 3f);
@@ -212,13 +218,23 @@ namespace Lysogenic.Body
             string zone = GameSession.Current != null ? GameSession.Current.ZoneName : null;
             if (string.IsNullOrEmpty(zone)) return Place.None;
             if (zone.Contains("Lungs")) return Place.Lungs;
-            if (zone.Contains("Bloodstream") || zone.Contains("Brain")) return Place.Bloodstream;
+            if (zone.Contains("Brain")) return Place.Brain;
+            if (zone.Contains("Bloodstream")) return Place.Bloodstream;
             if (zone.Contains("Kidneys")) return Place.Kidneys;
             if (zone.Contains("Liver")) return Place.Liver;
             if (zone.Contains("Heart")) return Place.Heart;
             if (zone.Contains("Stomach")) return Place.Stomach;
             if (zone.Contains("Intestines")) return Place.Intestines;
             return Place.None;
+        }
+
+        /// <summary>Metres to the nearest signal running down a nerve, or far away if none is.</summary>
+        private static float NearestSignal(Vector3 from)
+        {
+            float nearest = float.MaxValue;
+            foreach (NerveSignal s in NerveSignal.Signals)
+                if (s.State == NerveSignal.Phase.Running) nearest = Mathf.Min(nearest, Vector3.Distance(from, s.transform.position));
+            return nearest;
         }
 
         private void Shot(AudioClip[] clips, float loudness, float pitch)
@@ -252,6 +268,13 @@ namespace Lysogenic.Body
     {
         /// <summary>How loud the flood is, <paramref name="gap"/> metres behind you: it's always there in the chase, and close up it's all you hear.</summary>
         public static float Flood(float gap) => Mathf.Lerp(0.75f, 0.14f, Mathf.InverseLerp(2f, 22f, gap));
+
+        /// <summary>How loud a signal is, <paramref name="away"/> metres off: full when you're riding it, nothing from 20 m.</summary>
+        public static float Signal(float away)
+        {
+            float k = 1f - Mathf.Clamp01(away / 20f);
+            return 0.5f * k * k;
+        }
 
         /// <summary>Air pouring in: from the breath's flow (-1 out .. 1 in).</summary>
         public static float AirIn(float flow) => 0.5f * Mathf.Clamp01(flow) * Mathf.Clamp01(flow + 0.3f);

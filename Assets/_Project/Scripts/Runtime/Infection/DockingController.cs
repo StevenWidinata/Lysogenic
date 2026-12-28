@@ -522,7 +522,7 @@ namespace Lysogenic.Infection
                 if (firing.Step(dt, out bool gaveUp))
                 {
                     cell.FiredAt = Time.time;
-                    Sound.Play(Sfx.Fit, 0.3f);
+                    Sound.Play(Sfx.Spike, 0.45f);
                 }
                 if (gaveUp) Copied(FiringPress.TooLate);
                 outcome = firing.IsOpen ? DockOutcome.Entered : meter.Step(dt, Fits, 0f);
@@ -586,7 +586,7 @@ namespace Lysogenic.Infection
         {
             LastFiringPress = press;
             LastFiringPressAt = Time.time;
-            if (press is FiringPress.Right or FiringPress.Open) Sound.Play(Sfx.Fit, 0.6f);
+            if (press is FiringPress.Right or FiringPress.Open) Sound.Play(Sfx.Spike, 0.6f);
             else if (press != FiringPress.NotYet) Sound.Play(Sfx.Reject, 0.2f);
         }
 
