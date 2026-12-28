@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1569cdb723e51da4e93bde07288d91c1, type: 3}
+  m_Name: SinusoidLiningCell
+  m_EditorClassIdentifier: Lysogenic.Runtime::Lysogenic.Infection.CellType
+  displayName: Sinusoid lining cell
+  receptor: 3
+  wobbleAmplitude: 9
+  wobbleSpeed: 0.8
+  beatKick: 4
+  fitTolerance: 13
+  lockTime: 1.8
+  suspicionTime: 7
+  virionsNeeded: 1
+  dockOnBeat: 0
+  loosenedByAcid: 0
+  entry:
+    id: sinusoid-lining-cell
+    title: Sinusoid lining cell
+    whatItIs: A thin cell lining the liver's blood channels, full of tiny holes, like a sieve.
+    whatItDoes: It lets food through to the cells behind and clears waste out of the blood. It also tells the rest of the liver how much iron the body has.
+    whatItMeansForYou: It takes in iron, and its receptor fits your Wedge spike.

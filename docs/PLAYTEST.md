@@ -62,6 +62,16 @@ New game now shows a "How to play" page first.
 3. In the game, press **Esc**, then **How to play**. Is it the same page, with **Back**? Does Esc take you back to the pause menu?
 4. With a gamepad plugged in, open it again: the keys should now be the pad's buttons.
 
+## Phase 28.2: what to try (about ten minutes)
+
+Start a new game and press **Shift+F4** for the liver.
+
+1. Swim into some drifting food. Did you notice what it did for you?
+2. Look at the signs over the cells. Did you work out that they match the food?
+3. Did you ever pick up the wrong food by accident? Was that funny or annoying?
+
+The question: **is dressing up more fun than swapping spikes?**
+
 ## Phase 28.1: what to try (about five minutes)
 
 Start a new game and press **Shift+F4** for the liver.

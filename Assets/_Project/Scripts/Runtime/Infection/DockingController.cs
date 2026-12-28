@@ -509,6 +509,7 @@ namespace Lysogenic.Infection
                     if (swarm != null && cell.VirionsNeeded > 1) swarm.Consume(cell.transform.position, cell.VirionsNeeded - 1);
                     cell.Infect(spike);
                     GutCrowd.UseGene();
+                    FoodCoat.Use();
                     history.Remove(cell);
                     history.Add(cell);
                     State = Phase.Entering;
@@ -556,8 +557,10 @@ namespace Lysogenic.Infection
             if (c.State == HostCell.CellState.Cleared) return $"A T cell cleared this {n} out. Nothing left in it.";
             if (c.State == HostCell.CellState.Sleeping) return $"This {n} is asleep with you inside. {{Burst}} (aimed at it) wakes it.";
             if (!Encyclopedia.IsKnown(c.Entry)) return $"Scan the {n} first: hold {{Scan}} on it.";
-            if (!ReceptorMath.Fits(spike, c.Type.receptor) && !GutCrowd.HasGene)
-                return Genome.HasSpike(c.Type.receptor)
+            if (!ReceptorMath.Fits(spike, c.Type.receptor) && !GutCrowd.HasGene && !FoodCoat.Opens(c))
+                return FoodCoatMath.Wants(c.Type.entry.id) is { } food
+                    ? $"Its receptor is a {c.Type.receptor} and your spike is a {spike}, but it takes in {FoodCoatMath.Name(food)}: swim into some and come back dressed as it."
+                    : Genome.HasSpike(c.Type.receptor)
                     ? $"Its receptor is a {c.Type.receptor}. Your spike is a {spike}: swap to your {c.Type.receptor} spike in a resting cell or an infected one ({{SwapSpike}})."
                     : $"Its receptor is a {c.Type.receptor}. Your spike is a {spike}: grow a {c.Type.receptor} spike first (a mutation, {{Mutate}} inside an infected cell).";
             if (c.IsUnderAcid) return $"The acid covers this {n}, and it's clamped shut. Wait for the acid to drop.";

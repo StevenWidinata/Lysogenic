@@ -4,7 +4,8 @@ using UnityEngine;
 
 namespace Lysogenic.Dev
 {
-    /// <summary>The liver in words (Phase 28.1), top centre: that its cells are breaking you down, and how soon it costs a plate.</summary>
+    /// <summary>The liver in words (Phase 28.1), top centre: that its cells are breaking you down,
+    /// and how soon it costs a plate; or what you're dressed as, and for how long.</summary>
     public sealed class LiverHud : MonoBehaviour
     {
         private GUIStyle label;
@@ -16,7 +17,8 @@ namespace Lysogenic.Dev
         private void Update()
         {
             bar = Detox.Current != null ? Detox.Current.Hold : 0f;
-            Showing = bar > 0f ? "The liver is breaking you down. Keep moving" : null;
+            Showing = bar > 0f ? "The liver is breaking you down. Keep moving"
+                : FoodCoat.Worn is { } food ? $"Dressed as {FoodCoatMath.Name(food)}, {Mathf.CeilToInt(FoodCoat.SecondsLeft)} s left. The cells that take it open for you" : null;
         }
 
         private void OnGUI()
@@ -26,7 +28,7 @@ namespace Lysogenic.Dev
             if (session != null && session.State != GameSession.Mode.Playing) return;
             UiStyle.Begin();
             label ??= UiStyle.Label(17, UiStyle.PlateText, TextAnchor.MiddleCenter);
-            float w = 460f, h = bar > 0f ? 58f : 40f, x = (Screen.width - w) * 0.5f, y = 14f;
+            float w = Showing.Length > 60 ? 640f : 460f, h = bar > 0f ? 58f : 40f, x = (Screen.width - w) * 0.5f, y = 14f;
             UiStyle.PlateAt(new Rect(x, y, w, h));
             UiStyle.Print(new Rect(x, y + 4f, w, 32f), Showing, label);
             if (bar <= 0f) return;

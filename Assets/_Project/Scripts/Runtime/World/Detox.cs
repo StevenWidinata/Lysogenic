@@ -7,7 +7,8 @@ namespace Lysogenic.World
 {
     /// <summary>
     /// Phase 28.1: the liver breaks down whatever stays put. Drops of enzyme gather round you when you stop between its
-    /// cells and close in; move on and they scatter. The big veins and the gallbladder are safe, and so is the inside of a cell.
+    /// cells and close in; move on and they scatter. The big veins and the gallbladder are safe, and so are the inside of
+    /// a cell and anyone dressed as food (<see cref="FoodCoat"/>).
     /// </summary>
     public sealed class Detox : MonoBehaviour
     {
@@ -43,7 +44,7 @@ namespace Lysogenic.World
             LiverRoute route = LiverRoute.Current;
             if (you == null || route == null) return;
             Vector3 at = you.transform.position;
-            bool among = you.isActiveAndEnabled && you.CanBeCaught && route.BreaksDownAt(at);
+            bool among = you.isActiveAndEnabled && you.CanBeCaught && FoodCoat.Worn == null && route.BreaksDownAt(at);
             if (DetoxMath.Tick(ref stoodAt, ref still, at, among, Time.deltaTime)) you.Burn(1, Source);
 
             float hold = Hold;

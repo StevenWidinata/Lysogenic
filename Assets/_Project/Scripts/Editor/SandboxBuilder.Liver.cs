@@ -117,6 +117,8 @@ namespace Lysogenic.EditorTools
             detox.gameObject.AddComponent<Detox>().Configure(drops);
             detox.gameObject.AddComponent<Lysogenic.Dev.LiverHud>();
 
+            FillLiver(r, pal, ways);
+
             zone.Configure("Liver", new Vector3(150f, 150f, 260f), fromBlood);
             zone.SetOrgan(true);
             zone.ConfigureAlert(0.2f, 0.045f, 0.11f, 4f);
@@ -124,6 +126,7 @@ namespace Lysogenic.EditorTools
             ShotMarker("Portal", r, PortalVein + new Vector3(0f, 3f, -8f), PortalVein + PortalOut(1) * PortalRadius);
             ShotMarker("Sinusoid", r, ways[0].Path.Evaluate(8f).Position, ways[0].Path.Evaluate(18f).Position);
             ShotMarker("Lobule", r, Lobule + new Vector3(4f, 6f, -11f), Lobule + new Vector3(-2f, -4f, 8f));
+            ShotMarker("Cells", r, Lobule + new Vector3(1f, -3f, -2f), Lobule + new Vector3(-0.55f, -0.75f, 0.35f).normalized * LobuleRadius);
             ShotMarker("Gallbladder", r, gallbladderAt + new Vector3(-5f, 2f, -4f), gallbladderAt + new Vector3(5f, -4f, 3f));
 
             EditorSceneManager.SaveScene(scene, ProjectSetup.LiverScene);

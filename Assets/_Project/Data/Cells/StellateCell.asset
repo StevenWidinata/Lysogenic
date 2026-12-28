@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1569cdb723e51da4e93bde07288d91c1, type: 3}
+  m_Name: StellateCell
+  m_EditorClassIdentifier: Lysogenic.Runtime::Lysogenic.Infection.CellType
+  displayName: Stellate cell
+  receptor: 5
+  wobbleAmplitude: 14
+  wobbleSpeed: 1.2
+  beatKick: 6
+  fitTolerance: 12
+  lockTime: 2.1
+  suspicionTime: 9
+  virionsNeeded: 1
+  dockOnBeat: 0
+  loosenedByAcid: 0
+  entry:
+    id: stellate-cell
+    title: Stellate cell
+    whatItIs: A star-shaped cell tucked in behind the liver's blood channels, full of small drops of fat.
+    whatItDoes: Most of the body's vitamin A is kept in those drops. When the liver is hurt again and again, these cells are the ones that make scars.
+    whatItMeansForYou: It takes in fat. Dress as fat and it opens whatever your spike; otherwise its receptor is a Star.

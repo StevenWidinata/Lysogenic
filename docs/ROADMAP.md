@@ -572,6 +572,8 @@ Each organ is its own phase, built the same way: **layout and signature mechanic
 - **Parts:** 28.1 the way through and being broken down, 28.2 cells and dressing as food, 28.3 the Inspector, 28.4 the finale, 28.5 art, 28.6 sound and the check.
 - **28.1 Built (2026-12-28):** `LiverRoute`, `Detox` and `DetoxMath`, `LiverHud`, `SandboxBuilder.Liver.cs`, its gate in the bloodstream (after the intestines, level 11), its goal lines and its place on the body map. **Shift+F4** goes straight there. It borrows the gut's music until 28.6.
   - **Checked:** the zone's own play tests pass. The browser build works (13.5 MB to download, against a limit of 15) and ran at 56.6 fps on integrated graphics at 1920x1080, before the liver had its art, with the slowest frame 168 ms. The whole play suite was run once for 28.1 to 28.4 together (see 28.4).
+- **28.2 Built (2026-12-28):** `FoodCoat` and `FoodCoatMath`, 13 cells of three kinds (hepatocyte, stellate cell, sinusoid lining cell) with their food over them, loose food, immune cells in the lobule, and three Notebook pages (`SandboxBuilder.LiverCells.cs`).
+  - **Checked:** the liver's cell and zone play tests, 8 of 8. The whole play suite was run with 28.4.
 
 ---
 
