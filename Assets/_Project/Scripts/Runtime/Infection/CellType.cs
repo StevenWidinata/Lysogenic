@@ -30,6 +30,8 @@ namespace Lysogenic.Infection
         public bool loosenedByAcid;
         [Tooltip("A kidney cell (29.2): the size it wants you first, and halfway through the lock the other one. Usual: it doesn't care.")]
         public World.Size opensTo;
+        [Tooltip("A neuron (30.2): the gaps in its firing pattern, 's' quick and 'l' long. Copy it to get in. Empty: not a neuron.")]
+        public string firing = "";
 
         [Header("Encyclopedia")]
         public EncyclopediaEntry entry = new();

@@ -138,6 +138,12 @@ namespace Lysogenic.Infection
         public World.Size WantsSize => TurnedSize ? World.BodySize.After(type.opensTo) : type.opensTo;
         /// <summary>Kidney cells: the docking going on now has got as far as the other size.</summary>
         public bool TurnedSize { get; set; }
+        /// <summary>A neuron (30.2): you copy its firing pattern to get in.</summary>
+        public bool Fires => type != null && !string.IsNullOrEmpty(type.firing);
+        /// <summary>A neuron's lock while you're docked with it, or null.</summary>
+        public FiringLock Firing { get; set; }
+        /// <summary>When it last fired a spike at you.</summary>
+        public float FiredAt { get; set; } = -10f;
         private BreathRing ring;
         private bool ringLooked;
 
@@ -322,6 +328,7 @@ namespace Lysogenic.Infection
             RingsLit = 0;
             RingProgress = 0f;
             TurnedSize = false;
+            Firing = null;
             idleAngle = SocketAngle;
             if (key != null) key.gameObject.SetActive(false);
         }

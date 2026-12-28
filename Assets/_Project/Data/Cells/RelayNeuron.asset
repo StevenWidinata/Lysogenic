@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1569cdb723e51da4e93bde07288d91c1, type: 3}
+  m_Name: RelayNeuron
+  m_EditorClassIdentifier: Lysogenic.Runtime::Lysogenic.Infection.CellType
+  displayName: Relay neuron
+  receptor: 3
+  wobbleAmplitude: 6
+  wobbleSpeed: 0.7
+  beatKick: 2
+  fitTolerance: 16
+  lockTime: 1.8
+  suspicionTime: 26
+  virionsNeeded: 1
+  dockOnBeat: 0
+  loosenedByAcid: 0
+  opensTo: 0
+  firing: ssl
+  entry:
+    id: relay-neuron
+    title: Relay neuron
+    whatItIs: A nerve cell in the thalamus that passes messages on to the cortex.
+    whatItDoes: Almost everything you see, hear and feel goes through cells like this. When you're drowsy they fire in quick bursts, and when you're awake in a steadier stream.
+    whatItMeansForYou: 'Its receptor fits your Wedge spike. Then copy how it fires: two quick gaps and a long one. The beads show the pattern.'

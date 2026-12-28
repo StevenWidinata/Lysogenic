@@ -62,6 +62,16 @@ New game now shows a "How to play" page first.
 3. In the game, press **Esc**, then **How to play**. Is it the same page, with **Back**? Does Esc take you back to the pause menu?
 4. With a gamepad plugged in, open it again: the keys should now be the pad's buttons.
 
+## Phase 30.2: what to try (about ten minutes)
+
+Start a new game and press **Shift+F2** for the brain.
+
+1. Could you read the pattern off the beads before you docked?
+2. When you got it wrong, did you know which gap it was?
+3. Did you copy it by eye or by ear?
+
+The question: **is copying a pattern fun, and different enough from the heart's presses on the beat?** `Split`, `Quick` and `Long` in `FiringLock` change how strict it is.
+
 ## Phase 30.1: what to try (about five minutes)
 
 Start a new game and press **Shift+F2** for the brain.

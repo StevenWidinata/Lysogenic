@@ -74,6 +74,9 @@ namespace Lysogenic.Infection
             Scanned("podocyte", NotebookSection.Cells),
             Scanned("proximal-tubule-cell", NotebookSection.Cells),
             Scanned("principal-cell", NotebookSection.Cells),
+            Scanned("relay-neuron", NotebookSection.Cells),
+            Scanned("interneuron", NotebookSection.Cells),
+            Scanned("pyramidal-neuron", NotebookSection.Cells),
 
             Scanned("macrophage", NotebookSection.Immune),
             Scanned("neutrophil", NotebookSection.Immune),

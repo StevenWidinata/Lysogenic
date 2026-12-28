@@ -198,6 +198,20 @@ namespace Lysogenic.Dev
                     : docker.Fits ? $"<b>It fits.</b> Press {{Dock}} on the lub: {docker.BeatsLit} of {BeatMath.Presses}"
                     : fit;
             }
+            else if (docker.Firing != null)
+            {
+                // A neuron (30.2): what the last press did, for a moment, then whose turn it is.
+                FiringLock f = docker.Firing;
+                bool fresh = docker.LastFiringPress.HasValue && Time.time - docker.LastFiringPressAt < 1f;
+                FiringPress? last = fresh ? docker.LastFiringPress : null;
+                fit = last == FiringPress.TooSoon ? "<b>Too quick:</b> that gap was a long one. Watch it again."
+                    : last == FiringPress.TooLate ? "<b>Too slow:</b> that gap was a quick one. Watch it again."
+                    : last == FiringPress.NotFitting ? "<b>Not lined up.</b> Turn your spike first."
+                    : last == FiringPress.NotYet ? "<b>Not yet.</b> Let it finish first."
+                    : !f.Listening ? $"<b>Watch it fire:</b> {f.Spikes} spikes, quick gaps and long ones."
+                    : docker.Fits ? $"<b>Your turn.</b> Tap {{Dock}} the same way: {f.Copied} of {f.Spikes}"
+                    : fit;
+            }
             else if (docking != null && docking.GoesBySize)
             {
                 // A kidney cell (29.2): the size it wants comes before the turning.
@@ -227,6 +241,7 @@ namespace Lysogenic.Dev
             }
             UiStyle.Print(new Rect(box.x + 12f, box.y + 78f, box.width - 24f, 20f), Prompts.Fill(docker.IsBeatDock
                 ? "{Turn} turn    {Dock} on the beat    hold {PullBack} to let go"
+                : docker.Firing != null ? "{Turn} turn    {Dock} copy it    hold {PullBack} to let go"
                 : docking != null && docking.GoesBySize ? "{Turn} turn    {SwapSpike} change size    {Dock} back off"
                 : "{Turn} turn    {Dock} back off"), small);
         }

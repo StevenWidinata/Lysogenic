@@ -98,6 +98,8 @@ namespace Lysogenic.EditorTools
             RestingCellOnChamber("Hippocampus", resting, Hippocampus, HippocampusRadius, new Vector3(-0.2f, -0.7f, 0.7f), restLook);
             RestingCellOnChamber("Great Sinus", resting, Sinus, SinusRadius, new Vector3(0.95f, 0.1f, 0.1f), restLook);
 
+            FillBrain(r, pal);
+
             FoodLook food = LoadFoodLook();
             var pockets = new GameObject("Side Pockets").transform;
             pockets.SetParent(r, false);
@@ -120,6 +122,8 @@ namespace Lysogenic.EditorTools
             ShotMarker("Radiation", r, ways[1].Path.Evaluate(12f).Position, ways[1].Path.Evaluate(26f).Position);
             ShotMarker("Cortex", r, Cortex + new Vector3(-5f, -5f, -11f), Cortex + new Vector3(4f, 3f, 10f));
             ShotMarker("Hippocampus", r, Hippocampus + new Vector3(4f, 5f, 8f), Hippocampus + new Vector3(-4f, -4f, -9f));
+            Vector3 cellDir = new Vector3(0.11f, 0.01f, 0.99f).normalized;
+            ShotMarker("Cell", r, Thalamus + cellDir * (ThalamusRadius - 8f) + Vector3.up * 1f, Thalamus + cellDir * ThalamusRadius);
             ShotMarker("Sinus", r, Sinus + new Vector3(3f, 2f, -8f), Sinus + new Vector3(0f, 1f, 10f));
 
             EditorSceneManager.SaveScene(scene, ProjectSetup.BrainScene);

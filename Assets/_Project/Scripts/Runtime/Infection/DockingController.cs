@@ -24,6 +24,9 @@ namespace Lysogenic.Infection
     /// A kidney cell (29.2) goes by your size too: it wants you small or big, and halfway the other. The spike-swap
     /// control changes your size while you're on it.
     ///
+    /// A neuron (30.2) fires a short pattern: press Dock in the same pattern, quick gaps and long ones, to get in. As with a
+    /// heart cell, pulling back is what lets go.
+    ///
     /// Resting cells (checkpoints) dock with the same key but need no fit: you slip straight in, rest (it lights up
     /// and refills your plates), and leave with Dock again.
     ///
@@ -68,6 +71,7 @@ namespace Lysogenic.Infection
         private JackpotLock jackpot;
         private BeatLock beat;
         private SizeLock size;
+        private FiringLock firing;
         private float lastFitAt = -1f, pulledBack;
         private float keyAngle, keyVelocity, entryT;
         private float burstPressedAt = -1f;
@@ -114,7 +118,7 @@ namespace Lysogenic.Infection
         /// <summary>The nearest cell in reach while you're free, for prompts.</summary>
         public HostCell Candidate { get; private set; }
         public string Prompt { get; private set; } = "";
-        public float Lock => jackpot != null ? jackpot.Progress : beat != null ? beat.Progress : meter?.Lock ?? 0f;
+        public float Lock => jackpot != null ? jackpot.Progress : beat != null ? beat.Progress : firing != null ? firing.Progress : meter?.Lock ?? 0f;
         /// <summary>Docking with a heart cell (25.2): press Dock on three heartbeats.</summary>
         public bool IsBeatDock => beat != null;
         public int BeatsLit => beat?.Lit ?? 0;
@@ -122,7 +126,12 @@ namespace Lysogenic.Infection
         public BeatPress? LastBeatPress { get; private set; }
         public float LastBeatPressAt { get; private set; }
         /// <summary>0..1 through pulling back to let go of a heart cell.</summary>
-        public float PullBackProgress => beat != null ? Mathf.Clamp01(pulledBack / BeatMath.PullBackTime) : 0f;
+        public float PullBackProgress => beat != null || firing != null ? Mathf.Clamp01(pulledBack / BeatMath.PullBackTime) : 0f;
+        /// <summary>Docking with a neuron (30.2): its lock, or null.</summary>
+        public FiringLock Firing => firing;
+        /// <summary>What the last press on a neuron did, and when; null before the first.</summary>
+        public FiringPress? LastFiringPress { get; private set; }
+        public float LastFiringPressAt { get; private set; }
         /// <summary>A jackpot never gets suspicious.</summary>
         public float Suspicion => jackpot != null ? 0f : meter?.Suspicion ?? 0f;
         /// <summary>Docking with a jackpot cell (18.2): its lock fills only on breaths in, a ring at a time.</summary>
@@ -201,6 +210,7 @@ namespace Lysogenic.Infection
             {
                 case Phase.Docking:
                     if (beat != null) PressOnBeat();
+                    else if (firing != null) CopySpike();
                     else BackOff();
                     return true;
                 case Phase.Entering: return true;
@@ -503,6 +513,18 @@ namespace Lysogenic.Infection
                 // Only the beats open it; time still makes it suspicious.
                 outcome = beat.IsOpen ? DockOutcome.Entered : meter.Step(dt, Fits, 0f);
             }
+            else if (firing != null)
+            {
+                pulledBack = move.ReadValue<Vector2>().y < -0.6f ? pulledBack + dt : 0f;
+                if (pulledBack >= BeatMath.PullBackTime) { BackOff(); return; }
+                if (firing.Step(dt, out bool gaveUp))
+                {
+                    cell.FiredAt = Time.time;
+                    Sound.Play(Sfx.Fit, 0.3f);
+                }
+                if (gaveUp) Copied(FiringPress.TooLate);
+                outcome = firing.IsOpen ? DockOutcome.Entered : meter.Step(dt, Fits, 0f);
+            }
             else
             {
                 float loose = AcidDockMath.Looseness(cell.AboveAcid);
@@ -551,12 +573,28 @@ namespace Lysogenic.Infection
             else Sound.Play(Sfx.Reject, 0.2f);
         }
 
+        /// <summary>Dock pressed while docked with a neuron: does it copy the pattern so far?</summary>
+        private void CopySpike()
+        {
+            FiringPress press = firing.Press(Fits || Time.time - lastFitAt <= BeatMath.FitGrace);
+            Copied(press);
+        }
+
+        private void Copied(FiringPress press)
+        {
+            LastFiringPress = press;
+            LastFiringPressAt = Time.time;
+            if (press is FiringPress.Right or FiringPress.Open) Sound.Play(Sfx.Fit, 0.6f);
+            else if (press != FiringPress.NotYet) Sound.Play(Sfx.Reject, 0.2f);
+        }
+
         private void ClearLocks()
         {
             meter = null;
             jackpot = null;
             beat = null;
             size = null;
+            firing = null;
             pulledBack = 0f;
         }
 
@@ -703,6 +741,10 @@ namespace Lysogenic.Infection
             // The quick-lock mutation makes the beat more forgiving, as there's no lock to fill faster.
             beat = jackpot == null && c.Type.dockOnBeat ? new BeatLock(1f / Mathf.Max(0.1f, Genome.LockTime)) : null;
             size = jackpot == null && c.GoesBySize ? new SizeLock(c.Type.opensTo) : null;
+            // The quick-lock mutation makes quick and long easier to tell apart.
+            firing = jackpot == null && c.Fires ? new FiringLock(c.Type.firing, 1f / Mathf.Max(0.1f, Genome.LockTime)) : null;
+            c.Firing = firing;
+            LastFiringPress = null;
             LastBeatPress = null;
             lastFitAt = -1f;
             pulledBack = 0f;

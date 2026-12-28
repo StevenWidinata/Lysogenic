@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1569cdb723e51da4e93bde07288d91c1, type: 3}
+  m_Name: Interneuron
+  m_EditorClassIdentifier: Lysogenic.Runtime::Lysogenic.Infection.CellType
+  displayName: Interneuron
+  receptor: 5
+  wobbleAmplitude: 7
+  wobbleSpeed: 0.7
+  beatKick: 2
+  fitTolerance: 15
+  lockTime: 1.8
+  suspicionTime: 26
+  virionsNeeded: 1
+  dockOnBeat: 0
+  loosenedByAcid: 0
+  opensTo: 0
+  firing: lsss
+  entry:
+    id: interneuron
+    title: Interneuron
+    whatItIs: A small nerve cell that only talks to its neighbours, and mostly tells them to be quiet.
+    whatItDoes: Without interneurons, signals would spread out of control. Some of them can fire hundreds of times a second.
+    whatItMeansForYou: 'Its receptor is a Star. Then copy how it fires: a long gap, then three quick ones. The beads show the pattern.'

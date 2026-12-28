@@ -108,7 +108,7 @@ namespace Lysogenic.Tests
             {
                 Vector3 at = Swimmer().transform.position;
                 Vector3? goal = GoalLine.Current.Target;
-                if (goal.HasValue) Aim(Ahead(at, goal.Value)); else Send(Vector2.zero);
+                if (goal.HasValue) Aim(RoundTheMedicine(at, Ahead(at, goal.Value))); else Send(Vector2.zero);
                 least = Mathf.Min(least, run.SecondsLeft);
                 if (took - noted > 4f) { noted = took; trail.Append($"{took:0}s {LiverRoute.Current.PartAt(at)} wearing {FoodCoat.Worn} fed {run.Fed} left {run.SecondsLeft:0}; "); }
                 yield return null;
@@ -231,6 +231,27 @@ namespace Lysogenic.Tests
             yield return Until(() => LiverRun.Current.State == LiverRun.Phase.Ready, "ready", 2f);
             Put(LiverPart.PortalVein);
             yield return Until(() => LiverRun.Current.State == LiverRun.Phase.Running, "it starts", 5f);
+        }
+
+        /// <summary>As a player would: step aside from a bead of medicine that's about to hit you, and only then (30.2).</summary>
+        private static Vector3 RoundTheMedicine(Vector3 from, Vector3 to)
+        {
+            if (FoodCoat.Worn == null) return to;
+            Vector3 going = Swimmer().GetComponent<Rigidbody>().linearVelocity, way = (to - from).normalized;
+            foreach (Transform bead in Object.FindAnyObjectByType<MedicineFlow>().Beads)
+            {
+                if (!bead.gameObject.activeSelf) continue;
+                // Its long axis points the way it's going.
+                Vector3 off = bead.position - from, closing = bead.up * LiverRunMath.BeadSpeed - going;
+                if (closing.sqrMagnitude < 0.01f) continue;
+                float when = -Vector3.Dot(off, closing) / closing.sqrMagnitude;
+                if (when < 0f || when > 1.2f) continue;
+                Vector3 miss = Vector3.ProjectOnPlane(off + closing * when, way);
+                if (miss.magnitude > LiverRunMath.BeadReach + 0.3f) continue;
+                Vector3 clear = miss.sqrMagnitude > 0.01f ? -miss.normalized : Vector3.Cross(way, Vector3.up).normalized;
+                return to + clear * 2.5f;
+            }
+            return to;
         }
 
         private void Aim(Vector3 at)

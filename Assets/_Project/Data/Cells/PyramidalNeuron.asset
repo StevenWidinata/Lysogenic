@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1569cdb723e51da4e93bde07288d91c1, type: 3}
+  m_Name: PyramidalNeuron
+  m_EditorClassIdentifier: Lysogenic.Runtime::Lysogenic.Infection.CellType
+  displayName: Pyramidal neuron
+  receptor: 4
+  wobbleAmplitude: 6
+  wobbleSpeed: 0.7
+  beatKick: 2
+  fitTolerance: 16
+  lockTime: 1.8
+  suspicionTime: 26
+  virionsNeeded: 1
+  dockOnBeat: 0
+  loosenedByAcid: 0
+  opensTo: 0
+  firing: lsl
+  entry:
+    id: pyramidal-neuron
+    title: Pyramidal neuron
+    whatItIs: A big nerve cell shaped like a pyramid, the main kind in the cortex and the hippocampus.
+    whatItDoes: Its long branches collect messages from thousands of other cells. Thinking, moving on purpose and remembering all need them.
+    whatItMeansForYou: 'Its receptor is a Block. Then copy how it fires: long, quick, long. The beads show the pattern.'
