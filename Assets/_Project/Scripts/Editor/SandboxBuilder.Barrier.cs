@@ -5,7 +5,7 @@ using UnityEngine.Rendering;
 
 namespace Lysogenic.EditorTools
 {
-    /// <summary>Phase 30.4: the blood-brain barrier across the vein out of the cortex, its seams and the microglia in front, in grey-box.</summary>
+    /// <summary>Phase 30.4: the blood-brain barrier across the vein out of the cortex, its seams and the microglia in front. Its pieces are modelled in docs/art/brain.blend.</summary>
     public static partial class SandboxBuilder
     {
         private static void BuildBarrier(Transform r, Zone zone)
@@ -20,18 +20,23 @@ namespace Lysogenic.EditorTools
             // A cylinder's own collider is a capsule, which would bulge.
             Object.DestroyImmediate(wall.GetComponent<Collider>());
             wall.AddComponent<MeshCollider>().convex = true;
+            // Four flat cells side by side: the cylinder is only there to swim into.
+            Object.DestroyImmediate(wall.GetComponent<MeshRenderer>());
+            GameObject cells = KitPiece("SK_BarrierCells", wall.transform, at, wall.transform.rotation, Vector3.one, skin, BrainKitDir);
+            cells.transform.localRotation = Quaternion.identity;
+            cells.transform.localScale = new Vector3(0.5f, 13f, 0.5f);
 
             Material thread = GetMaterial("Brain_Seam", new Color(1f, 0.85f, 0.45f), 0.9f);
             var seams = new GameObject[BrainRunMath.Seams];
             for (int i = 0; i < seams.Length; i++)
             {
                 Vector3 side = wall.transform.right * ((i - 1) * 2.4f);
-                seams[i] = Primitive(PrimitiveType.Capsule, $"Seam {i + 1}", root.transform, at - dir * 0.35f + side, new Vector3(0.45f, i == 1 ? 4f : 3.2f, 0.45f), thread);
-                seams[i].transform.rotation = Quaternion.LookRotation(dir, wall.transform.forward);
-                Object.DestroyImmediate(seams[i].GetComponent<Collider>());
+                seams[i] = KitPiece("SK_Seam", root.transform, at - dir * 0.25f + side, Quaternion.LookRotation(wall.transform.forward, dir),
+                    new Vector3(1.1f, 1.1f, i == 1 ? 8.2f : 6.8f), thread, BrainKitDir);
+                seams[i].name = $"Seam {i + 1}";
             }
 
-            // Small microglia: a round body with thin branches every way.
+            // Small microglia: round, with thin branches every way.
             Material body = GetMaterial("Character_Pruner", PrunerCalm, 0.55f);
             var guards = new Transform[BrainRunMath.MostGuards];
             for (int i = 0; i < guards.Length; i++)
@@ -39,16 +44,7 @@ namespace Lysogenic.EditorTools
                 guards[i] = new GameObject($"Microglia {i + 1}").transform;
                 guards[i].SetParent(root.transform, false);
                 guards[i].position = at - dir * BrainRunMath.GuardsOff;
-                void Part(PrimitiveType type, string name, Vector3 off, Vector3 size, Quaternion turn)
-                {
-                    GameObject p = Primitive(type, name, guards[i], Vector3.zero, size, body);
-                    p.transform.SetLocalPositionAndRotation(off, turn);
-                    Object.DestroyImmediate(p.GetComponent<Collider>());
-                    p.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
-                }
-                Part(PrimitiveType.Sphere, "Body", Vector3.zero, Vector3.one * 1.1f, Quaternion.identity);
-                Vector3[] ways = { Vector3.right, Vector3.up, Vector3.forward, new Vector3(1f, 1f, 1f).normalized, new Vector3(-1f, 1f, 1f).normalized };
-                foreach (Vector3 way in ways) Part(PrimitiveType.Capsule, "Branch", Vector3.zero, new Vector3(0.16f, 1.2f, 0.16f), Quaternion.FromToRotation(Vector3.up, way));
+                KitPiece("SK_Microglia", guards[i], guards[i].position, Quaternion.identity, Vector3.one, body, BrainKitDir);
             }
 
             Material light = GetMaterial("Brain_Signal", new Color(0.93f, 0.97f, 1f, 0.6f), 0.9f);

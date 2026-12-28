@@ -69,6 +69,7 @@ namespace Lysogenic.EditorTools
                 // The Grumbler's histamine, in grains (26.5).
                 if (r.name.EndsWith("_Monocle")) r.sharedMaterial = GetMaterial("Character_Monocle", new Color(1f, 0.85f, 0.4f), 0.95f);
                 if (r.name.EndsWith("_Sieve")) r.sharedMaterial = GetMaterial("Character_Sieve", new Color(0.95f, 0.88f, 0.7f), 0.9f);
+                if (r.name.EndsWith("_Shears")) r.sharedMaterial = GetMaterial("Character_Shears", new Color(0.88f, 0.93f, 1f), 0.95f);
                 if (r.name.EndsWith("_Vessels")) r.sharedMaterial = GetMaterial("Character_SifterVessels", new Color(0.85f, 0.2f, 0.24f), 0.9f);
                 if (r.name.EndsWith("_Granules")) r.sharedMaterial = r.name.StartsWith("SI_")
                     ? GetMaterial("Character_SifterCatch", new Color(1f, 0.78f, 0.36f), 0.8f)

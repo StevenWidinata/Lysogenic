@@ -34,6 +34,7 @@ namespace Lysogenic.Tests
         [TestCase("CH_Neutrophil", "NE_Body", "NE_Nucleus", "NE_EyeL", "NE_BrowL", "NE_Mouth")]
         [TestCase("CH_TCell", "TC_Body", "TC_Nucleus", "TC_Receptors", "TC_EyeL", "TC_BrowL", "TC_Mouth")]
         [TestCase("CH_DustKeeper", "DK_Body", "DK_Nucleus", "DK_Dust", "DK_EyeL", "DK_BrowL", "DK_Mouth", "DK_Tongue")]
+        [TestCase("CH_Pruner", "PR_Body", "PR_Nucleus", "PR_Shears", "PR_EyeL", "PR_BrowL", "PR_Mouth", "PR_Tongue")]
         public void EachModelHasItsParts(string file, params string[] parts)
         {
             string[] meshes = Meshes(file);

@@ -112,6 +112,8 @@ namespace Lysogenic.EditorTools
             FoodPocket("Cortex", pockets, Cortex, CortexRadius, CortexPocketDir, FoodChest.Nutrient.Sugar, wall, food);
             FoodPocket("Hippocampus", pockets, Hippocampus, HippocampusRadius, HippocampusPocketDir, FoodChest.Nutrient.Fat, wall, food);
 
+            DressBrain(r, postrema, thalamus, cortex, sinus, hippocampus, pruneRoom, new[] { ways[0], ways[1], ways[3], ways[4] });
+
             var routeGo = new GameObject("Route");
             routeGo.transform.SetParent(r, false);
             routeGo.AddComponent<BrainRoute>().Configure(new[] { postrema, thalamus, cortex, sinus, hippocampus }, ways, exit.transform);

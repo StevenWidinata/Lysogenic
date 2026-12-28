@@ -13,8 +13,8 @@ namespace Lysogenic.EditorTools
         private const float PruneRadius = 18f, PruneNeckRadius = 3.4f, PruneNeckLength = 8f, PrunerRadius = 3.8f;
         private static Vector3 PruneCentre => Cortex + PruneNeckDir * (CortexRadius + PruneNeckLength + PruneRadius);
         private static readonly Color PrunerCalm = new(0.95f, 0.72f, 0.5f);
-        /// <summary>It wears the dust keeper's body until it gets its own (30.5).</summary>
-        private static readonly ImmuneModel PrunerModel = new("CH_DustKeeper", 1.4f, "Character_Pruner", PrunerCalm);
+        /// <summary>A microglia grown huge: branches all over, and two arms that end in shears (30.5).</summary>
+        private static readonly ImmuneModel PrunerModel = new("CH_Pruner", 1.7f, "Character_Pruner", PrunerCalm);
 
         private static JunctionChamber BuildPruneRoom(Transform parent, Material wall)
         {

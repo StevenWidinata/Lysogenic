@@ -62,6 +62,16 @@ New game now shows a "How to play" page first.
 3. In the game, press **Esc**, then **How to play**. Is it the same page, with **Back**? Does Esc take you back to the pause menu?
 4. With a gamepad plugged in, open it again: the keys should now be the pad's buttons.
 
+## Phase 30.5: what to try (about ten minutes)
+
+Start a new game and press **Shift+F2** for the brain. Swim through every room, then go and see the Pruner over the cortex.
+
+1. Can you still pick out the cells and their beads at once?
+2. Does each room look like a place of its own?
+3. Does the Pruner look like it prunes things?
+
+The question: **does it feel like being inside a brain?** `DressBrain` in `SandboxBuilder.BrainDressing.cs` sets how much of everything there is.
+
 ## Phase 30.4: what to try (about fifteen minutes)
 
 Start a new game and press **Shift+F2** for the brain. Take 12 cells, beat the Pruner, then go to the cortex.

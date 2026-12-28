@@ -41,7 +41,7 @@ namespace Lysogenic.EditorTools
         }
 
         private static void OnWalls(JunctionChamber room, Transform parent, Material mat, List<Vector3> avoid, System.Random rng, int count,
-            float fromPlay, float apart, System.Func<string> file, string what, List<Vector3> on = null)
+            float fromPlay, float apart, System.Func<string> file, string what, List<Vector3> on = null, string kit = KidneyKitDir)
         {
             Vector3 centre = room.transform.position;
             List<Vector4> openings = Openings(room, 2.6f);
@@ -55,7 +55,7 @@ namespace Lysogenic.EditorTools
                 if (NearAny(at, avoid, fromPlay) || NearAny(at, placed, apart)) continue;
                 placed.Add(at);
                 Quaternion rot = Quaternion.FromToRotation(Vector3.up, -dir) * Quaternion.Euler(0f, (float)rng.NextDouble() * 360f, 0f);
-                KitPiece(file(), parent, at, rot, Vector3.one * Mathf.Lerp(0.95f, 1.2f, (float)rng.NextDouble()), mat, KidneyKitDir).name = $"{room.name} {what} {placed.Count}";
+                KitPiece(file(), parent, at, rot, Vector3.one * Mathf.Lerp(0.95f, 1.2f, (float)rng.NextDouble()), mat, kit).name = $"{room.name} {what} {placed.Count}";
             }
         }
 
@@ -76,11 +76,15 @@ namespace Lysogenic.EditorTools
             return p;
         }
 
-        /// <summary>Loops of tiny vessels along a room's wall, their ends sunk into it. Returns points along them.</summary>
-        private static List<Vector3> Capillaries(JunctionChamber room, Transform parent, Material mat, List<Vector3> avoid, System.Random rng, int count)
+        /// <summary>
+        /// Loops of tiny vessels along a room's wall, their ends sunk into it. Returns points along them. With
+        /// <paramref name="sunk"/> they lie that much deeper, as low ridges, and keep clear of the openings even after smoothing.
+        /// </summary>
+        private static List<Vector3> Capillaries(JunctionChamber room, Transform parent, Material mat, List<Vector3> avoid, System.Random rng, int count,
+            float thick = 0.27f, string what = "capillaries", float sunk = 0f)
         {
             Vector3 centre = room.transform.position;
-            List<Vector4> clear = Openings(room, 0.8f);
+            List<Vector4> clear = Openings(room, 0.8f + (thick - 0.27f));
             foreach (Vector3 p in avoid)
                 if (Mathf.Abs((p - centre).magnitude - room.Radius) < 3.5f)
                 {
@@ -96,12 +100,14 @@ namespace Lysogenic.EditorTools
                 for (int pass = 0; pass < 14; pass++)
                     for (int k = 1; k < p.Count - 1; k++)
                         p[k] = centre + ((p[k - 1] + p[k] * 2f + p[k + 1]) / 4f - centre).normalized * (room.Radius - 0.02f);
+                if (sunk > 0f)
+                    for (int k = 1; k < p.Count - 1; k++) p[k] = centre + StrandMath.KeepClear((p[k] - centre).normalized, clear) * (room.Radius + sunk);
                 on.AddRange(p.GetRange(2, Mathf.Max(0, p.Count - 4)));
-                foreach (int end in new[] { 0, p.Count - 1 }) p[end] = centre + (p[end] - centre).normalized * (room.Radius + 0.7f);
+                foreach (int end in new[] { 0, p.Count - 1 }) p[end] = centre + (p[end] - centre).normalized * (room.Radius + thick + 0.43f + sunk);
                 p = Rounded(p);
-                all.Add(new Strand { points = p.ToArray(), startRadius = 0.27f, endRadius = 0.27f });
+                all.Add(new Strand { points = p.ToArray(), startRadius = thick, endRadius = thick });
             }
-            StrandObject($"{room.name} capillaries", parent, all, mat).Configure(all.ToArray(), 7);
+            StrandObject($"{room.name} {what}", parent, all, mat).Configure(all.ToArray(), 7);
             return on;
         }
 

@@ -148,6 +148,8 @@ namespace Lysogenic.EditorTools
             "Character_Camo",
             // The kidneys' little vessels: part of the wall, and an outline would pull the eye to them.
             "Kidney_VesselRed", "Kidney_VesselViolet", "Kidney_Foam",
+            // The brain's: branches, star cells and the rings along its nerves (30.5).
+            "Brain_Branch", "Brain_Astrocyte", "Brain_Granule", "Brain_Node", "Brain_Vessel",
             // The heart valves' leaflets and their pale free edges: thin sheets, with nothing for a hull to go round.
             "Greybox_HeartValve", "Greybox_HeartValveEdge",
             // The strings from the pillars to the valves: too thin for an outline.
@@ -171,6 +173,7 @@ namespace Lysogenic.EditorTools
             { "Character_Inspector", new Vector3(0.012f, 2.5f, 1f) },
             { "Character_Sifter", new Vector3(0.012f, 2.5f, 1f) },
             { "Character_Pruner", new Vector3(0.012f, 2.5f, 1f) },
+            { "Character_Shears", new Vector3(0.012f, 2.5f, 1f) },
             { "Character_Sieve", new Vector3(0.012f, 2.5f, 1f) },
             { "Character_SifterVessels", new Vector3(0.012f, 2.5f, 1f) },
             { "Character_SifterCatch", new Vector3(0.012f, 2.5f, 1f) },
@@ -200,6 +203,7 @@ namespace Lysogenic.EditorTools
             { "Character_Inspector", new Color(0.72f, 0.54f, 0.36f) },
             { "Character_Sifter", new Color(0.46f, 0.4f, 0.72f) },
             { "Character_Pruner", new Color(0.78f, 0.5f, 0.36f) },
+            { "Character_Shears", new Color(0.78f, 0.84f, 0.94f) },
         };
 
         /// <summary>Give a toon material its role's settings. Called for every material GetMaterial makes.</summary>
