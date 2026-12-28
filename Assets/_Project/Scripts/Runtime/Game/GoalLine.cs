@@ -260,9 +260,42 @@ namespace Lysogenic.Game
                 }
                 KidneyRoute nephron = KidneyRoute.Current;
                 KidneyPart kidney = nephron.PartAt(at);
+                KidneyRun chase = KidneyRun.Current;
+                target = nephron.NextFrom(at);
+                if (session.IsOrganFinished(BodyAtlas.Kidneys))
+                {
+                    id = "kidneys-taken";
+                    text = "The kidneys are yours. Leave by the renal vein when you like.";
+                    return;
+                }
+                if (chase != null && chase.State == KidneyRun.Phase.Running)
+                {
+                    id = "kidney-run";
+                    text = "Swim! Get back into the blood ahead of the flood. Every filter wants the other size from the last.";
+                    return;
+                }
+                if (chase != null && chase.State == KidneyRun.Phase.Ready)
+                {
+                    id = "kidney-run-ready";
+                    text = "The host is thirsty. Go back to the glomerulus, where the blood comes in, and be ready to swim.";
+                    target = nephron.BackFrom(at);
+                    return;
+                }
+                if (chase != null && chase.State == KidneyRun.Phase.WaitingForBoss && sifter != null)
+                {
+                    id = "find-sifter";
+                    text = "Enough of the kidneys is yours. Beat the Sifter: its room is under the glomerulus.";
+                    target = kidney == KidneyPart.Glomerulus ? sifter.ArenaCentre : nephron.BackFrom(at);
+                    return;
+                }
                 id = "kidney-" + kidney;
                 text = GoalMath.KidneyText(kidney);
-                target = nephron.NextFrom(at);
+                Zone kidneyZone = Zone.At(nephron.Chamber(KidneyPart.Glomerulus).transform.position);
+                if (chase != null && kidneyZone != null && kidneyZone.TakenCount > 0)
+                {
+                    count = GoalMath.CellsHave(kidneyZone.InfectedShare, kidneyZone.CellCount);
+                    text = $"Take the kidneys: {count} of {GoalMath.CellsNeeded(kidneyZone.CellCount, chase.Threshold)} cells. {text}";
+                }
                 return;
             }
 
@@ -474,6 +507,12 @@ namespace Lysogenic.Game
                     text = $"Grow to level {heart.RequiresLevel} to open the way to the heart. You're level {Experience.Level}.";
                     count = Experience.Level;
                     target = heart.transform.position;
+                    return;
+                }
+                if (session.IsOrganFinished(BodyAtlas.Kidneys))
+                {
+                    id = "end-of-slice";
+                    text = "The kidneys are yours. The brain comes next, but it isn't in this build yet.";
                     return;
                 }
                 if (session.IsOrganFinished(BodyAtlas.Liver))

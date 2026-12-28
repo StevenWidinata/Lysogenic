@@ -81,6 +81,26 @@ namespace Lysogenic.EditorTools
             Filter("Reabsorption Slits", filters, ways[3].Path.Evaluate(ways[3].Path.Length * 0.5f), Size.Small);
             Filter("Collecting Flaps", filters, ways[4].Path.Evaluate(ways[4].Path.Length * 0.5f), Size.Big);
 
+            // Only there for the chase (29.4), so that every filter on the way wants the other size from the last.
+            SizeFilter[] chaseOnly =
+            {
+                Filter("Descending Flaps (the chase)", filters, ways[1].Path.Evaluate(ways[1].Path.Length * 0.5f), Size.Big),
+                Filter("Ascending Slits (the chase)", filters, ways[2].Path.Evaluate(9f), Size.Small),
+            };
+            Material water = GetMaterial("Kidney_Flood", new Color(1f, 0.84f, 0.42f, 0.55f), 0.85f);
+            MakeTransparent(water);
+            var flood = new GameObject("The Flood");
+            flood.transform.SetParent(r, false);
+            var balls = new Transform[8];
+            for (int i = 0; i < balls.Length; i++)
+            {
+                GameObject ball = Primitive(PrimitiveType.Sphere, $"Water {i + 1}", flood.transform, Glomerulus, Vector3.one, water);
+                Object.DestroyImmediate(ball.GetComponent<Collider>());
+                ball.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+                balls[i] = ball.transform;
+            }
+            flood.AddComponent<Lysogenic.Game.KidneyRun>().Configure(zone, chaseOnly, balls);
+
             // ---- Ways in and out ----
             GateStub("Bloodstream", r, Glomerulus, GlomerulusRadius, KidneyGateIn, pal, gateMat, lockedMat, BloodstreamZone, "from-kidneys", "the bloodstream", requires: null);
             ZoneGate exit = GateStub("Way Out", r, RenalVein, RenalRadius, KidneyGateOut, pal, gateMat, lockedMat, BloodstreamZone, "from-kidneys", "the bloodstream", requires: null);

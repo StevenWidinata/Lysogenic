@@ -359,6 +359,8 @@ The world is connected zones that load one at a time, so it fits the memory limi
 
 **The Sifter (29.3; picked by Claude, open to change):** the kidneys' boss, a mesangial cell, in a round room under the glomerulus. In a real kidney these cells hold the filter's tiny blood vessels together, squeeze them, and eat what gets stuck. It lunges, and it sifts: rings over its head show an order of sizes, tight for small and wide for big, and then a wave goes through the whole room for each. Be the size a wave spares when it reaches you, or lose a plate. There's one wave in stage 1, two in stage 2 and three in stage 3, and no single size gets you through every time. Beating it pays 18 genetic material.
 
+**The filtration chase (29.4; picked by Claude, open to change):** the kidneys' finale. With 11 cells taken and the Sifter beaten, the host drinks two litres of water, and a flood of it comes through the nephron behind you from the glomerulus. Two more filters shut for the chase, so the five you meet go small, big, small, big, small. The flood swims at 70% of your own top speed and catches up a little if you get far ahead. If it catches you, you lose a plate and it washes you back to the last chamber you got to, not to the start. Get back into the blood at the renal vein and the kidneys are yours. From then on you can change size in every zone, where a third press brings you back to your usual size.
+
 Every organ from the lungs on has a boss before its finale. The play order of zones 2 to 7 is still to be decided; the table shows one possible order. More of the body (eyes, mouth, nose, head, skin and hands, feet) comes after the eight organs (Phase 33).
 
 ## 8. Look and sound

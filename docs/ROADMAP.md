@@ -590,6 +590,8 @@ Each organ is its own phase, built the same way: **layout and signature mechanic
   - **Checked:** edit tests 425 of 425; the kidneys' play tests 9 of 9. The full play suite was run once for 29.1 to 29.3 together, on 29.3: 283 of 284, none failed (the other is the menu test that needs a window).
 - **29.3 Built (2026-12-28):** `Sifter` and `SifterMath`, its room with five more cells (`SandboxBuilder.Sifter.cs`), and two Notebook pages. It borrows the dust keeper's body and voice until 29.5 and 29.6.
   - **Checked:** edit tests 428 of 428; the Sifter and the kidneys' cells 10 of 10. The full play suite was run once for 29.1 to 29.3 together, on 29.3: 283 of 284, none failed (the other is the menu test that needs a window).
+- **29.4 Built (2026-12-28):** `KidneyRun` and `KidneyRunMath`, the two filters that are only there for the chase, the flood (grey-box balls of water until 29.5), its goal lines and readout, and the reward (`BodySize.Everywhere`).
+  - **Checked:** edit tests 431 of 431; the full play suite 290 of 291, none failed (the other is the menu test that needs a window). Following the goal line, the shape-shifter gets through in 28.6 s, the virus in 34.3 s and the bacterium in 39.3 s, never closer than 11 m to the flood. Once, in the open editor, the virus slowed down before the first flaps and was caught; it didn't happen again in 15 goes at that stretch or 8 whole chases, and the cause isn't known. The test now logs where it slows. Nobody has looked at the flood in motion yet.
 
 ---
 

@@ -62,6 +62,16 @@ New game now shows a "How to play" page first.
 3. In the game, press **Esc**, then **How to play**. Is it the same page, with **Back**? Does Esc take you back to the pause menu?
 4. With a gamepad plugged in, open it again: the keys should now be the pad's buttons.
 
+## Phase 29.4: what to try (about fifteen minutes)
+
+Beat the Sifter and take 11 cells, then go back to the first chamber.
+
+1. Did you ever stop at a filter because you couldn't tell what it wanted?
+2. If the flood caught you, did going back one chamber feel fair?
+3. Afterwards, did you ever change size in another zone? What for?
+
+The question: **too easy, too hard, or about right?** `Pace` and `StartBehind` in `KidneyRunMath` change it.
+
 ## Phase 29.3: what to try (about ten minutes)
 
 Start a new game and press **Shift+F3** for the kidneys. The Sifter's room is under the first chamber.

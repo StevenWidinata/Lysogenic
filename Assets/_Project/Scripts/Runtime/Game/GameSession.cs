@@ -346,7 +346,7 @@ namespace Lysogenic.Game
         /// <summary>
         /// What taking an organ changes in every zone: with the heart, alarms build slower (25.4); with the stomach, sugar
         /// and fat pay double (26.4); with the intestines, you're harder to notice (27.5);
-        /// with the liver, your skill is ready again sooner (28.4).
+        /// with the liver, your skill is ready again sooner (28.4); with the kidneys, you can change size anywhere (29.4).
         /// </summary>
         private void SetOrganRewards()
         {
@@ -354,6 +354,7 @@ namespace Lysogenic.Game
             FoodChest.Worth = IsOrganFinished(BodyAtlas.Stomach) ? StomachRunMath.FoodAfter : 1;
             Lysogenic.Immune.ImmuneTarget.Quiet = IsOrganFinished(BodyAtlas.Intestines) ? GutRunMath.VisibilityAfter : 1f;
             Lysogenic.Species.SpeciesAbilities.SkillWait = IsOrganFinished(BodyAtlas.Liver) ? LiverRunMath.SkillWaitAfter : 1f;
+            BodySize.Everywhere = IsOrganFinished(BodyAtlas.Kidneys);
         }
 
         // ---- Tutorial ----

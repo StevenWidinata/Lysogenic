@@ -72,6 +72,27 @@ namespace Lysogenic.World
             return best;
         }
 
+        /// <summary>Where to head from a point to get back to the glomerulus.</summary>
+        public Vector3 BackFrom(Vector3 at)
+        {
+            KidneyPart part = PartAt(at);
+            switch (part)
+            {
+                case KidneyPart.Glomerulus: return Chamber(part).transform.position;
+                case KidneyPart.Pelvis:
+                case KidneyPart.CollectingDuct: return Chamber(KidneyPart.DistalTubule).transform.position;
+                case KidneyPart.Capsule:
+                case KidneyPart.LoopOfHenle:
+                case KidneyPart.DistalTubule:
+                case KidneyPart.RenalVein:
+                    TubePath before = Tube(part - 1).Path;
+                    return before.Evaluate(before.Length - Ahead).Position;
+            }
+            TubePath path = Tube(part).Path;
+            float d = path.Nearest(at).Distance - Ahead;
+            return d > 0f ? path.Evaluate(d).Position : Chamber(part - 1).transform.position;
+        }
+
         /// <summary>Where to head from a point to get out: the way the filtrate goes, a little ahead in the tubes.</summary>
         public Vector3 NextFrom(Vector3 at)
         {

@@ -22,7 +22,12 @@ namespace Lysogenic.World
         /// <summary>The kidneys are loaded.</summary>
         public static bool Here { get; private set; }
         /// <summary>The kidneys are yours, so it works in every zone.</summary>
-        public static bool Everywhere { get; set; }
+        public static bool Everywhere
+        {
+            get => everywhere;
+            set { everywhere = value; if (!Can) Set(Size.Usual); }
+        }
+        private static bool everywhere;
         public static Size Now { get; private set; }
         /// <summary>The scale to draw you at, on its way to the size you chose.</summary>
         public static float Shown { get; private set; } = 1f;
@@ -32,7 +37,7 @@ namespace Lysogenic.World
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
-            Here = Everywhere = false;
+            Here = everywhere = false;
             Now = Size.Usual;
             Shown = 1f;
             Changed = null;
@@ -53,7 +58,8 @@ namespace Lysogenic.World
         public static bool Change()
         {
             if (!Can) return false;
-            Set(After(Now));
+            // Outside the kidneys nothing asks for a size, so it comes back round to your usual one.
+            Set(!Here && Now == Size.Big ? Size.Usual : After(Now));
             return true;
         }
 
@@ -68,7 +74,7 @@ namespace Lysogenic.World
         public static void Enter(bool here)
         {
             Here = here;
-            if (!Can) Set(Size.Usual);
+            if (!here) Set(Size.Usual);
         }
 
         public static void Step(float dt)
