@@ -39,7 +39,7 @@ namespace Lysogenic.Game
     public static class BodyAtlas
     {
         public const float FigureWidth = 200f, FigureHeight = 420f;
-        public const string Bloodstream = "Bloodstream", Lungs = "Lungs", Heart = "Heart", Stomach = "Stomach", Intestines = "Intestines", Liver = "Liver", Kidneys = "Kidneys";
+        public const string Bloodstream = "Bloodstream", Lungs = "Lungs", Heart = "Heart", Stomach = "Stomach", Intestines = "Intestines", Liver = "Liver", Kidneys = "Kidneys", Brain = "Brain";
 
         private static Rect E(float x, float y, float rx, float ry) => new(x, y, rx, ry);
 
@@ -49,7 +49,12 @@ namespace Lysogenic.Game
             Later("Skin and hands", "Skin is a tough wall against germs, but a scrape lets them in. Washing hands sweeps them away.",
                 E(23f, 300f, 13f, 13f), E(177f, 300f, 13f, 13f)),
             Later("Feet", "Warm and sweaty inside socks: a favourite place for fungi.", E(60f, 406f, 14f, 8f), E(140f, 406f, 14f, 8f)),
-            Organ("Brain", null, "It runs everything the body does, guarded by a tight wall called the blood-brain barrier.", E(100f, 36f, 25f, 17f)),
+            new BodyPart
+            {
+                Id = Brain, Name = "Brain", Kind = BodyPartKind.Organ, Zone = "Zone_Brain", Requires = Kidneys, RequiresLevel = LevelMath.BrainGateLevel,
+                Blurb = "It runs everything the body does, guarded by a tight wall called the blood-brain barrier.",
+                Shapes = new[] { E(100f, 36f, 25f, 17f) },
+            },
             Later("Eyes", "Tears and blinking wash them clean, flushing germs away.", E(88f, 54f, 5f, 4f), E(112f, 54f, 5f, 4f)),
             Later("Nose", "Hairs and mucus catch germs in the air you breathe, and a sneeze blasts them out.", E(100f, 64f, 5f, 6f)),
             Later("Mouth", "Saliva has proteins that fight germs. It's the way in for food, and for plenty of germs too.", E(100f, 75f, 10f, 4f)),

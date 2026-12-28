@@ -22,6 +22,8 @@ namespace Lysogenic.Progression
         public const int LiverGateLevel = 11;
         /// <summary>The level the kidneys' gate asks for (29.1, a starting number).</summary>
         public const int KidneysGateLevel = 13;
+        /// <summary>The level the brain's gate asks for (30.1, a starting number).</summary>
+        public const int BrainGateLevel = 15;
         /// <summary>Levels that each add a shell plate: 5 at the start, 8 at the most.</summary>
         public static readonly int[] PlateLevels = { 3, 6, 10 };
         /// <summary>Every this many levels, rams do one more damage.</summary>

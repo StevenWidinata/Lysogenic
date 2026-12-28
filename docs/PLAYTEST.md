@@ -62,6 +62,16 @@ New game now shows a "How to play" page first.
 3. In the game, press **Esc**, then **How to play**. Is it the same page, with **Back**? Does Esc take you back to the pause menu?
 4. With a gamepad plugged in, open it again: the keys should now be the pad's buttons.
 
+## Phase 30.1: what to try (about five minutes)
+
+Start a new game and press **Shift+F2** for the brain.
+
+1. Did you work out how to catch a signal before it told you?
+2. Is two seconds long enough to grab one, or too long to wait?
+3. Did you know where you were when it threw you out at the far end?
+
+The question: **is riding a signal fun enough to wait for one, or would you rather just swim?** `Charge` and `Speed` in `NerveSignal` change it.
+
 ## Phase 29.6: what to try (about ten minutes)
 
 Play the kidneys with headphones, and do the chase.

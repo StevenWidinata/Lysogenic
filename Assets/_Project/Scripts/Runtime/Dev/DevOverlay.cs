@@ -60,6 +60,8 @@ namespace Lysogenic.Dev
                     c.Advance(c.NextIn + 0.01f);
             }
             else if (k.f9Key.wasPressedThisFrame && Lysogenic.Immune.BodyClock.Current != null) Lysogenic.Immune.BodyClock.Current.SkipToNextStage();
+            // Shift+F2: straight to the brain (30.1).
+            if (k.f2Key.wasPressedThisFrame && shiftHeld) Lysogenic.Game.GameSession.Current?.SkipToBrain();
             // Shift+F3: straight to the kidneys (29.1).
             if (k.f3Key.wasPressedThisFrame && shiftHeld) Lysogenic.Game.GameSession.Current?.SkipToKidneys();
             // Shift+F4: straight to the liver (28.1).
@@ -95,7 +97,7 @@ namespace Lysogenic.Dev
                 if (cough != null && cough.State == LungsCough.Phase.Spreading) cough.StartNow();
                 else session.SetOrganFinished("Lungs", !session.IsOrganFinished("Lungs"));
             }
-            if (k.f2Key.wasPressedThisFrame && vesselSpawn != null) swimmer.Teleport(vesselSpawn.position);
+            if (k.f2Key.wasPressedThisFrame && !shiftHeld && vesselSpawn != null) swimmer.Teleport(vesselSpawn.position);
             if (k.f3Key.wasPressedThisFrame && courseSpawn != null) swimmer.Teleport(courseSpawn.position);
             if (k.f4Key.wasPressedThisFrame && breathingSpawn != null) swimmer.Teleport(breathingSpawn.position);
             if (k.f6Key.wasPressedThisFrame && infectionSpawn != null) swimmer.Teleport(infectionSpawn.position);
@@ -116,7 +118,7 @@ namespace Lysogenic.Dev
                 ? "<b>WASD</b> crawl   <b>Space</b> spring off   <b>Ctrl</b> let go"
                 : "<b>WASD</b> swim   <b>Space</b>/<b>Ctrl</b> up/down   steer into a wall to grab on";
             string ride = swimmer.Riding != null ? "<b>E</b> to let go of the cell."
-                : swimmer.NearbyRide != null ? "<b>E</b> to grab the red blood cell."
+                : swimmer.NearbyRide != null ? NerveSignal.Of(swimmer.NearbyRide) != null ? "<b>E</b> to ride the signal." : "<b>E</b> to grab the red blood cell."
                 : "";
             Lysogenic.Game.GameSession session = Lysogenic.Game.GameSession.Current;
             LungsCough c = LungsCough.Current;

@@ -212,7 +212,7 @@ namespace Lysogenic.Body
             string zone = GameSession.Current != null ? GameSession.Current.ZoneName : null;
             if (string.IsNullOrEmpty(zone)) return Place.None;
             if (zone.Contains("Lungs")) return Place.Lungs;
-            if (zone.Contains("Bloodstream")) return Place.Bloodstream;
+            if (zone.Contains("Bloodstream") || zone.Contains("Brain")) return Place.Bloodstream;
             if (zone.Contains("Kidneys")) return Place.Kidneys;
             if (zone.Contains("Liver")) return Place.Liver;
             if (zone.Contains("Heart")) return Place.Heart;

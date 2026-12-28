@@ -31,6 +31,7 @@ namespace Lysogenic.EditorTools
         private static readonly Vector3 GutGateDir = new Vector3(-0.55f, 0.8f, 0.1f).normalized;
         private static readonly Vector3 LiverGateDir = new Vector3(0.75f, 0.62f, 0.15f).normalized;
         private static readonly Vector3 KidneyGateDir = new Vector3(-0.65f, -0.55f, 0.55f).normalized;
+        private static readonly Vector3 BrainGateDir = new Vector3(0.14f, -0.99f, 0.01f).normalized;
         private static readonly Vector3 LungArteryIn = new Vector3(-0.1f, -0.25f, -1f).normalized;
         private static readonly Vector3 LungVeinOut = new Vector3(1f, -0.2f, 0.1f).normalized;
         private static readonly Vector3 LungGateDir = new Vector3(-0.4f, 0.35f, 0.85f).normalized;
@@ -58,6 +59,7 @@ namespace Lysogenic.EditorTools
                 Port(GutGateDir, StubRadius, JunctionChamber.PortFlow.None),
                 Port(LiverGateDir, StubRadius, JunctionChamber.PortFlow.None),
                 Port(KidneyGateDir, StubRadius, JunctionChamber.PortFlow.None),
+                Port(BrainGateDir, StubRadius, JunctionChamber.PortFlow.None),
                 PocketPort(HeartPocketDir));
             JunctionChamber lungJ = Junction("Lung Junction", root, LungJunction, LungJunctionRadius, junctionMat,
                 Port(LungArteryIn, ArteryRadius, JunctionChamber.PortFlow.In),
@@ -114,6 +116,10 @@ namespace Lysogenic.EditorTools
             // Phase 29.1: the kidneys, once the liver is yours.
             ZoneGate kidneyGate = GateStub("Kidneys", root, HeartJunction, HeartJunctionRadius, KidneyGateDir, pal, gateMat, lockedMat,
                 KidneysZone, "from-bloodstream", "the kidneys", requires: "Liver", level: Progression.LevelMath.KidneysGateLevel);
+
+            // Phase 30.1: the brain, once the kidneys are yours.
+            ZoneGate brainGate = GateStub("Brain", root, HeartJunction, HeartJunctionRadius, BrainGateDir, pal, gateMat, lockedMat,
+                BrainZone, "from-bloodstream", "the brain", requires: "Kidneys", level: Progression.LevelMath.BrainGateLevel);
 
             // ---- The fast lane: red blood cells riding the whole loop ----
             var lane = new List<Vector3>();
@@ -178,6 +184,11 @@ namespace Lysogenic.EditorTools
             fromKidneys.SetPositionAndRotation(HeartJunction + KidneyGateDir * (HeartJunctionRadius - 4f), Quaternion.LookRotation(-KidneyGateDir));
             fromKidneys.gameObject.AddComponent<ZoneEntrance>().Configure("from-kidneys");
 
+            var fromBrain = new GameObject("Entrance: from the Brain").transform;
+            fromBrain.SetParent(root, false);
+            fromBrain.SetPositionAndRotation(HeartJunction + BrainGateDir * (HeartJunctionRadius - 4f), Quaternion.LookRotation(-BrainGateDir));
+            fromBrain.gameObject.AddComponent<ZoneEntrance>().Configure("from-brain");
+
             // ---- Dressing (20.1): folds, lips, the valve and lumps from the Blender kit ----
             DressBloodstream(root, arteryTube, veinTube, heartJ, lungJ);
 
@@ -186,7 +197,7 @@ namespace Lysogenic.EditorTools
             zoneGo.AddComponent<Zone>().Configure("Bloodstream", new Vector3(170f, 90f, 250f), start);
 
             EditorSceneManager.SaveScene(scene, ProjectSetup.BloodstreamScene);
-            Debug.Log($"[Lysogenic] Bloodstream hub: loop {path.Length:0} m, gates: {lungsGate.Label}, {heartGate.Label} (needs the lungs and level {heartGate.RequiresLevel}), {stomachGate.Label} (needs the heart and level {stomachGate.RequiresLevel}), {gutGate.Label} (needs the stomach and level {gutGate.RequiresLevel}), {liverGate.Label} (needs the intestines and level {liverGate.RequiresLevel}), {kidneyGate.Label} (needs the liver and level {kidneyGate.RequiresLevel}).");
+            Debug.Log($"[Lysogenic] Bloodstream hub: loop {path.Length:0} m, gates: {lungsGate.Label}, {heartGate.Label} (needs the lungs and level {heartGate.RequiresLevel}), {stomachGate.Label} (needs the heart and level {stomachGate.RequiresLevel}), {gutGate.Label} (needs the stomach and level {gutGate.RequiresLevel}), {liverGate.Label} (needs the intestines and level {liverGate.RequiresLevel}), {kidneyGate.Label} (needs the liver and level {kidneyGate.RequiresLevel}), {brainGate.Label} (needs the kidneys and level {brainGate.RequiresLevel}).");
         }
 
         private static JunctionChamber.Port Port(Vector3 dir, float vesselRadius, JunctionChamber.PortFlow flow) =>

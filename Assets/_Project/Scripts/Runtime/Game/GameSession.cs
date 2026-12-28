@@ -436,6 +436,17 @@ namespace Lysogenic.Game
             Travel(GoalLine.KidneysZone, "from-bloodstream");
         }
 
+        /// <summary>For playtests (Shift+F2): everything up to the kidneys taken, the brain's level reached, and into it.</summary>
+        public void SkipToBrain()
+        {
+            if (State != Mode.Playing || loadedZone == GoalLine.BrainZone) return;
+            foreach (string organ in new[] { BodyAtlas.Lungs, BodyAtlas.Heart, BodyAtlas.Stomach, BodyAtlas.Intestines, BodyAtlas.Liver, BodyAtlas.Kidneys }) state.SetFinished(organ, true);
+            SetOrganRewards();
+            int missing = LevelMath.TotalFor(LevelMath.BrainGateLevel) - Experience.Exp;
+            if (missing > 0) Experience.Gain(missing, "dev");
+            Travel(GoalLine.BrainZone, "from-bloodstream");
+        }
+
         /// <summary>Back to how things were as you entered this organ: the clock, the cells, your spike, all of it.</summary>
         public void RestartOrgan()
         {

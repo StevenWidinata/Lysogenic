@@ -154,6 +154,9 @@ namespace Lysogenic.Tests
             float t = 0f;
             while (session.State != GameSession.Mode.Playing && t < 15f) { t += Time.unscaledDeltaTime; yield return null; }
             yield return null;
+            // The opening holds the breath, and lets go of it (and of any these tests set) as soon as you plant.
+            BreathedIn.Current?.Stop();
+            yield return null;
             Experience.Restore(LevelMath.TotalFor(5));
             Assert.That(PlayerSpecies.Switch(SpeciesCatalog.Bacterium), Is.True);
             yield return null;

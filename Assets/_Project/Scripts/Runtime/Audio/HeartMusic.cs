@@ -143,7 +143,8 @@ namespace Lysogenic.Audio
             if (string.IsNullOrEmpty(zone)) return MusicScore.Theme.None;
             if (zone.Contains("Heart")) return MusicScore.Theme.Heart;
             if (zone.Contains("Kidneys")) return MusicScore.Theme.Kidneys;
-            if (zone.Contains("Bloodstream")) return MusicScore.Theme.Bloodstream;
+            // The brain borrows the bloodstream's until it gets its own.
+            if (zone.Contains("Bloodstream") || zone.Contains("Brain")) return MusicScore.Theme.Bloodstream;
             if (zone.Contains("Lungs")) return MusicScore.Theme.Lungs;
             if (zone.Contains("Stomach")) return MusicScore.Theme.Stomach;
             if (zone.Contains("Intestines")) return MusicScore.Theme.Intestines;

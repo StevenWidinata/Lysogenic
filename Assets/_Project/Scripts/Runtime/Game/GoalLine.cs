@@ -24,6 +24,7 @@ namespace Lysogenic.Game
         public const string IntestinesZone = "Zone_Intestines";
         public const string LiverZone = "Zone_Liver";
         public const string KidneysZone = "Zone_Kidneys";
+        public const string BrainZone = "Zone_Brain";
 
         /// <summary>Seconds without getting closer before the arrow shows. Tests shorten it.</summary>
         public static float LostAfter = 40f;
@@ -246,6 +247,16 @@ namespace Lysogenic.Game
                     count = GoalMath.CellsHave(heartZone.InfectedShare, heartZone.CellCount);
                     text = $"Take the heart: {count} of {needed} cells. {text}";
                 }
+                return;
+            }
+
+            if (zone == BrainZone && BrainRoute.Current != null)
+            {
+                BrainRoute nerves = BrainRoute.Current;
+                BrainPart brain = nerves.PartAt(at);
+                id = "brain-" + brain;
+                text = GoalMath.BrainText(brain);
+                target = nerves.NextFrom(at);
                 return;
             }
 
@@ -511,8 +522,19 @@ namespace Lysogenic.Game
                 }
                 if (session.IsOrganFinished(BodyAtlas.Kidneys))
                 {
-                    id = "end-of-slice";
-                    text = "The kidneys are yours. The brain comes next, but it isn't in this build yet.";
+                    ZoneGate brainGate = Gate(BrainZone);
+                    if (brainGate != null && !brainGate.IsOpen)
+                    {
+                        id = "grow";
+                        text = $"Grow to level {brainGate.RequiresLevel} to open the way to the brain. You're level {Experience.Level}.";
+                        count = Experience.Level;
+                    }
+                    else
+                    {
+                        id = "end-of-slice";
+                        text = "The way to the brain is open.";
+                    }
+                    if (brainGate != null) target = brainGate.transform.position;
                     return;
                 }
                 if (session.IsOrganFinished(BodyAtlas.Liver))
@@ -834,6 +856,21 @@ namespace Lysogenic.Game
 
         /// <summary>Where one of the finale's stores is, in words (28.4).</summary>
         public static string StorePlace(LiverPart part) => part switch { LiverPart.Lobule => "lobule", LiverPart.CentralVein => "central vein", _ => "portal vein" };
+
+        /// <summary>What to do in each part of the brain (30.1).</summary>
+        public static string BrainText(BrainPart part) => part switch
+        {
+            BrainPart.AreaPostrema => "The area postrema: the one leaky spot in the brain's wall. Catch a signal where the nerve begins: {Dock}.",
+            BrainPart.SensoryTract => "The sensory tract. Signals only run one way, and they're faster than you.",
+            BrainPart.Thalamus => "The thalamus passes every message on. The next nerve goes up to the cortex.",
+            BrainPart.Radiation => "Up to the cortex. A signal hides you while you ride it.",
+            BrainPart.Cortex => "The cortex, where the host does its thinking. The way out is by the bridging vein.",
+            BrainPart.BridgingVein => "A bridging vein. No signals here, it's blood again: swim.",
+            BrainPart.Sinus => "The great sinus, where the brain's blood drains away. The way out is ahead.",
+            BrainPart.PerforantPath => "The perforant path, down to the hippocampus.",
+            BrainPart.Hippocampus => "The hippocampus, where memories are made. The fornix leads back round to the thalamus.",
+            _ => "The fornix, back round to the thalamus.",
+        };
 
         /// <summary>What to do in each part of the kidneys (29.1).</summary>
         public static string KidneyText(KidneyPart part) => part switch
