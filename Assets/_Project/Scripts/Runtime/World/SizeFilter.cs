@@ -16,7 +16,7 @@ namespace Lysogenic.World
         /// <summary>Metres from it that count as being at it.</summary>
         public const float Near = 9f;
         private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
-        private static readonly Color Fit = new(0.55f, 0.95f, 0.55f), NoFit = new(1f, 0.5f, 0.2f);
+        public static readonly Color Fit = new(0.55f, 0.95f, 0.55f), NoFit = new(1f, 0.5f, 0.2f);
         private static readonly List<SizeFilter> All = new();
 
         [SerializeField] private Size lets = Size.Small;

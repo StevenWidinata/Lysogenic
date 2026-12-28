@@ -28,6 +28,8 @@ namespace Lysogenic.Infection
         public bool dockOnBeat;
         [Tooltip("A stomach cell (26.2): looser the closer the acid is below it, clamped shut once it's covered.")]
         public bool loosenedByAcid;
+        [Tooltip("A kidney cell (29.2): the size it wants you first, and halfway through the lock the other one. Usual: it doesn't care.")]
+        public World.Size opensTo;
 
         [Header("Encyclopedia")]
         public EncyclopediaEntry entry = new();

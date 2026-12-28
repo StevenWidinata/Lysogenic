@@ -132,6 +132,12 @@ namespace Lysogenic.Infection
             ? receptor.position.y - World.AcidTide.Current.Level : float.PositiveInfinity;
         /// <summary>Covered by the stomach's acid: clamped shut (26.2).</summary>
         public bool IsUnderAcid => AboveAcid < 0f;
+        /// <summary>A kidney cell (29.2): it goes by your size as well as your spike.</summary>
+        public bool GoesBySize => type != null && type.opensTo != World.Size.Usual;
+        /// <summary>The size a kidney cell wants right now.</summary>
+        public World.Size WantsSize => TurnedSize ? World.BodySize.After(type.opensTo) : type.opensTo;
+        /// <summary>Kidney cells: the docking going on now has got as far as the other size.</summary>
+        public bool TurnedSize { get; set; }
         private BreathRing ring;
         private bool ringLooked;
 
@@ -315,6 +321,7 @@ namespace Lysogenic.Infection
             IsBeingDocked = false;
             RingsLit = 0;
             RingProgress = 0f;
+            TurnedSize = false;
             idleAngle = SocketAngle;
             if (key != null) key.gameObject.SetActive(false);
         }

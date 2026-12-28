@@ -586,6 +586,8 @@ Each organ is its own phase, built the same way: **layout and signature mechanic
 - **Decided by Claude (2026-12-28):** the layout, changing size on the spike-swap control, and the two kinds of filter. The GDD's line for the kidneys (filters that reject the wrong size, shrink or swell to fit, the filtration chase) is unchanged. All of it is open to change.
 - **29.1 Built (2026-12-28):** `KidneyRoute`, `BodySize`, `SizeFilter`, `KidneyHud`, `SandboxBuilder.Kidney.cs`, its gate in the bloodstream (after the liver, level 13), its goal lines and its place on the body map. **Shift+F3** goes straight there. It's grey-box: no cells to infect, boss, art or sound of its own yet.
   - **Checked:** edit tests 422 of 422; the kidneys' play tests 4 of 4, through in 40 s following the goal line. The full play suite was run once for 29.1 to 29.3 together, on 29.3: 283 of 284, none failed (the other is the menu test that needs a window).
+- **29.2 Built (2026-12-28):** `SizeLock`, `SizeSign` and `CellType.opensTo`, 13 cells of three kinds, immune cells in the distal tubule, and three Notebook pages (`SandboxBuilder.KidneyCells.cs`). Bacteria build colonies in here as they do elsewhere, so the size lock is for the two viruses.
+  - **Checked:** edit tests 425 of 425; the kidneys' play tests 9 of 9. The full play suite was run once for 29.1 to 29.3 together, on 29.3: 283 of 284, none failed (the other is the menu test that needs a window).
 
 ---
 

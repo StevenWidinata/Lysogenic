@@ -62,6 +62,16 @@ New game now shows a "How to play" page first.
 3. In the game, press **Esc**, then **How to play**. Is it the same page, with **Back**? Does Esc take you back to the pause menu?
 4. With a gamepad plugged in, open it again: the keys should now be the pad's buttons.
 
+## Phase 29.2: what to try (about ten minutes)
+
+Start a new game and press **Shift+F3** for the kidneys.
+
+1. Before you docked, did the ring of beads tell you what size to be?
+2. When it changed its mind halfway, did you notice in time?
+3. Is turning and changing size at once fun, or too much?
+
+The question: **is 13 seconds of patience too kind, too mean, or about right?** The last number of each cell in `SandboxBuilder.KidneyCells.cs` changes it.
+
 ## Phase 29.1: what to try (about five minutes)
 
 Start a new game and press **Shift+F3** for the kidneys.

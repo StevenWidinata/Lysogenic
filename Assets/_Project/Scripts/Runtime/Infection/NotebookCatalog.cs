@@ -69,6 +69,9 @@ namespace Lysogenic.Infection
             Scanned("hepatocyte", NotebookSection.Cells),
             Scanned("stellate-cell", NotebookSection.Cells),
             Scanned("sinusoid-lining-cell", NotebookSection.Cells),
+            Scanned("podocyte", NotebookSection.Cells),
+            Scanned("proximal-tubule-cell", NotebookSection.Cells),
+            Scanned("principal-cell", NotebookSection.Cells),
 
             Scanned("macrophage", NotebookSection.Immune),
             Scanned("neutrophil", NotebookSection.Immune),

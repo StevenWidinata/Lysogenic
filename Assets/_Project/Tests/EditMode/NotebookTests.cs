@@ -16,7 +16,7 @@ namespace Lysogenic.Tests
         {
             var ids = new HashSet<string>();
             foreach (NotebookSlot s in NotebookCatalog.All) Assert.That(ids.Add(s.Id), Is.True, $"{s.Id} twice");
-            Assert.That(NotebookCatalog.All.Count, Is.EqualTo(45), "19, plus the shape-shifter's and the bacterium's pages, the dust keeper's, jackpot cells', four heart cells (25.2), the Pacekeeper's (25.3) four stomach cells (26.2), the mast cell and the Grumbler (26.3), four gut cells (27.3), the Paneth cell and the Gardener (27.4), three liver cells (28.2), the Kupffer cell and the Inspector (28.3)");
+            Assert.That(NotebookCatalog.All.Count, Is.EqualTo(48), "19, plus the shape-shifter's and the bacterium's pages, the dust keeper's, jackpot cells', four heart cells (25.2), the Pacekeeper's (25.3) four stomach cells (26.2), the mast cell and the Grumbler (26.3), four gut cells (27.3), the Paneth cell and the Gardener (27.4), three liver cells (28.2), the Kupffer cell and the Inspector (28.3), three kidney cells (29.2)");
         }
 
         [Test]
@@ -50,7 +50,7 @@ namespace Lysogenic.Tests
         public void EveryCellTypeHasItsPageInTheCellsSection()
         {
             string[] guids = AssetDatabase.FindAssets("t:CellType", new[] { "Assets/_Project/Data/Cells" });
-            Assert.That(guids.Length, Is.EqualTo(20), "five in the lungs, four each in the heart, the stomach and the gut, three in the liver");
+            Assert.That(guids.Length, Is.EqualTo(23), "five in the lungs, four each in the heart, the stomach and the gut, three each in the liver and the kidneys");
             foreach (string g in guids)
             {
                 var type = AssetDatabase.LoadAssetAtPath<CellType>(AssetDatabase.GUIDToAssetPath(g));

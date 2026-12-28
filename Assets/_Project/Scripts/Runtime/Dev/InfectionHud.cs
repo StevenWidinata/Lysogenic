@@ -198,6 +198,13 @@ namespace Lysogenic.Dev
                     : docker.Fits ? $"<b>It fits.</b> Press {{Dock}} on the lub: {docker.BeatsLit} of {BeatMath.Presses}"
                     : fit;
             }
+            else if (docking != null && docking.GoesBySize)
+            {
+                // A kidney cell (29.2): the size it wants comes before the turning.
+                string want = docking.WantsSize == World.Size.Small ? "small" : "big";
+                fit = docker.IsWrongSize ? $"<b>{(docker.SizeTurned ? "Now it wants" : "It wants")} you {want}:</b> press {{SwapSpike}}"
+                    : fit + (docker.SizeTurned ? "" : $"   <color=#b9a3b0>it'll want you {(want == "small" ? "big" : "small")} next</color>");
+            }
             else if (docking != null && docking.Type.loosenedByAcid)
             {
                 // A stomach cell (26.2): how loose the acid has made it, and how long until it's covered.
@@ -220,6 +227,7 @@ namespace Lysogenic.Dev
             }
             UiStyle.Print(new Rect(box.x + 12f, box.y + 78f, box.width - 24f, 20f), Prompts.Fill(docker.IsBeatDock
                 ? "{Turn} turn    {Dock} on the beat    hold {PullBack} to let go"
+                : docking != null && docking.GoesBySize ? "{Turn} turn    {SwapSpike} change size    {Dock} back off"
                 : "{Turn} turn    {Dock} back off"), small);
         }
 

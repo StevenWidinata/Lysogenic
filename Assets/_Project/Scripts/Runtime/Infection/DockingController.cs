@@ -21,6 +21,9 @@ namespace Lysogenic.Infection
     /// A heart cell (25.2) opens to the beat instead: line the spike up and press Dock on three heartbeats. There Dock is
     /// the beat's key, so pulling back is what lets go.
     ///
+    /// A kidney cell (29.2) goes by your size too: it wants you small or big, and halfway the other. The spike-swap
+    /// control changes your size while you're on it.
+    ///
     /// Resting cells (checkpoints) dock with the same key but need no fit: you slip straight in, rest (it lights up
     /// and refills your plates), and leave with Dock again.
     ///
@@ -64,6 +67,7 @@ namespace Lysogenic.Infection
         private DockingMeter meter;
         private JackpotLock jackpot;
         private BeatLock beat;
+        private SizeLock size;
         private float lastFitAt = -1f, pulledBack;
         private float keyAngle, keyVelocity, entryT;
         private float burstPressedAt = -1f;
@@ -128,6 +132,10 @@ namespace Lysogenic.Infection
         /// <summary>A breath in just ended without a ring, and the jackpot's rings went out.</summary>
         public bool RingsWentOut => jackpot != null && jackpot.JustReset;
         public bool Fits { get; private set; }
+        /// <summary>Docking with a kidney cell (29.2) and the wrong size for it right now.</summary>
+        public bool IsWrongSize => size != null && BodySize.Now != size.Wants;
+        /// <summary>Docking with a kidney cell: it wants the second size now.</summary>
+        public bool SizeTurned => size != null && size.Turned;
         /// <summary>Docking with a lung cell while its receptor ring is open wide (the breath in, 18.1).</summary>
         public bool OpenWide { get; private set; }
         /// <summary>The cell F7 takes you back to: the most recent one you got into that hasn't burst.</summary>
@@ -474,7 +482,8 @@ namespace Lysogenic.Infection
             // A lung cell's ring open wide on the breath in: easier, faster and quieter.
             OpenWide = cell.IsOpenWide;
             float tolerance = InhaleMath.Tolerance(cell.Type.fitTolerance, OpenWide);
-            Fits = Mathf.Abs(ReceptorMath.AngleError(keyAngle, cell.SocketAngle, cell.Type.receptor)) <= tolerance;
+            if (size != null && swap.WasPressedThisFrame() && BodySize.Change()) Sound.Play(Sfx.Fit, 0.45f);
+            Fits = Mathf.Abs(ReceptorMath.AngleError(keyAngle, cell.SocketAngle, cell.Type.receptor)) <= tolerance && !IsWrongSize;
             if (Fits && !wasFitting) Sound.Play(Sfx.Fit, 0.35f);
             if (Fits) lastFitAt = Time.time;
 
@@ -499,6 +508,7 @@ namespace Lysogenic.Infection
                 float loose = AcidDockMath.Looseness(cell.AboveAcid);
                 outcome = meter.Step(dt, Fits, InhaleMath.LockRate(OpenWide) * AcidDockMath.LockRate(loose),
                     InhaleMath.SuspicionRate(OpenWide) * AcidDockMath.SuspicionRate(loose));
+                if (size != null && size.Step(meter.Lock)) cell.TurnedSize = true;
             }
             switch (outcome)
             {
@@ -546,6 +556,7 @@ namespace Lysogenic.Infection
             meter = null;
             jackpot = null;
             beat = null;
+            size = null;
             pulledBack = 0f;
         }
 
@@ -691,6 +702,7 @@ namespace Lysogenic.Infection
             jackpot = c.IsJackpot ? new JackpotLock() : null;
             // The quick-lock mutation makes the beat more forgiving, as there's no lock to fill faster.
             beat = jackpot == null && c.Type.dockOnBeat ? new BeatLock(1f / Mathf.Max(0.1f, Genome.LockTime)) : null;
+            size = jackpot == null && c.GoesBySize ? new SizeLock(c.Type.opensTo) : null;
             LastBeatPress = null;
             lastFitAt = -1f;
             pulledBack = 0f;

@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1569cdb723e51da4e93bde07288d91c1, type: 3}
+  m_Name: ProximalTubuleCell
+  m_EditorClassIdentifier: Lysogenic.Runtime::Lysogenic.Infection.CellType
+  displayName: Proximal tubule cell
+  receptor: 4
+  wobbleAmplitude: 11
+  wobbleSpeed: 1
+  beatKick: 5
+  fitTolerance: 14
+  lockTime: 1.8
+  suspicionTime: 13
+  virionsNeeded: 1
+  dockOnBeat: 0
+  loosenedByAcid: 0
+  opensTo: 2
+  entry:
+    id: proximal-tubule-cell
+    title: Proximal tubule cell
+    whatItIs: A busy cell at the start of the kidney's tubes, covered in tiny bristles like a brush.
+    whatItDoes: 'It takes back what the body wants to keep: nearly all the sugar, and about two thirds of the water and salt that were filtered out.'
+    whatItMeansForYou: Its receptor is a Block. It wants you big first, and small halfway through. The ring of beads shows which.

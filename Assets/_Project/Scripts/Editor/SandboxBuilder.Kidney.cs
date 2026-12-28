@@ -95,6 +95,8 @@ namespace Lysogenic.EditorTools
             RestingCellOnChamber("Renal Pelvis", resting, Pelvis, PelvisRadius, new Vector3(0.5f, -0.8f, 0.2f), restLook);
             RestingCellOnChamber("Renal Vein", resting, RenalVein, RenalRadius, new Vector3(0.95f, 0.2f, 0.1f), restLook);
 
+            FillKidneys(r, pal);
+
             FoodLook food = LoadFoodLook();
             var pockets = new GameObject("Side Pockets").transform;
             pockets.SetParent(r, false);
@@ -116,6 +118,8 @@ namespace Lysogenic.EditorTools
             ShotMarker("Descending", r, ways[1].Path.Evaluate(14f).Position, ways[1].Path.Evaluate(26f).Position);
             ShotMarker("Flaps", r, ways[2].Path.Evaluate(ways[2].Path.Length - 17f).Position, ways[2].Path.Evaluate(ways[2].Path.Length - 9f).Position);
             ShotMarker("Distal", r, Distal + new Vector3(4f, 5f, -9f), Distal + new Vector3(-1f, 0f, 9f));
+            Vector3 cellDir = new Vector3(-0.9f, -0.1f, -0.35f).normalized;
+            ShotMarker("Cell", r, Glomerulus + cellDir * (GlomerulusRadius - 8f) + Vector3.up * 1.5f, Glomerulus + cellDir * GlomerulusRadius);
             ShotMarker("Pelvis", r, Pelvis + new Vector3(-6f, 3f, -4f), Pelvis + new Vector3(5f, -4f, 3f));
 
             EditorSceneManager.SaveScene(scene, ProjectSetup.KidneysScene);

@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1569cdb723e51da4e93bde07288d91c1, type: 3}
+  m_Name: Podocyte
+  m_EditorClassIdentifier: Lysogenic.Runtime::Lysogenic.Infection.CellType
+  displayName: Podocyte
+  receptor: 3
+  wobbleAmplitude: 10
+  wobbleSpeed: 0.9
+  beatKick: 4
+  fitTolerance: 14
+  lockTime: 1.8
+  suspicionTime: 13
+  virionsNeeded: 1
+  dockOnBeat: 0
+  loosenedByAcid: 0
+  opensTo: 1
+  entry:
+    id: podocyte
+    title: Podocyte
+    whatItIs: A cell with many little feet, wrapped round the tiny blood vessels where the kidney filters blood.
+    whatItDoes: Its feet lace together and leave narrow slits between them. Water and small things slip through; blood cells and most proteins are too big. A grown-up's body can hardly replace podocytes, so lost ones are missed.
+    whatItMeansForYou: Its receptor fits your Wedge spike. It wants you small first, and big halfway through. The ring of beads shows which.
