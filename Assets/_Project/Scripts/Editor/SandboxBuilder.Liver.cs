@@ -121,6 +121,7 @@ namespace Lysogenic.EditorTools
 
             FillLiver(r, pal, ways);
             BuildInspector(r, pal);
+            BuildLiverRun(r, zone, ways);
 
             zone.Configure("Liver", new Vector3(150f, 150f, 260f), fromBlood);
             zone.SetOrgan(true);

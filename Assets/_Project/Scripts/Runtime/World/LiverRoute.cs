@@ -77,6 +77,37 @@ namespace Lysogenic.World
             return best;
         }
 
+        /// <summary>Is a point on the way through (or in the gallbladder), and not in the Inspector's room or a pocket?</summary>
+        public bool Holds(Vector3 position)
+        {
+            foreach (JunctionChamber c in chambers) if (Vector3.Distance(position, c.transform.position) < c.Radius) return true;
+            foreach (ProceduralTube t in tubes)
+            {
+                TubePath.Sample s = t.Path.Nearest(position);
+                if (Vector3.Distance(position, s.Position) < s.Radius) return true;
+            }
+            return false;
+        }
+
+        /// <summary>The way from a point to another part, up or down the liver, by the right-hand side or the left.</summary>
+        public Vector3 Toward(LiverPart goal, Vector3 at, bool byTheRight)
+        {
+            LiverPart here = PartAt(at);
+            if (here == LiverPart.Gallbladder || goal == LiverPart.Gallbladder && here == LiverPart.Lobule) return Chamber(here == goal ? goal : here == LiverPart.Lobule ? LiverPart.Gallbladder : LiverPart.Lobule).transform.position;
+            if (goal == LiverPart.Gallbladder) goal = LiverPart.Lobule;
+            if (here == goal && System.Array.IndexOf(ChamberParts, goal) >= 0) return Chamber(goal).transform.position;
+            bool on = goal >= here;
+            bool inTube = here is LiverPart.Sinusoids or LiverPart.Venules;
+            if (!inTube)
+            {
+                TubePath way = tubes[((on ? here + 1 : here - 1) == LiverPart.Sinusoids ? 0 : 2) + (byTheRight ? 1 : 0)].Path;
+                return way.Evaluate(on ? Ahead : way.Length - Ahead).Position;
+            }
+            TubePath path = Tube(here, at).Path;
+            float d = path.Nearest(at).Distance + (on ? Ahead : -Ahead);
+            return d > 0f && d < path.Length ? path.Evaluate(d).Position : Chamber(on ? here + 1 : here - 1).transform.position;
+        }
+
         /// <summary>Where the liver's cells break down what stays put: between them, not in the big veins or the gallbladder.</summary>
         public bool BreaksDownAt(Vector3 position) => PartAt(position) is LiverPart.Sinusoids or LiverPart.Lobule or LiverPart.Venules;
 

@@ -17,6 +17,9 @@ namespace Lysogenic.World
 
         [SerializeField] private Transform[] drops;
 
+        /// <summary>How many times faster than usual it goes (the finale, 28.4). Any more than usual and food is no disguise.</summary>
+        public static float Rush { get; set; } = 1f;
+
         private Vector3 stoodAt;
         private float still, turn;
         private bool told;
@@ -24,7 +27,11 @@ namespace Lysogenic.World
         public static Detox Current { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics() => Current = null;
+        private static void ResetStatics()
+        {
+            Current = null;
+            Rush = 1f;
+        }
 
         /// <summary>How far along they are with you: 0 not at it, 1 a plate goes.</summary>
         public float Hold => DetoxMath.Hold(still);
@@ -44,9 +51,9 @@ namespace Lysogenic.World
             LiverRoute route = LiverRoute.Current;
             if (you == null || route == null) return;
             Vector3 at = you.transform.position;
-            bool among = you.isActiveAndEnabled && you.CanBeCaught && FoodCoat.Worn == null && route.BreaksDownAt(at)
+            bool among = you.isActiveAndEnabled && you.CanBeCaught && (FoodCoat.Worn == null || Rush > 1f) && route.BreaksDownAt(at)
                 && !(Boss.Current != null && Boss.Current.InArena(at));
-            if (DetoxMath.Tick(ref stoodAt, ref still, at, among, Time.deltaTime)) you.Burn(1, Source);
+            if (DetoxMath.Tick(ref stoodAt, ref still, at, among, Time.deltaTime * Rush)) you.Burn(1, Source);
 
             float hold = Hold;
             if (hold > 0f && !told)

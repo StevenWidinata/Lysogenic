@@ -347,6 +347,8 @@ The world is connected zones that load one at a time, so it fits the memory limi
 
 **The Inspector (28.3; picked by Claude):** the liver's boss, a Kupffer cell, in a room off the lobule. In a real liver these macrophages sit in the blood channels and check what comes in from the gut. It lunges, and it inspects: a food appears over its head, then it looks the whole room over. Dressed as that food you pass, and it keeps the food; anyone else loses a plate. When it's hurt it looks and then lunges anyway.
 
+**The liver's finale (28.4; picked by Claude):** with 11 cells taken and the Inspector beaten, the host takes medicine. Beads of it stream through the liver, the liver breaks things down twice as fast, and looking like food no longer stops it. What saves you is what clears medicine in a real liver, its enzymes. Three stores of them each run on one food: bring each what it wants, dressed in it, before the medicine is at full strength. A bead that touches you knocks the disguise off. Which side you swim matters, because the loose fat drifts on the left and the sugar on the right. Taking the liver makes your skill ready 30% sooner everywhere, because the liver feeds the body between meals.
+
 Every organ from the lungs on has a boss before its finale. The play order of zones 2 to 7 is still to be decided; the table shows one possible order. More of the body (eyes, mouth, nose, head, skin and hands, feet) comes after the eight organs (Phase 33).
 
 ## 8. Look and sound

@@ -257,9 +257,49 @@ namespace Lysogenic.Game
                     text = "Beat the Inspector. Dress as the food over its head before it looks. Hit its nucleus while it glows.";
                     return;
                 }
-                LiverPart liver = LiverRoute.Current.PartAt(at);
+                LiverRoute through = LiverRoute.Current;
+                LiverPart liver = through.PartAt(at);
+                LiverRun dose = LiverRun.Current;
+                if (session.IsOrganFinished(BodyAtlas.Liver))
+                {
+                    id = "liver-taken";
+                    text = "The liver is yours. Leave by the central vein when you like.";
+                    target = through.NextFrom(at);
+                    return;
+                }
+                if (dose != null && dose.Next != null)
+                {
+                    string food = FoodCoatMath.Name(dose.Next.Wants);
+                    id = dose.State == LiverRun.Phase.Running ? "liver-run" : "liver-run-again";
+                    text = dose.State != LiverRun.Phase.Running ? $"The medicine won that round. Bring {food} to the store in the {GoalMath.StorePlace(dose.Next.Part)}, and it starts again."
+                        : FoodCoat.Worn == dose.Next.Wants ? $"Take the {food} to the enzyme store in the {GoalMath.StorePlace(dose.Next.Part)}. Mind the beads."
+                        : $"The store in the {GoalMath.StorePlace(dose.Next.Part)} breaks medicine down, but it needs {food}. Swim into some.";
+                    count = dose.Fed;
+                    target = dose.Target(at);
+                    return;
+                }
+                if (dose != null && dose.State == LiverRun.Phase.Ready)
+                {
+                    id = "liver-run-ready";
+                    text = "Medicine is on its way. Meet it where the blood comes in: the portal vein.";
+                    target = through.Toward(LiverPart.PortalVein, at, false);
+                    return;
+                }
+                if (dose != null && dose.State == LiverRun.Phase.WaitingForBoss && inspector != null)
+                {
+                    id = "find-inspector";
+                    text = "Enough of the liver is yours. Beat the Inspector: its room is off the lobule.";
+                    target = liver == LiverPart.Lobule ? inspector.ArenaCentre : through.Toward(LiverPart.Lobule, at, false);
+                    return;
+                }
                 id = "liver-" + liver;
                 text = GoalMath.LiverText(liver);
+                Zone liverZone = Zone.At(through.Chamber(LiverPart.Lobule).transform.position);
+                if (dose != null && liverZone != null && liverZone.TakenCount > 0)
+                {
+                    count = GoalMath.CellsHave(liverZone.InfectedShare, liverZone.CellCount);
+                    text = $"Take the liver: {count} of {GoalMath.CellsNeeded(liverZone.CellCount, dose.Threshold)} cells. {text}";
+                }
                 target = LiverRoute.Current.NextFrom(at);
                 return;
             }
@@ -416,6 +456,12 @@ namespace Lysogenic.Game
                     text = $"Grow to level {heart.RequiresLevel} to open the way to the heart. You're level {Experience.Level}.";
                     count = Experience.Level;
                     target = heart.transform.position;
+                    return;
+                }
+                if (session.IsOrganFinished(BodyAtlas.Liver))
+                {
+                    id = "end-of-slice";
+                    text = "The kidneys aren't in this build yet. That's as far as it goes for now.";
                     return;
                 }
                 if (session.IsOrganFinished(BodyAtlas.Intestines))
@@ -717,6 +763,9 @@ namespace Lysogenic.Game
 
         /// <summary>How many cells' worth are taken, colonies counted as they count towards control.</summary>
         public static int CellsHave(float infectedShare, int cells) => Mathf.RoundToInt(infectedShare * cells);
+
+        /// <summary>Where one of the finale's stores is, in words (28.4).</summary>
+        public static string StorePlace(LiverPart part) => part switch { LiverPart.Lobule => "lobule", LiverPart.CentralVein => "central vein", _ => "portal vein" };
 
         /// <summary>What to do in each part of the liver (28.1).</summary>
         public static string LiverText(LiverPart part) => part switch

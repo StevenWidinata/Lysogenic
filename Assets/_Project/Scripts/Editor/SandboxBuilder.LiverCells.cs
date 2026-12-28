@@ -72,7 +72,8 @@ namespace Lysogenic.EditorTools
             Vector3 On(int way, float share) => ways[way].Path.Evaluate(ways[way].Path.Length * share).Position;
             (FoodChest.Nutrient kind, Vector3 at)[] loose =
             {
-                (FoodChest.Nutrient.Sugar, PortalVein + new Vector3(-4f, 2f, 3f)), (FoodChest.Nutrient.Iron, PortalVein + new Vector3(4f, -4f, 1f)),
+                // The sugar is clear of the line from the left sinusoid to the store: that one is for fat (28.4).
+                (FoodChest.Nutrient.Sugar, PortalVein + new Vector3(6f, -5f, 3f)), (FoodChest.Nutrient.Iron, PortalVein + new Vector3(-5f, -5f, 0f)),
                 (FoodChest.Nutrient.Fat, On(0, 0.7f)), (FoodChest.Nutrient.Sugar, On(1, 0.7f)),
                 (FoodChest.Nutrient.Sugar, Lobule + new Vector3(6f, 3f, 2f)), (FoodChest.Nutrient.Fat, Lobule + new Vector3(-6f, -3f, 3f)), (FoodChest.Nutrient.Iron, Lobule + new Vector3(-3f, 7f, -3f)),
                 (FoodChest.Nutrient.Fat, On(2, 0.6f)), (FoodChest.Nutrient.Sugar, On(3, 0.6f)), (FoodChest.Nutrient.Iron, CentralVein + new Vector3(3f, 3f, -2f)),

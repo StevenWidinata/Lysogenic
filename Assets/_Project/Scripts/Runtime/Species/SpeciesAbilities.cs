@@ -64,6 +64,8 @@ namespace Lysogenic.Species
         /// <summary>Bloom went off: colonies that grew, spores thrown.</summary>
         public static event Action<int, int> Bloomed;
 
+        /// <summary>How long skills take to come back, compared with usual: less once the liver is yours (28.4).</summary>
+        public static float SkillWait { get; set; } = 1f;
         public float SkillCooldownLeft => Mathf.Max(0f, skillReadyAt - Time.time);
         public bool SkillReady => SkillCooldownLeft <= 0f;
         /// <summary>Free to use an ability: not docking, in a cell, resting, absorbing or swallowed.</summary>
@@ -74,6 +76,7 @@ namespace Lysogenic.Species
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
+            SkillWait = 1f;
             Used = null;
             Switched = null;
             Refused = null;
@@ -145,7 +148,7 @@ namespace Lysogenic.Species
                 _ => false,
             };
             if (!used) return false;
-            skillReadyAt = Time.time + s.SkillCooldown;
+            skillReadyAt = Time.time + s.SkillCooldown * SkillWait;
             Used?.Invoke(s.Skill);
             return true;
         }

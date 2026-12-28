@@ -62,6 +62,16 @@ New game now shows a "How to play" page first.
 3. In the game, press **Esc**, then **How to play**. Is it the same page, with **Back**? Does Esc take you back to the pause menu?
 4. With a gamepad plugged in, open it again: the keys should now be the pad's buttons.
 
+## Phase 28.4: what to try (about fifteen minutes)
+
+Beat the Inspector and take 11 cells, then go back to the portal vein.
+
+1. Did you know what to do when the medicine came?
+2. Did a bead ever cost you your disguise? Did you see it coming?
+3. How much time was left at the closest?
+
+The question: **too easy, too hard, or about right?** `StartSeconds` and `SecondsPerStore` in `LiverRunMath` change it.
+
 ## Phase 28.3: what to try (about ten minutes)
 
 Start a new game and press **Shift+F4** for the liver. The Inspector's room is off the lobule, on the right.

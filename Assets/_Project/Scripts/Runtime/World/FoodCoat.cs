@@ -67,6 +67,18 @@ namespace Lysogenic.World
             if (Current == this) Current = null;
         }
 
+        /// <summary>The nearest of a food that's drifting about now, among the places that count, or null.</summary>
+        public Vector3? Nearest(FoodChest.Nutrient kind, Vector3 at, Func<Vector3, bool> counts)
+        {
+            Vector3? best = null;
+            for (int i = 0; i < motes.Length; i++)
+            {
+                if (kinds[i] != kind || !motes[i].gameObject.activeSelf || !counts(motes[i].position)) continue;
+                if (best == null || (motes[i].position - at).sqrMagnitude < (best.Value - at).sqrMagnitude) best = motes[i].position;
+            }
+            return best;
+        }
+
         private void OnHit(int _) => TakeOff();
 
         private void TakeOff()

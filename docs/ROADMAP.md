@@ -576,6 +576,8 @@ Each organ is its own phase, built the same way: **layout and signature mechanic
   - **Checked:** the liver's cell and zone play tests, 8 of 8. The whole play suite was run with 28.4.
 - **28.3 Built (2026-12-28):** `Inspector` and `InspectorMath`, its room with five more cells (`SandboxBuilder.Inspector.cs`), and two Notebook pages. It never asks for the same food twice running, and food drifts back after 12 s instead of 20 so there's always some for the next inspection. It borrows the dust keeper's body and voice until 28.5 and 28.6.
   - **Checked:** the Inspector's and the cells' play tests, 8 of 8, and 414 of 415 edit tests. The one that failed had the old number of notebook cells in it and has been corrected. The whole play suite was run with 28.4.
+- **28.4 Built (2026-12-28):** `LiverRun` and `LiverRunMath`, `EnzymeStore`, `MedicineFlow`, `SandboxBuilder.LiverRun.cs`, its goal lines, and the reward (`SpeciesAbilities.SkillWait`).
+  - **Checked:** edit mode 417 of 417. The whole play suite in two halves: 268 of 269 passed and none failed (one gamepad menu test can't run without a window). Test players of all three species finish the finale in 59 to 69 seconds; the closest had 13.5 seconds left.
 
 ---
 
