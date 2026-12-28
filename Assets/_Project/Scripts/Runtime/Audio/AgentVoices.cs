@@ -26,8 +26,8 @@ namespace Lysogenic.Audio
         }
 
         private readonly Voice[] voices = new Voice[Voices];
-        /// <summary>Each kind's loop, in the order of <see cref="Kind"/>. The Inspector borrows the dust keeper's until 28.6.</summary>
-        public static readonly string[] Clips = { "macrophage_loop", "neutrophil_loop", "tcell_loop", "dustkeeper_loop", "pacekeeper_loop", "grumbler_loop", "gardener_loop", "dustkeeper_loop" };
+        /// <summary>Each kind's loop, in the order of <see cref="Kind"/>.</summary>
+        public static readonly string[] Clips = { "macrophage_loop", "neutrophil_loop", "tcell_loop", "dustkeeper_loop", "pacekeeper_loop", "grumbler_loop", "gardener_loop", "inspector_loop" };
         private readonly AudioClip[] loops = new AudioClip[Clips.Length];
         private readonly List<ImmuneAgent> near = new();
 

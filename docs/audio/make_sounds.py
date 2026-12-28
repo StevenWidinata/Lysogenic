@@ -534,6 +534,52 @@ def gut_squeeze(v):
     return loopable(mix(highpass(creak, 120) * 0.6, slide * 0.7), 0.5)
 
 
+@sound("liver_bed_loop", folder="Body")
+def liver_bed(v):
+    """The liver's room tone (28.6): a warm, low factory of a place. Slow blood, a soft hum, and work ticking over far off."""
+    s = 10.0
+    n = s + 1
+    slow = 0.75 + 0.25 * np.sin(2 * np.pi * time(n) / 5.0)
+    out = 0.14 * lowpass(brown(n), 200, order=3) + 0.4 * bandpass(pink(n), 140, 600) * slow
+    for f, a in ((110.0, 0.07), (165.0, 0.045), (220.4, 0.03)):
+        out += a * sine(np.full(n_of(n), f), n) * (0.8 + 0.2 * np.sin(2 * np.pi * time(n) / 2.5))
+    t = 0.3
+    while t < s:
+        d = 0.09
+        tock = sine(np.interp(time(d), [0, d], [420, 300]), d) * perc(d, 0.03) * (0.06 + 0.06 * _synth._rng.random())
+        for k in range(2):
+            i = n_of(t + k * 0.16)
+            out[i:i + len(tock)] += tock[: max(0, len(out) - i)]
+        t += 0.8 + 0.9 * _synth._rng.random()
+    return loopable(out, 1.0)
+
+
+@sound("detox_loop", folder="Body")
+def detox(v):
+    """The liver breaking you down (28.6): fine fizzing close round you, with a sour little whine under it."""
+    s = 4.0
+    n = s + 0.5
+    fizz = highpass(noise(n), 2600) * (0.55 + 0.45 * np.clip(bandpass(pink(n), 6, 30) * 6, -1, 1))
+    whine = sine(620 * (1 + 0.03 * np.sin(2 * np.pi * 6 * time(n))), n) * 0.12
+    return loopable(mix(lowpass(fizz, 8000) * 0.5, whine), 0.5)
+
+
+@sound("medicine_loop", folder="Body")
+def medicine(v):
+    """Medicine pouring through the liver (28.6): hard, dry beads clacking together, the only sound in here that isn't wet."""
+    s = 4.0
+    out = np.zeros(n_of(s + 0.5))
+    t = 0.0
+    while t < s + 0.4:
+        f = 1500 + 1600 * _synth._rng.random()
+        d = 0.05
+        clack = (sine(np.full(n_of(d), f), d) + 0.6 * sine(np.full(n_of(d), f * 2.76), d)) * perc(d, 0.009) * (0.15 + 0.4 * _synth._rng.random())
+        i = n_of(t)
+        out[i:i + len(clack)] += clack[: max(0, len(out) - i)]
+        t += 0.02 + 0.09 * _synth._rng.random()
+    return loopable(out, 0.5)
+
+
 @sound("air_in_loop", folder="Body")
 def air_in(v):
     """Air pouring in on the breath in: bright, rushing."""
@@ -741,6 +787,27 @@ def gardener_loop(v):
             i = n_of(t + k * 0.045)
             out[i:i + len(tick)] += tick[: max(0, len(out) - i)]
         t += 0.35 + 0.5 * _synth._rng.random()
+    return loopable(out, 1.0)
+
+
+@sound("inspector_loop", folder="Immune")
+def inspector_loop(v):
+    """The Inspector (28.6): sniff, sniff, sniff, then a long doubtful "hmm" that goes down, or up when it isn't sure."""
+    s = 8.0
+    out = np.zeros(n_of(s + 1))
+
+    def add(x, at):
+        i = n_of(at)
+        out[i:i + len(x)] += x[: max(0, len(out) - i)]
+
+    for k in range(3):
+        for j in range(3 if k != 1 else 2):
+            d = 0.17
+            add(bandpass(noise(d), 700, 2600) * swell(d, 0.5, 1.4) * (0.3 + 0.06 * j), k * 3.0 + j * 0.24)
+        d = 1.25
+        a, b = ((146.8, 110.0), (130.8, 174.6), (146.8, 116.5))[k]
+        f = np.interp(time(d), [0, 0.3, d], [a, a * 1.02, b]) * (1 + 0.008 * np.sin(2 * np.pi * 5 * time(d)))
+        add(lowpass(formants(saw(f, d, 24), 260, 700, 1700, 5.0), 1500) * swell(d, 0.25, 1.2) * 0.95, k * 3.0 + 0.95)
     return loopable(out, 1.0)
 
 

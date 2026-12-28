@@ -62,6 +62,16 @@ New game now shows a "How to play" page first.
 3. In the game, press **Esc**, then **How to play**. Is it the same page, with **Back**? Does Esc take you back to the pause menu?
 4. With a gamepad plugged in, open it again: the keys should now be the pad's buttons.
 
+## Phase 28.6: what to try (about five minutes)
+
+Start a new game and press **Shift+F4** for the liver. Wear headphones.
+
+1. Stop moving with your eyes shut. Can you hear the liver start on you?
+2. Can you tell where the Inspector is by its sniffing?
+3. During the finale, are the clacking beads a warning or just noise?
+
+The question: **is anything here too loud?**
+
 ## Phase 28.5: what to try (about five minutes)
 
 Start a new game and press **Shift+F4** for the liver.

@@ -580,6 +580,8 @@ Each organ is its own phase, built the same way: **layout and signature mechanic
   - **Checked:** edit mode 417 of 417. The whole play suite in two halves: 268 of 269 passed and none failed (one gamepad menu test can't run without a window). Test players of all three species finish the finale in 59 to 69 seconds; the closest had 13.5 seconds left.
 - **28.5 Built (2026-12-28):** the Inspector and the cells are modelled in `docs/art/liver.blend`; the bile threads and the gallbladder's folds are made in code (`SandboxBuilder.LiverDressing.cs`). No colliders, and clear of everything in play. About 280,000 triangles over the whole zone, fewer than the gut. Pictures: `docs/art/frames/game-liver-*.png`.
   - **Checked:** with 28.6's sound already in, edit mode 419 of 419 and the liver's play tests, 20 of 20. The whole play suite and the frame rate with the art in are checked with 28.6.
+- **28.6 Built (2026-12-28):** `liver_bed_loop`, `detox_loop`, `medicine_loop` and `inspector_loop` in `docs/audio/make_sounds.py`, played by `HeartbeatSound` and `AgentVoices`, and `MusicScore.Theme.Liver`. **Nobody has listened to them yet.**
+  - **Checked:** edit mode 419 of 419. The whole play suite in two halves: 269 of 270 passed and none failed (one gamepad menu test can't run without a window). The browser build works (14.1 MB, against a limit of 15). On integrated graphics at 1920x1080, with all the art in: heart 61 fps, stomach 59, gut 60, liver 53, with no frame in the liver slower than 34 ms. That run covers the gut's frame rate that 27.6 left open. An earlier run the same day, before the liver had its art, had hitches of up to 168 ms that this one didn't.
 
 ---
 

@@ -351,6 +351,8 @@ The world is connected zones that load one at a time, so it fits the memory limi
 
 **What the liver looks like (28.5):** its cells stand side by side like fat paving stones along every channel, in maroon with an olive glow coming through, and green threads of bile run down the lobule's walls to the bile duct. The Inspector is golden, holds on with its arms, carries old red blood cells inside it, and looks at you through a monocle with one eyebrow up.
 
+**What the liver sounds like (28.6):** slow blood, a low hum and work ticking over far off. It fizzes round you while it breaks you down. The Inspector sniffs, then says a long doubtful "hmm". Medicine clacks: it's the only sound in here that isn't wet. The music is on tiptoe.
+
 Every organ from the lungs on has a boss before its finale. The play order of zones 2 to 7 is still to be decided; the table shows one possible order. More of the body (eyes, mouth, nose, head, skin and hands, feet) comes after the eight organs (Phase 33).
 
 ## 8. Look and sound

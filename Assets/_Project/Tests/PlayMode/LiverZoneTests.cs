@@ -120,6 +120,29 @@ namespace Lysogenic.Tests
             Assert.That(plates.Current, Is.GreaterThanOrEqualTo(left));
         }
 
+        [UnityTest, Timeout(60000)]
+        public IEnumerator YouHearItFizzWhileItBreaksYouDown()
+        {
+            yield return IntoTheLiver();
+            var sounds = Object.FindAnyObjectByType<HeartbeatSound>();
+            Assert.That(sounds.Where, Is.EqualTo(HeartbeatSound.Place.Liver));
+            Assert.That(HeartMusic.Current.Theme, Is.EqualTo(MusicScore.Theme.Liver));
+            Vector3 here = LiverRoute.Current.Tube(LiverPart.Sinusoids, Vector3.left * 20f).Path.Evaluate(20f).Position;
+            float before = 1f, after = 0f;
+            yield return new WaitForSeconds(3f);
+            for (float t = 0f; t < 6.5f; t += Time.deltaTime)
+            {
+                Swimmer().Teleport(here);
+                yield return null;
+                if (t < 2.5f) before = sounds.Detoxing.volume; else after = Mathf.Max(after, sounds.Detoxing.volume);
+            }
+            Assert.That(before, Is.LessThan(0.02f));
+            Assert.That(after, Is.GreaterThan(0.12f));
+            Assert.That(sounds.Medicine.volume, Is.LessThan(0.01f), "no medicine yet");
+            Assert.That(sounds.Bed.clip.name, Is.EqualTo("liver_bed_loop"));
+            Assert.That(sounds.Bed.volume, Is.GreaterThan(0.1f));
+        }
+
         [UnityTest, Timeout(240000)]
         public IEnumerator TheWholeWayThroughFollowingTheGoalLine()
         {
