@@ -91,6 +91,14 @@ namespace Lysogenic.Audio
         UiDenied,
         /// <summary>The stomach, before its acid comes up.</summary>
         StomachGrowl,
+        /// <summary>You shrank (29.6).</summary>
+        Shrink,
+        /// <summary>You swelled up.</summary>
+        Swell,
+        /// <summary>You slipped through a filter's slits.</summary>
+        Slip,
+        /// <summary>A filter's flaps folded back for you.</summary>
+        Flaps,
     }
 
     /// <summary>

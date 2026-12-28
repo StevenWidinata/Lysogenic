@@ -85,7 +85,11 @@ namespace Lysogenic.World
             if (door.enabled != blocks) door.enabled = blocks;
 
             int now = !near ? 0 : local.z < 0f ? -1 : 1;
-            if (side != 0 && now != 0 && now != side && across < radius) Passed++;
+            if (side != 0 && now != 0 && now != side && across < radius)
+            {
+                Passed++;
+                if (lets == Size.Small) Sound.Play(Sfx.Slip, 0.5f);
+            }
             side = now;
 
             if (blocks && Mathf.Abs(local.z) < 1.6f && Time.time - toldAt > 6f)
@@ -96,6 +100,7 @@ namespace Lysogenic.World
             }
 
             float want = near && Fits && Mathf.Abs(local.z) < 4.5f ? 1f : 0f;
+            if (want > 0f && open <= 0f && flaps.Length > 0) Sound.Play(Sfx.Flaps, 0.5f);
             open = Mathf.MoveTowards(open, want, Time.deltaTime * 4f);
             for (int i = 0; i < flaps.Length; i++) flaps[i].localRotation = shut[i] * Quaternion.Euler(Mathf.SmoothStep(0f, 78f, open), 0f, 0f);
             Paint();

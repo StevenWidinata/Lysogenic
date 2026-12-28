@@ -482,7 +482,7 @@ namespace Lysogenic.Infection
             // A lung cell's ring open wide on the breath in: easier, faster and quieter.
             OpenWide = cell.IsOpenWide;
             float tolerance = InhaleMath.Tolerance(cell.Type.fitTolerance, OpenWide);
-            if (size != null && swap.WasPressedThisFrame() && BodySize.Change()) Sound.Play(Sfx.Fit, 0.45f);
+            if (size != null && swap.WasPressedThisFrame() && BodySize.Change()) Sound.Play(BodySize.Heard, 0.5f);
             Fits = Mathf.Abs(ReceptorMath.AngleError(keyAngle, cell.SocketAngle, cell.Type.receptor)) <= tolerance && !IsWrongSize;
             if (Fits && !wasFitting) Sound.Play(Sfx.Fit, 0.35f);
             if (Fits) lastFitAt = Time.time;

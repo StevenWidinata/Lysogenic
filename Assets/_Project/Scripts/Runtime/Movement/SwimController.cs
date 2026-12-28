@@ -92,7 +92,7 @@ namespace Lysogenic.Movement
             }
 
             // Out in the open the spike-swap control changes your size, where that's possible (29.1).
-            if (resize.WasPressedThisFrame() && !IsHeld && BodySize.Change()) Lysogenic.Audio.Sound.Play(Lysogenic.Audio.Sfx.Fit, 0.45f);
+            if (resize.WasPressedThisFrame() && !IsHeld && BodySize.Change()) Lysogenic.Audio.Sound.Play(BodySize.Heard, 0.5f);
             BodySize.Step(Time.deltaTime);
 
             float effort = Riding == null && !IsCrawling && !IsHeld ? Intent.magnitude : 0f;

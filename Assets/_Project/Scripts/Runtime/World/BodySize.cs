@@ -32,6 +32,9 @@ namespace Lysogenic.World
         /// <summary>The scale to draw you at, on its way to the size you chose.</summary>
         public static float Shown { get; private set; } = 1f;
 
+        /// <summary>What the change you just made sounds like (29.6).</summary>
+        public static Lysogenic.Audio.Sfx Heard => Now == Size.Big ? Lysogenic.Audio.Sfx.Swell : Lysogenic.Audio.Sfx.Shrink;
+
         public static event Action Changed;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

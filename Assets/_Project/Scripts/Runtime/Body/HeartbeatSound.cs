@@ -17,6 +17,7 @@ namespace Lysogenic.Body
     /// <item>in the intestines, small bubbles, and the squeeze creaking past while it has hold of you (27.7);</item>
     /// <item>in the liver, slow blood and far-off work, fizzing while it breaks you down, and beads clacking while there's
     /// medicine in it (28.6);</item>
+    /// <item>in the kidneys, water trickling through thin pipes, and the flood behind you, louder the closer it is (29.6);</item>
     /// <item>in the lungs, air pouring in and back out with the breathing (and roaring in the cough);</item>
     /// <item>wind past you when you go fast, and wet steps on the wall while you crawl.</item>
     /// </list>
@@ -26,13 +27,13 @@ namespace Lysogenic.Body
     [RequireComponent(typeof(AudioSource))]
     public sealed class HeartbeatSound : MonoBehaviour
     {
-        public enum Place { None, Bloodstream, Lungs, Heart, Stomach, Intestines, Liver }
+        public enum Place { None, Bloodstream, Lungs, Heart, Stomach, Intestines, Liver, Kidneys }
 
         [SerializeField, Range(0f, 1f)] private float volume = 0.55f;
 
-        private AudioSource source, bed, airIn, airOut, rush, fizz, squeeze, detox, medicine;
+        private AudioSource source, bed, airIn, airOut, rush, fizz, squeeze, detox, medicine, flood;
         private AudioClip[] lubs, dubs, surges, squishes;
-        private AudioClip bloodBed, lungsBed, stomachBed, gutBed, liverBed;
+        private AudioClip bloodBed, lungsBed, stomachBed, gutBed, liverBed, kidneyBed;
         private BodyRhythm rhythm;
         private float dubAt = -1f, surgeAt = -1f, nextStep;
         private SwimController swimmer;
@@ -46,6 +47,7 @@ namespace Lysogenic.Body
         public AudioSource Squeeze => squeeze;
         public AudioSource Detoxing => detox;
         public AudioSource Medicine => medicine;
+        public AudioSource Flood => flood;
         public AudioSource AirIn => airIn;
         public AudioSource AirOut => airOut;
         public AudioSource Rush => rush;
@@ -66,7 +68,9 @@ namespace Lysogenic.Body
             stomachBed = Resources.Load<AudioClip>("Audio/Body/stomach_bed_loop");
             gutBed = Resources.Load<AudioClip>("Audio/Body/gut_bed_loop");
             liverBed = Resources.Load<AudioClip>("Audio/Body/liver_bed_loop");
+            kidneyBed = Resources.Load<AudioClip>("Audio/Body/kidney_bed_loop");
             bed = Loop("Room Tone", null);
+            flood = Loop("Flood", Resources.Load<AudioClip>("Audio/Body/flood_loop"));
             detox = Loop("Detox", Resources.Load<AudioClip>("Audio/Body/detox_loop"));
             medicine = Loop("Medicine", Resources.Load<AudioClip>("Audio/Body/medicine_loop"));
             squeeze = Loop("Squeeze", Resources.Load<AudioClip>("Audio/Body/gut_squeeze_loop"));
@@ -139,7 +143,7 @@ namespace Lysogenic.Body
             float dt = Time.unscaledDeltaTime;
 
             // The room tone swaps when you change zone (at silence, so it doesn't jump).
-            AudioClip want = Where == Place.Lungs ? lungsBed : InBlood ? bloodBed : Where == Place.Stomach ? stomachBed : Where == Place.Intestines ? gutBed : Where == Place.Liver ? liverBed : null;
+            AudioClip want = Where == Place.Lungs ? lungsBed : InBlood ? bloodBed : Where == Place.Stomach ? stomachBed : Where == Place.Intestines ? gutBed : Where == Place.Liver ? liverBed : Where == Place.Kidneys ? kidneyBed : null;
             if (bed.clip != want)
             {
                 bed.volume = Mathf.MoveTowards(bed.volume, 0f, dt * 2f);
@@ -160,6 +164,9 @@ namespace Lysogenic.Body
 
             Ease(detox, (Where == Place.Liver && Detox.Current != null ? 0.5f * Detox.Current.Hold : 0f) * k, dt, 6f);
             Ease(medicine, (Where == Place.Liver && Detox.Rush > 1f ? 0.3f : 0f) * k, dt, 2f);
+
+            KidneyRun chase = Where == Place.Kidneys ? KidneyRun.Current : null;
+            Ease(flood, (chase != null && chase.State == KidneyRun.Phase.Running ? BodySoundMath.Flood(chase.Gap) : 0f) * k, dt, 1.5f);
 
             bool inGut = Where == Place.Intestines && swimmer != null;
             Ease(squeeze, (inGut ? 0.45f * Peristalsis.PushAt(swimmer.transform.position) : 0f) * k, dt, 3f);
@@ -205,7 +212,8 @@ namespace Lysogenic.Body
             string zone = GameSession.Current != null ? GameSession.Current.ZoneName : null;
             if (string.IsNullOrEmpty(zone)) return Place.None;
             if (zone.Contains("Lungs")) return Place.Lungs;
-            if (zone.Contains("Bloodstream") || zone.Contains("Kidneys")) return Place.Bloodstream;
+            if (zone.Contains("Bloodstream")) return Place.Bloodstream;
+            if (zone.Contains("Kidneys")) return Place.Kidneys;
             if (zone.Contains("Liver")) return Place.Liver;
             if (zone.Contains("Heart")) return Place.Heart;
             if (zone.Contains("Stomach")) return Place.Stomach;
@@ -242,6 +250,9 @@ namespace Lysogenic.Body
     /// <summary>How loud the body's loops are for what it's doing (Phase 21.2), kept apart so it can be tested.</summary>
     public static class BodySoundMath
     {
+        /// <summary>How loud the flood is, <paramref name="gap"/> metres behind you: it's always there in the chase, and close up it's all you hear.</summary>
+        public static float Flood(float gap) => Mathf.Lerp(0.75f, 0.14f, Mathf.InverseLerp(2f, 22f, gap));
+
         /// <summary>Air pouring in: from the breath's flow (-1 out .. 1 in).</summary>
         public static float AirIn(float flow) => 0.5f * Mathf.Clamp01(flow) * Mathf.Clamp01(flow + 0.3f);
 

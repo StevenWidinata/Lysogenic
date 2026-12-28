@@ -363,6 +363,8 @@ The world is connected zones that load one at a time, so it fits the memory limi
 
 **The kidneys' look (29.5; picked by Claude, open to change):** a nephron dressed as a real one is. Tiny blood vessels wind round the glomerulus, and podocytes sit on them with their feet laced over. The tubules have a soft brush, and beside the loop of Henle a red vessel runs down and a violet one up. The slit filters are laced feet, and the flap filters are six overlapping petals. The flood is amber water, churning with foam. The Sifter is a mesangial cell: stout arms holding two loops of blood vessel together, a scowl, and a sieve on its head with its last catch in it.
 
+**The kidneys' sound (29.6; picked by Claude, open to change):** water trickling through thin pipes, with drips that ring and a low hum of pressure under it. Shrinking is a quick squeak upwards and swelling a rubbery bwomp downwards, so you can hear which size you are without looking. The slits twang as you slip through, and the flaps fold back with a flop. In the chase you hear the flood rolling behind you, louder the closer it is. The Sifter shakes its sieve, beads rattling, then gives a satisfied mm-hm. The music is plucked strings trickling in threes, a high kalimba tune, and a big low answer at the end of each bar.
+
 Every organ from the lungs on has a boss before its finale. The play order of zones 2 to 7 is still to be decided; the table shows one possible order. More of the body (eyes, mouth, nose, head, skin and hands, feet) comes after the eight organs (Phase 33).
 
 ## 8. Look and sound

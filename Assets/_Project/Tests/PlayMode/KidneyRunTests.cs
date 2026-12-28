@@ -1,5 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
+using Lysogenic.Audio;
+using Lysogenic.Body;
 using Lysogenic.Combat;
 using Lysogenic.Core;
 using Lysogenic.Dev;
@@ -154,6 +156,26 @@ namespace Lysogenic.Tests
             Assert.That(run.State, Is.EqualTo(KidneyRun.Phase.Ready), "a moment to get your breath back");
             yield return Until(() => run.State == KidneyRun.Phase.Running, "then it comes again", 3f);
             Assert.That(GameSession.Current.IsOrganFinished(BodyAtlas.Kidneys), Is.False);
+        }
+
+        [UnityTest, Timeout(60000)]
+        public IEnumerator YouHearTheKidneysAndTheFloodComingCloser()
+        {
+            yield return StartTheRun("virus");
+            KidneyRun run = KidneyRun.Current;
+            var sounds = Object.FindAnyObjectByType<HeartbeatSound>();
+            Assert.That(sounds.Where, Is.EqualTo(HeartbeatSound.Place.Kidneys));
+            Assert.That(HeartMusic.Current.Theme, Is.EqualTo(MusicScore.Theme.Kidneys));
+            Assert.That(BodySoundMath.Flood(3f), Is.GreaterThan(BodySoundMath.Flood(12f)).And.LessThan(0.8f));
+            yield return Until(() => sounds.Flood.volume > 0.1f, "you hear it from the start", 2f);
+            float first = sounds.Flood.volume;
+            // Not moving: it comes.
+            yield return Until(() => run.Gap < 5f, "it comes", 10f);
+            Assert.That(sounds.Flood.volume, Is.GreaterThan(first + 0.1f), "louder as it comes");
+            Assert.That(sounds.Bed.clip.name, Is.EqualTo("kidney_bed_loop"));
+            Put(KidneyPart.RenalVein);
+            yield return Until(() => run.State == KidneyRun.Phase.Done, "done", 2f);
+            yield return Until(() => sounds.Flood.volume < 0.01f, "and then it's gone", 2f);
         }
 
         [UnityTest, Timeout(60000)]

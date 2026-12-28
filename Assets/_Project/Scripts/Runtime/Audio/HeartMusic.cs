@@ -142,8 +142,8 @@ namespace Lysogenic.Audio
             string zone = session != null ? session.ZoneName : null;
             if (string.IsNullOrEmpty(zone)) return MusicScore.Theme.None;
             if (zone.Contains("Heart")) return MusicScore.Theme.Heart;
-            // The kidneys borrow the bloodstream's until they get their own.
-            if (zone.Contains("Bloodstream") || zone.Contains("Kidneys")) return MusicScore.Theme.Bloodstream;
+            if (zone.Contains("Kidneys")) return MusicScore.Theme.Kidneys;
+            if (zone.Contains("Bloodstream")) return MusicScore.Theme.Bloodstream;
             if (zone.Contains("Lungs")) return MusicScore.Theme.Lungs;
             if (zone.Contains("Stomach")) return MusicScore.Theme.Stomach;
             if (zone.Contains("Intestines")) return MusicScore.Theme.Intestines;

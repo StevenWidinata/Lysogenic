@@ -62,6 +62,17 @@ New game now shows a "How to play" page first.
 3. In the game, press **Esc**, then **How to play**. Is it the same page, with **Back**? Does Esc take you back to the pause menu?
 4. With a gamepad plugged in, open it again: the keys should now be the pad's buttons.
 
+## Phase 29.6: what to try (about ten minutes)
+
+Play the kidneys with headphones, and do the chase.
+
+1. Could you hear which size you were without looking?
+2. In the chase, could you tell how close the flood was by ear?
+3. Does the Sifter's noise fit it? Did it get annoying?
+4. Is any sound too loud, or missing?
+
+The question: **do the kidneys sound like a place of their own?** To hear one sound at a time, open `docs/audio/listen.html`.
+
 ## Phase 29.5: what to try (about ten minutes)
 
 Swim through the kidneys and visit the Sifter's room.

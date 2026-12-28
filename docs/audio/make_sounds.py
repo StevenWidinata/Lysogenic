@@ -113,6 +113,45 @@ def send(v):
     return mix(bubble(900, 0.08, 1.8), at(pluck(hz("E6"), 0.18, 0.4) * 0.4, 0.01))
 
 
+# ---------------- Changing size, and the kidneys' filters (29.6) ----------------
+
+@sound("shrink")
+def shrink(v):
+    """You shrink: a quick squeak upwards, like letting go of a balloon, that ends as a tiny pip."""
+    s = 0.24
+    f = np.interp(time(s), [0, 0.15, s], [330, 1250, 1500])
+    return mix(tri(f, s) * swell(s, 0.35, 1.0) * 0.5, at(blip(1500, 1900, 0.07, decay=0.02) * 0.35, 0.17))
+
+
+@sound("swell")
+def swell_up(v):
+    """You swell: a round rubbery "bwomp" downwards, with some weight at the end of it."""
+    s = 0.34
+    f = np.interp(time(s), [0, 0.22, s], [420, 135, 120]) * (1 + 0.03 * np.sin(2 * np.pi * 17 * time(s)))
+    return soft_clip(mix(tri(f, s) * swell(s, 0.4, 0.9) * 0.7, at(thump(75, 0.2, 0.5, 0.05) * 0.5, 0.14)), 1.2)
+
+
+@sound("slip")
+def slip(v):
+    """Small, through the slits: a wet flick, and the slits twang behind you."""
+    s = 0.4
+    flick = bandpass(noise(0.12), 900, 3800) * swell(0.12, 0.3, 1.5) * 0.4
+    twang = sum(pluck(f, 0.3, 0.35) * a for f, a in ((392, 0.3), (440, 0.24), (523, 0.2)))
+    return mix(flick, at(twang, 0.06), np.zeros(n_of(s)))
+
+
+@sound("flaps")
+def flaps(v):
+    """Big, through the flaps: thick petals folded back one after another, and a soft flop."""
+    s = 0.6
+    out = np.zeros(n_of(s))
+    for k in range(4):
+        x = squelch(0.2, 160 + 40 * k, 700) * (0.5 - 0.07 * k)
+        i = n_of(0.05 * k)
+        out[i:i + len(x)] += x[: max(0, len(out) - i)]
+    return soft_clip(mix(out, at(thump(85, 0.22, 0.6, 0.1) * 0.6, 0.24)), 1.2)
+
+
 # ---------------- Immune cells noticing you ----------------
 
 @sound("notice")
@@ -580,6 +619,36 @@ def medicine(v):
     return loopable(out, 0.5)
 
 
+@sound("kidney_bed_loop", folder="Body")
+def kidney_bed(v):
+    """The kidneys' room tone (29.6): water trickling through thin pipes, drips that ring, and a low even hum of pressure."""
+    s = 9.0
+    n = s + 1
+    trickle = bandpass(pink(n), 900, 2600) * (0.5 + 0.5 * np.clip(bandpass(pink(n), 10, 24) * 6, -1, 1))
+    out = 0.13 * lowpass(brown(n), 180, order=3) + 0.16 * trickle + 0.05 * sine(np.full(n_of(n), 98.0), n) + 0.03 * sine(np.full(n_of(n), 147.0), n)
+    t = 0.2
+    while t < s:
+        f = [523, 587, 659, 784, 880][int(5 * _synth._rng.random())]
+        drip = blip(f * 0.8, f * 1.25, 0.16, decay=0.035) * (0.05 + 0.09 * _synth._rng.random())
+        for k in range(2):
+            i = n_of(t + k * 0.21)
+            out[i:i + len(drip)] += (drip * 0.4 ** k)[: max(0, len(out) - i)]
+        t += 0.35 + 0.8 * _synth._rng.random()
+    return loopable(out, 1.0)
+
+
+@sound("flood_loop", folder="Body")
+def flood(v):
+    """The flood behind you (29.6): a big body of water rolling through a pipe, low and churning, with froth on top."""
+    s = 4.0
+    n = s + 0.5
+    roll = 0.7 + 0.3 * np.sin(2 * np.pi * 1.5 * time(n))
+    low = lowpass(brown(n), 260, order=2) * 1.1 * roll
+    churn = bandpass(pink(n), 250, 1400) * (0.6 + 0.4 * np.clip(bandpass(pink(n), 10, 26) * 6, -1, 1)) * 0.9
+    froth = bandpass(noise(n), 2500, 6500) * 0.1 * roll
+    return loopable(mix(low, churn, froth), 0.5)
+
+
 @sound("air_in_loop", folder="Body")
 def air_in(v):
     """Air pouring in on the breath in: bright, rushing."""
@@ -809,6 +878,30 @@ def inspector_loop(v):
         f = np.interp(time(d), [0, 0.3, d], [a, a * 1.02, b]) * (1 + 0.008 * np.sin(2 * np.pi * 5 * time(d)))
         add(lowpass(formants(saw(f, d, 24), 260, 700, 1700, 5.0), 1500) * swell(d, 0.25, 1.2) * 0.95, k * 3.0 + 0.95)
     return loopable(out, 1.0)
+
+
+@sound("sifter_loop", folder="Immune")
+def sifter_loop(v):
+    """The Sifter (29.6): shakes its sieve, shff-shff-shff, beads rattling round in it, then a satisfied little "mm-hm"."""
+    s = 6.0
+    out = np.zeros(n_of(s + 0.8))
+
+    def add(x, at):
+        i = n_of(at)
+        out[i:i + len(x)] += x[: max(0, len(out) - i)]
+
+    for k in range(2):
+        for j in range(5 if k == 0 else 4):
+            t = k * 3.0 + j * 0.27
+            add(bandpass(noise(0.2), 1500, 5200) * swell(0.2, 0.35, 1.6) * (0.3 if j % 2 == 0 else 0.22), t)
+            for _ in range(5):
+                d = 0.05
+                f = 900 + 1300 * _synth._rng.random()
+                add(sine(np.full(n_of(d), f), d) * perc(d, 0.01) * (0.06 + 0.1 * _synth._rng.random()), t + 0.2 * _synth._rng.random())
+        for f0, f1, d, at_ in ((155.6, 146.8, 0.28, 1.65), (146.8, 196.0 if k == 0 else 123.5, 0.6, 1.98)):
+            f = np.interp(time(d), [0, d], [f0, f1]) * (1 + 0.006 * np.sin(2 * np.pi * 5 * time(d)))
+            add(lowpass(formants(saw(f, d, 24), 280, 850, 2100, 5.0), 1700) * swell(d, 0.3, 1.1) * 0.95, k * 3.0 + at_)
+    return loopable(out, 0.8)
 
 
 @sound("grumbler_loop", folder="Immune")
