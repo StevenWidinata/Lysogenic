@@ -68,6 +68,13 @@ namespace Lysogenic.EditorTools
             Cell("Principal Cell 4", principal, Pelvis, PelvisRadius, 0.3f, 0.6f, 0.75f);
             Cell("Principal Cell 5", principal, Pelvis, PelvisRadius, 0.2f, 0.1f, -1f);
 
+            // In the Sifter's room.
+            Cell("Podocyte 5", podocyte, SiftCentre, SiftRadius, 0.9f, 0.3f, 0.1f);
+            Cell("Podocyte 6", podocyte, SiftCentre, SiftRadius, -0.6f, -0.6f, 0.5f);
+            Cell("Proximal Tubule Cell 5", proximal, SiftCentre, SiftRadius, 0.3f, -0.3f, -0.9f);
+            Cell("Proximal Tubule Cell 6", proximal, SiftCentre, SiftRadius, -0.9f, 0.1f, -0.4f);
+            Cell("Principal Cell 6", principal, SiftCentre, SiftRadius, 0.35f, -0.7f, 0.6f);
+
             Vector3 post = Distal;
             BuildImmuneCells(r, pal.Immune, new ImmuneLayout
             {

@@ -588,6 +588,8 @@ Each organ is its own phase, built the same way: **layout and signature mechanic
   - **Checked:** edit tests 422 of 422; the kidneys' play tests 4 of 4, through in 40 s following the goal line. The full play suite was run once for 29.1 to 29.3 together, on 29.3: 283 of 284, none failed (the other is the menu test that needs a window).
 - **29.2 Built (2026-12-28):** `SizeLock`, `SizeSign` and `CellType.opensTo`, 13 cells of three kinds, immune cells in the distal tubule, and three Notebook pages (`SandboxBuilder.KidneyCells.cs`). Bacteria build colonies in here as they do elsewhere, so the size lock is for the two viruses.
   - **Checked:** edit tests 425 of 425; the kidneys' play tests 9 of 9. The full play suite was run once for 29.1 to 29.3 together, on 29.3: 283 of 284, none failed (the other is the menu test that needs a window).
+- **29.3 Built (2026-12-28):** `Sifter` and `SifterMath`, its room with five more cells (`SandboxBuilder.Sifter.cs`), and two Notebook pages. It borrows the dust keeper's body and voice until 29.5 and 29.6.
+  - **Checked:** edit tests 428 of 428; the Sifter and the kidneys' cells 10 of 10. The full play suite was run once for 29.1 to 29.3 together, on 29.3: 283 of 284, none failed (the other is the menu test that needs a window).
 
 ---
 

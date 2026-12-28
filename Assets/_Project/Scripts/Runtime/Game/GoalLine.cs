@@ -251,6 +251,13 @@ namespace Lysogenic.Game
 
             if (zone == KidneysZone && KidneyRoute.Current != null)
             {
+                Sifter sifter = Sifter.Current;
+                if (sifter != null && !sifter.IsBeaten && sifter.InArena(at))
+                {
+                    id = Sifter.Id;
+                    text = "Beat the Sifter. The rings over its head show what size to be for each wave. Hit its nucleus while it glows.";
+                    return;
+                }
                 KidneyRoute nephron = KidneyRoute.Current;
                 KidneyPart kidney = nephron.PartAt(at);
                 id = "kidney-" + kidney;

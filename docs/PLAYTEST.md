@@ -62,6 +62,16 @@ New game now shows a "How to play" page first.
 3. In the game, press **Esc**, then **How to play**. Is it the same page, with **Back**? Does Esc take you back to the pause menu?
 4. With a gamepad plugged in, open it again: the keys should now be the pad's buttons.
 
+## Phase 29.3: what to try (about ten minutes)
+
+Start a new game and press **Shift+F3** for the kidneys. The Sifter's room is under the first chamber.
+
+1. Did you work out what the rings over its head meant before the first wave?
+2. With three waves, could you remember the order, or did you react to each one?
+3. How many tries did it take?
+
+The question: **is following the order fun, or a memory test?** `WaveGap` and the orders in `SifterMath` change it.
+
 ## Phase 29.2: what to try (about ten minutes)
 
 Start a new game and press **Shift+F3** for the kidneys.

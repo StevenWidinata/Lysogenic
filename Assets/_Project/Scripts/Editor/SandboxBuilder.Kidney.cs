@@ -39,16 +39,18 @@ namespace Lysogenic.EditorTools
 
             JunctionChamber.Port Way(Vector3 dir, float size = Tubule) => Port(dir, size, JunctionChamber.PortFlow.None);
             Vector3 toCapsule = (Capsule - Glomerulus).normalized, toVein = (RenalVein - Distal).normalized, toPelvis = (Pelvis - Distal).normalized;
-            JunctionChamber glomerulus = Junction("Glomerulus", r, Glomerulus, GlomerulusRadius, wall, Way(KidneyGateIn, StubRadius), Way(toCapsule), PocketPort(GlomerulusPocketDir));
+            JunctionChamber glomerulus = Junction("Glomerulus", r, Glomerulus, GlomerulusRadius, wall, Way(KidneyGateIn, StubRadius), Way(toCapsule), Way(SiftNeckDir, SiftNeckRadius), PocketPort(GlomerulusPocketDir));
             JunctionChamber capsule = Junction("Bowman's Capsule", r, Capsule, CapsuleRadius, wall, Way(-toCapsule), Way(CapsuleOut));
             JunctionChamber loop = Junction("Loop of Henle", r, HenleLoop, HenleRadius, wall, Way(HenleIn), Way(HenleOut));
             JunctionChamber distal = Junction("Distal Tubule", r, Distal, DistalRadius, wall, Way(DistalIn), Way(toVein), Way(toPelvis), PocketPort(DistalPocketDir));
             JunctionChamber vein = Junction("Renal Vein", r, RenalVein, RenalRadius, wall, Way(-toVein), Way(KidneyGateOut, StubRadius), PocketPort(RenalPocketDir));
             JunctionChamber pelvis = Junction("Renal Pelvis", r, Pelvis, PelvisRadius, wall, Way(-toPelvis));
 
+            JunctionChamber siftRoom = BuildSiftRoom(r, wall);
+
             var lips = new GameObject("Lips");
             lips.transform.SetParent(r, false);
-            foreach (JunctionChamber chamber in new[] { glomerulus, capsule, loop, distal, vein, pelvis })
+            foreach (JunctionChamber chamber in new[] { glomerulus, capsule, loop, distal, vein, pelvis, siftRoom })
                 PortLips(chamber, lips.transform, GetMaterial("Tissue_KidneyFold", Color.white, 0.7f));
 
             // ---- The tubules: the filtrate runs along them, down one limb and up the other ----
@@ -96,6 +98,7 @@ namespace Lysogenic.EditorTools
             RestingCellOnChamber("Renal Vein", resting, RenalVein, RenalRadius, new Vector3(0.95f, 0.2f, 0.1f), restLook);
 
             FillKidneys(r, pal);
+            BuildSifter(r, pal);
 
             FoodLook food = LoadFoodLook();
             var pockets = new GameObject("Side Pockets").transform;
@@ -120,6 +123,7 @@ namespace Lysogenic.EditorTools
             ShotMarker("Distal", r, Distal + new Vector3(4f, 5f, -9f), Distal + new Vector3(-1f, 0f, 9f));
             Vector3 cellDir = new Vector3(-0.9f, -0.1f, -0.35f).normalized;
             ShotMarker("Cell", r, Glomerulus + cellDir * (GlomerulusRadius - 8f) + Vector3.up * 1.5f, Glomerulus + cellDir * GlomerulusRadius);
+            ShotMarker("Sifter", r, SiftCentre + new Vector3(-6f, 4f, 12f), SiftCentre);
             ShotMarker("Pelvis", r, Pelvis + new Vector3(-6f, 3f, -4f), Pelvis + new Vector3(5f, -4f, 3f));
 
             EditorSceneManager.SaveScene(scene, ProjectSetup.KidneysScene);

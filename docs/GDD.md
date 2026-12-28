@@ -357,6 +357,8 @@ The world is connected zones that load one at a time, so it fits the memory limi
 
 **The kidneys' cells (29.2; picked by Claude, open to change):** they go by your size as well as your spike. A ring of beads round the receptor shows the size a cell wants: drawn in tight for small, spread wide for big, green when you're right and orange when you're not. Halfway through the lock it wants the other size, so you change in the middle of docking, on the spike-swap control. The wrong size counts as not fitting. There are three kinds: podocytes (Wedge, small first), proximal tubule cells (Block, big first) and principal cells (Star, small first). What the notebook says about each is real; wanting you a certain size is the game's.
 
+**The Sifter (29.3; picked by Claude, open to change):** the kidneys' boss, a mesangial cell, in a round room under the glomerulus. In a real kidney these cells hold the filter's tiny blood vessels together, squeeze them, and eat what gets stuck. It lunges, and it sifts: rings over its head show an order of sizes, tight for small and wide for big, and then a wave goes through the whole room for each. Be the size a wave spares when it reaches you, or lose a plate. There's one wave in stage 1, two in stage 2 and three in stage 3, and no single size gets you through every time. Beating it pays 18 genetic material.
+
 Every organ from the lungs on has a boss before its finale. The play order of zones 2 to 7 is still to be decided; the table shows one possible order. More of the body (eyes, mouth, nose, head, skin and hands, feet) comes after the eight organs (Phase 33).
 
 ## 8. Look and sound

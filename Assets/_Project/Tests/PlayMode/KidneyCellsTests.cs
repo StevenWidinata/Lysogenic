@@ -53,10 +53,10 @@ namespace Lysogenic.Tests
         }
 
         [UnityTest, Timeout(60000)]
-        public IEnumerator ThirteenCellsWithRoomInFrontAndTheGuardsKeepToTheDistalTubule()
+        public IEnumerator EighteenCellsWithRoomInFrontAndTheGuardsKeepToTheDistalTubule()
         {
             yield return IntoTheKidneys();
-            Assert.That(HostCell.Cells.Count, Is.EqualTo(13));
+            Assert.That(HostCell.Cells.Count, Is.EqualTo(18), "13 along the way and 5 in the Sifter's room");
             foreach (HostCell c in HostCell.Cells)
             {
                 Assert.That(c.GoesBySize, Is.True, c.name);
@@ -69,7 +69,7 @@ namespace Lysogenic.Tests
             }
             var agents = Object.FindObjectsByType<ImmuneAgent>(FindObjectsSortMode.None);
             Assert.That(agents.Length, Is.GreaterThan(0));
-            foreach (ImmuneAgent a in agents) Assert.That(KidneyRoute.Current.PartAt(a.transform.position), Is.EqualTo(KidneyPart.DistalTubule), a.name);
+            foreach (ImmuneAgent a in agents) if (a is not Boss) Assert.That(KidneyRoute.Current.PartAt(a.transform.position), Is.EqualTo(KidneyPart.DistalTubule), a.name);
         }
 
         [UnityTest, Timeout(90000)]

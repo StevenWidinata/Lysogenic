@@ -100,6 +100,7 @@ namespace Lysogenic.Game
             Audio.AgentVoices.Kind.Grumbler => hunting ? "the Grumbler's belly growling closer" : "the Grumbler grumbling",
             Audio.AgentVoices.Kind.Gardener => hunting ? "the Gardener rustling closer" : "the Gardener rustling",
             Audio.AgentVoices.Kind.Inspector => hunting ? "the Inspector snuffling closer" : "the Inspector snuffling",
+            Audio.AgentVoices.Kind.Sifter => hunting ? "the Sifter rumbling closer" : "the Sifter rumbling",
             _ => hunting ? "a T cell's hum rising" : "a T cell humming",
         };
 

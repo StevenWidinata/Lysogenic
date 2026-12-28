@@ -156,6 +156,7 @@ namespace Lysogenic.EditorTools
             { "Character_Grumbler", new Vector3(0.018f, 3f, 1.5f) },
             { "Character_Gardener", new Vector3(0.018f, 3f, 1.5f) },
             { "Character_Inspector", new Vector3(0.012f, 2.5f, 1f) },
+            { "Character_Sifter", new Vector3(0.012f, 2.5f, 1f) },
             { "Character_InspectorCells", new Vector3(0.012f, 2.5f, 1f) },
             { "Character_Monocle", new Vector3(0.012f, 2.5f, 1f) },
             // The same wobble as the body they sit in, or they'd come loose from it.
@@ -180,6 +181,7 @@ namespace Lysogenic.EditorTools
             { "Character_Grumbler", new Color(0.68f, 0.56f, 0.88f) },
             { "Character_Gardener", new Color(0.4f, 0.72f, 0.62f) },
             { "Character_Inspector", new Color(0.72f, 0.54f, 0.36f) },
+            { "Character_Sifter", new Color(0.46f, 0.4f, 0.72f) },
         };
 
         /// <summary>Give a toon material its role's settings. Called for every material GetMaterial makes.</summary>

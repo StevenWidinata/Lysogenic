@@ -45,6 +45,8 @@ namespace Lysogenic.Infection
         public const string GardenerPage = "the-gardener";
         /// <summary>The liver boss (28.3).</summary>
         public const string InspectorPage = "the-inspector";
+        /// <summary>The kidneys' boss (29.3).</summary>
+        public const string SifterPage = "the-sifter";
         public const string JackpotPage = "jackpot-cells";
 
         private static readonly List<NotebookSlot> Slots = new()
@@ -78,6 +80,11 @@ namespace Lysogenic.Infection
             Scanned("killer-t-cell", NotebookSection.Immune),
             Scanned("mast-cell", NotebookSection.Immune),
             Scanned("kupffer-cell", NotebookSection.Immune),
+            Scanned("mesangial-cell", NotebookSection.Immune),
+            Written(SifterPage, NotebookSection.Immune, NotebookFind.Happens, "The Sifter",
+                "The kidneys' boss: a mesangial cell grown huge, with a room of its own under the glomerulus. The giant size and the waves are made up for the game.",
+                "Real mesangial cells hold the kidney's tiny filtering blood vessels together. They squeeze to change how much gets filtered, and eat what gets stuck.",
+                "Rings over its head show its order: tight for small, wide for big. Be that size as each wave reaches you, or lose a plate. Hit its glowing nucleus while it stalls."),
             Written(InspectorPage, NotebookSection.Immune, NotebookFind.Happens, "The Inspector",
                 "The liver boss: a Kupffer cell grown huge, with a room of its own off the lobule. The giant size is made up for the game, and so are the inspections.",
                 "Real Kupffer cells wait in the liver's blood channels and grab germs and waste as the blood goes slowly past. Blood from the gut passes them before it reaches the rest of the body.",
@@ -194,7 +201,7 @@ namespace Lysogenic.Infection
         /// <summary>What a blank slot says, with the level for a species' page.</summary>
         public static string FindHint(NotebookSlot slot) =>
             slot.Find == NotebookFind.Unlock ? $"Fills in at level {slot.UnlockLevel}, when you can play it"
-            : slot.Id is DustKeeperPage or PacekeeperPage or GrumblerPage or GardenerPage or InspectorPage ? "Fills in when you beat it" : FindHint(slot.Find);
+            : slot.Id is DustKeeperPage or PacekeeperPage or GrumblerPage or GardenerPage or InspectorPage or SifterPage ? "Fills in when you beat it" : FindHint(slot.Find);
 
         /// <summary>The species' pages you've unlocked by reaching <paramref name="level"/>.</summary>
         public static IEnumerable<string> UnlockedBy(int level)
