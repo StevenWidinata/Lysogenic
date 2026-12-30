@@ -62,6 +62,16 @@ New game now shows a "How to play" page first.
 3. In the game, press **Esc**, then **How to play**. Is it the same page, with **Back**? Does Esc take you back to the pause menu?
 4. With a gamepad plugged in, open it again: the keys should now be the pad's buttons.
 
+## Phase 31.1: what to try (about fifteen minutes)
+
+Start a new game and play the lungs for a whole day, about ten minutes. The corner panel shows the day and the time of day.
+
+1. Did you notice night fall before you read it?
+2. Did you play differently while the host slept?
+3. With the fever 20 minutes in, is the start too easy now?
+
+The question: **does it feel like being inside somebody with a life?** The day's length is `secondsPerDay` on the `BodyClock` in the Game scene; the rest is in `HostDay`.
+
 ## Phase 30.6: what to try (about ten minutes)
 
 Start a new game and press **Shift+F2** for the brain, with headphones if you can. Ride a signal, take a neuron or two, then fight the Pruner.

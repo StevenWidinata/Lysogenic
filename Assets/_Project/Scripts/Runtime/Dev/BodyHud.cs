@@ -78,7 +78,7 @@ namespace Lysogenic.Dev
             var r = new Rect(Screen.width - width - 16f, Screen.height - 74f - (34f + rows * 18f), width, 28f + rows * 18f);
             UiStyle.PlateAt(r);
             string next = clock.NextStageDay > 0f ? $", next on day {clock.NextStageDay:0}" : "";
-            UiStyle.Print(new Rect(r.x, r.y + 4f, r.width, 20f), $"Day <b>{Mathf.FloorToInt(clock.Day)}</b>: {StageName(clock.Stage)}{next}", small);
+            UiStyle.Print(new Rect(r.x, r.y + 4f, r.width, 20f), $"Day <b>{Mathf.FloorToInt(clock.Day)}</b>, {HostDay.Name(clock.Part)}: {StageName(clock.Stage)}{next}", small);
             for (int i = 0; i < rows; i++)
             {
                 ReceptorShape s = coat ? ReceptorShape.Coat : docker.Spikes[i];

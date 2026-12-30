@@ -289,7 +289,7 @@ namespace Lysogenic.Game
             float lastDay = Mathf.Max(clock.TCellDay + 1f, clock.Day + 0.5f);
             int today = Mathf.FloorToInt(clock.Day);
             string next = clock.NextStageDay > 0f ? $"   Next: {StageName(clock.Stage + 1)} on day {Mathf.CeilToInt(clock.NextStageDay)}" : "   Every defence is out.";
-            UiStyle.Print(new Rect(r.x, r.y + 8f, r.width, 22f), $"<b>Day {today}</b>   {StageLine(clock.Stage)}{next}", body);
+            UiStyle.Print(new Rect(r.x, r.y + 8f, r.width, 22f), $"<b>Day {today}, {HostDay.Name(clock.Part)}</b>   {StageLine(clock.Stage)}{next}", body);
 
             var bar = new Rect(r.x, r.y + 46f, r.width, 6f);
             float X(float day) => bar.x + bar.width * Mathf.Clamp01((day - 1f) / (lastDay - 1f));

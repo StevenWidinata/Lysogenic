@@ -78,10 +78,12 @@ Read this section before writing any code. If you are a new person (or a new Cla
 ### Where things stand
 
 - **Paused here on 2026-12-29, in Phase 31 (story and endings).** This is the newest note; the ones under it are older.
-  - **Pushed:** everything up to 30.6. The eight organs are built, the brain last. Its download is 14.93 MB of 15 with gzip.
-  - **31.1, the host's day, is written but not committed:** it's only in the working folder on the owner's laptop (`HostDay.cs`, a ten-minute day, night and sleep). 463 of 463 quick tests pass, and the second half of the play suite, 173 of 173. The first half was stopped before it finished. **Next: run the first half, then commit and push.**
-  - **31.2, the host's lines, is a draft,** not in the project and never compiled. The draft (`draft312/apply.py` puts it in), the notes for both parts (`docs.py`) and the test and build scripts are in `Builds/claude-handoff/` on the same laptop (git ignores it). The scripts point at the old scratch folder, so fix their paths first.
-  - **Then:** 31.3 the sneeze ending, 31.4 the hidden ending, 31.5 New Game+. The game doesn't yet record whether you play loud or quiet; 31.3 needs it.
+  - **Pushed:** everything up to 31.1 (the host's day). The eight organs are built, the brain last. Its download is 14.93 MB of 15 with gzip.
+  - **31.2 (the host's lines) and 31.3 (loud or quiet, and the sneeze ending) are written but not committed:** they're only in the working folder on the owner's laptop. 31.2 passed 468 of 468 quick tests and its play tests are running. 31.3 compiles, but hasn't run in Unity.
+  - **31.3 also needs the scenes rebuilt** (`SandboxBuilder`): the sneeze's spots and mucus, and the ending's page, aren't in the scene files yet. Shift+F10 goes straight to it.
+  - **To commit them one at a time:** 31.2 as it stood is in `Builds/claude-handoff/frozen312` on the same laptop (git ignores it), with the guarded test runner (`run-guarded.ps1`) and a compile check that doesn't need Unity (`offline/`). Fix their paths first.
+  - **31.4 (the hidden ending) is written too,** on top of 31.3 (kept as it stood in `frozen313`). It compiles; it needs the brain's scene rebuilt and its Unity tests. Shift+F12 goes straight to it.
+  - **31.5 (New Game+) is written as well,** on top of 31.4 (`frozen314`; all of it together is `frozen315`). It compiles and needs its Unity tests. That's the last part of Phase 31.
   - **Waiting on the owner:** upload `Builds/lysogenic-web-brotli-test.zip` to itch.io as a restricted page and see whether it starts. It's 12.3 MB, and at 20 Mbit/s it starts in 6.8 s against 7.9 s. If it starts there, switch the game to Brotli; until then it stays on gzip. Also listen to the gut, liver, kidney and brain sounds (`docs/audio/listen.html`).
   - **Measure again:** 30.6's speed run was slower nearly everywhere (brain 53 fps, kidneys 44, liver 42), and the gut has been about 44 twice, down from 58. The cause isn't known.
 - **Picking this up mid-phase?** Start with [docs/HANDOFF.md](docs/HANDOFF.md): what is done, what is half done, and how to build and test.

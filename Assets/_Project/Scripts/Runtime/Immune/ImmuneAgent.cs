@@ -149,6 +149,8 @@ namespace Lysogenic.Immune
         /// <summary>A cell was rammed: the cell, the damage.</summary>
         public static event System.Action<ImmuneAgent, int> AnyHit;
         public static event System.Action<ImmuneAgent> AnyPopped;
+        /// <summary>They notice you sooner while the host sleeps (31.1), but they're no faster.</summary>
+        private static float NoticeBoost => BodyClock.Current != null ? BodyClock.Current.NoticeBoost : 1f;
         protected float Boost => (1f + alertBoost * (Zone != null ? Zone.Alert : 0f)) * (BodyClock.Current != null ? BodyClock.Current.AgentBoost : 1f);
         protected Vector3 Forward => transform.forward;
         /// <summary>Whether it bothers with you at all: noticing you, chasing you, catching you on contact.</summary>
@@ -359,7 +361,7 @@ namespace Lysogenic.Immune
             if (SeesPlayer && CaresAboutPlayer)
             {
                 float d = Vector3.Distance(transform.position, player.transform.position);
-                Awareness = Mathf.Min(1f, Awareness + Perception.NoticeRate(d, SightRange, noticeTime / Boost, player.Visibility) * DifficultyMath.Notice(GameSettings.Difficulty) * dt);
+                Awareness = Mathf.Min(1f, Awareness + Perception.NoticeRate(d, SightRange, noticeTime / (Boost * NoticeBoost), player.Visibility) * DifficultyMath.Notice(GameSettings.Difficulty) * dt);
                 Interest = player.transform.position;
                 if (State == Mode.Chase && Zone != null) Zone.ReportSeen();
             }

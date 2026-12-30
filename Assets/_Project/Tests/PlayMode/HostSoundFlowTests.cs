@@ -66,5 +66,39 @@ namespace Lysogenic.Tests
             Assert.That(host.Caffeinated, Is.True);
             Assert.That(BodyRhythm.Current.HeartRate, Is.GreaterThan(before * 1.1f));
         }
+
+        /// <summary>Phase 31.1: night falls. They go to bed, the heart slows and you're noticed sooner; then an alarm.</summary>
+        [UnityTest, Timeout(60000)]
+        public IEnumerator TheHostGoesToBedAndTheirHeartSlows()
+        {
+            SceneManager.LoadScene("Game", LoadSceneMode.Single);
+            yield return null;
+            yield return null;
+            GameSession session = GameSession.Current;
+            session.NewGame();
+            for (float t = 0f; session.State != GameSession.Mode.Playing && t < 15f; t += Time.unscaledDeltaTime) yield return null;
+            BreathedIn.Current?.Stop();
+            Lysogenic.Immune.BodyClock clock = Lysogenic.Immune.BodyClock.Current;
+            Assert.That(clock.SecondsPerDay, Is.EqualTo(600f), "the scenes have the long day");
+            Assert.That(clock.Part, Is.EqualTo(Lysogenic.Immune.DayPart.Morning));
+            yield return new WaitForSeconds(1f);
+            float awake = BodyRhythm.Current.HeartRate;
+
+            clock.SetDay(1.75f);
+            yield return null;
+            yield return null;
+            StringAssert.Contains("Bed", HostVoice.Line);
+            Assert.That(clock.NoticeBoost, Is.EqualTo(Lysogenic.Immune.HostDay.SleepNotice).Within(1e-3f));
+            Assert.That(clock.AgentBoost, Is.EqualTo(1f), "sharper, not faster");
+            yield return new WaitForSeconds(5f);
+            Assert.That(BodyRhythm.Current.HeartRate, Is.LessThan(awake * 0.85f));
+
+            clock.SetDay(2f);
+            yield return null;
+            yield return null;
+            Assert.That(HostVoice.Line, Is.EqualTo("[an alarm]"));
+            yield return new WaitForSeconds(6f);
+            Assert.That(BodyRhythm.Current.HeartRate, Is.GreaterThan(awake * 0.95f));
+        }
     }
 }

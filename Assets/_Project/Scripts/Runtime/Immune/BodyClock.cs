@@ -14,8 +14,8 @@ namespace Lysogenic.Immune
     {
         public static BodyClock Current { get; private set; }
 
-        [Tooltip("Real seconds in one body day (short in the sandbox so stages arrive quickly).")]
-        [SerializeField] private float secondsPerDay = 60f;
+        [Tooltip("Real seconds in one body day.")]
+        [SerializeField] private float secondsPerDay = 600f;
         [SerializeField] private float feverDay = 3f;
         [SerializeField] private float antibodyDay = 5f;
         [SerializeField] private float tCellDay = 7f;
@@ -48,6 +48,13 @@ namespace Lysogenic.Immune
         };
         /// <summary>Multiplies immune cells' speed and alertness: higher during a fever.</summary>
         public float AgentBoost => Stage >= BodyStage.Fever ? 1f + feverBoost : 1f;
+
+        /// <summary>The host's morning, afternoon, evening or night (31.1).</summary>
+        public DayPart Part => HostDay.PartOf(Day);
+        /// <summary>0 awake .. 1 fast asleep.</summary>
+        public float Asleep => HostDay.Asleep(Day);
+        /// <summary>Multiplies how soon immune cells notice you: higher while the host sleeps.</summary>
+        public float NoticeBoost => HostDay.Notice(Day);
 
         public event Action<BodyStage> StageChanged;
 
@@ -125,7 +132,7 @@ namespace Lysogenic.Immune
             if (BodyRhythm.Current != null)
             {
                 float h = Stage >= BodyStage.Fever ? feverHeart : 1f;
-                BodyRhythm.Current.SetModifier(this, h, Mathf.Lerp(1f, h, 0.5f));
+                BodyRhythm.Current.SetModifier(this, h * HostDay.Heart(Day), Mathf.Lerp(1f, h, 0.5f) * HostDay.Breath(Day));
             }
         }
 

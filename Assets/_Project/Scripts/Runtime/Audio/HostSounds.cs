@@ -133,7 +133,8 @@ namespace Lysogenic.Audio
             wasPlaying = true;
             if (nextHappeningAt < 0f) nextHappeningAt = Time.time + Random.Range(40f, 70f);
             // The host keeps quiet in the cough and while a boss is after you, and never talks over themselves.
-            bool busy = HostVoice.Speaking || (LungsCough.Current != null && LungsCough.Current.State is LungsCough.Phase.Warning or LungsCough.Phase.Coughing)
+            WatchTheDay();
+            bool busy = asleep || HostVoice.Speaking || (LungsCough.Current != null && LungsCough.Current.State is LungsCough.Phase.Warning or LungsCough.Phase.Coughing)
                 || (Boss.Current != null && !Boss.Current.IsBeaten && Boss.Current.PlayerInArena);
             if (Time.time >= nextHappeningAt)
             {
@@ -211,6 +212,35 @@ namespace Lysogenic.Audio
             if (hookedClock != null) hookedClock.StageChanged -= OnStage;
             hookedClock = clock;
             if (clock != null) clock.StageChanged += OnStage;
+        }
+
+        private BodyClock watched;
+        private bool asleep;
+
+        /// <summary>Bedtime and waking up (31.1). Nothing is said on arriving in a zone, only when it happens while you're there.</summary>
+        private void WatchTheDay()
+        {
+            BodyClock clock = BodyClock.Current;
+            bool now = clock != null && clock.Part == DayPart.Night;
+            if (clock != watched)
+            {
+                watched = clock;
+                asleep = now;
+                return;
+            }
+            if (now == asleep) return;
+            asleep = now;
+            if (now)
+            {
+                Room("yawn", 0.6f);
+                HostVoice.Say("(yawning) Right. Bed.", 3f);
+            }
+            else
+            {
+                Room("phone_buzz", 0.6f);
+                HostVoice.Say("[an alarm]", 1.5f);
+                Later(2f, () => HostVoice.Say("Five more minutes.", 2.5f));
+            }
         }
 
         private void OnStage(BodyStage stage)

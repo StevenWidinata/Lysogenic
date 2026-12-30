@@ -95,6 +95,7 @@ The tone is curious, mischievous and playful, never gory, and fine for kids and 
 - The **body clock** counts in-game days and drives the immune system's escalation (section 6.6).
 - **Dying** (health reaches zero) sends you back to the **last checkpoint** and you **lose nothing**: no material, no exp, no mutations (section 6.10).
 - **Being cleared from an organ** by the immune system still restarts that organ, and the body clock rolls back to when you entered. You never lose the whole campaign.
+- **Decided 2026-12-29 (Phase 31.1; by Claude, open to change): the host's day.** A day lasts ten minutes of play, not one, so the fever comes after 20 minutes, antibodies after 40 and T cells after an hour. Each day has a morning, an afternoon, an evening and a night. **Night is a trade-off:** the host sleeps, so the heart, the breath and everything that moves with them slow by about a fifth, but immune cells notice you about a fifth sooner. They're no faster. The host says good night, and an alarm wakes them.
 
 ### Endings (proposed)
 Which ending you get depends on how you played:

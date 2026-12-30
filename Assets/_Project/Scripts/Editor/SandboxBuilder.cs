@@ -215,7 +215,7 @@ namespace Lysogenic.EditorTools
             bodyGo.AddComponent<HeartbeatSound>();
             // One body day a minute: fever on day 3, antibodies on day 5, T cells on day 7.
             BodyClock clock = bodyGo.AddComponent<BodyClock>();
-            clock.Configure(60f, 3f, 5f, 7f);
+            clock.Configure(600f, 3f, 5f, 7f);
             return clock;
         }
 
