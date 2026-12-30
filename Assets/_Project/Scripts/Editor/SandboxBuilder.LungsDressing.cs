@@ -214,7 +214,7 @@ namespace Lysogenic.EditorTools
             var group = new GameObject("Larynx").transform;
             group.SetParent(parent, false);
             group.SetPositionAndRotation(top.Position, Quaternion.LookRotation(Vector3.ProjectOnPlane(Vector3.forward, up), up));
-            KitPiece("LK_Larynx", group, top.Position - up * 0.4f, group.rotation, new Vector3(1f, 1.4f, 1f) * (top.Radius * 1.04f), wall);
+            GameObject folds = KitPiece("LK_Larynx", group, top.Position - up * 0.4f, group.rotation, new Vector3(1f, 1.4f, 1f) * (top.Radius * 1.04f), wall);
             var glow = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             glow.name = "Outside Air (glow)";
             Object.DestroyImmediate(glow.GetComponent<Collider>());
@@ -225,7 +225,12 @@ namespace Lysogenic.EditorTools
             glow.transform.localScale = new Vector3(top.Radius * 1.3f, 0.5f, top.Radius * 0.7f);
             glow.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             glow.GetComponent<Renderer>().sharedMaterial = light;
-            glow.isStatic = true;
+
+            // The sneeze blows the folds open (31.3), so neither can be part of the static batch: then the light fills the
+            // end of the trachea.
+            foreach (Transform t in folds.GetComponentsInChildren<Transform>()) t.gameObject.isStatic = false;
+            float wide = top.Radius * 2.5f;
+            Object.FindAnyObjectByType<Game.SneezeRun>().SetThroat(folds.transform, glow.transform, Vector3.up * 0.6f, new Vector3(wide, 0.5f, wide));
 
             // The old flat cap stays as the throat's collider, but is no longer drawn.
             Transform cap = trachea.transform.Find("Throat (closed)");

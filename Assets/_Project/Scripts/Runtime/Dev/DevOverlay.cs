@@ -93,8 +93,10 @@ namespace Lysogenic.Dev
             if (k.f10Key.wasPressedThisFrame && session != null)
             {
                 // In the lungs, before the cough: start it. Anywhere else: flip the lungs between taken and not.
+                // Shift+F10: straight to the sneeze (31.3).
                 LungsCough cough = LungsCough.Current;
-                if (cough != null && cough.State == LungsCough.Phase.Spreading) cough.StartNow();
+                if (shift) session.SkipToSneeze();
+                else if (cough != null && cough.State == LungsCough.Phase.Spreading) cough.StartNow();
                 else session.SetOrganFinished("Lungs", !session.IsOrganFinished("Lungs"));
             }
             if (k.f2Key.wasPressedThisFrame && !shiftHeld && vesselSpawn != null) swimmer.Teleport(vesselSpawn.position);

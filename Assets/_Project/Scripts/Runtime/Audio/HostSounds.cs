@@ -136,7 +136,7 @@ namespace Lysogenic.Audio
             if (nextHappeningAt < 0f) nextHappeningAt = Time.time + Random.Range(40f, 70f);
             // The host keeps quiet in the cough and while a boss is after you, and never talks over themselves.
             WatchTheDay();
-            bool busy = HostVoice.Speaking || (LungsCough.Current != null && LungsCough.Current.State is LungsCough.Phase.Warning or LungsCough.Phase.Coughing)
+            bool busy = HostVoice.Speaking || (SneezeRun.Current != null && SneezeRun.Current.IsBusy) || (LungsCough.Current != null && LungsCough.Current.State is LungsCough.Phase.Warning or LungsCough.Phase.Coughing)
                 || (Boss.Current != null && !Boss.Current.IsBeaten && Boss.Current.PlayerInArena);
             if (Time.time >= nextHappeningAt)
             {

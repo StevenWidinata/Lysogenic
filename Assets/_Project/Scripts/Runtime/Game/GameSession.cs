@@ -133,6 +133,7 @@ namespace Lysogenic.Game
             GutCrowd.Turned += OnCrowdTurned;
             Experience.LevelledUp += OnLevelledUp;
             ImmuneAgent.AnyPopped += OnAgentPopped;
+            SneakExp.SlippedPast += OnSlippedPast;
         }
 
         private void OnDisable()
@@ -155,6 +156,7 @@ namespace Lysogenic.Game
             GutCrowd.Turned -= OnCrowdTurned;
             Experience.LevelledUp -= OnLevelledUp;
             ImmuneAgent.AnyPopped -= OnAgentPopped;
+            SneakExp.SlippedPast -= OnSlippedPast;
             if (Current == this) Current = null;
         }
 
@@ -228,12 +230,34 @@ namespace Lysogenic.Game
         /// </summary>
         private void OnAgentPopped(ImmuneAgent agent)
         {
-            if (state == null || State != Mode.Playing || agent is not Boss boss) return;
+            if (state == null || State != Mode.Playing) return;
+            if (agent is not Boss boss)
+            {
+                state.popped++;
+                return;
+            }
             if (state.IsBossBeaten(boss.SaveId)) return;
             state.BeatBoss(boss.SaveId);
             Genome.Earn(boss.RewardMaterial, boss.Name);
             Encyclopedia.Learn(boss.NotebookPage);
             SaveNow();
+        }
+
+        /// <summary>Slipped past one unseen: that's playing quiet (31.3). Saved with the next save.</summary>
+        private void OnSlippedPast(ImmuneAgent agent, int exp)
+        {
+            if (state != null && State == Mode.Playing && agent is not Boss) state.slippedPast++;
+        }
+
+        /// <summary>Loud or quiet so far (31.3). Counts the zone you're in as it is now.</summary>
+        public PlayStyle Style
+        {
+            get
+            {
+                if (state == null) return default;
+                if (State == Mode.Playing) CaptureCells();
+                return state.Style;
+            }
         }
 
         public bool IsBossBeaten(string id) => state != null && state.IsBossBeaten(id);
@@ -283,6 +307,40 @@ namespace Lysogenic.Game
         // ---- Organs ----
 
         public bool IsOrganFinished(string organ) => state != null && state.IsFinished(organ);
+
+        /// <summary>Every organ on the body map is yours: an ending can open (31.3).</summary>
+        public bool AllOrgansFinished
+        {
+            get
+            {
+                foreach (BodyPart p in BodyAtlas.All) if (p.Kind == BodyPartKind.Organ && !IsOrganFinished(p.Id)) return false;
+                return state != null;
+            }
+        }
+
+        public bool HasEnding(string id) => state != null && state.endings.Contains(id);
+
+        /// <summary>The body's day, from 1.</summary>
+        public int Day => clock != null ? Mathf.FloorToInt(clock.Day) : 1;
+
+        /// <summary>You got to an ending. Saves; you can keep playing after it.</summary>
+        public void ReachEnding(string id)
+        {
+            if (state == null || State != Mode.Playing) return;
+            if (!state.endings.Contains(id)) state.endings.Add(id);
+            SaveNow();
+        }
+
+        /// <summary>For playtests (Shift+F10): every organ taken, played loud, and into the lungs for the sneeze.</summary>
+        public void SkipToSneeze()
+        {
+            if (State != Mode.Playing) return;
+            foreach (BodyPart p in BodyAtlas.All) if (p.Kind == BodyPartKind.Organ) state.SetFinished(p.Id, true);
+            SetOrganRewards();
+            PlayStyle now = Style;
+            state.popped += Mathf.Max(0, Mathf.Max(PlayStyle.Enough, now.Quiet + 1) - now.Loud);
+            if (loadedZone != GoalLine.LungsZone) Travel(GoalLine.LungsZone, "from-bloodstream");
+        }
 
         /// <summary>Cells taken in a zone: counted live if you're in it, else from what was saved.</summary>
         public int TakenCells(string zone)
@@ -656,6 +714,11 @@ namespace Lysogenic.Game
                 r.size = c.Size;
                 r.growth = c.Growth;
             }
+            CaptureCells();
+        }
+
+        private void CaptureCells()
+        {
             foreach (HostCell c in HostCell.Cells)
             {
                 string zone = c.gameObject.scene.name;
@@ -667,7 +730,7 @@ namespace Lysogenic.Game
                     if (r != null) r.state = (int)HostCell.CellState.Healthy;
                     continue;
                 }
-                state.SetCell(GameState.CellKey(zone, c.name), (int)c.State, (int)c.InfectedWith, c.IsJackpot);
+                state.SetCell(GameState.CellKey(zone, c.name), (int)c.State, (int)c.InfectedWith, c.IsJackpot, c.TakenBySwarm);
             }
         }
 
@@ -742,7 +805,7 @@ namespace Lysogenic.Game
                 string key = GameState.CellKey(loadedZone, c.name);
                 CellRecord r = state.FindCell(key);
                 if (r != null && r.state != (int)HostCell.CellState.Healthy)
-                    c.Restore((HostCell.CellState)r.state, (ReceptorShape)r.infectedWith);
+                    c.Restore((HostCell.CellState)r.state, (ReceptorShape)r.infectedWith, r.bySwarm);
                 if (docker != null && key == state.respawnCell && !c.IsGone) docker.SetRespawn(c);
             }
         }

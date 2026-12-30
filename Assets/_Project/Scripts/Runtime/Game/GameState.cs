@@ -51,6 +51,11 @@ namespace Lysogenic.Game
         public List<string> turnedCrowds = new();
         /// <summary>Bosses beaten, by id (Phase 17: the dust keeper). A beaten boss stays beaten.</summary>
         public List<string> bossesBeaten = new();
+        [Tooltip("Immune cells you've popped, bosses aside, and ones you've slipped past unseen: half of loud or quiet (31.3).")]
+        public int popped;
+        public int slippedPast;
+        [Tooltip("Endings reached, by id (31.3).")]
+        public List<string> endings = new();
         [Tooltip("The bacterium's colonies, in every zone.")]
         public List<ColonyRecord> colonies = new();
         [Tooltip("Numbers the next colony's key.")]
@@ -83,6 +88,7 @@ namespace Lysogenic.Game
                 s.goldenPatches ??= new List<string>();
                 s.turnedCrowds ??= new List<string>();
                 s.bossesBeaten ??= new List<string>();
+                s.endings ??= new List<string>();
                 s.colonies ??= new List<ColonyRecord>();
                 if (s.nextColony < 1) s.nextColony = 1;
                 return s;
@@ -176,13 +182,29 @@ namespace Lysogenic.Game
             if (lastColony == key) lastColony = null;
         }
 
+        /// <summary>Loud or quiet so far (31.3), as last saved: your cells and your fights.</summary>
+        public PlayStyle Style
+        {
+            get
+            {
+                int loud = popped, quiet = slippedPast;
+                foreach (CellRecord c in cells)
+                {
+                    if (c.jackpot) continue;
+                    if (c.state == (int)Infection.HostCell.CellState.Burst) loud++;
+                    else if (c.state == (int)Infection.HostCell.CellState.Sleeping && !c.bySwarm) quiet++;
+                }
+                return new PlayStyle(loud, quiet);
+            }
+        }
+
         public CellRecord FindCell(string key)
         {
             foreach (CellRecord c in cells) if (c.key == key) return c;
             return null;
         }
 
-        public void SetCell(string key, int state, int infectedWith, bool jackpot = false)
+        public void SetCell(string key, int state, int infectedWith, bool jackpot = false, bool bySwarm = false)
         {
             CellRecord c = FindCell(key);
             if (c == null)
@@ -193,6 +215,7 @@ namespace Lysogenic.Game
             c.state = state;
             c.infectedWith = infectedWith;
             c.jackpot = jackpot;
+            c.bySwarm = bySwarm;
         }
     }
 
@@ -224,5 +247,7 @@ namespace Lysogenic.Game
         public int infectedWith;
         /// <summary>A jackpot cell (18.2): it doesn't count towards taking its zone.</summary>
         public bool jackpot;
+        /// <summary>Copies took it, not you (31.3).</summary>
+        public bool bySwarm;
     }
 }

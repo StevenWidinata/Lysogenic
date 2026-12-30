@@ -625,6 +625,8 @@ Each organ is its own phase, built the same way: **layout and signature mechanic
   - **Checked:** 463 of 463 quick tests and 315 of 316 play tests; the other, a gamepad menu test, can't decide without a window. Not yet played for a whole day by a person.
 - **31.2 Built (2026-12-29):** `HostLines`: lines by time of day, stage and organ, and eight phone calls. `HostSounds` takes turns between something said and something happening, each suiting the hour.
   - **Checked:** 468 of 468 quick tests and 315 of 316 play tests; the other, a gamepad menu test, can't decide without a window. Nobody has listened to the lines in play yet.
+- **31.3 Built (2026-12-30):** `PlayStyle` (counted from the save and shown on the body map), `SneezeRun` and `SneezeMath` in the lungs, and `EndingScreen`, the page an ending closes on. Endings reached are saved (`GameState.endings`). Shift+F10 goes straight to it. The ticklish spots and the mucus are plain shapes, and the sneeze borrows the cough's sound. A quiet game has no ending until 31.4.
+  - **Checked:** 477 of 477 quick tests and 318 of 319 play tests; the other, a gamepad menu test, can't decide without a window. Pictures of the spots, the mucus, the throat and the ending's page were looked at; they showed the open throat still looked shut, so the vocal folds now blow open. Nobody has played it yet.
 
 ### Phase 32: Balance and polish
 - **Delivers:** a full campaign playtest, tuning for the body clock and the immune system, difficulty options, a bug fix pass and a final performance check.

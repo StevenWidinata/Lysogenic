@@ -78,11 +78,9 @@ Read this section before writing any code. If you are a new person (or a new Cla
 ### Where things stand
 
 - **Paused here on 2026-12-29, in Phase 31 (story and endings).** This is the newest note; the ones under it are older.
-  - **Pushed:** everything up to 31.2 (the host's day, and their lines). The eight organs are built, the brain last. Its download is 14.93 MB of 15 with gzip.
-  - **31.3 (loud or quiet, and the sneeze ending) is written but not committed:** it's only in the working folder on the owner's laptop. It passed 477 of 477 quick tests and its own 3 play tests; the full play suite and a look at the ending's page are left.
-  - **31.3's scenes are rebuilt** (Game and Zone_Lungs). Shift+F10 goes straight to the sneeze.
-  - **To commit them one at a time:** 31.3 as it stood is in `Builds/claude-handoff/frozen313` on the same laptop (git ignores it), with the guarded test runner (`run-guarded.ps1`) and a compile check that doesn't need Unity (`offline/`). Fix their paths first.
-  - **31.4 (the hidden ending) is written too,** on top of 31.3 (kept as it stood in `frozen313`). It compiles; it needs the brain's scene rebuilt and its Unity tests. Shift+F12 goes straight to it.
+  - **Pushed:** everything up to 31.3 (the host's day, their lines, and the sneeze ending; Shift+F10 goes straight to it). The eight organs are built, the brain last. Its download is 14.93 MB of 15 with gzip.
+  - **To pick it up again:** 31.4 and all of it together (31.5) as they stood are in `Builds/claude-handoff/frozen314` and `frozen315` on the owner's laptop (git ignores it), with the test runner (`run-chunks.ps1`), the scene rebuild (`rebuild.ps1`) and a compile check that doesn't need Unity (`offline/`). Fix their paths first.
+  - **31.4 (the hidden ending) is written but not committed:** it's only in the working folder on the owner's laptop. It compiles; it needs the brain's scene rebuilt and its Unity tests. Shift+F12 goes straight to it.
   - **31.5 (New Game+) is written as well,** on top of 31.4 (`frozen314`; all of it together is `frozen315`). It compiles and needs its Unity tests. That's the last part of Phase 31.
   - **Waiting on the owner:** upload `Builds/lysogenic-web-brotli-test.zip` to itch.io as a restricted page and see whether it starts. It's 12.3 MB, and at 20 Mbit/s it starts in 6.8 s against 7.9 s. If it starts there, switch the game to Brotli; until then it stays on gzip. Also listen to the gut, liver, kidney and brain sounds (`docs/audio/listen.html`).
   - **Measure again:** 30.6's speed run was slower nearly everywhere (brain 53 fps, kidneys 44, liver 42), and the gut has been about 44 twice, down from 58. The cause isn't known.

@@ -256,6 +256,7 @@ namespace Lysogenic.EditorTools
                 new[] { r.Find("Carina").GetComponent<JunctionChamber>(), r.Find("Right Air Sacs").GetComponent<JunctionChamber>(), r.Find("Left Air Sacs").GetComponent<JunctionChamber>() },
                 new[] { Vector3.up, (RightBend - RightSacs).normalized, (LeftBend - LeftSacs).normalized });
             coughGo.AddComponent<Lysogenic.Game.LungsCough>().Configure(zone, "Lungs", 0.6f, blast);
+            BuildSneeze(r, tracheaTube, rightTube, leftTube, cap, blast);
 
             // No immune cells in the trachea (the tutorial is safe) or the bronchi (mucus and cilia are enough there).
             // In the right air sacs a neutrophil patrols the near side of the membrane; the macrophage has moved into the

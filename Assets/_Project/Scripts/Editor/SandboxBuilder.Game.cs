@@ -94,6 +94,7 @@ namespace Lysogenic.EditorTools
             sessionGo.AddComponent<NotebookScreen>();
             sessionGo.AddComponent<NotebookEvents>();
             sessionGo.AddComponent<BodyMapScreen>();
+            sessionGo.AddComponent<EndingScreen>();
 
             EditorSceneManager.SaveScene(scene, ProjectSetup.GameScene);
         }

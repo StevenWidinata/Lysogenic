@@ -111,6 +111,8 @@ namespace Lysogenic.Infection
         public bool IsTaken => State == CellState.Occupied || State == CellState.Sleeping || State == CellState.Burst;
         /// <summary>The spike that opened this cell. T cells hunt cells opened by spikes the body has learned.</summary>
         public ReceptorShape InfectedWith { get; private set; }
+        /// <summary>Copies got in, not you: leaving it asleep wasn't your choice (31.3).</summary>
+        public bool TakenBySwarm { get; private set; }
         /// <summary>Gone for good: burst or cleared. Not a respawn point, can't be entered.</summary>
         public bool IsGone => State == CellState.Burst || State == CellState.Cleared;
         public bool IsBeingDocked { get; private set; }
@@ -338,6 +340,7 @@ namespace Lysogenic.Infection
         {
             if (IsTaken || State == CellState.Cleared) return;
             InfectedWith = spike;
+            TakenBySwarm = false;
             TakeOver(CellState.Occupied);
             Taken?.Invoke(this, spike);
             float delay = alarmDelay * Genome.AlarmDelay;
@@ -359,6 +362,7 @@ namespace Lysogenic.Infection
             // A jackpot only opens to the breathing trick (18.2): copies can't take one.
             if (State != CellState.Healthy || jackpot) return false;
             InfectedWith = spike;
+            TakenBySwarm = true;
             TakeOver(CellState.Sleeping);
             Taken?.Invoke(this, spike);
             return true;
@@ -408,10 +412,11 @@ namespace Lysogenic.Infection
         /// Put a loaded cell back the way the save had it, with no sounds, alarms or events. A cell you were inside
         /// comes back sleeping; a shield has worn off.
         /// </summary>
-        public void Restore(CellState saved, ReceptorShape spike)
+        public void Restore(CellState saved, ReceptorShape spike, bool bySwarm = false)
         {
             CancelWarning();
             InfectedWith = spike;
+            TakenBySwarm = bySwarm;
             switch (saved)
             {
                 case CellState.Occupied:

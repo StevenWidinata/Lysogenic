@@ -55,7 +55,8 @@ namespace Lysogenic.Game
             // Esc closes the mutation screen, the notebook or the body map rather than pausing.
             bool screenHasIt = (MutationScreen.Current != null && MutationScreen.Current.HoldsPause)
                 || (NotebookScreen.Current != null && NotebookScreen.Current.HoldsPause)
-                || (BodyMapScreen.Current != null && BodyMapScreen.Current.HoldsPause);
+                || (BodyMapScreen.Current != null && BodyMapScreen.Current.HoldsPause)
+                || (EndingScreen.Current != null && EndingScreen.Current.HoldsPause);
             // Esc in the settings goes back to the menu under them (but not the Esc that cancelled a key change).
             bool back = pause.WasPressedThisFrame() || UiNav.BackPressed
                         || (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame && !pause.enabled);

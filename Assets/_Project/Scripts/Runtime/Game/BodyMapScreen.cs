@@ -32,6 +32,7 @@ namespace Lysogenic.Game
         private InputActionMap playerMap;
         private int closedFrame = -10;
         private string selected;
+        private PlayStyle style;
         private Texture2D figure, blob, ring;
         private GUIStyle head, title, body, small, smallRight, label, tipStyle;
 
@@ -89,6 +90,8 @@ namespace Lysogenic.Game
             foreach (InputAction a in playerMap.actions)
                 if (a != pause && a != toggle) a.Disable();
             PointerGate.Hold();
+            // Time stands still while it's open, so counting once is enough.
+            style = GameSession.Current.Style;
             // Start on where you are.
             selected = (BodyAtlas.ForZone(GameSession.Current?.ZoneName) ?? BodyAtlas.Find(BodyAtlas.Lungs)).Id;
         }
@@ -267,6 +270,9 @@ namespace Lysogenic.Game
             y += 8f;
             float bh = body.CalcHeight(new GUIContent(p.Blurb), r.width);
             UiStyle.Print(new Rect(r.x, y, r.width, bh), p.Blurb, body);
+            // Loud or quiet (31.3), above the key, if the window leaves room for it.
+            var leaning = new Rect(r.x, r.yMax - 106f, Mathf.Min(320f, r.width), 72f);
+            if (y + bh + 10f <= leaning.y) DrawStyle(leaning);
 
             // The key, at the bottom of the column.
             float ky = r.yMax - 22f, kx = r.x;
@@ -279,6 +285,18 @@ namespace Lysogenic.Game
                 UiStyle.Print(new Rect(sw.xMax + 6f, ky, 70f, 20f), name, label);
                 kx += 90f;
             }
+        }
+
+        /// <summary>How you've played, from quiet to loud, with a mark where you are now. It decides the ending.</summary>
+        private void DrawStyle(Rect r)
+        {
+            UiStyle.Print(new Rect(r.x, r.y, r.width, 22f), $"<b>How you play</b>   {style.Line}", body);
+            var bar = new Rect(r.x, r.y + 33f, r.width, 6f);
+            UiStyle.Bar(bar, 0f, Coral, Line);
+            Fill(new Rect(bar.center.x - 1f, bar.y - 4f, 2f, bar.height + 8f), FadedInk);
+            if (!style.TooEarly) Tint(new Rect(bar.x + bar.width * style.Lean - 7f, bar.center.y - 7f, 14f, 14f), blob, Coral, 1f);
+            UiStyle.Print(new Rect(r.x, bar.yMax + 7f, 80f, 20f), "Quiet", label);
+            UiStyle.Print(new Rect(r.xMax - 80f, bar.yMax + 7f, 80f, 20f), "Loud", smallRight);
         }
 
         private void DrawClock(Rect r)

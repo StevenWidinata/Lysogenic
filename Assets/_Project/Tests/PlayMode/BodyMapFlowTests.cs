@@ -68,6 +68,9 @@ namespace Lysogenic.Tests
             Assert.That(Time.timeScale, Is.EqualTo(1f));
 
             Assert.That(GameObject.Find("Lining Cell 1").GetComponent<HostCell>().InfectBySwarm(), Is.True);
+            // Loud or quiet (31.3): a cell the copies hid in says nothing about you.
+            Assert.That(session.Style.Choices, Is.EqualTo(0));
+            Assert.That(GameObject.Find("Lining Cell 1").GetComponent<HostCell>().TakenBySwarm, Is.True);
             Assert.That(GameObject.Find("Lining Cell 2").GetComponent<HostCell>().InfectBySwarm(), Is.True);
             Assert.That(session.TakenCells(lungs.Zone), Is.EqualTo(2));
             Assert.That(BodyMapScreen.StateOf(lungs), Is.EqualTo(BodyPartState.Infecting));

@@ -62,6 +62,17 @@ New game now shows a "How to play" page first.
 3. In the game, press **Esc**, then **How to play**. Is it the same page, with **Back**? Does Esc take you back to the pause menu?
 4. With a gamepad plugged in, open it again: the keys should now be the pad's buttons.
 
+## Phase 31.3: what to try (about ten minutes)
+
+Press Shift+F10 to go straight to the sneeze, and M at any time for the bar from quiet to loud.
+
+1. Did you know what to do at the ticklish spots?
+2. Did the ride feel like a sneeze? Could you see the mucus in time to steer round it?
+3. How many tries did it take?
+4. Does the bar on the body map match how you think you've played?
+
+The question: **is it a good way to go?** The numbers are in `SneezeMath`, the ending's words in `EndingScreen`.
+
 ## Phase 31.2: what to try (about fifteen minutes)
 
 Play on in any organ and listen to the host. Take an organ and see whether they notice.

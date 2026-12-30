@@ -144,6 +144,22 @@ namespace Lysogenic.Game
                     text = "Hold on to a wall: the host is going to cough.";
                     return;
                 }
+                SneezeRun sneeze = SneezeRun.Current;
+                if (sneeze != null && sneeze.IsBusy)
+                {
+                    id = "sneeze";
+                    text = sneeze.State == SneezeRun.Phase.Inhale ? "Here it comes. Get to the middle of the airway." : "Swim up with the sneeze, round the mucus, and out of the throat!";
+                    target = sneeze.Trachea.Path.Evaluate(0f).Position;
+                    return;
+                }
+                if (sneeze != null && sneeze.State == SneezeRun.Phase.Tickling)
+                {
+                    id = "tickle";
+                    text = $"The whole body is yours. Make the host sneeze: touch the ticklish spots ({sneeze.Touched} of {SneezeMath.Spots}).";
+                    count = sneeze.Touched;
+                    target = sneeze.NextSpot;
+                    return;
+                }
                 if (session.IsOrganFinished("Lungs"))
                 {
                     id = "way-out";
@@ -572,6 +588,13 @@ namespace Lysogenic.Game
                     text = $"Grow to level {heart.RequiresLevel} to open the way to the heart. You're level {Experience.Level}.";
                     count = Experience.Level;
                     target = heart.transform.position;
+                    return;
+                }
+                if (SneezeRun.IsOpen(session) && !session.HasEnding(SneezeRun.EndingId))
+                {
+                    id = "to-the-sneeze";
+                    text = "Every organ is yours, and the host's nose is itching. Go back to the lungs.";
+                    target = GatePosition(LungsZone);
                     return;
                 }
                 if (session.IsOrganFinished(BodyAtlas.Brain))
