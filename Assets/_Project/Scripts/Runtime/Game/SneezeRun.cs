@@ -217,7 +217,7 @@ namespace Lysogenic.Game
             {
                 Enter(Phase.Out);
                 CameraShake.Amount = 0f;
-                HostVoice.Say("Oh, no. Sorry, Robin.", 3f);
+                HostVoice.Say($"Oh, no. Sorry, {HostLines.Friend}.", 3f);
                 return;
             }
             if (clock >= SneezeMath.BlastSeconds) { Again(); return; }

@@ -104,6 +104,7 @@ namespace Lysogenic.EditorTools
             FillBrain(r, pal);
             BuildPruner(r, pal);
             BuildBarrier(r, zone);
+            BuildHide(r, postrema, thalamus, cortex, hippocampus, fromBlood);
 
             FoodLook food = LoadFoodLook();
             var pockets = new GameObject("Side Pockets").transform;

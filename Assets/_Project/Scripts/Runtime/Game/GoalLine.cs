@@ -286,6 +286,30 @@ namespace Lysogenic.Game
                 BrainPart brain = nerves.PartAt(at);
                 BrainRun escape = BrainRun.Current;
                 target = nerves.NextFrom(at);
+                HideRun hide = HideRun.Current;
+                if (hide != null && hide.State == HideRun.Phase.Running)
+                {
+                    bool there = brain == BrainPart.Hippocampus;
+                    id = there ? "old-neuron" : "hide";
+                    text = there ? "Stay by the old neuron, out of the beams, until you're asleep."
+                        : "One last search. Keep out of the beams, and get to the old neuron in the hippocampus.";
+                    // Round by the cortex: the perforant path leads down to it.
+                    target = there ? hide.Bed : nerves.RoundFrom(at);
+                    return;
+                }
+                if (hide != null && hide.State == HideRun.Phase.Ready)
+                {
+                    if (hide.TimesFound > 0 && brain == BrainPart.AreaPostrema)
+                    {
+                        id = "hide-again";
+                        text = "They found you. Get ready: they're about to look again.";
+                        target = null;
+                        return;
+                    }
+                    id = "hide-ready";
+                    text = "The whole body is yours, and it hardly knows. Go out by the great sinus and come back in to settle down for good.";
+                    return;
+                }
                 if (session.IsOrganFinished(BodyAtlas.Brain))
                 {
                     id = "brain-taken";
@@ -602,6 +626,13 @@ namespace Lysogenic.Game
                     id = "to-the-sneeze";
                     text = "Every organ is yours, and the host's nose is itching. Go back to the lungs.";
                     target = GatePosition(LungsZone);
+                    return;
+                }
+                if (HideRun.IsOpen(session) && !session.HasEnding(HideRun.EndingId))
+                {
+                    id = "to-the-hiding-place";
+                    text = "Every organ is yours, and hardly anyone noticed. Go back to the brain, and settle down for good.";
+                    target = GatePosition(BrainZone);
                     return;
                 }
                 if (session.IsOrganFinished(BodyAtlas.Brain))

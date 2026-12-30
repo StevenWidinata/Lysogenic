@@ -23,6 +23,14 @@ namespace Lysogenic.Dev
                 if (you != null) swimmer = you.GetComponent<SwimController>();
             }
             BrainRun run = BrainRun.Current;
+            HideRun hide = HideRun.Current;
+            if (hide != null && hide.State == HideRun.Phase.Running)
+            {
+                Showing = hide.Sleep > 0f ? $"Falling asleep: {Mathf.FloorToInt(hide.Sleep * 100f)}%{(hide.InBeam ? "   <b>keep still, you're in a beam</b>" : "")}"
+                    : hide.Seen > 0f ? $"{(hide.InBeam ? "<b>In a beam</b>" : "Out of the beam")}   noticed: {Mathf.CeilToInt(hide.Seen * 100f)}%"
+                    : "Unseen";
+                return;
+            }
             Showing = swimmer != null && NerveSignal.Of(swimmer.NearbyRide) != null ? Prompts.Fill("{Dock}  <b>Ride the signal</b>")
                 : run == null ? null
                 : run.JustFinished ? "The brain is yours. Alarms calm down faster in every zone now."

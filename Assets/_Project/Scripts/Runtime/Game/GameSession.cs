@@ -171,11 +171,36 @@ namespace Lysogenic.Game
             Begin(saved ?? GameState.NewGame(firstZone, firstEntrance));
         }
 
-        private void Begin(GameState s)
+        /// <summary>
+        /// New Game+ (31.5), from an ending's page or from the title: on from the ending you reached last. False if the game
+        /// (the one you're in, or the saved one) hasn't got to an ending.
+        /// </summary>
+        public bool NextGame()
+        {
+            if (State == Mode.Loading) return false;
+            if (State == Mode.Playing) SaveNow();
+            GameState done = State == Mode.Playing ? state : GameState.FromJson(SaveStore.Read());
+            if (done == null || done.LastEnding == null) return false;
+            var worn = done.species == "bacterium" ? ReceptorShape.Coat : (ReceptorShape)done.spike;
+            // From scratch, even when it's the zone you're in: its cells are the old body's.
+            Begin(GameState.After(done, firstZone, firstEntrance, worn), reload: true);
+            return true;
+        }
+
+        /// <summary>The ending the saved game reached last, or null. Reads the save: ask once, not every frame.</summary>
+        public static string SavedEnding() => SaveStore.Exists ? GameState.FromJson(SaveStore.Read())?.LastEnding : null;
+
+        /// <summary>Games finished before this one.</summary>
+        public int Round => state != null ? state.round : 0;
+
+        private void Begin(GameState s, bool reload = false)
         {
             if (State == Mode.Loading) return;
             state = s;
-            StartCoroutine(EnterZone(state.zone, state.entrance, state.hasPosition, applyGlobal: true));
+            // Before the zone loads: its immune cells take their strength from it as they wake.
+            Core.RoundMath.Round = state.round;
+            Audio.HostLines.MovedOn(state.hosts);
+            StartCoroutine(EnterZone(state.zone, state.entrance, state.hasPosition, applyGlobal: true, reload: reload));
         }
 
         // ---- Moving between zones ----
@@ -340,6 +365,17 @@ namespace Lysogenic.Game
             PlayStyle now = Style;
             state.popped += Mathf.Max(0, Mathf.Max(PlayStyle.Enough, now.Quiet + 1) - now.Loud);
             if (loadedZone != GoalLine.LungsZone) Travel(GoalLine.LungsZone, "from-bloodstream");
+        }
+
+        /// <summary>For playtests (Shift+F12): every organ taken, played quiet, and into the brain for the last search.</summary>
+        public void SkipToHiding()
+        {
+            if (State != Mode.Playing) return;
+            foreach (BodyPart p in BodyAtlas.All) if (p.Kind == BodyPartKind.Organ) state.SetFinished(p.Id, true);
+            SetOrganRewards();
+            PlayStyle now = Style;
+            state.slippedPast += Mathf.Max(0, Mathf.Max(PlayStyle.Enough, now.Loud + 1) - now.Quiet);
+            if (loadedZone != GoalLine.BrainZone) Travel(GoalLine.BrainZone, "from-bloodstream");
         }
 
         /// <summary>Cells taken in a zone: counted live if you're in it, else from what was saved.</summary>

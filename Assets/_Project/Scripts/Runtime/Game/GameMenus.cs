@@ -51,6 +51,8 @@ namespace Lysogenic.Game
                 // The title needs the mouse; play gives it back.
                 if (onTitle) PointerGate.Hold(); else PointerGate.Release();
                 wasTitle = onTitle;
+                savedEnding = null;
+                confirmNext = false;
             }
             // Esc closes the mutation screen, the notebook or the body map rather than pausing.
             bool screenHasIt = (MutationScreen.Current != null && MutationScreen.Current.HoldsPause)
@@ -79,6 +81,8 @@ namespace Lysogenic.Game
         }
 
         private bool wasTitle = true;
+        private string savedEnding;
+        private bool confirmNext;
 
         public void SetPaused(bool on)
         {
@@ -159,6 +163,24 @@ namespace Lysogenic.Game
             {
                 if (UiStyle.Button(new Rect(x, y, w, 48f), "Continue", primary: true)) session.Continue();
                 y += 60f;
+            }
+            // On from the ending the saved game reached (31.5). Read once each time the title comes up.
+            savedEnding ??= GameSession.SavedEnding() ?? "";
+            if (savedEnding != "" && !confirmNew)
+            {
+                if (!confirmNext)
+                {
+                    if (UiStyle.Button(new Rect(x, y, w, 48f), "New game+")) confirmNext = true;
+                    y += 60f;
+                }
+                else
+                {
+                    UiStyle.PlateAt(new Rect(x - 40f, y - 4f, w + 80f, 24f));
+                    GUI.Label(new Rect(x - 40f, y - 6f, w + 80f, 26f), "You keep your level and mutations. This body ends.", small);
+                    if (UiStyle.Button(new Rect(x, y + 26f, w * 0.48f, 44f), "Move on")) { confirmNext = false; session.NextGame(); }
+                    if (UiStyle.Button(new Rect(x + w * 0.52f, y + 26f, w * 0.48f, 44f), "Stay", primary: true)) confirmNext = false;
+                    y += 84f;
+                }
             }
             if (!confirmNew)
             {

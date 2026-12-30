@@ -87,8 +87,10 @@ namespace Lysogenic.Dev
                 if (shift) Experience.Gain(25, "dev");
                 else Genome.Earn(10, "dev");
             }
+            // Shift+F12: straight to the last search (31.4).
+            if (k.f12Key.wasPressedThisFrame && shift && session != null) session.SkipToHiding();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-            if (k.f12Key.wasPressedThisFrame && MutationScreen.Current != null && !MutationScreen.Current.IsOpen) MutationScreen.Current.OpenPreview();
+            if (k.f12Key.wasPressedThisFrame && !shift && MutationScreen.Current != null && !MutationScreen.Current.IsOpen) MutationScreen.Current.OpenPreview();
 #endif
             if (k.f10Key.wasPressedThisFrame && session != null)
             {

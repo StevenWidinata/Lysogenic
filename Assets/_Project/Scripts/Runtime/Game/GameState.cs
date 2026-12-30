@@ -56,6 +56,10 @@ namespace Lysogenic.Game
         public int slippedPast;
         [Tooltip("Endings reached, by id (31.3).")]
         public List<string> endings = new();
+        [Tooltip("Games finished before this one: New Game+ (31.5).")]
+        public int round;
+        [Tooltip("How many of those left the host for another (the sneeze).")]
+        public int hosts;
         [Tooltip("The bacterium's colonies, in every zone.")]
         public List<ColonyRecord> colonies = new();
         [Tooltip("Numbers the next colony's key.")]
@@ -66,6 +70,34 @@ namespace Lysogenic.Game
         public string organEntry;
 
         public static GameState NewGame(string zone, string entrance) => new() { zone = zone, entrance = entrance };
+
+        /// <summary>
+        /// New Game+ (31.5): a new body after <paramref name="old"/>'s last ending. You keep your species, spike, level,
+        /// material, mutations and notebook; the organs, bosses, cells and chests start fresh, and the body already knows
+        /// <paramref name="worn"/>, the shape you last wore.
+        /// </summary>
+        public static GameState After(GameState old, string zone, string entrance, Infection.ReceptorShape worn)
+        {
+            GameState kept = old.Clone();
+            GameState s = NewGame(zone, entrance);
+            s.spike = kept.spike;
+            s.species = kept.species;
+            s.exp = kept.exp;
+            s.material = kept.material;
+            s.mutations = kept.mutations;
+            s.notebook = kept.notebook;
+            s.hintsDone = kept.hintsDone;
+            s.round = kept.round + 1;
+            bool newHost = kept.LastEnding == SneezeRun.EndingId;
+            s.hosts = kept.hosts + (newHost ? 1 : 0);
+            // Someone new breathes you in; waking up in the host you hid in, you're there already.
+            if (newHost) s.hintsDone.Remove(BreathedIn.DoneId);
+            s.spikeMemory.Add(new SpikeLevel { shape = (int)worn, level = Core.RoundMath.Remembered });
+            return s;
+        }
+
+        /// <summary>The ending you reached last in this body, or null.</summary>
+        public string LastEnding => endings.Count > 0 ? endings[endings.Count - 1] : null;
 
         public string ToJson() => JsonUtility.ToJson(this);
 

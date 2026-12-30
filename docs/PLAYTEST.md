@@ -53,6 +53,27 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 
 You start in the infection room. **F2** is the Phase 3 vessel, **F3** the Phase 4 crawl course, **F4** the Phase 5 breathing room, **F6** brings you back.
 
+## Phase 31.5: what to try (about fifteen minutes)
+
+Reach an ending (Shift+F10 or Shift+F12 gets you close), then pick New game+.
+
+1. Did you notice the body knew your shape? Did you change it?
+2. With your old mutations, is it too easy, too hard or about right?
+3. Did you catch who the host is talking to on the phone?
+
+The question: **do you want to go round again?** The numbers are in `RoundMath`.
+
+## Phase 31.4: what to try (about ten minutes)
+
+Press Shift+F12 to go straight to the last search.
+
+1. Could you tell what the beams see, and what they don't?
+2. Did you crawl, keep still or hide in a cell? Did it help?
+3. How often were you found? Is going all the way back too much?
+4. Is it as good an ending as the sneeze?
+
+The question: **does it feel like getting away with it?** The numbers are in `HideMath`, the ending's words in `EndingScreen`.
+
 ## Phase 22.6b and 22.6c: what to try (about five minutes)
 
 New game now walks you through your first minute, and the goal sits at the top.

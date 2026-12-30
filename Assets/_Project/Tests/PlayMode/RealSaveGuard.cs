@@ -1,0 +1,36 @@
+using Lysogenic.Core;
+using NUnit.Framework;
+
+namespace Lysogenic.Tests
+{
+    /// <summary>
+    /// Every play-mode test runs on a save slot of its own, even one that forgets to pick one: the real save is the
+    /// player's, and the test runner shares its folder.
+    /// </summary>
+    [SetUpFixture]
+    public sealed class RealSaveGuard
+    {
+        private string slotWas;
+
+        [OneTimeSetUp]
+        public void Guard()
+        {
+            slotWas = SaveStore.Slot;
+            SaveStore.Slot = "playmode-test";
+            SaveStore.Delete();
+        }
+
+        [OneTimeTearDown]
+        public void LetGo()
+        {
+            SaveStore.Delete();
+            SaveStore.Slot = slotWas;
+        }
+    }
+
+    public sealed class RealSaveGuardTests
+    {
+        [Test]
+        public void TestsNeverUseTheRealSave() => Assert.That(SaveStore.Slot, Is.Not.EqualTo("save"));
+    }
+}

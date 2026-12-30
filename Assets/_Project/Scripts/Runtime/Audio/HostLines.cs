@@ -68,6 +68,15 @@ namespace Lysogenic.Audio
             new("I came in here for something. It'll come to me.", null, null, BodyAtlas.Brain),
         };
 
+        /// <summary>
+        /// Who the host's friend is. Robin at first; ride a sneeze into Robin (New Game+, 31.5) and the friend on the phone is
+        /// the host you left, Sam. Set from the save.
+        /// </summary>
+        public static string Friend { get; private set; } = "Robin";
+
+        /// <param name="hosts">How many hosts you've moved on from.</param>
+        public static void MovedOn(int hosts) => Friend = hosts % 2 == 0 ? "Robin" : "Sam";
+
         /// <summary>What they say to Robin on the phone, by how many organs you've taken.</summary>
         public static readonly string[] Calls =
         {
@@ -81,7 +90,7 @@ namespace Lysogenic.Audio
             "Come over, Robin. I'd like that. Is it... what day is it?",
         };
 
-        public static string Call(int organsTaken) => Calls[organsTaken < 0 ? 0 : organsTaken >= Calls.Length ? Calls.Length - 1 : organsTaken];
+        public static string Call(int organsTaken) => Calls[organsTaken < 0 ? 0 : organsTaken >= Calls.Length ? Calls.Length - 1 : organsTaken].Replace("Robin", Friend);
 
         public static bool Fits(Line line, DayPart part, BodyStage stage, ICollection<string> taken)
         {

@@ -17,6 +17,30 @@ namespace Lysogenic.Tests
     /// <summary>Phase 27.3: the gut's cells can be reached, some sit among the Locals, and a borrowed gene opens any of them once.</summary>
     public sealed class IntestinesCellsTests
     {
+        private string slotWas;
+
+        [SetUp]
+        public void SetUp()
+        {
+            Experience.Restore(0);
+            Genome.Restore(0, new string[0]);
+            PlayerSpecies.Restore(null, 0f);
+            slotWas = SaveStore.Slot;
+            SaveStore.Slot = "playmode-gut-cells-test";
+            SaveStore.Delete();
+        }
+
+        [UnityTearDown]
+        public IEnumerator TearDown()
+        {
+            SaveStore.Delete();
+            SaveStore.Slot = slotWas;
+            Experience.Restore(0);
+            Genome.Restore(0, new string[0]);
+            PlayerSpecies.Restore(null, 0f);
+            yield return SceneReset.ToEmpty();
+        }
+
         [UnityTest, Timeout(60000)]
         public IEnumerator EveryCellCanBeReachedAndFiveAreGuarded()
         {

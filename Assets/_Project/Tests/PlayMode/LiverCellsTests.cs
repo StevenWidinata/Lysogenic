@@ -17,6 +17,29 @@ namespace Lysogenic.Tests
     /// <summary>Phase 28.2: the liver's cells and passing as food: what each takes in opens it, it hides you, and a hit knocks it off.</summary>
     public sealed class LiverCellsTests
     {
+        private string slotWas;
+
+        [SetUp]
+        public void SetUp()
+        {
+            Experience.Restore(0);
+            Genome.Restore(0, new string[0]);
+            PlayerSpecies.Restore(null, 0f);
+            slotWas = SaveStore.Slot;
+            SaveStore.Slot = "playmode-liver-cells-test";
+            SaveStore.Delete();
+        }
+
+        [UnityTearDown]
+        public IEnumerator TearDown()
+        {
+            SaveStore.Delete();
+            SaveStore.Slot = slotWas;
+            Experience.Restore(0);
+            Genome.Restore(0, new string[0]);
+            PlayerSpecies.Restore(null, 0f);
+            yield return SceneReset.ToEmpty();
+        }
 
         [UnityTest, Timeout(60000)]
         public IEnumerator EighteenCellsAndTheGuardsKeepToTheLobule()

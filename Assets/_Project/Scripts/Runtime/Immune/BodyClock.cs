@@ -36,14 +36,14 @@ namespace Lysogenic.Immune
         public SpikeMemory Memory { get; } = new();
         public float SecondsPerDay => secondsPerDay;
         /// <summary>The days the fever, antibodies and T cells arrive, for the body map's timeline.</summary>
-        public float FeverDay => feverDay;
-        public float AntibodyDay => antibodyDay;
-        public float TCellDay => tCellDay;
+        public float FeverDay => feverDay - Core.RoundMath.DaysSooner(Core.RoundMath.Round);
+        public float AntibodyDay => antibodyDay - Core.RoundMath.DaysSooner(Core.RoundMath.Round);
+        public float TCellDay => tCellDay - Core.RoundMath.DaysSooner(Core.RoundMath.Round);
         public float NextStageDay => Stage switch
         {
-            BodyStage.Innate => feverDay,
-            BodyStage.Fever => antibodyDay,
-            BodyStage.Antibodies => tCellDay,
+            BodyStage.Innate => FeverDay,
+            BodyStage.Fever => AntibodyDay,
+            BodyStage.Antibodies => TCellDay,
             _ => -1f,
         };
         /// <summary>Multiplies immune cells' speed and alertness: higher during a fever.</summary>
@@ -110,7 +110,7 @@ namespace Lysogenic.Immune
         public void RestoreDay(float day)
         {
             Day = Mathf.Max(1f, day);
-            Stage = BodyCalendar.StageOn(Day, feverDay, antibodyDay, tCellDay);
+            Stage = BodyCalendar.StageOn(Day, FeverDay, AntibodyDay, TCellDay);
         }
 
         private void Update()
@@ -138,7 +138,7 @@ namespace Lysogenic.Immune
 
         private void UpdateStage()
         {
-            BodyStage now = BodyCalendar.StageOn(Day, feverDay, antibodyDay, tCellDay);
+            BodyStage now = BodyCalendar.StageOn(Day, FeverDay, AntibodyDay, TCellDay);
             if (now == Stage) return;
             Stage = now;
             StageChanged?.Invoke(now);

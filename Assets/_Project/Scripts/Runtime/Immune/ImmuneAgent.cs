@@ -76,7 +76,7 @@ namespace Lysogenic.Immune
         public float SightHalfAngle => sightHalfAngle;
         public float BodyRadius => bodyRadius;
         /// <summary>Ram hits it takes to pop.</summary>
-        public int MaxHealth => toughness > 0 ? toughness : DefaultToughness;
+        public int MaxHealth => (toughness > 0 ? toughness : DefaultToughness) + (this is Boss ? 0 : RoundMath.ExtraHits(RoundMath.Round));
         public int Health { get; private set; }
         /// <summary>Dizzy from a ram: it can't see, move by itself or swallow.</summary>
         public bool IsStunned => Time.time < stunnedUntil;
@@ -361,7 +361,7 @@ namespace Lysogenic.Immune
             if (SeesPlayer && CaresAboutPlayer)
             {
                 float d = Vector3.Distance(transform.position, player.transform.position);
-                Awareness = Mathf.Min(1f, Awareness + Perception.NoticeRate(d, SightRange, noticeTime / (Boost * NoticeBoost), player.Visibility) * DifficultyMath.Notice(GameSettings.Difficulty) * dt);
+                Awareness = Mathf.Min(1f, Awareness + Perception.NoticeRate(d, SightRange, noticeTime / (Boost * NoticeBoost), player.Visibility) * DifficultyMath.Notice(GameSettings.Difficulty) * RoundMath.Notice(RoundMath.Round) * dt);
                 Interest = player.transform.position;
                 if (State == Mode.Chase && Zone != null) Zone.ReportSeen();
             }
