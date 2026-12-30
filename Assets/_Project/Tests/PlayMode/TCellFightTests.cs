@@ -34,7 +34,7 @@ namespace Lysogenic.Tests
             var c = new GameObject("Test Clock");
             spawned.Add(c);
             clock = c.AddComponent<BodyClock>();
-            clock.Configure(600f, 3f, 5f, 7f);
+            clock.Configure(600f, daysForAStep: 1f); // fever on day 3, antibodies 5, T cells 7
         }
 
         [TearDown]

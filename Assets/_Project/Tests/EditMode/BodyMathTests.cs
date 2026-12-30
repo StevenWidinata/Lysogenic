@@ -7,12 +7,39 @@ namespace Lysogenic.Tests
     public sealed class BodyMathTests
     {
         [Test]
-        public void StagesArriveInOrderOnTheirDays()
+        public void TheBodyFightsHarderWithEverySecondOrgan()
         {
-            Assert.That(BodyCalendar.StageOn(1f, 3f, 5f, 7f), Is.EqualTo(BodyStage.Innate));
-            Assert.That(BodyCalendar.StageOn(3f, 3f, 5f, 7f), Is.EqualTo(BodyStage.Fever));
-            Assert.That(BodyCalendar.StageOn(6.9f, 3f, 5f, 7f), Is.EqualTo(BodyStage.Antibodies));
-            Assert.That(BodyCalendar.StageOn(20f, 3f, 5f, 7f), Is.EqualTo(BodyStage.TCells));
+            BodyStage After(int organs) => BodyCalendar.StageAt(BodyCalendar.Steps(1f, organs));
+            Assert.That(new[] { After(0), After(1), After(2), After(3), After(4), After(5), After(6), After(7) }, Is.EqualTo(new[]
+            {
+                BodyStage.Innate, BodyStage.Innate, BodyStage.Fever, BodyStage.Fever,
+                BodyStage.Antibodies, BodyStage.Antibodies, BodyStage.TCells, BodyStage.TCells,
+            }));
+        }
+
+        [Test]
+        public void WaitingBringsThemTooButLater()
+        {
+            BodyStage On(float day) => BodyCalendar.StageAt(BodyCalendar.Steps(day, 0));
+            foreach (BodyStage s in new[] { BodyStage.Fever, BodyStage.Antibodies, BodyStage.TCells })
+            {
+                float day = BodyCalendar.LatestDay(s);
+                Assert.That(On(day - 0.1f), Is.EqualTo(s - 1), $"the day before {s}");
+                Assert.That(On(day), Is.EqualTo(s));
+            }
+            Assert.That(BodyCalendar.LatestDay(BodyStage.Fever), Is.EqualTo(10f), "an hour and a half of play");
+            Assert.That(BodyCalendar.StageAt(BodyCalendar.Steps(10f, 1)), Is.EqualTo(BodyStage.Fever), "whichever is further along");
+        }
+
+        [Test]
+        public void SoonerNeverTakesYourFirstOrganAndKeepsTheOrder()
+        {
+            for (int sooner = 0; sooner <= 6; sooner++)
+            {
+                Assert.That(BodyCalendar.StepOf(BodyStage.Fever, sooner), Is.GreaterThanOrEqualTo(1));
+                Assert.That(BodyCalendar.StageAt(0f, sooner), Is.EqualTo(BodyStage.Innate));
+            }
+            Assert.That(BodyCalendar.StepOf(BodyStage.TCells, 2), Is.EqualTo(4));
         }
 
         [Test]

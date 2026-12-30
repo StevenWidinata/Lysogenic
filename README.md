@@ -79,7 +79,7 @@ Read this section before writing any code. If you are a new person (or a new Cla
 
 - **Phase 31 (story and endings) is done, 2026-12-31.** This is the newest note; the ones under it are older.
   - **Built:** the host's day (31.1), their lines (31.2), the sneeze ending (31.3; Shift+F10 goes straight to it), the hidden ending (31.4; Shift+F12) and New Game+ (31.5). The eight organs are built, the brain last. The download is 14.97 MB of 15 with gzip, so anything new has to make room first (32.3).
-  - **Next:** Phase 32, balance and polish. The plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
+  - **In progress: Phase 32, balance and polish.** 32.1 is built: fever, antibodies and T cells come after the 2nd, 4th and 6th organ, or by a latest day. 32.2 (Gentle, Normal and Fierce also change bosses, finales and the body clock, picked at New game) is written but not committed: it's only in the working folder on the owner's laptop. It compiles and needs its Unity tests and a look at the new sheet. The plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
   - **Waiting on the owner:** upload `Builds/lysogenic-web-brotli-test.zip` to itch.io as a restricted page and see whether it starts. It's 12.3 MB, and at 20 Mbit/s it starts in 6.8 s against 7.9 s. If it starts there, switch the game to Brotli; until then it stays on gzip. Also listen to the gut, liver, kidney and brain sounds (`docs/audio/listen.html`).
   - **Measure again:** 30.6's speed run was slower nearly everywhere (brain 53 fps, kidneys 44, liver 42), and the gut has been about 44 twice, down from 58. The cause isn't known.
 - **Picking this up mid-phase?** Start with [docs/HANDOFF.md](docs/HANDOFF.md): what is done, what is half done, and how to build and test.

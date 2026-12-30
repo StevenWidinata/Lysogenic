@@ -87,6 +87,35 @@ namespace Lysogenic.Tests
             Assert.That(BodyClock.Current.Day, Is.EqualTo(entryDay).Within(0.05f), "the clock rolled back");
         }
 
+        /// <summary>Phase 32.1: the body answers to what you've taken, and a save or a restarted organ keeps to it.</summary>
+        [UnityTest]
+        public IEnumerator TakingOrgansBringsTheFeverAndASaveKeepsIt()
+        {
+            yield return LoadGame();
+            GameSession session = GameSession.Current;
+            session.NewGame();
+            yield return UntilPlaying(session);
+            session.SetOrganFinished(BodyAtlas.Lungs, true);
+            session.SetOrganFinished(BodyAtlas.Heart, true);
+            Assert.That(session.OrgansTaken, Is.EqualTo(2));
+            Assert.That(BodyClock.Current.Stage, Is.EqualTo(BodyStage.Innate), "not at once");
+            for (float t = 0f; BodyClock.Current.Stage == BodyStage.Innate && t < BodyClock.ReactionSeconds + 3f; t += Time.deltaTime) yield return null;
+            Assert.That(BodyClock.Current.Stage, Is.EqualTo(BodyStage.Fever));
+            StringAssert.Contains("Antibodies when you take 2 more", BodyMapScreen.NextLine(BodyClock.Current));
+
+            yield return LoadGame();
+            session = GameSession.Current;
+            session.Continue();
+            yield return UntilPlaying(session);
+            Assert.That(BodyClock.Current.Stage, Is.EqualTo(BodyStage.Fever), "from the start");
+            session.QuitToTitle();
+            for (float t = 0f; session.State != GameSession.Mode.Title && t < 15f; t += Time.unscaledDeltaTime) yield return null;
+            yield return null;
+            session.NewGame();
+            yield return UntilPlaying(session);
+            Assert.That(BodyClock.Current.Stage, Is.EqualTo(BodyStage.Innate), "a new body");
+        }
+
         [UnityTest]
         public IEnumerator AnUnreadableSaveStartsANewGameInsteadOfBreaking()
         {

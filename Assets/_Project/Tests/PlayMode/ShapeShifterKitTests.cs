@@ -106,7 +106,7 @@ namespace Lysogenic.Tests
             var clockGo = new GameObject("Test Body Clock");
             spawned.Add(clockGo);
             BodyClock clock = clockGo.AddComponent<BodyClock>();
-            clock.Configure(600f, 3f, 5f, 7f);
+            clock.Configure(600f, daysForAStep: 1f); // fever on day 3, antibodies 5, T cells 7
             clock.RestoreDay(7f); // T cells, and antibodies learn at full speed
             clock.Memory.Set(ReceptorShape.Wedge, 0.5f);
             ImmuneTarget player = Player(Vector3.zero);

@@ -79,10 +79,10 @@ namespace Lysogenic.Dev
             // The bacterium has no spikes: the body learns its coat, one shape.
             bool coat = Lysogenic.Progression.PlayerSpecies.BuildsColonies;
             int rows = coat ? 1 : docker.Spikes.Count;
-            const float width = 300f; // wide enough that "Day 12: antibodies, next on day 14" fits on one line
+            const float width = 312f; // wide enough that "Day 12, afternoon: antibodies, next in 2 organs" fits on one line
             var r = new Rect(Screen.width - width - 16f, Screen.height - 74f - (34f + rows * 18f), width, 28f + rows * 18f);
             UiStyle.PlateAt(r);
-            string next = clock.NextStageDay > 0f ? $", next on day {clock.NextStageDay:0}" : "";
+            string next = clock.IsLastStage ? "" : clock.OrgansToNext == 0 ? ", next any moment" : $", next in {clock.OrgansToNext} organ{(clock.OrgansToNext == 1 ? "" : "s")}";
             UiStyle.Print(new Rect(r.x, r.y + 4f, r.width, 20f), $"Day <b>{Mathf.FloorToInt(clock.Day)}</b>, {HostDay.Name(clock.Part)}: {StageName(clock.Stage)}{next}", small);
             for (int i = 0; i < rows; i++)
             {

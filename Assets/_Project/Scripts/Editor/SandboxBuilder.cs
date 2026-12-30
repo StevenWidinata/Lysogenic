@@ -213,9 +213,9 @@ namespace Lysogenic.EditorTools
             bodyGo.AddComponent<BodyRhythm>();
             bodyGo.AddComponent<AudioSource>();
             bodyGo.AddComponent<HeartbeatSound>();
-            // One body day a minute: fever on day 3, antibodies on day 5, T cells on day 7.
+            // One body day every ten minutes. What brings the fever, antibodies and T cells is in BodyCalendar.
             BodyClock clock = bodyGo.AddComponent<BodyClock>();
-            clock.Configure(600f, 3f, 5f, 7f);
+            clock.Configure(600f);
             return clock;
         }
 
@@ -610,7 +610,7 @@ namespace Lysogenic.EditorTools
 
         /// <summary>
         /// One macrophage, two neutrophils on patrol loops (either can be left out), one more that comes when the room
-        /// is Alarmed, antibodies from day 5 and a T cell on day 7.
+        /// is Alarmed, and antibodies and a T cell when the body reaches those stages.
         /// </summary>
         private static void BuildImmuneCells(Transform room, ImmuneMaterials mats, ImmuneLayout at)
         {
@@ -663,7 +663,7 @@ namespace Lysogenic.EditorTools
             entrance.localPosition = at.Entrance;
             room.gameObject.AddComponent<Reinforcements>().Configure(extra, entrance, 1);
 
-            // From day 5 the room fills with antibodies; on day 7 a T cell arrives and stays.
+            // At the antibody stage the room fills with them; at the T cell stage one arrives and stays.
             room.gameObject.AddComponent<AntibodyCloud>().Configure(16, at.CloudCentre, at.CloudSize, mats.Antibody);
             var tEntry = new EncyclopediaEntry
             {

@@ -343,6 +343,17 @@ namespace Lysogenic.Game
             }
         }
 
+        /// <summary>How many organs are yours: what the body answers to (32.1).</summary>
+        public int OrgansTaken
+        {
+            get
+            {
+                int n = 0;
+                foreach (BodyPart p in BodyAtlas.All) if (p.Kind == BodyPartKind.Organ && IsOrganFinished(p.Id)) n++;
+                return n;
+            }
+        }
+
         public bool HasEnding(string id) => state != null && state.endings.Contains(id);
 
         /// <summary>The body's day, from 1.</summary>
@@ -441,7 +452,7 @@ namespace Lysogenic.Game
         /// What taking an organ changes in every zone: with the heart, alarms build slower (25.4); with the stomach, sugar
         /// and fat pay double (26.4); with the intestines, you're harder to notice (27.5);
         /// with the liver, your skill is ready again sooner (28.4); with the kidneys, you can change size anywhere (29.4);
-        /// with the brain, alarms calm down faster (30.4).
+        /// with the brain, alarms calm down faster (30.4). And the body answers: the more you take, the harder it fights (32.1).
         /// </summary>
         private void SetOrganRewards()
         {
@@ -451,6 +462,7 @@ namespace Lysogenic.Game
             Lysogenic.Species.SpeciesAbilities.SkillWait = IsOrganFinished(BodyAtlas.Liver) ? LiverRunMath.SkillWaitAfter : 1f;
             BodySize.Everywhere = IsOrganFinished(BodyAtlas.Kidneys);
             Zone.Calming = IsOrganFinished(BodyAtlas.Brain) ? BrainRunMath.CalmAfter : 1f;
+            if (clock != null) clock.SetOrgansTaken(OrgansTaken);
         }
 
         // ---- Tutorial ----
@@ -775,7 +787,7 @@ namespace Lysogenic.Game
         {
             if (clock != null)
             {
-                clock.RestoreDay(state.day);
+                clock.RestoreDay(state.day, OrgansTaken);
                 clock.Memory.Clear();
                 foreach (SpikeLevel l in state.spikeMemory) clock.Memory.Set((ReceptorShape)l.shape, l.level);
             }

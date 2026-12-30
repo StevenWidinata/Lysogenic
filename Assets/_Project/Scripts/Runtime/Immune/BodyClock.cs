@@ -6,7 +6,8 @@ using UnityEngine;
 namespace Lysogenic.Immune
 {
     /// <summary>
-    /// Days pass while you play, and the body escalates on set days: fever, then antibodies, then T cells.
+    /// Days pass while you play, and the body escalates as you take its organs (or as the days go by, if you're slow about
+    /// it): fever, then antibodies, then T cells. The steps are in <see cref="BodyCalendar"/>.
     /// It also keeps the body's memory of your spike shapes: the one you show is learned over time and with every
     /// infection, and the ones you don't use are slowly forgotten. Swapping spikes is how you shake it off.
     /// </summary>
@@ -16,9 +17,8 @@ namespace Lysogenic.Immune
 
         [Tooltip("Real seconds in one body day.")]
         [SerializeField] private float secondsPerDay = 600f;
-        [SerializeField] private float feverDay = 3f;
-        [SerializeField] private float antibodyDay = 5f;
-        [SerializeField] private float tCellDay = 7f;
+        [Tooltip("Days that count as much as taking an organ.")]
+        [SerializeField] private float daysPerStep = BodyCalendar.DaysPerStep;
         [Header("Fever")]
         [Tooltip("Immune cells move and notice this much faster during a fever.")]
         [SerializeField] private float feverBoost = 0.2f;
@@ -31,21 +31,27 @@ namespace Lysogenic.Immune
         [Tooltip("Learned per second while an immune cell is chasing you.")]
         [SerializeField] private float whileChased = 0.03f;
 
+        /// <summary>Seconds from taking an organ to the body answering it: its finale has the screen to itself first.</summary>
+        public const float ReactionSeconds = 8f;
+
+        private int felt;
+        private float reactIn;
+
         public float Day { get; private set; } = 1f;
+        public int OrgansTaken { get; private set; }
         public BodyStage Stage { get; private set; }
         public SpikeMemory Memory { get; } = new();
         public float SecondsPerDay => secondsPerDay;
-        /// <summary>The days the fever, antibodies and T cells arrive, for the body map's timeline.</summary>
-        public float FeverDay => feverDay - Core.RoundMath.DaysSooner(Core.RoundMath.Round);
-        public float AntibodyDay => antibodyDay - Core.RoundMath.DaysSooner(Core.RoundMath.Round);
-        public float TCellDay => tCellDay - Core.RoundMath.DaysSooner(Core.RoundMath.Round);
-        public float NextStageDay => Stage switch
-        {
-            BodyStage.Innate => FeverDay,
-            BodyStage.Fever => AntibodyDay,
-            BodyStage.Antibodies => TCellDay,
-            _ => -1f,
-        };
+        /// <summary>How far along the body is, in organs (see <see cref="BodyCalendar"/>).</summary>
+        public float Steps => BodyCalendar.Steps(Day, felt, daysPerStep);
+        private static int Sooner => Core.RoundMath.StepsSooner(Core.RoundMath.Round);
+        /// <summary>How many organs bring a stage, and the day it comes at the latest.</summary>
+        public int StepOf(BodyStage stage) => BodyCalendar.StepOf(stage, Sooner);
+        public float LatestDay(BodyStage stage) => BodyCalendar.LatestDay(stage, Sooner, daysPerStep);
+        /// <summary>Every defence is out: there's no next stage.</summary>
+        public bool IsLastStage => Stage == BodyStage.TCells;
+        /// <summary>Organs you can still take before the next stage; 0 when it's on its way.</summary>
+        public int OrgansToNext => IsLastStage ? 0 : Mathf.Max(0, StepOf(Stage + 1) - OrgansTaken);
         /// <summary>Multiplies immune cells' speed and alertness: higher during a fever.</summary>
         public float AgentBoost => Stage >= BodyStage.Fever ? 1f + feverBoost : 1f;
 
@@ -61,12 +67,10 @@ namespace Lysogenic.Immune
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics() => Current = null;
 
-        public void Configure(float dayLength, float fever, float antibodies, float tCells)
+        public void Configure(float dayLength, float daysForAStep = BodyCalendar.DaysPerStep)
         {
             secondsPerDay = dayLength;
-            feverDay = fever;
-            antibodyDay = antibodies;
-            tCellDay = tCells;
+            daysPerStep = daysForAStep;
         }
 
         private void OnEnable()
@@ -93,11 +97,19 @@ namespace Lysogenic.Immune
             if (!Disguise.AllFresh) Memory.Expose(spike, perInfection);
         }
 
-        /// <summary>Jump to the next stage's day (dev key, tests).</summary>
+        /// <summary>Jump to the next stage's latest day (dev key, tests).</summary>
         public void SkipToNextStage()
         {
-            float next = NextStageDay;
-            if (next > 0f) SetDay(next);
+            if (!IsLastStage) SetDay(LatestDay(Stage + 1));
+        }
+
+        /// <summary>How many organs are yours now. The body takes a moment to answer a new one.</summary>
+        public void SetOrgansTaken(int organs)
+        {
+            if (organs == OrgansTaken) return;
+            OrgansTaken = organs;
+            if (organs > felt) reactIn = ReactionSeconds;
+            else felt = organs;
         }
 
         public void SetDay(float day)
@@ -106,17 +118,20 @@ namespace Lysogenic.Immune
             UpdateStage();
         }
 
-        /// <summary>Load a day without announcing the stage it lands on (saves, restarting an organ).</summary>
-        public void RestoreDay(float day)
+        /// <summary>Load a day and the organs taken without announcing the stage they land on (saves, restarting an organ).</summary>
+        public void RestoreDay(float day, int organs = 0)
         {
             Day = Mathf.Max(1f, day);
-            Stage = BodyCalendar.StageOn(Day, FeverDay, AntibodyDay, TCellDay);
+            OrgansTaken = felt = organs;
+            reactIn = 0f;
+            Stage = BodyCalendar.StageAt(Steps, Sooner);
         }
 
         private void Update()
         {
             float dt = Time.deltaTime;
             Day += dt / Mathf.Max(1f, secondsPerDay);
+            if (reactIn > 0f && (reactIn -= dt) <= 0f) felt = OrgansTaken;
             UpdateStage();
 
             ImmuneTarget player = ImmuneTarget.Current;
@@ -138,7 +153,7 @@ namespace Lysogenic.Immune
 
         private void UpdateStage()
         {
-            BodyStage now = BodyCalendar.StageOn(Day, FeverDay, AntibodyDay, TCellDay);
+            BodyStage now = BodyCalendar.StageAt(Steps, Sooner);
             if (now == Stage) return;
             Stage = now;
             StageChanged?.Invoke(now);

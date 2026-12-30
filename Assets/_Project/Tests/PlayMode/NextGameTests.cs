@@ -49,7 +49,7 @@ namespace Lysogenic.Tests
             yield return Playing(session);
             Assert.That(session.NextGame(), Is.False, "no ending yet");
             int health = Neutrophil().MaxHealth;
-            float fever = BodyClock.Current.FeverDay;
+            int fever = BodyClock.Current.StepOf(BodyStage.Fever);
             Experience.Gain(300, "test");
             int level = Experience.Level;
             Assert.That(GameObject.Find("Lining Cell 1").GetComponent<HostCell>().InfectBySwarm(), Is.True);
@@ -66,7 +66,7 @@ namespace Lysogenic.Tests
             Assert.That(session.HasEnding(SneezeRun.EndingId), Is.False);
             Assert.That(GameObject.Find("Lining Cell 1").GetComponent<HostCell>().State, Is.EqualTo(HostCell.CellState.Healthy), "the zone was loaded again");
             Assert.That(Neutrophil().MaxHealth, Is.EqualTo(health + 1));
-            Assert.That(BodyClock.Current.FeverDay, Is.EqualTo(fever - 1f).Within(1e-3f));
+            Assert.That(BodyClock.Current.StepOf(BodyStage.Fever), Is.EqualTo(fever - 1), "an organ sooner");
             Assert.That(BodyClock.Current.Memory.IsLearned(ReceptorShape.Wedge), Is.True, "it knows you");
 
             // An ordinary new game is an ordinary body again.

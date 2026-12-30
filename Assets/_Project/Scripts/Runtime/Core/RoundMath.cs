@@ -5,7 +5,7 @@ namespace Lysogenic.Core
     /// <summary>
     /// New Game+ (Phase 31.5): how much harder each new body is. You keep what you've grown, so the immune system gets a head
     /// start: it knows the last shape you wore, notices you sooner, takes an extra hit to pop, and brings the fever,
-    /// antibodies and T cells on earlier. It stops growing after a few rounds. Bosses keep their numbers, which their stages
+    /// antibodies and T cells on an organ or two sooner. It stops growing after a few rounds. Bosses keep their numbers, which their stages
     /// are built on.
     /// </summary>
     public static class RoundMath
@@ -29,7 +29,7 @@ namespace Lysogenic.Core
         /// <summary>Extra rams it takes to pop an immune cell.</summary>
         public static int ExtraHits(int round) => (Capped(round) + 1) / 2;
 
-        /// <summary>Days sooner that each stage of the body's defence arrives.</summary>
-        public static float DaysSooner(int round) => round <= 0 ? 0f : Mathf.Min(1.5f, 0.75f + 0.25f * Capped(round));
+        /// <summary>How many organs sooner each stage of the body's defence arrives.</summary>
+        public static int StepsSooner(int round) => (Capped(round) + 1) / 2;
     }
 }

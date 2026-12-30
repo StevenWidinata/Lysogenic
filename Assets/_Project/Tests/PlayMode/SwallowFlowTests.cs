@@ -178,7 +178,7 @@ namespace Lysogenic.Tests
             var c = new GameObject("Test Clock");
             spawned.Add(c);
             BodyClock clock = c.AddComponent<BodyClock>();
-            clock.Configure(600f, 3f, 5f, 7f);
+            clock.Configure(600f, daysForAStep: 1f); // fever on day 3, antibodies 5, T cells 7
             clock.Memory.Expose(ReceptorShape.Wedge, 0.6f); // a T cell only bothers with a learned spike
             ImmuneTarget player = Player(new Vector3(0f, 0f, 30f));
             yield return new WaitForSeconds(Grace);

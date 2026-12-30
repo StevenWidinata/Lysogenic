@@ -53,6 +53,15 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 
 You start in the infection room. **F2** is the Phase 3 vessel, **F3** the Phase 4 crawl course, **F4** the Phase 5 breathing room, **F6** brings you back.
 
+## Phase 32.1: what to try (while you play the campaign)
+
+1. Did the body fight harder as you took organs? Did each stage feel earned?
+2. Open the body map: is it clear what brings the next stage?
+3. After an organ falls, is eight seconds before the body answers too soon, too late or right?
+4. T cells only come after the 6th organ, so you only meet them in the brain. Is that too late?
+
+The question: **does the game keep getting harder at the right speed?** The numbers are in `BodyCalendar`.
+
 ## Phase 31.5: what to try (about fifteen minutes)
 
 Reach an ending (Shift+F10 or Shift+F12 gets you close), then pick New game+.

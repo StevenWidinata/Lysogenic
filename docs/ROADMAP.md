@@ -644,6 +644,9 @@ Each organ is its own phase, built the same way: **layout and signature mechanic
 
 ### Phase 32: Balance and polish
 - **Delivers:** a full campaign playtest, tuning for the body clock and the immune system, difficulty options, a bug fix pass and a final performance check.
+- **Built in five parts:** 32.1 the body clock follows the organs you take; 32.2 Gentle, Normal and Fierce also change bosses, finale runs and the body clock, and you pick one at New game; 32.3 speed (why the liver, kidneys and gut dropped to about 44 fps) and the download; 32.4 bug fixes, starting with the release build that crashed twice while loading on the owner's machine; 32.5 the owner plays the whole campaign, then the numbers are tuned.
+- **32.1 Built (2026-12-31):** `BodyCalendar` counts steps, not days: a step is an organ taken or 4.5 days gone by, whichever is further. `BodyClock.SetOrgansTaken` is told by `GameSession`, and a save brings the stage back at once. The body map's timeline is in organs, and it and the corner panel say what brings the next stage. T cells now only show up in the last organ, the brain: weigh that up in 32.5.
+  - **Checked:** 491 of 491 quick tests and 328 of 329 play tests; the other, a gamepad menu test, can't decide without a window. The body map and the corner panel were looked at in a real window with 0, 3 and 6 organs. The browser build wasn't measured again: only code changed. Nobody has played it yet.
 
 ---
 

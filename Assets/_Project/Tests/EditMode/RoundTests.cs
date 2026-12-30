@@ -18,18 +18,18 @@ namespace Lysogenic.Tests
         {
             Assert.That(RoundMath.Notice(0), Is.EqualTo(1f));
             Assert.That(RoundMath.ExtraHits(0), Is.EqualTo(0));
-            Assert.That(RoundMath.DaysSooner(0), Is.EqualTo(0f));
+            Assert.That(RoundMath.StepsSooner(0), Is.EqualTo(0));
             Assert.That(RoundMath.Notice(1), Is.GreaterThan(1f));
             Assert.That(RoundMath.ExtraHits(1), Is.EqualTo(1));
-            Assert.That(RoundMath.DaysSooner(1), Is.EqualTo(1f));
+            Assert.That(RoundMath.StepsSooner(1), Is.EqualTo(1));
             for (int r = 1; r < 12; r++)
             {
                 Assert.That(RoundMath.Notice(r), Is.GreaterThanOrEqualTo(RoundMath.Notice(r - 1)));
                 Assert.That(RoundMath.ExtraHits(r), Is.GreaterThanOrEqualTo(RoundMath.ExtraHits(r - 1)));
-                Assert.That(RoundMath.DaysSooner(r), Is.GreaterThanOrEqualTo(RoundMath.DaysSooner(r - 1)));
+                Assert.That(RoundMath.StepsSooner(r), Is.GreaterThanOrEqualTo(RoundMath.StepsSooner(r - 1)));
             }
             Assert.That(RoundMath.Notice(50), Is.EqualTo(RoundMath.Notice(RoundMath.Hardest)));
-            Assert.That(3f - RoundMath.DaysSooner(50), Is.GreaterThan(1f), "never a fever on the first morning");
+            Assert.That(BodyCalendar.StepOf(BodyStage.Fever, RoundMath.StepsSooner(50)), Is.EqualTo(1), "never a fever before your first organ");
         }
 
         [Test]

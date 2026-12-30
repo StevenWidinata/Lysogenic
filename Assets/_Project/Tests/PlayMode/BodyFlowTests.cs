@@ -27,7 +27,7 @@ namespace Lysogenic.Tests
             var c = new GameObject("Test Clock");
             spawned.Add(c);
             clock = c.AddComponent<BodyClock>();
-            clock.Configure(600f, 3f, 5f, 7f);
+            clock.Configure(600f, daysForAStep: 1f); // fever on day 3, antibodies 5, T cells 7
         }
 
         [TearDown]
@@ -42,7 +42,7 @@ namespace Lysogenic.Tests
         [UnityTest]
         public IEnumerator StagesArriveOnScheduleAndTheTCellComesOnItsDay()
         {
-            clock.Configure(1f, 2f, 3f, 4f);
+            clock.Configure(1f, daysForAStep: 0.5f);
             var seen = new List<BodyStage>();
             clock.StageChanged += seen.Add;
             TCell template = TCellAgent(new Vector3(0f, 5f, 0f));
@@ -57,6 +57,29 @@ namespace Lysogenic.Tests
             yield return new WaitForSeconds(2.2f);
             Assert.That(seen, Is.EqualTo(new[] { BodyStage.Fever, BodyStage.Antibodies, BodyStage.TCells }));
             Assert.That(arrivals.Arrived, Is.EqualTo(1));
+        }
+
+        [UnityTest]
+        public IEnumerator TakingOrgansBringsTheStagesAMomentLater()
+        {
+            clock.Configure(600f);
+            var seen = new List<BodyStage>();
+            clock.StageChanged += seen.Add;
+            clock.SetOrgansTaken(1);
+            clock.SetOrgansTaken(2);
+            Assert.That(clock.OrgansToNext, Is.EqualTo(0), "on its way");
+            yield return new WaitForSeconds(BodyClock.ReactionSeconds - 2f);
+            Assert.That(seen, Is.Empty, "the finale has the screen first");
+            yield return new WaitForSeconds(3f);
+            Assert.That(seen, Is.EqualTo(new[] { BodyStage.Fever }));
+            Assert.That(clock.OrgansToNext, Is.EqualTo(2));
+            // A save or a restarted organ puts it back without a word.
+            clock.RestoreDay(2f, organs: 4);
+            Assert.That(clock.Stage, Is.EqualTo(BodyStage.Antibodies));
+            clock.RestoreDay(2f, organs: 1);
+            yield return null;
+            Assert.That(clock.Stage, Is.EqualTo(BodyStage.Innate));
+            Assert.That(seen.Count, Is.EqualTo(1));
         }
 
         [UnityTest]

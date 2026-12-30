@@ -299,29 +299,40 @@ namespace Lysogenic.Game
             UiStyle.Print(new Rect(r.xMax - 80f, bar.yMax + 7f, 80f, 20f), "Loud", smallRight);
         }
 
+        /// <summary>The day, and how hard the body is fighting: a step for every organ you've taken (32.1), or for the days if they're ahead.</summary>
         private void DrawClock(Rect r)
         {
             Fill(new Rect(r.x, r.y, r.width, 1f), Line);
             BodyClock clock = BodyClock.Current;
             if (clock == null) return;
-            float lastDay = Mathf.Max(clock.TCellDay + 1f, clock.Day + 0.5f);
+            int organs = 0;
+            foreach (BodyPart p in BodyAtlas.All) if (p.Kind == BodyPartKind.Organ) organs++;
             int today = Mathf.FloorToInt(clock.Day);
-            string next = clock.NextStageDay > 0f ? $"   Next: {StageName(clock.Stage + 1)} on day {Mathf.CeilToInt(clock.NextStageDay)}" : "   Every defence is out.";
-            UiStyle.Print(new Rect(r.x, r.y + 8f, r.width, 22f), $"<b>Day {today}, {HostDay.Name(clock.Part)}</b>   {StageLine(clock.Stage)}{next}", body);
+            string next = "   " + NextLine(clock);
+            UiStyle.Print(new Rect(r.x, r.y + 8f, r.width, 38f), $"<b>Day {today}, {HostDay.Name(clock.Part)}</b>   {StageLine(clock.Stage)}{next}", body);
 
             var bar = new Rect(r.x, r.y + 46f, r.width, 6f);
-            float X(float day) => bar.x + bar.width * Mathf.Clamp01((day - 1f) / (lastDay - 1f));
-            UiStyle.Bar(bar, (X(clock.Day) - bar.x) / bar.width, Coral, Line);
-            foreach ((BodyStage stage, float day) in new[] { (BodyStage.Fever, clock.FeverDay), (BodyStage.Antibodies, clock.AntibodyDay), (BodyStage.TCells, clock.TCellDay) })
+            float X(float steps) => bar.x + bar.width * Mathf.Clamp01(steps / organs);
+            UiStyle.Bar(bar, (X(clock.Steps) - bar.x) / bar.width, Coral, Line);
+            for (BodyStage stage = BodyStage.Fever; stage <= BodyStage.TCells; stage++)
             {
-                float x = X(day);
+                int step = clock.StepOf(stage);
+                float x = X(step);
                 bool arrived = clock.Stage >= stage;
                 Fill(new Rect(x - 1f, bar.y - 6f, 2f, bar.height + 12f), arrived ? Coral : Ink);
-                UiStyle.Print(new Rect(x - 70f, bar.y + 12f, 140f, 20f), $"{StageName(stage)}, day {Mathf.CeilToInt(day)}", arrived ? small : label);
+                UiStyle.Print(new Rect(x - 70f, bar.y + 12f, 140f, 20f), $"{StageName(stage)}, {Organs(step)}", arrived ? small : label);
             }
-            var now = new Rect(X(clock.Day) - 5f, bar.y - 4f, 10f, 14f);
+            var now = new Rect(X(clock.Steps) - 5f, bar.y - 4f, 10f, 14f);
             Tint(now, blob, Coral, 1f);
         }
+
+        private static string Organs(int n) => n == 1 ? "1 organ" : $"{n} organs";
+
+        /// <summary>What the body does next, and what brings it.</summary>
+        public static string NextLine(BodyClock clock) =>
+            clock.IsLastStage ? "Every defence is out."
+            : clock.OrgansToNext == 0 ? $"Next: {StageName(clock.Stage + 1)}, any moment."
+            : $"Next: {StageName(clock.Stage + 1)} when you take {(clock.OrgansToNext == 1 ? "1 more organ" : $"{clock.OrgansToNext} more")}, or on day {Mathf.CeilToInt(clock.LatestDay(clock.Stage + 1))}.";
 
         private static string StageName(BodyStage s) => s switch
         {

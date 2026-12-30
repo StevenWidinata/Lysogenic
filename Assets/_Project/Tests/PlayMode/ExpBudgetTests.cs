@@ -51,13 +51,13 @@ namespace Lysogenic.Tests
             session.NewGame();
             yield return UntilIn(session, "Zone_Lungs");
 
-            // Every immune cell the lungs can hold in one run: the ones on patrol, the reinforcement that comes when
-            // the alarm goes up and the T cell that arrives on its day (about six minutes in), each popped once.
+            // Every immune cell the lungs can hold in one run: the ones on patrol and the reinforcement that comes when the
+            // alarm goes up, each popped once. The T cells only come once most of the body is yours (32.1).
             int pops = 0, watchers = 0;
             var kinds = new List<string>();
             foreach (ImmuneAgent a in Object.FindObjectsByType<ImmuneAgent>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
-                if (a.gameObject.scene.name != "Zone_Lungs") continue;
+                if (a.gameObject.scene.name != "Zone_Lungs" || a is TCell) continue;
                 pops += LevelMath.PopReward(a.ExpWorth, 0);
                 kinds.Add(a.name);
                 if (a.gameObject.activeInHierarchy && a.WatchesForYou) watchers++;

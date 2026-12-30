@@ -7,16 +7,32 @@ namespace Lysogenic.Immune
     /// <summary>How far the body's defence has escalated. Each stage keeps everything before it.</summary>
     public enum BodyStage { Innate, Fever, Antibodies, TCells }
 
-    /// <summary>Which stage a given day brings. Pure, unit-tested.</summary>
+    /// <summary>
+    /// What makes the body fight back harder (Phase 32.1): how much of it you've taken. Each organ is a step. Days are steps
+    /// too, slower ones, so waiting never keeps you safe; the further along of the two counts. The fever comes at the second
+    /// step, antibodies at the fourth and T cells at the sixth. Pure, unit-tested.
+    /// </summary>
     public static class BodyCalendar
     {
-        public static BodyStage StageOn(float day, float feverDay, float antibodyDay, float tCellDay)
+        /// <summary>Days that count as one organ: 45 minutes of play, longer than an organ is meant to take.</summary>
+        public const float DaysPerStep = 4.5f;
+
+        /// <summary>The step a stage arrives at.</summary>
+        /// <param name="sooner">Steps sooner than in a first game (New Game+). The body always leaves you your first organ.</param>
+        public static int StepOf(BodyStage stage, int sooner = 0) => stage == BodyStage.Innate ? 0 : Mathf.Max(1, (int)stage * 2 - sooner);
+
+        /// <summary>How far along the body is, in steps.</summary>
+        public static float Steps(float day, int organs, float daysPerStep = DaysPerStep) => Mathf.Max(organs, (day - 1f) / Mathf.Max(0.01f, daysPerStep));
+
+        public static BodyStage StageAt(float steps, int sooner = 0)
         {
-            if (day >= tCellDay) return BodyStage.TCells;
-            if (day >= antibodyDay) return BodyStage.Antibodies;
-            if (day >= feverDay) return BodyStage.Fever;
+            for (BodyStage s = BodyStage.TCells; s > BodyStage.Innate; s--)
+                if (steps + 1e-4f >= StepOf(s, sooner)) return s;
             return BodyStage.Innate;
         }
+
+        /// <summary>The day a stage arrives if you take no organs at all.</summary>
+        public static float LatestDay(BodyStage stage, int sooner = 0, float daysPerStep = DaysPerStep) => 1f + StepOf(stage, sooner) * daysPerStep;
     }
 
     /// <summary>
