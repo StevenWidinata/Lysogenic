@@ -27,8 +27,27 @@ namespace Lysogenic.Tests
                     Assert.That(shown, Does.Not.Contain("{"), $"{keys} on {d}");
                     Assert.That(shown, Does.Not.Contain("?").And.Not.Contain("(unbound)"), $"{keys} on {d}");
                     Assert.That(what, Is.Not.Empty);
+                    Assert.That(Prompts.Fill(what), Does.Not.Contain("{"), $"{what} on {d}");
                 }
                 Assert.That(Prompts.Fill(HowToPlay.Footer), Does.Not.Contain("{"));
+            }
+        }
+
+        /// <summary>Phase 22.6b: the guided start's five steps name their controls, on keyboard and gamepad.</summary>
+        [Test]
+        public void EveryGuidedStepIsFilledIn()
+        {
+            Assume.That(UnityEngine.InputSystem.InputSystem.actions, Is.Not.Null);
+            Assert.That(GuidedStart.Steps.Length, Is.EqualTo(GuidedStart.StepCount));
+            foreach (Prompts.Device d in new[] { Prompts.Device.Keyboard, Prompts.Device.Gamepad })
+            {
+                Prompts.Forced = d;
+                foreach (string step in GuidedStart.Steps)
+                {
+                    string shown = Prompts.Fill(step);
+                    Assert.That(shown, Does.Not.Contain("{"), $"{step} on {d}");
+                    Assert.That(shown, Does.Not.Contain("(unbound)"), $"{step} on {d}");
+                }
             }
         }
 

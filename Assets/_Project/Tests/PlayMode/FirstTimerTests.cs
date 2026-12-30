@@ -45,7 +45,7 @@ namespace Lysogenic.Tests
         [UnityTearDown]
         public IEnumerator TearDown()
         {
-            GoalLine.LostAfter = 40f;
+            GoalLine.LostAfter = 20f;
             InputSystem.RemoveDevice(pad);
             InputSystem.settings.backgroundBehavior = focusWas;
             Time.timeScale = 1f;

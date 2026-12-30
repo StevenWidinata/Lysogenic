@@ -25,7 +25,8 @@ namespace Lysogenic.Game
             ("{Look}", "look around: you swim the way you're looking"),
             ("{Move}", "swim"),
             ("{Vertical+} / {Vertical-}", "rise / sink"),
-            ("{Dock}", "dock with a cell, to get inside it"),
+            ("hold {Scan}", "scan a cell: each new kind, before you dock"),
+            ("{Dock}", "dock, then turn your spike to fit: {Turn}"),
             ("{Burst}", "burst the cell you're in, into copies of you"),
             ("{Ram}", "attack an immune cell"),
             ("{Dash}", "dodge"),
@@ -36,16 +37,12 @@ namespace Lysogenic.Game
         public static From Showing { get; private set; }
         public static bool IsOpen => Showing != From.None;
 
-        /// <summary>The player chose Start without the tutorial (the guided first minute reads it).</summary>
-        public static bool SkipTutorial { get; set; }
-
         private static GUIStyle heading, goal, keys, what, footer;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
             Showing = From.None;
-            SkipTutorial = false;
         }
 
         public static void Open(From from)
@@ -82,7 +79,7 @@ namespace Lysogenic.Game
             foreach ((string k, string d) in Rows)
             {
                 UiStyle.Print(new Rect(x, y, keyW, rowH), k, keys);
-                GUI.Label(new Rect(x + keyW + 16f, y, inner - keyW - 16f, rowH), d, what);
+                UiStyle.Print(new Rect(x + keyW + 16f, y, inner - keyW - 16f, rowH), d, what);
                 y += rowH;
             }
             y += 14f;

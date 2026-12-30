@@ -74,6 +74,35 @@ namespace Lysogenic.Tests
             Assert.That(lungs != null && lungs.IsOrgan && lungs.CellCount >= 12, Is.True, "the lungs are an organ full of cells");
         }
 
+        /// <summary>
+        /// Phase 22.6c: the goal sits at the top centre, its arrow shows by itself for a while whenever the goal changes,
+        /// goes, and comes back once you've gone 20 s on your own without getting closer.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator TheGoalPointsTheWayAtFirstThenOnlyWhenYouAreLost()
+        {
+            GameSession session = null;
+            yield return NewGame(s => session = s);
+            BreathedIn.Current.Stop();
+            GoalLine goal = GoalLine.Current;
+            yield return new WaitForSeconds(1f);
+            Assert.That(goal.Id, Is.EqualTo("first-cell"));
+            Assert.That(goal.Pointing, Is.True, "a new goal shows the way at once");
+            float shown = Time.time;
+            while (goal.Pointing && Time.time - shown < GoalLine.IntroSeconds + 2f) yield return null;
+            Assert.That(goal.Pointing, Is.False, "then the arrow goes");
+            Assert.That(Time.time - shown, Is.GreaterThan(GoalLine.IntroSeconds - 2f), "after about 15 s");
+            // Held where you are (the trachea's air would otherwise drift you closer, which counts as getting somewhere).
+            SwimController me = Player();
+            Vector3 spot = me.transform.position;
+            for (float t = 0f; t < GoalLine.LostAfter + 1.5f && !goal.Pointing; t += Time.deltaTime)
+            {
+                me.Teleport(spot);
+                yield return null;
+            }
+            Assert.That(goal.Pointing, Is.True, "back once you're lost (20 s on your own without getting closer)");
+        }
+
         [UnityTest]
         public IEnumerator TheWayOutStaysShutUntilTheLungsAreTaken()
         {

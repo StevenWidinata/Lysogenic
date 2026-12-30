@@ -1,0 +1,280 @@
+using Lysogenic.Infection;
+using Lysogenic.Movement;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace Lysogenic.Game
+{
+    /// <summary>
+    /// The guided first minute (Phase 22.6b): once the opening breath sets you down, five steps one at a time at the top
+    /// of the screen, each staying until it's done, with a dot per step. Look, swim, swim to the circled lining cell and
+    /// scan it, dock and fit your spike, get out. Then a last line hands over to the goal, and the usual hints carry on.
+    /// Only a new game started from the title's how-to-play sheet runs it (<see cref="Arm"/>), so tests that call
+    /// <see cref="GameSession.NewGame"/> start as before. Added by <see cref="TutorialHints"/>, which stays quiet while
+    /// it runs.
+    /// </summary>
+    public sealed class GuidedStart : MonoBehaviour
+    {
+        public const int StepCount = 5;
+        /// <summary>Seconds the closing line stays up.</summary>
+        public const float ReadySeconds = 6f;
+        /// <summary>Close enough to the ringed cell to scan and dock with it, metres.</summary>
+        public const float Near = 7f;
+
+        public static readonly string[] Steps =
+        {
+            "Look around with {Look}.",
+            "Swim with {Move}. You go where you're looking.",
+            "Swim to the circled cell (flat, no hairs: your spike fits it). Point at it and hold {Scan} to scan it.",
+            "Press {Dock} on its socket. Then turn your spike with {Turn} until it lines up, and hold it there.",
+            "You're in! Get out again: {Dock} slips out quietly, {Burst} bursts the cell into copies of you.",
+        };
+        public const string ReadyText = "You're ready. Now take the lungs: the goal at the top always says what's next.";
+
+        private static bool armed;
+
+        /// <summary>The guide that's running, or null.</summary>
+        public static GuidedStart Current { get; private set; }
+        /// <summary>A step is on screen (or the closing line): the tutorial's own hints wait.</summary>
+        public static bool Active => Current != null && Current.running;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            armed = false;
+            Current = null;
+        }
+
+        /// <summary>The next new game runs the guide (the title's Start); Start without the tutorial disarms it.</summary>
+        public static void Arm(bool on) => armed = on;
+
+        private GameSession session;
+        private SwimController swimmer;
+        private DockingController docker;
+        private InputAction look, move;
+        private bool running, wasInside;
+        private float lookTravel, swimTime, readyAt = -1f, alpha;
+        private GUIStyle style;
+
+        /// <summary>The step on screen, 0 to 4, or <see cref="StepCount"/> for the closing line.</summary>
+        public int Step { get; private set; }
+        /// <summary>The cell the guide rings: the nearest lining cell your spike fits.</summary>
+        public HostCell Target { get; private set; }
+        public string Text => !running ? null : Step < StepCount ? Steps[Step] : ReadyText;
+
+        public void Configure(GameSession gameSession, SwimController swim, DockingController dock)
+        {
+            session = gameSession;
+            swimmer = swim;
+            docker = dock;
+        }
+
+        private void Awake()
+        {
+            look = InputSystem.actions.FindAction("Player/Look", true);
+            move = InputSystem.actions.FindAction("Player/Move", true);
+        }
+
+        private void OnEnable() => Current = this;
+
+        private void OnDisable()
+        {
+            if (Current == this) Current = null;
+        }
+
+        /// <summary>Starts the guide from the first step (the title's Start, or a test).</summary>
+        public void Begin()
+        {
+            running = true;
+            Step = 0;
+            lookTravel = swimTime = 0f;
+            readyAt = -1f;
+            wasInside = false;
+            Target = null;
+        }
+
+        /// <summary>Jumps straight to a step, as if the ones before were done. For tests.</summary>
+        public void SkipTo(int step)
+        {
+            Step = Mathf.Clamp(step, 0, StepCount);
+            if (Step == StepCount) readyAt = Time.unscaledTime;
+        }
+
+        /// <summary>Stops it for good (Skip tutorial, quitting to the title).</summary>
+        public void Skip()
+        {
+            running = false;
+            armed = false;
+        }
+
+        private void Update()
+        {
+            if (session == null) return;
+            if (session.State != GameSession.Mode.Playing)
+            {
+                if (session.State == GameSession.Mode.Title) running = false;
+                alpha = 0f;
+                return;
+            }
+            // Armed by the title's Start: begin with the new game.
+            if (armed)
+            {
+                armed = false;
+                Begin();
+            }
+            if (!running) return;
+            // Nothing while the opening breath carries you in.
+            if (BreathedIn.Current != null && BreathedIn.Current.Riding)
+            {
+                alpha = 0f;
+                return;
+            }
+            Track();
+            if (Step < StepCount && Done(Step))
+            {
+                Step++;
+                if (Step == StepCount) readyAt = Time.unscaledTime;
+            }
+            if (Step == StepCount && Time.unscaledTime - readyAt > ReadySeconds) running = false;
+            alpha = Mathf.MoveTowards(alpha, session.Fade < 0.5f ? 1f : 0f, Time.unscaledDeltaTime * 4f);
+        }
+
+        private void Track()
+        {
+            float dt = Time.deltaTime;
+            lookTravel += look.ReadValue<Vector2>().magnitude;
+            if (move.ReadValue<Vector2>().magnitude > 0.5f) swimTime += dt;
+            if (docker != null && docker.IsInside) wasInside = true;
+            if (Step == 2 || Step == 3)
+            {
+                // Keep a target until it's yours; pick again if it's gone (taken by the swarm, burst, shielded for long).
+                if (Target == null || Target.State != HostCell.CellState.Healthy) Target = PickTarget();
+            }
+        }
+
+        private bool Done(int step)
+        {
+            switch (step)
+            {
+                case 0: return lookTravel > 250f;
+                case 1: return swimTime > 1.5f;
+                case 2:
+                    return Target != null && Encyclopedia.IsKnown(Target.Entry)
+                           && (Target.transform.position - swimmer.transform.position).sqrMagnitude < Near * Near * 4f;
+                case 3: return docker != null && docker.IsInside;
+                case 4: return wasInside && docker != null && docker.State == DockingController.Phase.None;
+            }
+            return false;
+        }
+
+        /// <summary>The nearest healthy, ordinary cell your spike fits on your own, calmest first (a lining cell).</summary>
+        private HostCell PickTarget()
+        {
+            if (swimmer == null || docker == null) return null;
+            Vector3 at = swimmer.transform.position;
+            HostCell best = null;
+            float bestScore = float.MaxValue;
+            foreach (HostCell c in HostCell.Cells)
+            {
+                if (c.State != HostCell.CellState.Healthy || c.IsJackpot || c.Type == null) continue;
+                if (c.Type.receptor != docker.Spike || c.VirionsNeeded > 1) continue;
+                // Distance, with a calm receptor worth a lot: a lining cell over a shaking ciliated one nearby.
+                float score = (c.transform.position - at).magnitude + c.Type.wobbleAmplitude * 2f;
+                if (score < bestScore) { bestScore = score; best = c; }
+            }
+            return best;
+        }
+
+        private void OnGUI()
+        {
+            if (!running || alpha <= 0.01f || Time.timeScale <= 0f) return;
+            if (MutationScreen.Current != null && MutationScreen.Current.IsOpen) return;
+            if (NotebookScreen.Current != null && NotebookScreen.Current.IsOpen) return;
+            if (BodyMapScreen.Current != null && BodyMapScreen.Current.IsOpen) return;
+            UiStyle.Begin();
+            style ??= UiStyle.Label(UiStyle.Large, UiStyle.Ink, TextAnchor.MiddleCenter, wrap: true);
+            Color ink = new(UiStyle.Ink.r, UiStyle.Ink.g, UiStyle.Ink.b, alpha);
+            style.normal.textColor = ink;
+
+            // The card: top centre, where the hints go, a little wider, with the step's dots under the words.
+            float w = Mathf.Min(620f, Screen.width - 40f);
+            string text = Text;
+            float textH = style.CalcHeight(new GUIContent(Lysogenic.Core.Prompts.Fill(text)), w - 44f);
+            float h = Mathf.Max(64f, textH + 44f);
+            var r = new Rect((Screen.width - w) * 0.5f, GoalLine.PlateBottom > 0f ? GoalLine.PlateBottom + 8f : (Lysogenic.Dev.BossHud.BarUp ? Lysogenic.Dev.BossHud.Bottom : 20f), w, h);
+            UiStyle.Rounded(r, new Color(UiStyle.Paper.r, UiStyle.Paper.g, UiStyle.Paper.b, alpha), UiStyle.ControlRadius + 4f);
+            UiStyle.Outline(r, ink, 2.5f, UiStyle.ControlRadius + 4f);
+            UiStyle.Rounded(new Rect(r.x + 8f, r.y + 9f, 5f, r.height - 18f), new Color(UiStyle.Gold.r, UiStyle.Gold.g, UiStyle.Gold.b, alpha), 2.5f);
+            UiStyle.Print(new Rect(r.x + 18f, r.y + 6f, r.width - 30f, textH + 8f), text, style);
+            const float dot = 12f, gap = 10f;
+            float dotsW = StepCount * dot + (StepCount - 1) * gap;
+            float dx = r.center.x - dotsW * 0.5f, dy = r.yMax - 22f;
+            for (int i = 0; i < StepCount; i++)
+            {
+                var d = new Rect(dx + i * (dot + gap), dy, dot, dot);
+                bool done = i < Step;
+                bool now = i == Step;
+                UiStyle.Rounded(d, done ? new Color(UiStyle.Mint.r, UiStyle.Mint.g, UiStyle.Mint.b, alpha)
+                    : new Color(UiStyle.Paper.r, UiStyle.Paper.g, UiStyle.Paper.b, alpha), dot * 0.5f);
+                UiStyle.Outline(d, ink, now ? 2.5f : 1.5f, dot * 0.5f);
+            }
+            TutorialHints.GuideBottom = r.yMax;
+
+            if ((Step == 2 || Step == 3) && Target != null && Camera.main != null) RingTarget(Camera.main);
+        }
+
+        /// <summary>
+        /// A mint ring round the target cell, or a mint arrow at the screen's edge pointing to it, kept below the cards at
+        /// the top. Mint, not gold: the golden jackpot cell has gold rings of its own.
+        /// </summary>
+        private void RingTarget(Camera cam)
+        {
+            Color gold = new(UiStyle.Mint.r, UiStyle.Mint.g, UiStyle.Mint.b, alpha);
+            Color ink = new(UiStyle.Ink.r, UiStyle.Ink.g, UiStyle.Ink.b, alpha);
+            Vector3 world = Target.transform.position;
+            Vector3 sp = cam.WorldToScreenPoint(world);
+            var centre = new Vector2(sp.x, Screen.height - sp.y);
+            bool inView = sp.z > 0f && centre.x > 0f && centre.x < Screen.width && centre.y > 0f && centre.y < Screen.height;
+            if (inView)
+            {
+                // About the cell's size on screen, never tiny.
+                Vector3 edge = cam.WorldToScreenPoint(world + cam.transform.right * 1.4f);
+                float radius = Mathf.Clamp(Mathf.Abs(edge.x - sp.x) * 1.25f, 34f, 260f);
+                float pulse = 1f + 0.06f * Mathf.Sin(Time.unscaledTime * 4f);
+                Circle(centre, radius * pulse + 2f, ink, 6f);
+                Circle(centre, radius * pulse, gold, 4f);
+                return;
+            }
+            // Off screen or behind: an arrow at the edge, pointing the way to turn.
+            Vector2 dir = new Vector2(sp.x - Screen.width * 0.5f, (Screen.height - sp.y) - Screen.height * 0.5f);
+            if (sp.z < 0f) dir = -dir;
+            if (dir.sqrMagnitude < 1f) dir = Vector2.down;
+            dir.Normalize();
+            // Inside the screen less a margin, and below the goal and this card.
+            float top = Mathf.Max(60f, TutorialHints.CardBottom + 40f);
+            var safe = Rect.MinMaxRect(60f, top, Screen.width - 60f, Screen.height - 60f);
+            Vector2 mid = safe.center;
+            float t = Mathf.Min((safe.width * 0.5f) / Mathf.Max(0.001f, Mathf.Abs(dir.x)), (safe.height * 0.5f) / Mathf.Max(0.001f, Mathf.Abs(dir.y)));
+            Vector2 tip = mid + dir * t;
+            Vector2 side = new Vector2(-dir.y, dir.x);
+            Vector2 a = tip - dir * 30f + side * 18f, b = tip - dir * 30f - side * 18f;
+            UiStyle.Line(tip, a, ink, 9f);
+            UiStyle.Line(tip, b, ink, 9f);
+            UiStyle.Line(tip, a, gold, 5f);
+            UiStyle.Line(tip, b, gold, 5f);
+        }
+
+        private static void Circle(Vector2 c, float r, Color colour, float width)
+        {
+            const int n = 40;
+            Vector2 prev = c + new Vector2(r, 0f);
+            for (int i = 1; i <= n; i++)
+            {
+                float a = i * Mathf.PI * 2f / n;
+                Vector2 p = c + new Vector2(Mathf.Cos(a) * r, Mathf.Sin(a) * r);
+                UiStyle.Line(prev, p, colour, width);
+                prev = p;
+            }
+        }
+    }
+}

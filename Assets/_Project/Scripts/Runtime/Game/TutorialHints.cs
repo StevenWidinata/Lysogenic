@@ -60,7 +60,10 @@ namespace Lysogenic.Game
         /// <summary>The hint on screen right now, or null. For tests.</summary>
         public string Showing => showing != null && doneAt < 0f ? showing.Id : null;
         /// <summary>The bottom of the hint card on screen (0 when there's none), so toasts can sit under it.</summary>
-        public static float CardBottom { get; private set; }
+        public static float CardBottom => Mathf.Max(cardBottom, GuidedStart.Active ? GuideBottom : 0f);
+        private static float cardBottom;
+        /// <summary>The bottom of the guided start's card (Phase 22.6b), drawn by <see cref="GuidedStart"/>.</summary>
+        internal static float GuideBottom;
 
         /// <summary>The words on the hint card right now, controls filled in, or null.</summary>
         public string ShowingText => Showing != null ? Lysogenic.Core.Prompts.Fill(showing.Text) : null;
@@ -113,6 +116,8 @@ namespace Lysogenic.Game
             // (one sits just below where the opening breath leaves you, 22.4).
             Add("jackpot", "A golden <b>jackpot</b> cell. Its lock only fills on breaths in: dock, line your spike up and hold it through three breaths in a row.",
                 () => session.HintDone("fit") && NearJackpot(8f), () => jackpotTime > 8f || (docker != null && docker.IsJackpotDock && docker.RingsLit > 0), wait: 2f, anytime: true);
+            // The guided first minute (22.6b) rides along; it only runs when the title's Start arms it.
+            gameObject.AddComponent<GuidedStart>().Configure(session, swimmer, docker);
         }
 
         private void Add(string id, string text, Func<bool> ready, Func<bool> done, float wait = 0f, bool anytime = false) =>
@@ -152,8 +157,8 @@ namespace Lysogenic.Game
             foreach (Hint h in hints)
                 if (!session.HintDone(h.Id) && h.Done()) Finish(h);
 
-            // The opening breath is carrying you in: nothing to say yet, and nothing starts waiting.
-            if (BreathedIn.Current != null && BreathedIn.Current.Riding)
+            // The opening breath is carrying you in, or the guided start is talking: nothing to say, and nothing starts waiting.
+            if ((BreathedIn.Current != null && BreathedIn.Current.Riding) || GuidedStart.Active)
             {
                 showing = null;
                 doneAt = -1f;
@@ -245,12 +250,12 @@ namespace Lysogenic.Game
             return best;
         }
 
-        private void OnDisable() => CardBottom = 0f;
+        private void OnDisable() => cardBottom = 0f;
 
         private void OnGUI()
         {
             UiStyle.Begin();
-            CardBottom = 0f;
+            cardBottom = 0f;
             if (showing == null || alpha <= 0.01f) return;
             // Not under the pause menu or a screen: they all stop time.
             if (Time.timeScale <= 0f) return;
@@ -260,10 +265,10 @@ namespace Lysogenic.Game
             style ??= UiStyle.Label(UiStyle.Large - 1, UiStyle.Ink, TextAnchor.MiddleCenter, wrap: true);
             style.normal.textColor = new Color(Ink.r, Ink.g, Ink.b, alpha);
             float w = Mathf.Min(560f, Screen.width - 40f);
-            // Top centre, off the virus and the middle of the view (under the boss's bar when it's up).
+            // Top centre under the goal (22.6c), off the virus and the middle of the view.
             float h = Mathf.Max(48f, style.CalcHeight(new GUIContent(Lysogenic.Core.Prompts.Fill(showing.Text)), w - 44f) + 16f);
-            var r = new Rect((Screen.width - w) * 0.5f, Lysogenic.Dev.BossHud.BarUp ? Lysogenic.Dev.BossHud.Bottom : 20f, w, h);
-            CardBottom = r.yMax;
+            var r = new Rect((Screen.width - w) * 0.5f, GoalLine.PlateBottom > 0f ? GoalLine.PlateBottom + 8f : (Lysogenic.Dev.BossHud.BarUp ? Lysogenic.Dev.BossHud.Bottom : 20f), w, h);
+            cardBottom = r.yMax;
             // A paper card in ink, with a mint tab: the game talking to you.
             UiStyle.Rounded(r, new Color(Paper.r, Paper.g, Paper.b, alpha), UiStyle.ControlRadius + 4f);
             UiStyle.Outline(r, new Color(Ink.r, Ink.g, Ink.b, alpha), 2.5f, UiStyle.ControlRadius + 4f);

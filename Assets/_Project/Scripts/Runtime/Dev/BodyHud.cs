@@ -59,12 +59,17 @@ namespace Lysogenic.Dev
             if (player.Stuck > 0)
             {
                 float w = Mathf.Min(560f, Screen.width - 40f);
-                var r = new Rect((Screen.width - w) * 0.5f, Screen.height * 0.28f + 44f, w, 42f);
-                UiStyle.PlateAt(r);
-                UiStyle.Print(r, $"<b>{player.Stuck}</b> antibod{(player.Stuck == 1 ? "y" : "ies")} stuck to you: you're slower and easier to spot. " +
+                string text = $"<b>{player.Stuck}</b> antibod{(player.Stuck == 1 ? "y" : "ies")} stuck to you: you're slower and easier to spot. " +
                              (Lysogenic.Progression.PlayerSpecies.BuildsColonies
                                  ? "Your coat can't change, so you can't shake them off: they drop off after a while."
-                                 : "Swap spikes in a resting cell or an infected one ({SwapSpike}) and they fall off."), small);
+                                 : HasOtherSpike(player)
+                                     ? "Swap spikes in a resting cell or an infected one ({SwapSpike}) and they fall off."
+                                     // 22.6, the owner's playtest: with one spike there's nothing to swap to yet, so say how to get one.
+                                     : "To shake them off you need a new spike: inside a cell you've infected, grow one ({Mutate}), then swap to it ({SwapSpike}).");
+                float h = Mathf.Max(42f, small.CalcHeight(new GUIContent(Lysogenic.Core.Prompts.Fill(text)), w) + 12f);
+                var r = new Rect((Screen.width - w) * 0.5f, Screen.height * 0.28f + 44f, w, h);
+                UiStyle.PlateAt(r);
+                UiStyle.Print(r, text, small);
             }
         }
 
@@ -122,5 +127,14 @@ namespace Lysogenic.Dev
         };
 
         private static void Fill(Rect r, Color c) => UiStyle.Fill(r, c);
+
+        /// <summary>You've grown a spike other than the one the antibodies are stuck to, so a swap would shake them off.</summary>
+        private static bool HasOtherSpike(ImmuneTarget player)
+        {
+            ReceptorShape worn = player.Docker != null ? player.Docker.Spike : ReceptorShape.Wedge;
+            foreach (ReceptorShape s in new[] { ReceptorShape.Wedge, ReceptorShape.Block, ReceptorShape.Star })
+                if (s != worn && Lysogenic.Progression.Genome.HasSpike(s)) return true;
+            return false;
+        }
     }
 }

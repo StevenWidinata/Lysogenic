@@ -142,7 +142,7 @@ namespace Lysogenic.Game
                 HowToPlay.Choice c = HowToPlay.Draw();
                 if (c == HowToPlay.Choice.Start || c == HowToPlay.Choice.StartWithoutTutorial)
                 {
-                    HowToPlay.SkipTutorial = c == HowToPlay.Choice.StartWithoutTutorial;
+                    GuidedStart.Arm(c == HowToPlay.Choice.Start);
                     session.NewGame();
                 }
                 return;
@@ -202,7 +202,7 @@ namespace Lysogenic.Game
                 HowToPlay.Draw();
                 return;
             }
-            int buttons = 5 +(session.CanRestartOrgan ? 1 : 0) + (BodyMapScreen.Current != null ? 1 : 0) + (Feedback.Available ? 1 : 0);
+            int buttons = 5 + (GuidedStart.Active ? 1 : 0) + (session.CanRestartOrgan ? 1 : 0) + (BodyMapScreen.Current != null ? 1 : 0) + (Feedback.Available ? 1 : 0);
             float w = 400f, h = 72f + buttons * 52f + 64f;
             var r = new Rect((Screen.width - w) * 0.5f, (Screen.height - h) * 0.5f, w, h);
             UiStyle.Sheet(r);
@@ -217,6 +217,11 @@ namespace Lysogenic.Game
             }
             if (UiStyle.Button(new Rect(bx, y, bw, 42f), "How to play")) HowToPlay.Open(HowToPlay.From.Pause);
             y += 52f;
+            if (GuidedStart.Active)
+            {
+                if (UiStyle.Button(new Rect(bx, y, bw, 42f), "Skip tutorial")) { GuidedStart.Current.Skip(); SetPaused(false); }
+                y += 52f;
+            }
             if (UiStyle.Button(new Rect(bx, y, bw, 42f), "Settings")) SettingsScreen.Open();
             y += 52f;
             if (UiStyle.Button(new Rect(bx, y, bw, 42f), "Save")) session.SaveNow();

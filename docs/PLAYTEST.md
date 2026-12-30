@@ -53,6 +53,16 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 
 You start in the infection room. **F2** is the Phase 3 vessel, **F3** the Phase 4 crawl course, **F4** the Phase 5 breathing room, **F6** brings you back.
 
+## Phase 22.6b and 22.6c: what to try (about five minutes)
+
+New game now walks you through your first minute, and the goal sits at the top.
+
+1. Click **New game**, then **Start**. After the breath carries you in, a card at the top shows **step 1 of 5**. Do what it says. **Is every step clear? Did you ever wonder what to do?**
+2. Step 3 circles a cell in **mint green**. Swim to it and scan it (hold right mouse). Was the circle easy to see? If it's behind you, an arrow at the edge shows where.
+3. Get inside it and out again. The card says "You're ready", then goes.
+4. Look at the **Goal** at the top centre. When it changes, an arrow shows the way for about 15 seconds. Did you notice it?
+5. Start a new game with **Start without the tutorial**: no steps should appear. In a guided game, **Esc** has **Skip tutorial**.
+
 ## Phase 22.6a: what to try (about two minutes)
 
 New game now shows a "How to play" page first.

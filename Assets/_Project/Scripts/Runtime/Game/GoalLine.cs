@@ -26,8 +26,12 @@ namespace Lysogenic.Game
         public const string KidneysZone = "Zone_Kidneys";
         public const string BrainZone = "Zone_Brain";
 
-        /// <summary>Seconds without getting closer before the arrow shows. Tests shorten it.</summary>
-        public static float LostAfter = 40f;
+        /// <summary>Seconds without getting closer before the arrow shows (40 until 22.6c). Tests shorten it.</summary>
+        public static float LostAfter = 20f;
+        /// <summary>Seconds the arrow shows by itself whenever the goal changes (Phase 22.6c), lost or not.</summary>
+        public const float IntroSeconds = 15f;
+        /// <summary>The bottom of the goal plate on screen (0 when it's not up), so the hint card can sit under it.</summary>
+        public static float PlateBottom { get; private set; }
         /// <summary>Closer than this, the arrow isn't needed (and goes once you arrive).</summary>
         public const float NearEnough = 8f;
         /// <summary>How much closer counts as getting somewhere, metres.</summary>
@@ -42,7 +46,9 @@ namespace Lysogenic.Game
         private RouteMap map;
         private string mapZone;
         private string key;
-        private float clock, best, routeAt = -1f, alpha, shownAt = -10f;
+        private float clock, best, routeAt = -1f, alpha, shownAt = -10f, introUntil = -1f;
+        private string introId;
+        private bool introPointing;
         private List<Vector3> route = new();
         private GUIStyle textStyle, handStyle;
 
@@ -70,7 +76,8 @@ namespace Lysogenic.Game
         private static void ResetStatics()
         {
             Current = null;
-            LostAfter = 40f;
+            LostAfter = 20f;
+            PlateBottom = 0f;
         }
 
         public void Configure(GameSession gameSession, SwimController swim, DockingController dock)
@@ -782,29 +789,46 @@ namespace Lysogenic.Game
             float dist = Target.HasValue ? Vector3.Distance(at, Target.Value) : 0f;
             if (now != key)
             {
-                // Something happened: a new goal, or a step along this one.
+                // Something happened: a new goal, or a step along this one. A new goal shows its arrow for a while.
+                if (id != introId)
+                {
+                    introId = id;
+                    introUntil = Time.time + IntroSeconds;
+                }
+                introPointing = false;
                 key = now;
                 clock = Time.time;
                 best = dist;
                 Pointing = false;
                 return;
             }
-            if (!Target.HasValue || (docker != null && docker.IsBusy))
+            // The guided start (22.6b) points the way itself, so the goal's arrow waits until it's done.
+            if (!Target.HasValue || (docker != null && docker.IsBusy) || GuidedStart.Active)
             {
                 clock = Time.time;
                 best = dist;
                 Pointing = false;
                 return;
             }
+            bool intro = Time.time < introUntil;
             if (Pointing)
             {
-                if (dist < NearEnough)
+                if (dist < NearEnough || (introPointing && !intro))
                 {
                     Pointing = false;
+                    introPointing = false;
                     clock = Time.time;
                     best = dist;
                 }
                 else UpdateWay(at);
+                return;
+            }
+            if (intro && dist >= NearEnough)
+            {
+                Pointing = true;
+                introPointing = true;
+                routeAt = -1f;
+                UpdateWay(at);
                 return;
             }
             if (dist < best - Closer || dist < NearEnough)
@@ -816,6 +840,7 @@ namespace Lysogenic.Game
             if (Time.time - clock >= LostAfter)
             {
                 Pointing = true;
+                introPointing = false;
                 routeAt = -1f;
                 UpdateWay(at);
             }
@@ -841,7 +866,9 @@ namespace Lysogenic.Game
             Vector3 sp = cam.WorldToScreenPoint(point);
             var gui = new Vector2(sp.x, Screen.height - sp.y);
             const float inset = 72f;
-            var safe = new Rect(inset, inset + 40f, Screen.width - inset * 2f, Screen.height - inset * 2f - 80f);
+            // Below the goal plate and the hint card at the top centre.
+            float top = Mathf.Max(inset + 40f, TutorialHints.CardBottom + 36f, PlateBottom + 36f);
+            var safe = Rect.MinMaxRect(inset, top, Screen.width - inset, Screen.height - inset - 80f);
             if (sp.z > 0f && safe.Contains(gui))
             {
                 WaypointOnScreen = true;
@@ -864,22 +891,27 @@ namespace Lysogenic.Game
         private void OnGUI()
         {
             UiStyle.Begin();
+            if (Event.current.type == EventType.Layout) PlateBottom = 0f;
             if (raw == null || alpha <= 0.01f || Time.timeScale <= 0f) return;
             if (MutationScreen.Current != null && MutationScreen.Current.IsOpen) return;
             if (NotebookScreen.Current != null && NotebookScreen.Current.IsOpen) return;
             if (BodyMapScreen.Current != null && BodyMapScreen.Current.IsOpen) return;
 
-            textStyle ??= UiStyle.Label(UiStyle.Body, UiStyle.PlateText, TextAnchor.MiddleLeft, wrap: true);
-            float w = Mathf.Min(360f, Screen.width * 0.3f);
-            string line = "<b>Next</b>   " + raw;
-            float h = Mathf.Max(38f, textStyle.CalcHeight(new GUIContent(Prompts.Fill(line)), w - 34f) + 16f);
-            // A new goal slides in from the edge once; nothing loops.
+            // Top centre and a size up (Phase 22.6c, the owner's playtest: the corner plate went unseen), under the
+            // boss's bar when that's up; the hint and guide cards sit under it.
+            textStyle ??= UiStyle.Label(UiStyle.Large, UiStyle.PlateText, TextAnchor.MiddleCenter, wrap: true);
+            float w = Mathf.Min(620f, Screen.width - 40f);
+            string line = "<b>Goal:</b>  " + raw;
+            float h = Mathf.Max(44f, textStyle.CalcHeight(new GUIContent(Prompts.Fill(line)), w - 40f) + 18f);
+            // A new goal drops in once; nothing loops.
             float slide = 1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((Time.unscaledTime - shownAt) / 0.35f));
-            var r = new Rect(Screen.width - w - 16f + slide * 40f, 16f, w, h);
+            float top = Lysogenic.Dev.BossHud.BarUp ? Lysogenic.Dev.BossHud.Bottom : 14f;
+            var r = new Rect((Screen.width - w) * 0.5f, top - slide * 30f, w, h);
+            PlateBottom = top + h;
             Color was = GUI.color;
             GUI.color = new Color(1f, 1f, 1f, alpha);
             UiStyle.Toast(r, UiStyle.Mint);
-            UiStyle.Print(new Rect(r.x + 18f, r.y, r.width - 28f, r.height), line, textStyle);
+            UiStyle.Print(new Rect(r.x + 20f, r.y, r.width - 32f, r.height), line, textStyle);
             if (Pointing) Arrow();
             GUI.color = was;
         }
