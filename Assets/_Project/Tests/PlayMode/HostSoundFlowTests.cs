@@ -59,6 +59,18 @@ namespace Lysogenic.Tests
             for (float t = 0f; t < 2.2f; t += Time.deltaTime) yield return null;
             StringAssert.StartsWith("Hello", HostVoice.Line);
 
+            // They talk to themselves, and asleep they only mumble (31.2).
+            host.Forget();
+            for (int i = 0; i < 2; i++) host.Next();
+            Assert.That(HostVoice.Line, Is.Not.Empty);
+            Lysogenic.Immune.BodyClock.Current.SetDay(1.8f);
+            host.Next();
+            StringAssert.StartsWith("(mumbling)", HostVoice.Line);
+            host.Next();
+            StringAssert.StartsWith("(mumbling)", HostVoice.Line);
+            Lysogenic.Immune.BodyClock.Current.SetDay(1.1f);
+            yield return new WaitForSeconds(5f);
+
             // Coffee: the heart quickens.
             float before = BodyRhythm.Current.HeartRate;
             host.Happen(HostSounds.Happening.Coffee);

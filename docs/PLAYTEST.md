@@ -62,6 +62,16 @@ New game now shows a "How to play" page first.
 3. In the game, press **Esc**, then **How to play**. Is it the same page, with **Back**? Does Esc take you back to the pause menu?
 4. With a gamepad plugged in, open it again: the keys should now be the pad's buttons.
 
+## Phase 31.2: what to try (about fifteen minutes)
+
+Play on in any organ and listen to the host. Take an organ and see whether they notice.
+
+1. Did a line make you smile? Did one get on your nerves?
+2. Did you work out who Robin is?
+3. Is it too much talking, or too little?
+
+The question: **do you like the person you're inside?** Every line is in `HostLines.cs`, one a line, so they're easy to change.
+
 ## Phase 31.1: what to try (about fifteen minutes)
 
 Start a new game and play the lungs for a whole day, about ten minutes. The corner panel shows the day and the time of day.

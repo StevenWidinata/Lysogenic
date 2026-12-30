@@ -623,6 +623,8 @@ Each organ is its own phase, built the same way: **layout and signature mechanic
 - **Parts (planned by Claude, 2026-12-29):** 31.1 the host's day; 31.2 their lines; 31.3 the sneeze ending; 31.4 the hidden (latent) ending; 31.5 New Game+. How you played decides which ending opens, loud or quiet, and the body map shows which way you're leaning.
 - **31.1 Built (2026-12-29):** `HostDay`, read by `BodyClock` (the heart, the breath, how soon you're noticed), `HostSounds` (bed and the alarm), the corner panel and the body map. The day went from 60 s to 600 s in every scene with a clock. The early game is easier for it: weigh it up in Phase 32.
   - **Checked:** 463 of 463 quick tests and 315 of 316 play tests; the other, a gamepad menu test, can't decide without a window. Not yet played for a whole day by a person.
+- **31.2 Built (2026-12-29):** `HostLines`: lines by time of day, stage and organ, and eight phone calls. `HostSounds` takes turns between something said and something happening, each suiting the hour.
+  - **Checked:** 468 of 468 quick tests and 315 of 316 play tests; the other, a gamepad menu test, can't decide without a window. Nobody has listened to the lines in play yet.
 
 ### Phase 32: Balance and polish
 - **Delivers:** a full campaign playtest, tuning for the body clock and the immune system, difficulty options, a bug fix pass and a final performance check.

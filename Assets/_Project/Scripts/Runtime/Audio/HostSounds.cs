@@ -126,6 +126,8 @@ namespace Lysogenic.Audio
             {
                 // Back to the title or between games: nothing left over carries into the next one.
                 if (wasPlaying) Forget();
+                // Going from organ to organ they remember what they've said; a new game starts from the title.
+                if (session == null || session.State == GameSession.Mode.Title) said.Clear();
                 wasPlaying = false;
                 nextHappeningAt = -1f;
                 return;
@@ -134,18 +136,53 @@ namespace Lysogenic.Audio
             if (nextHappeningAt < 0f) nextHappeningAt = Time.time + Random.Range(40f, 70f);
             // The host keeps quiet in the cough and while a boss is after you, and never talks over themselves.
             WatchTheDay();
-            bool busy = asleep || HostVoice.Speaking || (LungsCough.Current != null && LungsCough.Current.State is LungsCough.Phase.Warning or LungsCough.Phase.Coughing)
+            bool busy = HostVoice.Speaking || (LungsCough.Current != null && LungsCough.Current.State is LungsCough.Phase.Warning or LungsCough.Phase.Coughing)
                 || (Boss.Current != null && !Boss.Current.IsBeaten && Boss.Current.PlayerInArena);
             if (Time.time >= nextHappeningAt)
             {
                 if (busy) nextHappeningAt = Time.time + 10f;
                 else
                 {
-                    Happen(HostSpeech.Order[happeningIndex % HostSpeech.Order.Length]);
-                    happeningIndex++;
+                    Next();
                     nextHappeningAt = Time.time + Random.Range(75f, 140f);
                 }
             }
+        }
+
+        private static readonly string[] Organs = { BodyAtlas.Lungs, BodyAtlas.Heart, BodyAtlas.Stomach, BodyAtlas.Intestines, BodyAtlas.Liver, BodyAtlas.Kidneys, BodyAtlas.Brain };
+        private readonly HashSet<string> said = new();
+        private readonly List<string> taken = new();
+        private bool talkNext;
+
+        /// <summary>
+        /// The next bit of their day (31.2): something they say and something that happens, turn and turn about, each suiting the
+        /// hour. Asleep they only mumble.
+        /// </summary>
+        public void Next()
+        {
+            BodyClock clock = BodyClock.Current;
+            DayPart part = clock != null ? clock.Part : DayPart.Morning;
+            talkNext = !talkNext;
+            if (!talkNext && part != DayPart.Night)
+            {
+                for (int i = 0; i < HostSpeech.Order.Length; i++)
+                {
+                    Happening what = HostSpeech.Order[happeningIndex++ % HostSpeech.Order.Length];
+                    if (!HostLines.Suits(what, part)) continue;
+                    Happen(what);
+                    return;
+                }
+            }
+            string line = HostLines.Next(part, clock != null ? clock.Stage : BodyStage.Innate, Taken(), said);
+            if (line != null) HostVoice.Say(line, HostLines.Seconds(line));
+        }
+
+        private List<string> Taken()
+        {
+            taken.Clear();
+            GameSession session = GameSession.Current;
+            if (session != null) foreach (string organ in Organs) if (session.IsOrganFinished(organ)) taken.Add(organ);
+            return taken;
         }
 
         /// <summary>Drop anything still to be said or done, and the coffee's effect.</summary>
@@ -166,7 +203,11 @@ namespace Lysogenic.Audio
                 case Happening.Phone:
                     Room("phone_buzz", 0.7f);
                     HostVoice.Say("[a phone buzzing]", 1.3f);
-                    Later(1.6f, () => HostVoice.Say("Hello? Oh, hi! No, I'm fine. Just a bit tired, that's all.", 4.5f));
+                    Later(1.6f, () =>
+                    {
+                        string call = HostLines.Call(Taken().Count);
+                        HostVoice.Say(call, HostLines.Seconds(call));
+                    });
                     break;
                 case Happening.Coffee:
                     Room("footsteps", 0.5f);
