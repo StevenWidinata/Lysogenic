@@ -71,6 +71,16 @@ namespace Lysogenic.Dev
 
         private bool Off(string knob) => knobs.Contains(knob + "=0");
 
+        /// <summary>What <c>&amp;name=</c> was given in the page's address, or null.</summary>
+        private string Knob(string name) => ReadKnob(knobs, name);
+
+        public static string ReadKnob(string query, string name)
+        {
+            foreach (string part in query.Split('&'))
+                if (part.StartsWith(name + "=", System.StringComparison.Ordinal)) return part.Substring(name.Length + 1);
+            return null;
+        }
+
         // &organs=only skips the lungs and the bloodstream.
 
         private void ApplyPipelineKnobs()
@@ -78,6 +88,8 @@ namespace Lysogenic.Dev
             foreach (Core.GraphicsQuality q in System.Enum.GetValues(typeof(Core.GraphicsQuality)))
                 if (knobs.Contains("quality=" + q.ToString().ToLowerInvariant())) Core.WebQuality.Try(q);
             if (Off("sound")) Audio.AudioMix.Silence();
+            // &adapt=0, a set scale and comparing switches all keep the resolution where it is.
+            Core.WebQuality.Adapts = !Off("adapt") && Knob("scale") == null && Knob("ab") == null;
             if (GraphicsSettings.currentRenderPipeline is not UniversalRenderPipelineAsset urp) return;
             int i = knobs.IndexOf("scale=", System.StringComparison.Ordinal);
             if (i >= 0 && float.TryParse(knobs.Substring(i + 6).Split('&')[0], System.Globalization.NumberStyles.Float,
@@ -159,6 +171,7 @@ namespace Lysogenic.Dev
 
             var swim = FindAnyObjectByType<SwimController>();
             var cam = FindAnyObjectByType<Cameras.ThirdPersonCamera>();
+            if (Knob("ab") is { } switches) { yield return Compare(session, swim, cam, Knob("at") ?? "Zone_Liver", switches); yield break; }
             if (!knobs.Contains("organs=only"))
             {
                 yield return Tour("lungs-tour", swim, cam, 7, 2.2f);
@@ -183,6 +196,64 @@ namespace Lysogenic.Dev
                 if (session.ZoneName != zone) { Finish($"{zone} never loaded"); yield break; }
                 yield return new WaitForSecondsRealtime(1.5f);
                 yield return Tour(name, swim, cam, stops, 2.2f);
+            }
+            Finish(null);
+        }
+
+        /// <summary>
+        /// What one part of the picture costs (Phase 32.3): stand still in <paramref name="zone"/> and flip each switch on and
+        /// off in turns, so a laptop that slows down slows both sides. Separate runs of one build differed four times over.
+        /// </summary>
+        private IEnumerator Compare(GameSession session, SwimController swim, Cameras.ThirdPersonCamera cam, string zone, string switches)
+        {
+            session.Travel(zone, "from-bloodstream");
+            yield return null;
+            yield return WaitForPlay(session);
+            if (session.ZoneName != zone) { Finish($"{zone} never loaded"); yield break; }
+            List<HostCell> cells = HostCell.Cells.Where(c => c != null && c.isActiveAndEnabled && c.Receptor != null).ToList();
+            HostCell at = cells[cells.Count / 5], next = cells[2 * cells.Count / 5];
+            swim.Teleport(at.ExitPoint + at.Receptor.forward * 2f);
+            for (float t = 0f; t < 2.5f; t += Time.unscaledDeltaTime)
+            {
+                if (cam != null) cam.RequestLook(next.transform.position - swim.transform.position);
+                yield return null;
+            }
+            string[] names = switches == "all" ? PerfSwitches.All : switches.Split(',');
+            const int rounds = 4;
+            var with = new float[names.Length, rounds];
+            var without = new float[names.Length, rounds];
+            for (int round = 0; round < rounds; round++)
+            for (int i = 0; i < names.Length; i++)
+            {
+                // On and off swap places every round, so slowly warming up doesn't count for either.
+                for (int half = 0; half < 2; half++)
+                {
+                    bool flip = (half == 0) == (round % 2 == 1);
+                    System.Action back = flip ? PerfSwitches.Flip(names[i]) : null;
+                    if (flip && back == null) { Debug.Log($"[Bench] ab {names[i]}: nothing to flip"); break; }
+                    if (ImmuneTarget.Current != null) ImmuneTarget.Current.SafeFor(5f);
+                    // The first frames after a change make new textures: they aren't the running cost.
+                    for (int f = 0; f < 10; f++) yield return null;
+                    float total = 0f;
+                    int count = 0;
+                    while (total < 0.5f)
+                    {
+                        yield return null;
+                        total += Time.unscaledDeltaTime;
+                        count++;
+                    }
+                    (flip ? without : with)[i, round] = 1000f * total / count;
+                    back?.Invoke();
+                }
+            }
+            for (int i = 0; i < names.Length; i++)
+            {
+                var saved = new List<float>();
+                float normal = 0f;
+                for (int r = 0; r < rounds; r++) { saved.Add(with[i, r] - without[i, r]); normal += with[i, r] / rounds; }
+                string each = string.Join(" ", saved.Select(x => x.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)));
+                saved.Sort();
+                Debug.Log($"[Bench] ab {names[i]}: {normal:0.0} ms as it is, saves {(saved[1] + saved[2]) / 2f:0.0} ms (rounds {each})");
             }
             Finish(null);
         }
@@ -241,6 +312,7 @@ namespace Lysogenic.Dev
             }
             recording = false;
             Report(name);
+            if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset urp) Debug.Log($"[Bench] {name} ended at scale {urp.renderScale:0.00}");
         }
 
         /// <summary>Everything at once near you: cells bursting and raising alarms, immune cells popping, you hit.</summary>

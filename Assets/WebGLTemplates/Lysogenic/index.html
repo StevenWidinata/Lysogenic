@@ -181,6 +181,9 @@
           $("detail").textContent = detail; $("detail").hidden = false;
           if (!hopeless) { $("retry").hidden = false; $("retry").focus(); }
         }
+        function stopped(message) {
+          fail("The game couldn’t start", "Reload the page to try again. If it keeps happening, this is what went wrong: " + message);
+        }
         $("retry").addEventListener("click", function () { location.reload(); });
 
         // The game calls this once the title is on screen (Runtime/Core/WebPage.cs), so the page never lifts on an empty one.
@@ -231,6 +234,15 @@
             companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
             productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
             productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+            // It broke after Unity called itself ready but before the title showed: say so here, not in a pop-up over an
+            // unfinished loading bar. Once you're playing, Unity's own message is left alone.
+            errorHandler: function (message) {
+              if (loader.classList.contains("failed")) return true;
+              if (finished) return false;
+              console.error(message);
+              stopped(message);
+              return true;
+            },
           }, function (progress) {
             // Unity's own bar: 90% is the download, the rest is starting up. Kept short of the end until the title shows.
             target = Math.max(target, progress * .97);
@@ -238,9 +250,7 @@
           }).then(function () {
             // The title says when it's up. If it never does, show the game anyway.
             setTimeout(lift, 15000);
-          }).catch(function (message) {
-            fail("The game couldn’t start", "Reload the page to try again. If it keeps happening, this is what went wrong: " + message);
-          });
+          }).catch(stopped);
         };
         document.body.appendChild(script);
       })();

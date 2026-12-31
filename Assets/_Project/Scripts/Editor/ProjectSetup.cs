@@ -32,8 +32,6 @@ namespace Lysogenic.EditorTools
         public const string TitleScene = ScenesDir + "/Title.unity";
         private const string InputAsset = Root + "/Settings/Input/LysogenicInput.inputactions";
         private const string WebGLBuildDir = "Builds/WebGL";
-        /// <summary>The most the browser build should ask a player to download, in MB.</summary>
-        private const float DownloadBudget = 15f;
 
         private static readonly string[] Folders =
         {
@@ -107,7 +105,7 @@ namespace Lysogenic.EditorTools
             AssetDatabase.SaveAssets();
         }
 
-        /// <summary>What a player downloads, file by file, against the budget.</summary>
+        /// <summary>What a player downloads, file by file. Only a report: the owner dropped the limit (2026-12-31).</summary>
         private static void ReportDownload()
         {
             string dir = WebGLBuildDir + "/Build";
@@ -119,9 +117,7 @@ namespace Lysogenic.EditorTools
                 total += size;
                 Debug.Log($"[Lysogenic] download {Path.GetFileName(f)}: {size / (1024f * 1024f):0.00} MB");
             }
-            float mb = total / (1024f * 1024f);
-            if (mb > DownloadBudget) Debug.LogWarning($"[Lysogenic] download {mb:0.0} MB is over the {DownloadBudget:0} MB budget.");
-            else Debug.Log($"[Lysogenic] download {mb:0.0} MB, inside the {DownloadBudget:0} MB budget.");
+            Debug.Log($"[Lysogenic] download {total / (1024f * 1024f):0.0} MB in all.");
         }
 
         /// <summary>A development build with stack traces, for chasing browser-only errors.</summary>
