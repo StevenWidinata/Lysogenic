@@ -76,6 +76,7 @@ namespace Lysogenic.Immune
         }
 
         protected override bool HasChain => true;
+        protected override string EliteName => "Activated macrophage";
         /// <summary>Braced in your way while the others have their turn: hits still hurt it, but don't shift or daze it.</summary>
         public bool IsGuarding => IsWaiting;
         protected override float KnockShare => IsGuarding ? 0.15f : 1f;
@@ -83,7 +84,7 @@ namespace Lysogenic.Immune
         /// <summary>The second beat of its chain, not the grab.</summary>
         public bool IsSlamming => slamming && (IsWarning || IsStriking);
         /// <summary>How far from its middle a slam hurts, m.</summary>
-        public float SlamRadius => bodyRadius + slamReach;
+        public float SlamRadius => bodyRadius + slamReach + (IsElite ? EliteMath.ExtraSlam : 0f);
         public float WarnTime => slamming ? slamWarn : grabWarn;
         public override Vector3 AttackDirection => aim;
         public override float AttackLength => slamming ? 0f : grabDistance;

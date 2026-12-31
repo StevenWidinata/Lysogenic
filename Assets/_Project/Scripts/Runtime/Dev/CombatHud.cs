@@ -36,15 +36,41 @@ namespace Lysogenic.Dev
             dash = quickDash;
         }
 
-        private void OnEnable() => ImmuneAgent.AnyPopped += OnPopped;
-        private void OnDisable() => ImmuneAgent.AnyPopped -= OnPopped;
+        private void OnEnable()
+        {
+            ImmuneAgent.AnyPopped += OnPopped;
+            Ambushes.Coming += OnAmbush;
+            Ambushes.Beaten += OnAmbushBeaten;
+        }
+
+        private void OnDisable()
+        {
+            ImmuneAgent.AnyPopped -= OnPopped;
+            Ambushes.Coming -= OnAmbush;
+            Ambushes.Beaten -= OnAmbushBeaten;
+        }
+
+        private void OnAmbush() => Say("<b>Ambush!</b> They're coming for you.");
+        private void OnAmbushBeaten(int exp) => Say($"<b>Ambush beaten.</b> +{exp} exp");
+
+        private void Say(string text)
+        {
+            toast = text;
+            toastAt = Time.unscaledTime;
+        }
 
         private void OnPopped(ImmuneAgent a)
         {
             // A beaten boss stays beaten, and the boss bar says so.
             if (a is Boss) return;
-            toast = $"{a.ScanName} popped! Another one swims in after about a minute.";
-            toastAt = Time.unscaledTime;
+            // The last of an ambush: that it's beaten is the news.
+            Ambushes ambush = Ambushes.Current;
+            if (ambush != null && ambush.Brought(a))
+            {
+                if (ambush.Left > 0) Say($"{a.ScanName} popped! {ambush.Left} to go.");
+                return;
+            }
+            Say($"{a.ScanName} popped! Another one swims in after about a minute.");
         }
 
         private void OnGUI()

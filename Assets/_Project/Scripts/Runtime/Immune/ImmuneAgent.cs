@@ -52,6 +52,8 @@ namespace Lysogenic.Immune
         [Tooltip("How hard touching it shoves you away, m/s.")]
         [SerializeField] protected float contactPush = 7f;
 
+        [SerializeField, HideInInspector] private bool elite;
+
         private readonly RaycastHit[] hits = new RaycastHit[16];
         private Rigidbody body;
         private Collider[] ownColliders;
@@ -63,7 +65,10 @@ namespace Lysogenic.Immune
         private Renderer[] renderers;
         private Collider[] colliders;
 
-        public string ScanName => displayName;
+        public string ScanName => elite ? EliteName : displayName;
+        /// <summary>A stronger one of its kind (Phase 33.4). The next one to swim in at its post is ordinary again.</summary>
+        public bool IsElite => elite;
+        protected virtual string EliteName => displayName;
         public EncyclopediaEntry Entry => entry;
         public Mode State { get; private set; }
         /// <summary>0..1: how sure it is that it saw you. At 1 it chases.</summary>
@@ -79,7 +84,8 @@ namespace Lysogenic.Immune
         /// Damage it takes to pop. Doubled in Phase 33.1, so a whole chain fits in a fight: the hits come about twice as
         /// fast as before, so a fight lasts about as long.
         /// </summary>
-        public int MaxHealth => (toughness > 0 ? toughness : DefaultToughness) + (this is Boss ? 0 : 2 * RoundMath.ExtraHits(RoundMath.Round));
+        public int MaxHealth => elite ? EliteMath.Health(OrdinaryHealth) : OrdinaryHealth;
+        private int OrdinaryHealth => (toughness > 0 ? toughness : DefaultToughness) + (this is Boss ? 0 : 2 * RoundMath.ExtraHits(RoundMath.Round));
         public int Health { get; private set; }
         /// <summary>Dizzy from a ram: it can't see, move by itself or swallow.</summary>
         public bool IsStunned => Time.time < stunnedUntil;
@@ -95,6 +101,8 @@ namespace Lysogenic.Immune
         protected virtual int DefaultToughness => 6;
         /// <summary>Exp its first pop at this post pays (GDD 6.11); later pops pay less.</summary>
         public virtual int ExpWorth => 10;
+        /// <summary>What it pays as it is now: an elite pays more.</summary>
+        public int Worth => elite ? ExpWorth * EliteMath.Exp : ExpWorth;
         /// <summary>Times it's been popped at this post this visit (counting the pop just now).</summary>
         public int TimesPopped { get; private set; }
         /// <summary>Touching it gets you swallowed whole (and you have to break out), not just knocked away.</summary>
@@ -218,6 +226,35 @@ namespace Lysogenic.Immune
             Health = MaxHealth;
         }
 
+        /// <summary>Turn it into an elite, or back into an ordinary one. It's at full health after.</summary>
+        public void MakeElite(bool on)
+        {
+            if (on == elite || this is Boss) return;
+            elite = on;
+            float k = on ? EliteMath.Size : 1f / EliteMath.Size;
+            transform.localScale *= k;
+            bodyRadius *= k;
+            Health = MaxHealth;
+        }
+
+        /// <summary>A copy starts ordinary, in view and at full health, whatever the one it was copied from was up to.</summary>
+        public void StartFresh()
+        {
+            MakeElite(false);
+            Health = MaxHealth;
+            SetShown(true);
+        }
+
+        /// <summary>Told where you are: it comes to look, and is nearly sure already. Not if it's busy with you or getting over something.</summary>
+        public void SendAfter(Vector3 at)
+        {
+            if (!CanBeHit || IsAfterYou || State is Mode.Digest or Mode.Rest) return;
+            Interest = at;
+            Awareness = Mathf.Max(Awareness, 0.8f);
+            SetMode(Mode.Investigate);
+            RestartMode();
+        }
+
         protected virtual void Awake()
         {
             Encyclopedia.Register(entry);
@@ -279,20 +316,22 @@ namespace Lysogenic.Immune
         /// <summary>
         /// Rammed by the player from <paramref name="from"/>: loses <paramref name="damage"/> health, is knocked away at
         /// <paramref name="knockback"/> m/s and is dizzy for <paramref name="stun"/> seconds. At no health it pops.
+        /// An elite only budges for a <paramref name="heavy"/> hit, or while its weak spot is open.
         /// </summary>
-        public void TakeRam(int damage, Vector3 from, float knockback, float stun)
+        public void TakeRam(int damage, Vector3 from, float knockback, float stun, bool heavy = true)
         {
             if (!CanBeHit) return;
             if (OnlyWeakSpotHurts && !WeakSpotOpen) damage = 0;
             if (WeakSpotOpen) damage *= WeakSpotMultiplier;
             LastHitWeakSpot = WeakSpotOpen;
+            bool braced = EliteMath.Braces(elite, heavy, WeakSpotOpen);
             Health = Mathf.Max(0, Health - Mathf.Max(0, damage));
             LastHitAt = Time.time;
             Vector3 away = transform.position - from;
             if (away.sqrMagnitude < 1e-4f) away = -Forward;
-            knock = away.normalized * knockback * KnockShare;
+            knock = away.normalized * knockback * KnockShare * (braced ? EliteMath.LightPush : 1f);
             velocity = Vector3.zero;
-            if (stun * StunShare > 0f) stunnedUntil = Mathf.Max(stunnedUntil, Time.time + stun * StunShare);
+            if (!braced && stun * StunShare > 0f) stunnedUntil = Mathf.Max(stunnedUntil, Time.time + stun * StunShare);
             Interest = from;
             // Knocked off a colony it was scraping: the colony keeps its size.
             if (State == Mode.Scrape) SetMode(Mode.Search);
@@ -368,6 +407,7 @@ namespace Lysogenic.Immune
         public void Return()
         {
             IsPopped = false;
+            MakeElite(false);
             Health = MaxHealth;
             transform.SetPositionAndRotation(home, homeRotation);
             Awareness = 0f;
@@ -496,7 +536,7 @@ namespace Lysogenic.Immune
                 return true;
             }
             int pops = player.Pops;
-            if (!player.Strike(contactDamage, displayName, transform.position, contactPush)) return false;
+            if (!player.Strike(contactDamage, ScanName, transform.position, contactPush)) return false;
             Sound.Play(Sfx.Hurt, 0.7f);
             Awareness = 0f;
             // That popped you: the zone has calmed and this cell is already back on its patrol.

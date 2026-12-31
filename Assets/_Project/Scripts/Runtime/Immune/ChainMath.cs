@@ -17,9 +17,12 @@ namespace Lysogenic.Immune
         /// <summary>How much longer a cell is open when you broke its chain than when it finished it.</summary>
         public const float BrokenRest = 1.6f;
 
-        /// <summary>Whether a neutrophil slashes again after <paramref name="done"/> slashes, <paramref name="landed"/> of them on you.</summary>
-        public static bool SlashesAgain(int done, int landed, bool broken, float distance, float reach) =>
-            !broken && done < Slashes && landed < MostLanded && distance <= reach;
+        /// <summary>
+        /// Whether a neutrophil slashes again after <paramref name="done"/> slashes, <paramref name="landed"/> of them on
+        /// you. An elite has <paramref name="extra"/> slashes more.
+        /// </summary>
+        public static bool SlashesAgain(int done, int landed, bool broken, float distance, float reach, int extra = 0) =>
+            !broken && done < Slashes + extra && landed < MostLanded && distance <= reach;
 
         /// <summary>Seconds it's open after its attack.</summary>
         public static float Rest(float seconds, bool broken) => broken ? seconds * BrokenRest : seconds;

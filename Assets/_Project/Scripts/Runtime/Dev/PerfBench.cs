@@ -459,6 +459,8 @@ namespace Lysogenic.Dev
             var ram = swim.GetComponent<Combat.SpikeRam>();
             Vector3 home = swim.transform.position;
             Debug.Log($"[Bench] fight called: {FightCall.Call(home, swim.transform.forward)}");
+            // &elite=1: the same fight with all of them elites (33.4).
+            if (Knob("elite") != null) foreach (ImmuneAgent a in FightCall.Called) a.MakeElite(true);
             foreach (string part in new[] { "watch", "combo" })
             {
                 bool fighting = part == "combo";

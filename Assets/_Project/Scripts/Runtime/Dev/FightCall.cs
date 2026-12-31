@@ -35,17 +35,7 @@ namespace Lysogenic.Dev
             foreach (T a in Object.FindObjectsByType<T>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 if (!called.Contains(a)) { like = a; break; }
             if (like == null) return;
-            // Short of any wall in the way.
-            float far = off.magnitude;
-            Vector3 way = off / far;
-            foreach (RaycastHit hit in Physics.SphereCastAll(you + way * 1.2f, like.BodyRadius, way, far - 1.2f, ~0, QueryTriggerInteraction.Ignore))
-                if (hit.distance > 0f && hit.collider.GetComponentInParent<ImmuneAgent>() == null)
-                    far = Mathf.Min(far, 1.2f + hit.distance - 0.1f);
-            T one = Object.Instantiate(like, you + way * far, Quaternion.LookRotation(-way, Vector3.up), like.transform.parent);
-            one.name = $"{typeof(T).Name} (called)";
-            one.enabled = true;
-            one.gameObject.SetActive(true);
-            called.Add(one);
+            called.Add(Arrivals.Copy(like, you, off, $"{typeof(T).Name} (called)"));
         }
     }
 }

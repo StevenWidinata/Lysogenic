@@ -468,7 +468,7 @@ namespace Lysogenic.Combat
                 from = a.transform.position - (Vector3.up * 0.85f + direction * 0.4f).normalized * d;
             }
             int before = a.Health;
-            a.TakeRam(stats.Damage, from, stats.Knockback * share, stats.Stun);
+            a.TakeRam(stats.Damage, from, stats.Knockback * share, stats.Stun, ComboMath.EndsChain(pending));
             if (a.CanBeHit && a.Health >= before) return;
             run.Add(1, Time.time);
             PlayerSpecies.AddCharge(ComboMath.Charge(Hits));

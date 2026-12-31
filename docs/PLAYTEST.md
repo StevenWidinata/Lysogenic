@@ -924,6 +924,10 @@ Phase 33 is done when **fighting a macrophage and two neutrophils is fun by itse
 - Was it hard but fair, too easy, or a mess? Which of the three did you go for first, and why?
 - Hide in a cell near the fight first, then come back and press **F** (Burst) after three hits in a row. Did you see it coming?
 
+**4. Elites and ambushes.** In the heart (**Shift+F8**), look for a neutrophil with a thick pale outline, then infect eight cells.
+- Could you tell it was stronger before it hit you? Did you work out how to stop it?
+- When the ambush came, was the warning enough? Did they come from somewhere fair?
+
 | Tester | Date | Fun by itself? (1 to 5) | Fair? (1 to 5) | Again? (yes / no) | Notes |
 |---|---|---|---|---|---|
 | | | | | | |

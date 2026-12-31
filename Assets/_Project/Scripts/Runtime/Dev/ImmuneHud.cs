@@ -56,9 +56,9 @@ namespace Lysogenic.Dev
             {
                 string by = (player.LastStruckBy ?? "an immune cell").ToLowerInvariant();
                 int lost = player.Plates != null ? player.Plates.LastHitPlates : 0;
-                string tip = by == "neutrophil" ? " Get off its line, or dash just before it lunges."
+                string tip = by.EndsWith("neutrophil") ? " Get off its line, or dash just before it lunges."
                     : by.Contains("t cell") ? " The thin line is a feint. Dash when it turns thick."
-                    : by == "macrophage" ? " Get out of its ring before it slams, or dash just as it does." : "";
+                    : by.EndsWith("macrophage") ? " Get out of its ring before it slams, or dash just as it does." : "";
                 note = $"Hit by the {by.Replace("t cell", "T cell")}: {lost} plate{(lost == 1 ? "" : "s")} off.{tip}";
             }
             if (note != null)

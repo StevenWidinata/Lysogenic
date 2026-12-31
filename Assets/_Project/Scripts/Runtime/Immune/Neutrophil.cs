@@ -70,6 +70,7 @@ namespace Lysogenic.Immune
         /// <summary>Which slash of the chain this is, 1 to 3 (0 before its first ever).</summary>
         public int Slash => slash;
         protected override bool HasChain => true;
+        protected override string EliteName => "Primed neutrophil";
         public override float WarnProgress => IsWarning ? Mathf.Clamp01(ModeTime / WarnTime) : 0f;
         /// <summary>The line no longer follows you: it's set where the lunge will go.</summary>
         public override bool AimLocked => IsWarning && CombatMath.AimLocked(ModeTime, WarnTime, aimShare);
@@ -237,7 +238,7 @@ namespace Lysogenic.Immune
             if (moved < step * 0.3f || JustBlockedBy(player)) { SetMode(Mode.Stall); return; }
             if (lunged < lungeDistance) return;
             bool seen = player != null && player.Visibility > 0f;
-            if (seen && ChainMath.SlashesAgain(slash, landed, ChainBroken, Vector3.Distance(player.transform.position, transform.position), chainReach))
+            if (seen && ChainMath.SlashesAgain(slash, landed, ChainBroken, Vector3.Distance(player.transform.position, transform.position), chainReach, IsElite ? EliteMath.ExtraSlashes : 0))
                 StartWarning(player.transform.position);
             else SetMode(Mode.Stall);
         }

@@ -19,6 +19,10 @@ namespace Lysogenic.Immune
     public sealed class AgentLook : MonoBehaviour
     {
         private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
+        private static readonly int OutlineColor = Shader.PropertyToID("_OutlineColor"), OutlineWidth = Shader.PropertyToID("_OutlineWidth");
+        /// <summary>An elite's outline: thick and pale, so you know it across a room whatever its mood.</summary>
+        private static readonly Color EliteLine = new(1f, 0.96f, 0.84f);
+        private const float EliteLineWidth = 6f;
         private static readonly int ReachId = Shader.PropertyToID("_Reach"), BulgeId = Shader.PropertyToID("_Bulge");
         private static Mesh coneMesh;
 
@@ -144,6 +148,7 @@ namespace Lysogenic.Immune
                 body.transform.localPosition = bodyHome + pose.Body.Offset + (shake > 0f ? Random.insideUnitSphere * shake : Vector3.zero);
 
                 skin.SetColor(BaseColor, c);
+                Outline();
                 body.SetPropertyBlock(skin);
                 Vector3? prey = agent.Prey;
                 Vector3? looking = prey.HasValue && !agent.IsHolding ? body.transform.InverseTransformDirection(prey.Value - body.transform.position) : (Vector3?)null;
@@ -183,7 +188,8 @@ namespace Lysogenic.Immune
 
             if (cone != null)
             {
-                float r = agent.SightRange;
+                // An elite is bigger, but it doesn't see further.
+                float r = agent.SightRange / (agent.IsElite ? EliteMath.Size : 1f);
                 float w = Mathf.Tan(agent.SightHalfAngle * Mathf.Deg2Rad) * r;
                 cone.transform.localScale = new Vector3(w, w, r);
                 bool show = agent.State != ImmuneAgent.Mode.Digest && !agent.IsHolding && !agent.IsStunned && !stall;
@@ -191,6 +197,18 @@ namespace Lysogenic.Immune
                 block.SetColor(BaseColor, chase ? coneChasing : Color.Lerp(coneCalm, coneChasing, a * 0.6f));
                 coneRenderer.SetPropertyBlock(block);
             }
+        }
+
+        private bool outlined;
+
+        private void Outline()
+        {
+            if (agent.IsElite == outlined) return;
+            outlined = agent.IsElite;
+            Material m = body.sharedMaterial;
+            if (m == null || !m.HasProperty(OutlineColor)) return;
+            skin.SetColor(OutlineColor, outlined ? EliteLine : m.GetColor(OutlineColor));
+            skin.SetFloat(OutlineWidth, outlined ? EliteLineWidth : m.GetFloat(OutlineWidth));
         }
 
         /// <summary>Ease into the pose for what it's doing, and stretch its arms and sides to match.</summary>

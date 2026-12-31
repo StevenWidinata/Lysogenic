@@ -42,7 +42,7 @@ namespace Lysogenic.Game
 
         private readonly List<Hint> hints = new();
         private InputAction look, move, vertical;
-        private float lookTravel, swimTime, riseTime, ciliaTime, takenTime, inhaleTime, jackpotTime, beatDockTime;
+        private float lookTravel, swimTime, riseTime, ciliaTime, takenTime, inhaleTime, jackpotTime, beatDockTime, eliteTime;
         private bool wasCrawling, sprangOff;
         private Hint showing;
         private float doneAt = -1f;
@@ -112,6 +112,9 @@ namespace Lysogenic.Game
             Add("beat-dock", "Heart cells open to the beat. Line up your spike, then press {Dock} each time you hear the <b>lub</b>, as the ring touches the socket. Three beats and you're in.",
                 () => docker != null && docker.IsBeatDock,
                 () => beatDockTime > 12f || (docker != null && docker.IsInside && docker.Cell != null && docker.Cell.Type.dockOnBeat), wait: 0.5f, anytime: true);
+            // An elite (33.4) shrugs off ordinary hits: say so once, or it looks like they don't work.
+            Add("elite", "A pale outline means an <b>elite</b>. Only a finisher, or breaking its chain with a last-moment dodge, dazes it.",
+                () => NearElite(14f), () => eliteTime > 8f, wait: 0.5f, anytime: true);
             // The least urgent: a jackpot nearby (18.2), once you've been inside a cell and know how docking goes
             // (one sits just below where the opening breath leaves you, 22.4).
             Add("jackpot", "A golden <b>jackpot</b> cell. Its lock only fills on breaths in: dock, line your spike up and hold it through three breaths in a row.",
@@ -138,6 +141,14 @@ namespace Lysogenic.Game
                 foreach (NotebookSlot s in NotebookCatalog.All) if (s.Find == NotebookFind.Start) n++;
                 return n;
             }
+        }
+
+        private bool NearElite(float range)
+        {
+            if (swimmer == null) return false;
+            foreach (Immune.ImmuneAgent a in Immune.ImmuneAgent.All)
+                if (a.IsElite && a.CanBeHit && a.IsAfterYou && (a.transform.position - swimmer.transform.position).sqrMagnitude < range * range) return true;
+            return false;
         }
 
         private static bool CoughIs(LungsCough.Phase phase) => LungsCough.Current != null && LungsCough.Current.State == phase;
@@ -221,6 +232,7 @@ namespace Lysogenic.Game
             if (showing != null && showing.Id == "lungs-taken") takenTime += dt;
             if (showing != null && showing.Id == "inhale") inhaleTime += dt;
             if (showing != null && showing.Id == "jackpot") jackpotTime += dt;
+            if (showing != null && showing.Id == "elite") eliteTime += dt;
             if (showing != null && showing.Id == "beat-dock") beatDockTime += dt;
             bool crawling = crawler != null && crawler.IsCrawling;
             if (wasCrawling && !crawling && (docker == null || docker.State == DockingController.Phase.None)) sprangOff = true;

@@ -117,6 +117,7 @@ namespace Lysogenic.Game
 
         private void OnEnable()
         {
+            if (GetComponent<Ambushes>() == null) gameObject.AddComponent<Ambushes>();
             ZoneGate.Entered += OnGate;
             ZoneGate.OrganFinished = IsOrganFinished;
             if (docker != null) docker.EnteredCell += OnEnteredCell;
