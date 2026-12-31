@@ -15,6 +15,9 @@ namespace Lysogenic.Immune
     /// It fights with a <b>precise strike</b> (GDD 6.10): it turns to face you and a thin yellow aiming line locks
     /// on, then it jabs fast and straight along it (in its way, you lose two plates); after the jab it recovers for a
     /// moment with its weak spot open.
+    /// Since Phase 33.2 the first one is a <b>feint</b>: it darts a step and stops, to draw out your dash, then stabs for
+    /// real. The line gives it away: it only turns thick for the real one. A perfect dodge or a block of the stab leaves it
+    /// open for longer.
     /// </summary>
     public sealed class TCell : ImmuneAgent
     {
@@ -44,7 +47,19 @@ namespace Lysogenic.Immune
         [Tooltip("The end of the aiming (seconds) when a dash is a perfect dodge.")]
         [SerializeField] private float perfectWindow = 0.3f;
 
+        [Header("Chain")]
+        [Tooltip("The feint's warning, as a share of the aiming time.")]
+        [SerializeField, Range(0.1f, 1f)] private float feintShare = 0.7f;
+        [Tooltip("The real stab's warning, as a share of the aiming time.")]
+        [SerializeField, Range(0.1f, 1f)] private float stabShare = 0.6f;
+        [Tooltip("How far a feint darts, m, and how fast.")]
+        [SerializeField] private float feintDistance = 1.2f;
+        [SerializeField] private float feintSpeed = 10f;
+        [Tooltip("It doesn't follow a feint with the stab if you're further off than this, m.")]
+        [SerializeField] private float stabReach = 9f;
+
         private HostCell target;
+        private bool feinting;
         private float unseenFor;
         private Vector3 aim = Vector3.forward;
         private float jabbed;
@@ -62,13 +77,18 @@ namespace Lysogenic.Immune
         public bool Hostile => provoked || PlayerSpikeLearned();
         /// <summary>When your ram last stopped it checking one of your cells.</summary>
         public float SavedCellAt { get; private set; } = -100f;
-        public float AimTime => aimTime;
+        /// <summary>Seconds of aiming before this strike: the feint, or the stab that follows it.</summary>
+        public float AimTime => aimTime * (feinting ? feintShare : stabShare);
+        /// <summary>This one is only a feint: it can't hit you.</summary>
+        public bool IsFeinting => feinting && (IsWarning || IsStriking);
+        protected override bool HasChain => true;
         public override Vector3? Prey => State == Mode.Inspect && target != null ? target.transform.position : base.Prey;
         public override bool WeakSpotOpen => (State == Mode.Inspect || IsRecovering) && !IsPopped;
         public override Vector3 AttackDirection => aim;
         public override float AttackLength => jabDistance;
-        public override float WarnProgress => IsWarning ? Mathf.Clamp01(ModeTime / aimTime) : 0f;
-        public override bool AimLocked => IsWarning && CombatMath.AimLocked(ModeTime, aimTime, aimShare);
+        public override float WarnProgress => IsWarning ? Mathf.Clamp01(ModeTime / AimTime) : 0f;
+        /// <summary>Never for a feint: a line that stays thin is how you tell.</summary>
+        public override bool AimLocked => IsWarning && !feinting && CombatMath.AimLocked(ModeTime, AimTime, aimShare);
         /// <summary>Thinner than the neutrophil's: it's precise.</summary>
         public override float AimLineWidth => AimLocked ? 0.12f : 0.05f;
         protected override bool CaresAboutPlayer => Hostile;
@@ -84,7 +104,8 @@ namespace Lysogenic.Immune
 
         public override bool ThreatensPerfectDodge(Vector3 at)
         {
-            if (IsWarning) return CombatMath.InPerfectWindow(ModeTime, aimTime, perfectWindow) && OnTheLine(at, 2f);
+            if (feinting) return false;
+            if (IsWarning) return CombatMath.InPerfectWindow(ModeTime, AimTime, perfectWindow) && OnTheLine(at, 2f);
             if (IsStriking) return (at - transform.position).sqrMagnitude < 4f * 4f && OnTheLine(at, 1.5f);
             return false;
         }
@@ -135,7 +156,8 @@ namespace Lysogenic.Immune
                 ImmuneTarget player = ImmuneTarget.Current;
                 if (SeesPlayer && player != null && (player.transform.position - transform.position).sqrMagnitude < Sq(strikeRange))
                 {
-                    StartAiming(player.transform.position);
+                    BeginChain();
+                    StartAiming(player.transform.position, true);
                     return;
                 }
                 MoveToward(Interest, chaseSpeed, dt, 0.3f);
@@ -193,8 +215,9 @@ namespace Lysogenic.Immune
 
         protected override void OnCaughtPlayer() => SetMode(Mode.Rest);
 
-        private void StartAiming(Vector3 at)
+        private void StartAiming(Vector3 at, bool feint)
         {
+            feinting = feint;
             Vector3 to = at - transform.position;
             aim = to.sqrMagnitude > 1e-4f ? to.normalized : Forward;
             SetMode(Mode.Windup);
@@ -212,36 +235,50 @@ namespace Lysogenic.Immune
                 if (to.sqrMagnitude > 1e-4f) aim = to.normalized;
             }
             Face(aim, dt, 14f);
-            if (ModeTime < aimTime) return;
+            if (ModeTime < AimTime) return;
             jabbed = 0f;
             struck = false;
             SetMode(Mode.Lunge);
-            Sound.PlayNear(Sfx.Ram, transform.position, 0.6f, 30f);
+            Sound.PlayNear(Sfx.Ram, transform.position, feinting ? 0.35f : 0.6f, 30f);
         }
 
         /// <summary>Beat two: one fast, straight jab along the line. In its way, you lose two plates.</summary>
         private void Jab(float dt)
         {
             transform.rotation = Quaternion.LookRotation(aim, Vector3.up);
+            ImmuneTarget player = ImmuneTarget.Current;
+            if (feinting)
+            {
+                SlideBy(aim * (feintSpeed * dt));
+                jabbed += feintSpeed * dt;
+                if (jabbed < feintDistance) return;
+                // Now the real one, unless you've got away: then it comes after you again.
+                bool there = player != null && player.Visibility > 0f
+                    && (player.transform.position - transform.position).sqrMagnitude < Sq(stabReach);
+                if (there) StartAiming(player.transform.position, false);
+                else { SetMode(Mode.Chase); unseenFor = 0f; }
+                return;
+            }
             float step = jabSpeed * dt;
             float moved = SlideBy(aim * step);
             jabbed += step;
-            ImmuneTarget player = ImmuneTarget.Current;
             if (!struck && player != null
                 && (player.transform.position - transform.position).sqrMagnitude <= Sq(bodyRadius + player.Radius + 0.15f)
-                && player.Strike(jabDamage, ScanName, transform.position, jabPush))
+                && ChainStrike(player, jabDamage, jabPush))
             {
                 struck = true;
                 Sound.Play(Sfx.Hurt, 0.8f);
             }
-            if (jabbed >= jabDistance || moved < step * 0.3f) SetMode(Mode.Stall);
+            // That popped you, and it's already back on its rounds.
+            if (State != Mode.Lunge) return;
+            if (jabbed >= jabDistance || moved < step * 0.3f || JustBlockedBy(player)) SetMode(Mode.Stall);
         }
 
         /// <summary>Beat three: a short recovery with its weak spot open.</summary>
         private void Recover(float dt)
         {
             Stop(dt);
-            if (ModeTime < recoverTime) return;
+            if (ModeTime < ChainMath.Rest(recoverTime, ChainBroken)) return;
             // Still after you (it gives up in the chase if it can't find you); else back to its rounds.
             if (Hostile) { SetMode(Mode.Chase); unseenFor = 0f; }
             else SetMode(Mode.Patrol);

@@ -139,6 +139,22 @@ namespace Lysogenic.Immune
                     p.Mouth = 0.4f + 0.5f * Mathf.Abs(Mathf.Sin(t * 4.5f));
                     p.Eyes = Content;
                     return p;
+                case ImmuneAgent.Mode.Windup:
+                    // The slam rears up just as the dust keeper's does. The grab: arms drawn in and body sunk back.
+                    if (m.Move == DustKeeperMath.Move.Slam) return DustKeeperWarns(m);
+                    p = DrawBack(m.Warn, 0.24f);
+                    p.Reach = -0.1f * Smooth(m.Warn);
+                    p.Mouth = Mathf.Lerp(0.8f, 1.5f, Smooth(m.Warn));
+                    return p;
+                case ImmuneAgent.Mode.Lunge:
+                    if (m.Move == DustKeeperMath.Move.Slam) return DustKeeperStrikes(m);
+                    p = Charge(1.22f);
+                    p.Reach = 0.6f;
+                    p.ReachAlong = Vector3.forward;
+                    p.Mouth = 1.6f;
+                    return p;
+                case ImmuneAgent.Mode.Stall:
+                    return Dazed(m);
                 default:
                     // Feeling its way: the arms paddle slowly round.
                     p.Reach = 0.1f;

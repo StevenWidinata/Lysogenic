@@ -84,6 +84,7 @@ namespace Lysogenic.Combat
                 LastPerfectAt = Time.time;
                 SlowMotion.Trigger(slowScale, slowFor);
                 Sound.Play(Sfx.Perfect, 0.6f);
+                threat.BreakChain();
                 PerfectDodged?.Invoke(threat);
             }
             return true;

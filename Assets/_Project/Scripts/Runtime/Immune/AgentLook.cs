@@ -203,7 +203,7 @@ namespace Lysogenic.Immune
             AgentPose want = AgentMotion.For(kind, new AgentMoment
             {
                 Mode = mode, Since = agent.ModeTime, Warn = agent.WarnProgress, Time = clock, Stunned = agent.IsStunned,
-                Move = agent is Boss boss ? boss.Pose : DustKeeperMath.Move.Lunge, Push = push,
+                Move = agent is Boss boss ? boss.Pose : agent is Macrophage { IsSlamming: true } ? DustKeeperMath.Move.Slam : DustKeeperMath.Move.Lunge, Push = push,
             });
             // Attacks and quick little motions snap; the big slow ones flow.
             bool quick = kind == AgentKind.Neutrophil || mode is ImmuneAgent.Mode.Windup or ImmuneAgent.Mode.Lunge

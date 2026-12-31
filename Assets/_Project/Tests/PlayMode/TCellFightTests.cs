@@ -108,7 +108,7 @@ namespace Lysogenic.Tests
 
             yield return WaitFor(() => t.IsWarning, 5f, "it aims");
             Assert.That(t.ThreatensPerfectDodge(player.transform.position), Is.False, "too early");
-            yield return WaitFor(() => t.IsWarning && t.ModeTime >= t.AimTime - 0.2f, 2f, "the end of the aiming");
+            yield return WaitFor(() => t.IsWarning && !t.IsFeinting && t.ModeTime >= t.AimTime - 0.2f, 3f, "the end of the aiming, after the feint");
             Assert.That(t.ThreatensPerfectDodge(player.transform.position), Is.True);
             Assert.That(t.ThreatensPerfectDodge(player.transform.position + Vector3.right * 6f), Is.False, "not if you're off the line");
         }

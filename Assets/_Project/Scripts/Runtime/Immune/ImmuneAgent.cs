@@ -149,6 +149,14 @@ namespace Lysogenic.Immune
         /// <summary>How much bigger its body is drawn right now (the dust keeper drawing breath). 1 = its usual size.</summary>
         public virtual float LookSwell => 1f;
 
+        /// <summary>You broke its chain of attacks with a perfect dodge or a block, so it's open for longer.</summary>
+        public bool ChainBroken { get; private set; }
+        public float ChainBrokenAt { get; private set; } = -100f;
+        /// <summary>Its attack is a chain that a perfect dodge or a block breaks (bosses keep to their own rules).</summary>
+        protected virtual bool HasChain => false;
+
+        /// <summary>A cell's chain of attacks was broken.</summary>
+        public static event System.Action<ImmuneAgent> AnyChainBroken;
         /// <summary>A cell was rammed: the cell, the damage.</summary>
         public static event System.Action<ImmuneAgent, int> AnyHit;
         public static event System.Action<ImmuneAgent> AnyPopped;
@@ -168,6 +176,7 @@ namespace Lysogenic.Immune
             All.Clear();
             AnyHit = null;
             AnyPopped = null;
+            AnyChainBroken = null;
         }
 
         public void ConfigureBase(string scanName, EncyclopediaEntry notebook, float radius)
@@ -273,6 +282,33 @@ namespace Lysogenic.Immune
         /// itself (the dust keeper is distracted, not hurt); false and the copy rams it like a tiny you.
         /// </summary>
         public virtual bool TakeCopyHit(Vector3 from) => false;
+
+        /// <summary>A perfect dodge or a block, while it warns or strikes: what's left of its chain never comes.</summary>
+        public void BreakChain()
+        {
+            if (!HasChain || ChainBroken || IsPopped || !(IsWarning || IsStriking)) return;
+            ChainBroken = true;
+            ChainBrokenAt = Time.time;
+            AnyChainBroken?.Invoke(this);
+        }
+
+        /// <summary>A fresh chain begins.</summary>
+        protected void BeginChain() => ChainBroken = false;
+
+        /// <summary>
+        /// One strike of its chain at the player: true if it landed. A block breaks the chain. Once the chain is broken
+        /// nothing more of it can land, so a perfect dodge always gets you clear.
+        /// </summary>
+        protected bool ChainStrike(ImmuneTarget player, int damage, float push)
+        {
+            if (ChainBroken) return false;
+            if (player.Strike(damage, ScanName, transform.position, push)) return true;
+            if (JustBlockedBy(player)) BreakChain();
+            return false;
+        }
+
+        /// <summary>The player's shield stopped something this very frame.</summary>
+        protected static bool JustBlockedBy(ImmuneTarget player) => player != null && player.LastBlockedAt >= Time.time;
 
         /// <summary>A ram just landed on it (it's already dizzy).</summary>
         protected virtual void OnRammed() { }

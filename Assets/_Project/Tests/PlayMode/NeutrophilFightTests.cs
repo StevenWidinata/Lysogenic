@@ -44,10 +44,12 @@ namespace Lysogenic.Tests
             yield return WaitFor(() => n.IsLunging, 2f, "then it lunges");
             Assert.That(Time.time - warnedAt, Is.GreaterThanOrEqualTo(n.WarnTime - 0.05f), "after the whole warning");
 
-            yield return WaitFor(() => n.IsStalled, 2f, "then it stalls");
+            yield return WaitFor(() => n.IsWarning, 2f, "then it turns on you again (the chain: ChainFlowTests)");
             Assert.That(player.Plates.Current, Is.EqualTo(player.Plates.Max - 1), "the lunge knocked a plate off");
-            Assert.That(n.WeakSpotOpen, Is.True, "its nucleus is showing");
+            Assert.That(n.WeakSpotOpen, Is.False);
             Assert.That(n.transform.position.z, Is.GreaterThan(5f), "it shot past you");
+            yield return WaitFor(() => n.IsStalled, 6f, "and at the end of its chain it stalls");
+            Assert.That(n.WeakSpotOpen, Is.True, "its nucleus is showing");
         }
 
         [UnityTest]
@@ -58,7 +60,7 @@ namespace Lysogenic.Tests
             Neutrophil n = Agent(Vector3.zero, Vector3.forward);
             yield return WaitFor(() => n.IsWarning && n.AimLocked, 5f, "the line is set");
             player.GetComponent<SwimController>().Teleport(new Vector3(4f, 0f, 5f)); // step aside
-            yield return WaitFor(() => n.IsStalled, 3f, "it lunged and stalled");
+            yield return WaitFor(() => n.Slash == 2, 3f, "it went by and turned");
             Assert.That(player.Plates.Current, Is.EqualTo(player.Plates.Max), "it missed");
         }
 
@@ -74,7 +76,7 @@ namespace Lysogenic.Tests
             Assert.That(n.Health, Is.EqualTo(9), "an ordinary hit");
             Assert.That(n.LastHitWeakSpot, Is.False);
 
-            yield return WaitFor(() => n.IsStalled, 6f, "it lunged and stalled");
+            yield return WaitFor(() => n.IsStalled, 12f, "its chain is over and it stalled");
             n.TakeRam(1, player.transform.position, 0f, 0.1f);
             Assert.That(n.Health, Is.EqualTo(7), "the weak spot doubles it");
             Assert.That(n.LastHitWeakSpot, Is.True);

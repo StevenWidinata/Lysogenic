@@ -100,6 +100,9 @@ namespace Lysogenic.World
             HostCell.AlarmRaised += OnAlarm;
             HostCell.Warned += OnWarned;
             ImmuneAgent.AnyPopped += OnPopped;
+            ImmuneAgent.AnyChainBroken += OnChainBroken;
+            Macrophage.SlamComing += OnSlamComing;
+            Macrophage.Slammed += OnSlammed;
             ExpDrops.Collected += OnCollected;
         }
 
@@ -110,6 +113,9 @@ namespace Lysogenic.World
             HostCell.AlarmRaised -= OnAlarm;
             HostCell.Warned -= OnWarned;
             ImmuneAgent.AnyPopped -= OnPopped;
+            ImmuneAgent.AnyChainBroken -= OnChainBroken;
+            Macrophage.SlamComing -= OnSlamComing;
+            Macrophage.Slammed -= OnSlammed;
             ExpDrops.Collected -= OnCollected;
             Unhook();
         }
@@ -240,6 +246,22 @@ namespace Lysogenic.World
             Vector3 at = player.transform.position + target.ShieldDirection * 0.95f;
             Ring(at, 1.3f, 0.3f, mint);
             Throw(Bits.MucusDrops, at, target.ShieldDirection, 0.6f, 9, 2.5f, 6f, 0.7f);
+        }
+
+        /// <summary>A gold ring closes the chain you broke: it's open now.</summary>
+        private void OnChainBroken(ImmuneAgent agent)
+        {
+            Ring(agent.transform.position, agent.BodyRadius * 2.2f, 0.4f, gold);
+            Burst(Bits.GoldSparks, agent.transform.position, agent.BodyRadius, 8, 2f, 4.5f);
+        }
+
+        /// <summary>A coral ring grows to where the slam will reach, while it rears up.</summary>
+        private void OnSlamComing(Macrophage m, float seconds) => Ring(m.transform.position, m.SlamRadius, seconds, coral);
+
+        private void OnSlammed(Macrophage m)
+        {
+            Ring(m.transform.position, m.SlamRadius * 1.05f, 0.3f, cream);
+            Throw(Bits.PaleDrops, m.transform.position, Vector3.up, 1f, 16, 4f, 9f, 0.6f, m.BodyRadius);
         }
 
         private void OnBrokeFree()

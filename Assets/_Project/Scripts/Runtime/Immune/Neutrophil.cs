@@ -8,9 +8,11 @@ namespace Lysogenic.Immune
     /// <summary>
     /// The fast responder. It flies a fixed patrol loop, so you can learn its route and slip past behind it.
     /// Once it's sure of you it closes in and attacks in three readable beats (GDD 6.10):
-    /// it <b>warns</b> (stops, glows yellow and shakes, with a line showing where it will go), it <b>lunges</b> in a
+    /// it <b>warns</b> (stops, glows yellow and shakes, with a line showing where it will go), it <b>slashes</b> in a
     /// straight line along it (in its way, you lose a plate), then it <b>stalls</b>, dizzy, with its lobed nucleus
     /// showing: the weak spot, where a ram does double damage. Decoys in view pull it off course.
+    /// Since Phase 33.2 it slashes three times, turning on you with a shorter warning each time after the first, and only
+    /// then stalls. A perfect dodge or a block breaks the chain, and it's left open for longer.
     /// On patrol it scrapes the bacterium's colonies it sees (Phase 16.4): it stops at one for a few seconds and takes
     /// it down a size, unless you knock it off first.
     /// </summary>
@@ -44,7 +46,14 @@ namespace Lysogenic.Immune
         [Tooltip("The end of the warning (seconds) when a dash is a perfect dodge.")]
         [SerializeField] private float perfectWindow = 0.35f;
 
+        [Header("Chain")]
+        [Tooltip("Seconds of warning before the second and the third slash.")]
+        [SerializeField] private float nextWarnTime = 0.55f;
+        [Tooltip("It gives up on the chain if you're further off than this, m.")]
+        [SerializeField] private float chainReach = 13f;
+
         private int leg;
+        private int slash, landed;
         private Vector3 aim = Vector3.forward;
         private float lunged;
         private float unseenFor;
@@ -58,10 +67,14 @@ namespace Lysogenic.Immune
         public float LungeDistance => lungeDistance;
         public override Vector3 AttackDirection => aim;
         public override float AttackLength => lungeDistance;
-        public override float WarnProgress => IsWarning ? Mathf.Clamp01(ModeTime / warnTime) : 0f;
+        /// <summary>Which slash of the chain this is, 1 to 3 (0 before its first ever).</summary>
+        public int Slash => slash;
+        protected override bool HasChain => true;
+        public override float WarnProgress => IsWarning ? Mathf.Clamp01(ModeTime / WarnTime) : 0f;
         /// <summary>The line no longer follows you: it's set where the lunge will go.</summary>
-        public override bool AimLocked => IsWarning && CombatMath.AimLocked(ModeTime, warnTime, aimShare);
-        public float WarnTime => warnTime;
+        public override bool AimLocked => IsWarning && CombatMath.AimLocked(ModeTime, WarnTime, aimShare);
+        /// <summary>Seconds of warning before this slash: the first is the longest.</summary>
+        public float WarnTime => slash > 1 ? Mathf.Min(nextWarnTime, warnTime) : warnTime;
         public override bool WeakSpotOpen => IsStalled && !IsPopped;
 
         public void Configure(string scanName, EncyclopediaEntry notebook, float radius, Vector3[] patrolRoute)
@@ -81,7 +94,7 @@ namespace Lysogenic.Immune
 
         public override bool ThreatensPerfectDodge(Vector3 at)
         {
-            if (IsWarning) return CombatMath.InPerfectWindow(ModeTime, warnTime, perfectWindow) && OnTheLine(at, 2.5f);
+            if (IsWarning) return CombatMath.InPerfectWindow(ModeTime, WarnTime, perfectWindow) && OnTheLine(at, 2.5f);
             if (IsLunging) return (at - transform.position).sqrMagnitude < 4f * 4f && OnTheLine(at, 2f);
             return false;
         }
@@ -127,6 +140,8 @@ namespace Lysogenic.Immune
                     ImmuneTarget player = ImmuneTarget.Current;
                     if (SeesPlayer && player != null && (player.transform.position - transform.position).sqrMagnitude < Sq(lungeRange))
                     {
+                        slash = landed = 0;
+                        BeginChain();
                         StartWarning(player.transform.position);
                         break;
                     }
@@ -176,6 +191,7 @@ namespace Lysogenic.Immune
         {
             Vector3 to = at - transform.position;
             aim = to.sqrMagnitude > 1e-4f ? to.normalized : Forward;
+            slash++;
             SetMode(Mode.Windup);
             Sound.PlayNear(Sfx.Warn, transform.position, 0.6f, 30f);
         }
@@ -191,14 +207,14 @@ namespace Lysogenic.Immune
                 if (to.sqrMagnitude > 1e-4f) aim = to.normalized;
             }
             Face(aim, dt, 12f);
-            if (ModeTime < warnTime) return;
+            if (ModeTime < WarnTime) return;
             lunged = 0f;
             struck = false;
             SetMode(Mode.Lunge);
             Sound.PlayNear(Sfx.Ram, transform.position, 0.6f, 30f);
         }
 
-        /// <summary>Beat two: straight along the line, fast. In its way, you lose a plate.</summary>
+        /// <summary>Beat two: straight along the line, fast. In its way, you lose a plate. Then it turns on you again.</summary>
         private void Lunge(float dt)
         {
             transform.rotation = Quaternion.LookRotation(aim, Vector3.up);
@@ -208,20 +224,28 @@ namespace Lysogenic.Immune
             ImmuneTarget player = ImmuneTarget.Current;
             if (!struck && player != null
                 && (player.transform.position - transform.position).sqrMagnitude <= Sq(bodyRadius + player.Radius + 0.15f)
-                && player.Strike(lungeDamage, ScanName, transform.position, lungePush))
+                && ChainStrike(player, lungeDamage, lungePush))
             {
                 struck = true;
+                landed++;
                 Sound.Play(Sfx.Hurt, 0.75f);
             }
-            // It runs out of steam, or bonks into a wall.
-            if (lunged >= lungeDistance || moved < step * 0.3f) SetMode(Mode.Stall);
+            // That popped you, and it's already back on its patrol.
+            if (State != Mode.Lunge) return;
+            // It bonks into a wall or bounces off your shield: that's the end of the chain.
+            if (moved < step * 0.3f || JustBlockedBy(player)) { SetMode(Mode.Stall); return; }
+            if (lunged < lungeDistance) return;
+            bool seen = player != null && player.Visibility > 0f;
+            if (seen && ChainMath.SlashesAgain(slash, landed, ChainBroken, Vector3.Distance(player.transform.position, transform.position), chainReach))
+                StartWarning(player.transform.position);
+            else SetMode(Mode.Stall);
         }
 
         /// <summary>Beat three: dizzy, its nucleus showing. Your chance.</summary>
         private void Stall(float dt)
         {
             Stop(dt);
-            if (ModeTime < stallTime) return;
+            if (ModeTime < ChainMath.Rest(stallTime, ChainBroken)) return;
             if (SeesPlayer && Awareness >= 1f) { SetMode(Mode.Chase); unseenFor = 0f; }
             else { Awareness = Mathf.Max(Awareness, 0.5f); SetMode(Mode.Search); }
         }
