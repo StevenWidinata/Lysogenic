@@ -187,8 +187,8 @@ namespace Lysogenic.Tests
             Neutrophil n = Agent<Neutrophil>(new Vector3(0f, 0f, 10f), Vector3.forward);
             Macrophage m = Agent<Macrophage>(new Vector3(10f, 0f, 10f), Vector3.forward);
             yield return null;
-            Assert.That(n.MaxHealth, Is.EqualTo(3));
-            Assert.That(m.MaxHealth, Is.EqualTo(6), "the macrophage is tough");
+            Assert.That(n.MaxHealth, Is.EqualTo(6), "three clicks with the Wedge");
+            Assert.That(m.MaxHealth, Is.EqualTo(12), "the macrophage is tough");
         }
 
         [UnityTest]

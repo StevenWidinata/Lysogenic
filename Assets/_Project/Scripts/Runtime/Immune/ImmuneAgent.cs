@@ -43,7 +43,7 @@ namespace Lysogenic.Immune
         [Tooltip("At full zone alert, speeds and sight range are this much bigger.")]
         [SerializeField] protected float alertBoost = 0.35f;
         [Header("Fighting")]
-        [Tooltip("Ram hits it takes to pop. 0 uses the kind's own number (neutrophil 3, T cell 4, macrophage 6).")]
+        [Tooltip("Damage it takes to pop. 0 uses the kind's own number (neutrophil 6, T cell 8, macrophage 12).")]
         [SerializeField] protected int toughness;
         [Tooltip("Seconds after it pops before a new one swims in at its post.")]
         [SerializeField] protected float returnTime = 60f;
@@ -75,8 +75,11 @@ namespace Lysogenic.Immune
         public float SightRange => sightRange * Boost;
         public float SightHalfAngle => sightHalfAngle;
         public float BodyRadius => bodyRadius;
-        /// <summary>Ram hits it takes to pop.</summary>
-        public int MaxHealth => (toughness > 0 ? toughness : DefaultToughness) + (this is Boss ? 0 : RoundMath.ExtraHits(RoundMath.Round));
+        /// <summary>
+        /// Damage it takes to pop. Doubled in Phase 33.1, so a whole chain fits in a fight: the hits come about twice as
+        /// fast as before, so a fight lasts about as long.
+        /// </summary>
+        public int MaxHealth => (toughness > 0 ? toughness : DefaultToughness) + (this is Boss ? 0 : 2 * RoundMath.ExtraHits(RoundMath.Round));
         public int Health { get; private set; }
         /// <summary>Dizzy from a ram: it can't see, move by itself or swallow.</summary>
         public bool IsStunned => Time.time < stunnedUntil;
@@ -89,7 +92,7 @@ namespace Lysogenic.Immune
         public float ReturnTime => returnTime;
         /// <summary>Somewhere you can aim at and ram.</summary>
         public bool CanBeHit => isActiveAndEnabled && !IsPopped;
-        protected virtual int DefaultToughness => 3;
+        protected virtual int DefaultToughness => 6;
         /// <summary>Exp its first pop at this post pays (GDD 6.11); later pops pay less.</summary>
         public virtual int ExpWorth => 10;
         /// <summary>Times it's been popped at this post this visit (counting the pop just now).</summary>

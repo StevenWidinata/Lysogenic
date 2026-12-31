@@ -28,7 +28,7 @@ namespace Lysogenic.Immune
 
         private Vector3 post, wanderTo;
 
-        protected override int DefaultToughness => 6;
+        protected override int DefaultToughness => 12;
         public override int ExpWorth => 25;
         public override bool SwallowsWhole => true;
         private float unseenFor;

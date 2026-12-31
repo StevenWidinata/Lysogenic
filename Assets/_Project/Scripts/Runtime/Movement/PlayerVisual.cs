@@ -207,10 +207,10 @@ namespace Lysogenic.Movement
             {
                 case BodyMove.Swallowed: return MotionMath.Swallowed(Time.time, ease);
                 case BodyMove.Hit: return MotionMath.Hit(Since(Mathf.Max(target.LastStruckAt, target.LastSpatOutAt)) / HitShown);
-                case BodyMove.WindUp: return MotionMath.WindUp(spike, ram.WindUpProgress);
+                case BodyMove.WindUp: return MotionMath.WindUp(ComboMath.Pose(ram.Move, spike), ram.WindUpProgress);
                 case BodyMove.Lunge:
                     float t = Since(ram.LastRamAt) / ram.LungeTime;
-                    if (!SpikeRam.QuickJab) return MotionMath.Lunge(spike, t);
+                    if (!SpikeRam.QuickJab || ram.Move != ComboMove.Hit) return MotionMath.Lunge(ComboMath.Pose(ram.Move, spike), t);
                     if (ram.LastRamAt > lastJabAt) { lastJabAt = ram.LastRamAt; jabSide = -jabSide; }
                     return MotionMath.Jab(t, jabSide);
                 case BodyMove.Lash: return MotionMath.Lash(Since(ram.LastLashAt) / LashShown, ram.LashSide);

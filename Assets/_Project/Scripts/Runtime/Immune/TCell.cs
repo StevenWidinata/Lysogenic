@@ -51,7 +51,7 @@ namespace Lysogenic.Immune
         private bool struck;
         private bool provoked;
 
-        protected override int DefaultToughness => 4;
+        protected override int DefaultToughness => 8;
         public override int ExpWorth => 20;
 
         /// <summary>The infected cell it's heading for or checking.</summary>

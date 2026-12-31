@@ -17,6 +17,7 @@ namespace Lysogenic.Dev
         private static readonly Color Picked = UiStyle.Gold;
         private static readonly Color Spent = new(0.25f, 0.22f, 0.25f, 0.85f);
         private const float ToastTime = 2.5f;
+        private const float FinisherShown = 0.9f;
 
         [SerializeField] private Camera viewCamera;
         [SerializeField] private SoftLock softLock;
@@ -57,6 +58,8 @@ namespace Lysogenic.Dev
             ImmuneAgent t = softLock.Target;
             if (t != null && t.CanBeHit) Brackets(t);
 
+            if (ram != null && Event.current.type == EventType.Repaint) Counter();
+
             if (dash != null && Time.time - dash.LastPerfectAt < 0.6f && Time.unscaledTime - toastAt > 0.5f)
             {
                 toast = "<b>Perfect dodge!</b> Time slows: hit back while it's open.";
@@ -79,6 +82,29 @@ namespace Lysogenic.Dev
             float aw = centred.CalcSize(new GUIContent(attack)).x + 20f, dw = centred.CalcSize(new GUIContent(dodge)).x + 20f;
             Ready(new Rect(16f, y, aw, 22f), attack, ram != null ? ReadyShare(ram.ReadyAt, ram.Cooldown + 0.25f) : 1f);
             Ready(new Rect(22f + aw, y, dw, 22f), dodge, dash != null ? ReadyShare(dash.ReadyAt, dash.Cooldown + 0.18f) : 1f);
+        }
+
+        /// <summary>
+        /// Your run of hits, right of the middle where it doesn't cover the fight: the number, how long is left to carry it
+        /// on, and the name of the finisher that just landed. Gold once the run adds damage. Nothing shows for a single hit.
+        /// </summary>
+        private void Counter()
+        {
+            int hits = ram.Hits;
+            float x = Mathf.Min(Screen.width - 150f, Screen.width * 0.66f), y = Screen.height * 0.4f;
+            bool named = Time.time - ram.LastFinisherAt < FinisherShown;
+            if (hits >= 2)
+            {
+                Matrix4x4 was = GUI.matrix;
+                float pop = GameSettings.ReduceMotion ? 0f : Mathf.Clamp01(1f - (Time.time - ram.LastHitAt) / 0.14f);
+                if (pop > 0f) GUIUtility.ScaleAroundPivot(Vector2.one * (1f + 0.3f * pop), new Vector2(x + 45f, y + 24f));
+                UiStyle.InkedHeadline(new Rect(x, y, 90f, 48f), hits.ToString(), 44, ComboMath.BonusDamage(hits) > 0 ? UiStyle.Gold : UiStyle.Paper);
+                GUI.matrix = was;
+                UiStyle.Bar(new Rect(x + 13f, y + 54f, 64f, 5f), ram.RunLeft, ComboMath.BonusDamage(hits) > 0 ? UiStyle.Gold : UiStyle.Paper, Spent);
+            }
+            if (!named) return;
+            string move = ComboMath.Name(ram.LastFinisher);
+            if (move != null) UiStyle.InkedHeadline(new Rect(x - 65f, y + 64f, 220f, 30f), move, 22, UiStyle.Paper);
         }
 
         private void Brackets(ImmuneAgent a)

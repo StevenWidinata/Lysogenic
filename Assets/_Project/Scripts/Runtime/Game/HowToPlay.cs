@@ -28,7 +28,7 @@ namespace Lysogenic.Game
             ("hold {Scan}", "scan a cell: each new kind, before you dock"),
             ("{Dock}", "dock, then turn your spike to fit: {Turn}"),
             ("{Burst}", "burst the cell you're in, into copies of you"),
-            ("{Ram}", "attack an immune cell"),
+            ("{Ram}", "attack: click for a combo, hold for a heavy hit"),
             ("{Dash}", "dodge"),
             ("{Pause}", "pause, settings and this page"),
         };

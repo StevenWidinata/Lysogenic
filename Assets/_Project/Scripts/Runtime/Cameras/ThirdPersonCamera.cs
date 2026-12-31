@@ -152,7 +152,7 @@ namespace Lysogenic.Cameras
         private void ApplyShake()
         {
             // Reduce motion: none at all.
-            float a = GameSettings.ReduceMotion ? 0f : CameraShake.Amount;
+            float a = GameSettings.ReduceMotion ? 0f : Mathf.Max(CameraShake.Amount, CameraShake.Kicked);
             if (a <= 0.001f) return;
             float t = Time.time * 22f;
             var jitter = new Vector3(Mathf.PerlinNoise(t, 0.3f) - 0.5f, Mathf.PerlinNoise(0.7f, t) - 0.5f, 0f);
@@ -166,7 +166,23 @@ namespace Lysogenic.Cameras
     {
         public static float Amount { get; set; }
 
+        private const float KickSeconds = 0.22f;
+        private static float kick, kickedAt = -100f;
+        /// <summary>What's left of the last kick, dying away in a fifth of a second.</summary>
+        public static float Kicked => kick * Mathf.Clamp01(1f - (Time.unscaledTime - kickedAt) / KickSeconds);
+
+        /// <summary>One short jolt (a finisher landing). It ends by itself.</summary>
+        public static void Kick(float amount)
+        {
+            kick = Mathf.Max(Kicked, amount);
+            kickedAt = Time.unscaledTime;
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics() => Amount = 0f;
+        private static void ResetStatics()
+        {
+            Amount = kick = 0f;
+            kickedAt = -100f;
+        }
     }
 }

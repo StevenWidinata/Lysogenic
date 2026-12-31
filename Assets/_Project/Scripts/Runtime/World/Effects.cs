@@ -201,7 +201,10 @@ namespace Lysogenic.World
             bool weak = agent.LastHitWeakSpot;
             ReceptorShape spike = target != null && target.Docker != null ? target.Docker.Spike : ReceptorShape.Wedge;
             Material look = SpikeRam.TailLash ? mint : weak ? gold : spike == ReceptorShape.Block ? violet : spike == ReceptorShape.Star ? gold : coral;
-            Star(at, weak ? 1.6f : SpikeRam.QuickJab ? 0.8f : 1.1f, 0.26f, look);
+            // A finisher is half as big again, and throws a second ring.
+            bool finisher = ram != null && ComboMath.EndsChain(ram.Move);
+            Star(at, (weak ? 1.6f : SpikeRam.QuickJab ? 0.8f : 1.1f) * (finisher ? 1.5f : 1f), finisher ? 0.34f : 0.26f, look);
+            if (finisher) Ring(at, Mathf.Max(3f, stats.Spread), 0.42f, cream);
             Throw(Bits.PaleDrops, at, way, 0.55f, weak ? 18 : 10, 4f, 9f, 0.7f);
             if (weak) Burst(Bits.GoldSparks, at, 0.4f, 8, 3f, 6f);
             // The Star's points, the Block's shove, the lash's sweep: a ring for the hits that reach past one cell.

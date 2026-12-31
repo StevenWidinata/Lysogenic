@@ -65,7 +65,7 @@ namespace Lysogenic.Tests
             Assert.That(session.IsOrganFinished(BodyAtlas.Lungs), Is.False);
             Assert.That(session.HasEnding(SneezeRun.EndingId), Is.False);
             Assert.That(GameObject.Find("Lining Cell 1").GetComponent<HostCell>().State, Is.EqualTo(HostCell.CellState.Healthy), "the zone was loaded again");
-            Assert.That(Neutrophil().MaxHealth, Is.EqualTo(health + 1));
+            Assert.That(Neutrophil().MaxHealth, Is.EqualTo(health + 2));
             Assert.That(BodyClock.Current.StepOf(BodyStage.Fever), Is.EqualTo(fever - 1), "an organ sooner");
             Assert.That(BodyClock.Current.Memory.IsLearned(ReceptorShape.Wedge), Is.True, "it knows you");
 
