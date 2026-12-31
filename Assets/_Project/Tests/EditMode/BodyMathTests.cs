@@ -1,3 +1,4 @@
+using Lysogenic.Core;
 using Lysogenic.Immune;
 using Lysogenic.Infection;
 using NUnit.Framework;
@@ -40,6 +41,22 @@ namespace Lysogenic.Tests
                 Assert.That(BodyCalendar.StageAt(0f, sooner), Is.EqualTo(BodyStage.Innate));
             }
             Assert.That(BodyCalendar.StepOf(BodyStage.TCells, 2), Is.EqualTo(4));
+        }
+
+        [Test]
+        public void EveryStageHasAnOrganOfItsOwnHoweverSoonOrLate()
+        {
+            int[] Steps(int sooner) => new[] { BodyCalendar.StepOf(BodyStage.Fever, sooner), BodyCalendar.StepOf(BodyStage.Antibodies, sooner), BodyCalendar.StepOf(BodyStage.TCells, sooner) };
+            Assert.That(Steps(DifficultyMath.StepsSooner(ImmuneDifficulty.Gentle)), Is.EqualTo(new[] { 3, 5, 6 }), "T cells still come before the last organ");
+            Assert.That(Steps(DifficultyMath.StepsSooner(ImmuneDifficulty.Normal)), Is.EqualTo(new[] { 2, 4, 6 }));
+            Assert.That(Steps(DifficultyMath.StepsSooner(ImmuneDifficulty.Fierce)), Is.EqualTo(new[] { 1, 3, 5 }));
+            // From the gentlest first game to the fiercest New Game+, and past both.
+            for (int sooner = -4; sooner <= 6; sooner++)
+            {
+                int[] s = Steps(sooner);
+                Assert.That(s[0] >= 1 && s[0] <= s[1] && s[1] <= s[2] && s[2] <= BodyCalendar.LastStep, Is.True, $"{sooner}: {s[0]}, {s[1]}, {s[2]}");
+                if (sooner >= -1) Assert.That(s[0] < s[1] && s[1] < s[2], Is.True, $"{sooner}: {s[0]}, {s[1]}, {s[2]}");
+            }
         }
 
         [Test]

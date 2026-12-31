@@ -20,6 +20,7 @@ namespace Lysogenic.Game
         /// <summary>What taking the gut does: with its bacteria on your side you're this much less visible, everywhere.</summary>
         public const float VisibilityAfter = 0.85f;
 
-        public static float AfterPatch(float left) => Mathf.Min(MostSeconds, left + SecondsPerPatch);
+        /// <param name="time">Multiplies the seconds, by difficulty.</param>
+        public static float AfterPatch(float left, float time = 1f) => Mathf.Min(MostSeconds * time, left + SecondsPerPatch * time);
     }
 }

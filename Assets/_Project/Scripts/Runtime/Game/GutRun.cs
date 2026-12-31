@@ -1,6 +1,7 @@
 using System;
 using Lysogenic.Audio;
 using Lysogenic.Body;
+using Lysogenic.Core;
 using Lysogenic.Immune;
 using Lysogenic.Infection;
 using Lysogenic.Movement;
@@ -141,7 +142,7 @@ namespace Lysogenic.Game
             }
             begun = true;
             lastWon = -1;
-            SecondsLeft = GutRunMath.StartSeconds;
+            SecondsLeft = GutRunMath.StartSeconds * DifficultyMath.RunTime(GameSettings.Difficulty);
             popsAtStart = you.Pops;
             PhagePack.Current?.Call(GutRunMath.Phages, you.transform.position);
             Squeeze(GutRunMath.Squeeze);
@@ -156,7 +157,7 @@ namespace Lysogenic.Game
                 if (won[i] || patches[i].Holds != GutCrowd.Side.Squatters) continue;
                 won[i] = true;
                 lastWon = i;
-                SecondsLeft = GutRunMath.AfterPatch(SecondsLeft);
+                SecondsLeft = GutRunMath.AfterPatch(SecondsLeft, DifficultyMath.RunTime(GameSettings.Difficulty));
                 Sound.Play(Sfx.Gem, 0.9f);
             }
             if (Won == patches.Length) { Finish(); return; }

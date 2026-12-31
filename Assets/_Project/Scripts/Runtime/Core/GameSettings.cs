@@ -95,6 +95,13 @@ namespace Lysogenic.Core
             }
         }
 
+        /// <summary>Tests: play at this difficulty without saving it, so the player's own choice is never touched.</summary>
+        public static void PlayAt(ImmuneDifficulty d)
+        {
+            difficulty = (int)d;
+            Changed?.Invoke();
+        }
+
         public static GraphicsQuality Graphics
         {
             get
@@ -146,7 +153,8 @@ namespace Lysogenic.Core
     /// <summary>
     /// The numbers behind <see cref="ImmuneDifficulty"/>, pure so they can be tested. Gentle: immune cells notice you
     /// more slowly, swim a little slower and their hits cost a plate less (never nothing). Fierce: the other way.
-    /// The boss and the cough keep their timing, so what they teach stays the same.
+    /// Since 32.2 the bosses, the finale runs and the body clock follow it too. A boss warns for just as long at any
+    /// difficulty, so what it teaches stays the same.
     /// </summary>
     public static class DifficultyMath
     {
@@ -180,5 +188,40 @@ namespace Lysogenic.Core
 
         /// <summary>The time you get to break free of a macrophage: a third longer when gentle.</summary>
         public static float BreakFreeTime(float seconds, ImmuneDifficulty d) => d == ImmuneDifficulty.Gentle ? seconds * 1.33f : seconds;
+
+        /// <summary>Multiplies how long a boss stalls with its nucleus open.</summary>
+        public static float Opening(ImmuneDifficulty d) => d switch
+        {
+            ImmuneDifficulty.Gentle => 1.35f,
+            ImmuneDifficulty.Fierce => 0.8f,
+            _ => 1f,
+        };
+
+        /// <summary>Whether a boss heals to the top of its stage when you leave or are popped. A gentle one stays hurt.</summary>
+        public static bool BossHeals(ImmuneDifficulty d) => d != ImmuneDifficulty.Gentle;
+
+        /// <summary>Multiplies the speed of what chases you in an organ's finale, or how fast you're expected to be.</summary>
+        public static float RunPace(ImmuneDifficulty d) => d switch
+        {
+            ImmuneDifficulty.Gentle => 0.85f,
+            ImmuneDifficulty.Fierce => 1.1f,
+            _ => 1f,
+        };
+
+        /// <summary>Multiplies the time a finale gives you.</summary>
+        public static float RunTime(ImmuneDifficulty d) => d switch
+        {
+            ImmuneDifficulty.Gentle => 1.3f,
+            ImmuneDifficulty.Fierce => 0.9f,
+            _ => 1f,
+        };
+
+        /// <summary>How many organs sooner the fever, antibodies and T cells come (later, below 0).</summary>
+        public static int StepsSooner(ImmuneDifficulty d) => d switch
+        {
+            ImmuneDifficulty.Gentle => -1,
+            ImmuneDifficulty.Fierce => 1,
+            _ => 0,
+        };
     }
 }

@@ -1,6 +1,7 @@
 using System;
 using Lysogenic.Audio;
 using Lysogenic.Body;
+using Lysogenic.Core;
 using Lysogenic.Immune;
 using Lysogenic.Infection;
 using Lysogenic.Movement;
@@ -113,7 +114,7 @@ namespace Lysogenic.Game
         private void Begin(ImmuneTarget you)
         {
             State = Phase.Running;
-            HeadStartLeft = StomachRunMath.HeadStart;
+            HeadStartLeft = StomachRunMath.HeadStart * DifficultyMath.RunTime(GameSettings.Difficulty);
             crestLeft = StomachRunMath.CrestSeconds;
             popsAtStart = you.Pops;
             Gap = you.transform.position.y - acid.Level;
@@ -131,7 +132,7 @@ namespace Lysogenic.Game
             HeadStartLeft = Mathf.Max(0f, HeadStartLeft - Time.deltaTime);
             if (HeadStartLeft > 0f) { Drive(acid.Low, 5f); return; }
             var swim = you.GetComponent<SwimController>();
-            Drive(Crest, StomachRunMath.Rise(Gap, swim != null ? swim.TopSpeed : 5.5f));
+            Drive(Crest, StomachRunMath.Rise(Gap, (swim != null ? swim.TopSpeed : 5.5f) * DifficultyMath.RunPace(GameSettings.Difficulty)));
             if (acid.Level < Crest - 0.05f) return;
             crestLeft -= Time.deltaTime;
             if (crestLeft <= 0f) Again();

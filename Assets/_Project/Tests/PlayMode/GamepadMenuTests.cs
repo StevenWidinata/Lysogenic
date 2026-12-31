@@ -32,6 +32,7 @@ namespace Lysogenic.Tests
             Time.timeScale = 1f;
             SettingsScreen.Close();
             HowToPlay.Close();
+            DifficultyScreen.Close();
             SaveStore.Delete();
             SaveStore.Slot = slotWas;
             yield return SceneReset.ToEmpty();
@@ -101,6 +102,23 @@ namespace Lysogenic.Tests
             for (int i = 0; i < 3; i++) yield return null;
             Assert.That(HowToPlay.IsOpen, Is.False, "B goes back to the title");
             Assert.That(session.State, Is.EqualTo(GameSession.Mode.Title));
+        }
+
+        /// <summary>Phase 32.2: New game asks for a difficulty first; B goes back to the title and nothing has started.</summary>
+        [UnityTest]
+        public IEnumerator BOnTheDifficultySheetGoesBackToTheTitle()
+        {
+            SceneManager.LoadScene("Game", LoadSceneMode.Single);
+            yield return null;
+            yield return null;
+            DifficultyScreen.Open();
+            for (int i = 0; i < 10; i++) yield return null;
+            Assert.That(DifficultyScreen.IsOpen, Is.True, "it waits for you to pick");
+            UiNav.Simulate(back: true);
+            for (int i = 0; i < 3; i++) yield return null;
+            Assert.That(DifficultyScreen.IsOpen, Is.False, "B goes back to the title");
+            Assert.That(HowToPlay.IsOpen, Is.False, "not on to how to play");
+            Assert.That(GameSession.Current.State, Is.EqualTo(GameSession.Mode.Title));
         }
 
         /// <summary>Phase 22.5: the d-pad opens the mutation tree, then moves the ring in it without closing it; B closes it.</summary>

@@ -1,3 +1,4 @@
+using Lysogenic.Core;
 using Lysogenic.Game;
 using Lysogenic.Immune;
 using NUnit.Framework;
@@ -22,6 +23,19 @@ namespace Lysogenic.Tests
         public void ASlowerGermNeverGetsFewerBeats()
         {
             Assert.That(HeartRunMath.BeatsFor(28f, 4.7f, 83f), Is.GreaterThanOrEqualTo(HeartRunMath.BeatsFor(28f, 6.9f, 83f)));
+        }
+
+        [Test]
+        public void AGentleHeartWaitsABarLongerAndAFierceOneCanStillBeBeaten(
+            [Values(16f, 24f, 32f)] float distance, [Values(4.7f, 5.5f, 6.9f)] float speed)
+        {
+            int normal = HeartRunMath.BeatsFor(distance, speed, 83f);
+            int gentle = HeartRunMath.BeatsFor(distance, speed, 83f, ImmuneDifficulty.Gentle), fierce = HeartRunMath.BeatsFor(distance, speed, 83f, ImmuneDifficulty.Fierce);
+            Assert.That(HeartRunMath.BeatsFor(distance, speed, 83f, ImmuneDifficulty.Normal), Is.EqualTo(normal));
+            Assert.That(gentle, Is.GreaterThanOrEqualTo(normal + HeartRunMath.Bar));
+            Assert.That(fierce, Is.LessThanOrEqualTo(normal));
+            Assert.That(gentle % HeartRunMath.Bar + fierce % HeartRunMath.Bar, Is.EqualTo(0), "whole bars");
+            Assert.That(fierce * 60f / 83f, Is.GreaterThan(distance / speed), "you can get there");
         }
 
         [Test]

@@ -44,7 +44,7 @@ namespace Lysogenic.Immune
         public float SecondsPerDay => secondsPerDay;
         /// <summary>How far along the body is, in organs (see <see cref="BodyCalendar"/>).</summary>
         public float Steps => BodyCalendar.Steps(Day, felt, daysPerStep);
-        private static int Sooner => Core.RoundMath.StepsSooner(Core.RoundMath.Round);
+        private static int Sooner => Core.RoundMath.StepsSooner(Core.RoundMath.Round) + Core.DifficultyMath.StepsSooner(Core.GameSettings.Difficulty);
         /// <summary>How many organs bring a stage, and the day it comes at the latest.</summary>
         public int StepOf(BodyStage stage) => BodyCalendar.StepOf(stage, Sooner);
         public float LatestDay(BodyStage stage) => BodyCalendar.LatestDay(stage, Sooner, daysPerStep);
@@ -62,6 +62,7 @@ namespace Lysogenic.Immune
         /// <summary>Multiplies how soon immune cells notice you: higher while the host sleeps.</summary>
         public float NoticeBoost => HostDay.Notice(Day);
 
+        /// <summary>A new stage has come (never one taken back by a gentler difficulty).</summary>
         public event Action<BodyStage> StageChanged;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -132,7 +133,8 @@ namespace Lysogenic.Immune
             float dt = Time.deltaTime;
             Day += dt / Mathf.Max(1f, secondsPerDay);
             if (reactIn > 0f && (reactIn -= dt) <= 0f) felt = OrgansTaken;
-            UpdateStage();
+            // Not while paused: trying the difficulties in the settings would announce a stage at every click.
+            if (dt > 0f) UpdateStage();
 
             ImmuneTarget player = ImmuneTarget.Current;
             if (player != null && player.Docker != null)
@@ -155,8 +157,10 @@ namespace Lysogenic.Immune
         {
             BodyStage now = BodyCalendar.StageAt(Steps, Sooner);
             if (now == Stage) return;
+            // A gentler difficulty can take a stage back. That's not news, so nobody announces it.
+            bool further = now > Stage;
             Stage = now;
-            StageChanged?.Invoke(now);
+            if (further) StageChanged?.Invoke(now);
         }
 
         private static bool BeingChased()

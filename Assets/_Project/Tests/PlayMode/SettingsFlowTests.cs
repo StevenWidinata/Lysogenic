@@ -34,7 +34,7 @@ namespace Lysogenic.Tests
         {
             Time.timeScale = 1f;
             GameSettings.SoundCaptions = captionsWere;
-            GameSettings.Difficulty = difficultyWas;
+            GameSettings.PlayAt(difficultyWas);
             SettingsScreen.Close();
             SaveStore.Delete();
             SaveStore.Slot = slotWas;
@@ -100,7 +100,7 @@ namespace Lysogenic.Tests
             Assert.That(target, Is.Not.Null);
             foreach (ImmuneDifficulty d in new[] { ImmuneDifficulty.Gentle, ImmuneDifficulty.Fierce })
             {
-                GameSettings.Difficulty = d;
+                GameSettings.PlayAt(d);
                 target.Plates.RefillAll();
                 for (float t = 0f; !target.CanBeCaught && t < 5f; t += Time.deltaTime) yield return null;
                 Assert.That(target.Strike(2, "Test", target.transform.position + Vector3.forward * 2f, 0f), Is.True, d.ToString());

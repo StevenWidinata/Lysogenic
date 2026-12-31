@@ -1,6 +1,7 @@
 using System;
 using Lysogenic.Body;
 using Lysogenic.Cameras;
+using Lysogenic.Core;
 using Lysogenic.Infection;
 using Lysogenic.World;
 using UnityEngine;
@@ -41,7 +42,8 @@ namespace Lysogenic.Game
         public int Blasts => blasts;
         /// <summary>The air it moves.</summary>
         public CoughBlast Blast => blast;
-        public float WarningTime => warningTime;
+        /// <summary>Seconds to grab a wall before the first cough, at this difficulty.</summary>
+        public float WarningTime => warningTime * DifficultyMath.RunTime(GameSettings.Difficulty);
         /// <summary>The cough ended a moment ago (not when the lungs were already taken from a save).</summary>
         public bool JustFinished => State == Phase.Done && Time.time - finishedAt < 10f;
 
@@ -95,14 +97,14 @@ namespace Lysogenic.Game
                     break;
 
                 case Phase.Warning:
-                    CameraShake.Amount = Mathf.Lerp(0.05f, 0.35f, phaseTime / warningTime);
-                    if (!saidWheeze && phaseTime > warningTime * 0.55f)
+                    CameraShake.Amount = Mathf.Lerp(0.05f, 0.35f, phaseTime / WarningTime);
+                    if (!saidWheeze && phaseTime > WarningTime * 0.55f)
                     {
                         saidWheeze = true;
                         Lysogenic.Audio.Sound.Play(Lysogenic.Audio.Sfx.Wheeze, 0.7f);
                         HostVoice.Say("(wheezing) Hang on... I think I'm going to...", 3.5f);
                     }
-                    if (phaseTime >= warningTime) BeginCough();
+                    if (phaseTime >= WarningTime) BeginCough();
                     break;
 
                 case Phase.Coughing:

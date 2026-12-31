@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using Lysogenic.Core;
 using Lysogenic.Immune;
 using Lysogenic.Infection;
 using Lysogenic.Movement;
@@ -34,6 +35,7 @@ namespace Lysogenic.Tests
         public void TearDown()
         {
             Genome.Restore(0, null);
+            GameSettings.PlayAt(ImmuneDifficulty.Normal);
             foreach (Object o in spawned)
                 if (o != null) Object.Destroy(o);
             spawned.Clear();
@@ -80,6 +82,55 @@ namespace Lysogenic.Tests
             yield return null;
             Assert.That(clock.Stage, Is.EqualTo(BodyStage.Innate));
             Assert.That(seen.Count, Is.EqualTo(1));
+        }
+
+        /// <summary>32.2: the difficulty moves the stages, even in the middle of a game.</summary>
+        [Test]
+        public void AFierceBodyAnswersYourFirstOrganAndAGentleOneYourThird()
+        {
+            clock.Configure(600f);
+            foreach ((ImmuneDifficulty d, int organs) in new[] { (ImmuneDifficulty.Fierce, 1), (ImmuneDifficulty.Normal, 2), (ImmuneDifficulty.Gentle, 3) })
+            {
+                GameSettings.PlayAt(d);
+                clock.RestoreDay(1f, organs - 1);
+                Assert.That(clock.Stage, Is.EqualTo(BodyStage.Innate), $"{d}, {organs - 1} organs");
+                Assert.That(clock.OrgansToNext, Is.EqualTo(1));
+                clock.RestoreDay(1f, organs);
+                Assert.That(clock.Stage, Is.EqualTo(BodyStage.Fever), $"{d}, {organs} organs");
+            }
+        }
+
+        /// <summary>32.2: trying the difficulties in the pause menu says nothing, and a stage taken back isn't announced.</summary>
+        [UnityTest]
+        public IEnumerator ChangingTheDifficultyOnlyAnnouncesAStageThatIsNew()
+        {
+            clock.Configure(600f);
+            clock.RestoreDay(1f, organs: 1);
+            var seen = new List<BodyStage>();
+            clock.StageChanged += seen.Add;
+            Time.timeScale = 0f;
+            try
+            {
+                foreach (ImmuneDifficulty d in new[] { ImmuneDifficulty.Fierce, ImmuneDifficulty.Gentle, ImmuneDifficulty.Fierce, ImmuneDifficulty.Normal })
+                {
+                    GameSettings.PlayAt(d);
+                    yield return null;
+                    yield return null;
+                }
+            }
+            finally { Time.timeScale = 1f; }
+            yield return null;
+            yield return null;
+            Assert.That(seen, Is.Empty, "back where it started");
+            GameSettings.PlayAt(ImmuneDifficulty.Fierce);
+            yield return null;
+            yield return null;
+            Assert.That(seen, Is.EqualTo(new[] { BodyStage.Fever }));
+            GameSettings.PlayAt(ImmuneDifficulty.Normal);
+            yield return null;
+            yield return null;
+            Assert.That(clock.Stage, Is.EqualTo(BodyStage.Innate), "taken back");
+            Assert.That(seen.Count, Is.EqualTo(1), "without a word");
         }
 
         [UnityTest]

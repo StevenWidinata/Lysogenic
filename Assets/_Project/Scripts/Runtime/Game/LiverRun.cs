@@ -1,6 +1,7 @@
 using System;
 using Lysogenic.Audio;
 using Lysogenic.Body;
+using Lysogenic.Core;
 using Lysogenic.Immune;
 using Lysogenic.Infection;
 using Lysogenic.Movement;
@@ -142,7 +143,7 @@ namespace Lysogenic.Game
             }
             begun = true;
             fedSinceStart = 0;
-            SecondsLeft = LiverRunMath.StartSeconds;
+            SecondsLeft = LiverRunMath.StartSeconds * DifficultyMath.RunTime(GameSettings.Difficulty);
             popsAtStart = you.Pops;
             medicine.On = true;
             Detox.Rush = LiverRunMath.Rush;
@@ -158,7 +159,7 @@ namespace Lysogenic.Game
                 FoodCoat.Use();
                 Fed++;
                 fedSinceStart++;
-                SecondsLeft = LiverRunMath.AfterStore(SecondsLeft);
+                SecondsLeft = LiverRunMath.AfterStore(SecondsLeft, DifficultyMath.RunTime(GameSettings.Difficulty));
                 Sound.Play(Sfx.Gem, 0.9f);
                 if (Fed == stores.Length) { Finish(); return; }
                 Show();

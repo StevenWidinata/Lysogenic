@@ -15,6 +15,17 @@ namespace Lysogenic.Tests
         }
 
         [Test]
+        public void EveryDifficultySaysWhatItChanges()
+        {
+            Assert.That(DifficultyScreen.Names.Length, Is.EqualTo(System.Enum.GetValues(typeof(ImmuneDifficulty)).Length));
+            for (int i = 0; i < DifficultyScreen.Names.Length; i++)
+            {
+                Assert.That(DifficultyScreen.Names[i], Is.EqualTo(((ImmuneDifficulty)i).ToString()), "in the setting's own order");
+                Assert.That(DifficultyScreen.About((ImmuneDifficulty)i), Is.Not.Empty);
+            }
+        }
+
+        [Test]
         public void EveryControlOnTheSheetIsFilledIn()
         {
             Assume.That(UnityEngine.InputSystem.InputSystem.actions, Is.Not.Null);

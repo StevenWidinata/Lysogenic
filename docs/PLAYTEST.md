@@ -53,6 +53,14 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 
 You start in the infection room. **F2** is the Phase 3 vessel, **F3** the Phase 4 crawl course, **F4** the Phase 5 breathing room, **F6** brings you back.
 
+## Phase 32.2: what to try (about fifteen minutes)
+
+1. Press New game: is it clear what you're choosing, and could you pick without thinking long?
+2. Fight one boss on Gentle and on Fierce. Do they feel different, and is Fierce still fair?
+3. Do an organ's finale on Fierce. Did you lose because of you, or because of the clock?
+
+The question: **is there a level that's right for you, and one for a friend who never plays games?** The numbers are in `DifficultyMath`.
+
 ## Phase 32.1: what to try (while you play the campaign)
 
 1. Did the body fight harder as you took organs? Did each stage feel earned?

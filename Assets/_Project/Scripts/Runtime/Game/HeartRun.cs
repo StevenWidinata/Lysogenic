@@ -1,6 +1,7 @@
 using System;
 using Lysogenic.Audio;
 using Lysogenic.Body;
+using Lysogenic.Core;
 using Lysogenic.Immune;
 using Lysogenic.Infection;
 using Lysogenic.Movement;
@@ -156,7 +157,7 @@ namespace Lysogenic.Game
             HeartValve valve = Valve;
             var swim = you.GetComponent<SwimController>();
             float rate = Mathf.Max(body != null ? body.HeartRate : 0f, (body != null ? body.BaseHeartRate : 72f) * HeartRunMath.HeartSpeed);
-            total = beatsLeft = HeartRunMath.BeatsFor(Vector3.Distance(from, valve.transform.position), swim != null ? swim.TopSpeed : 5.5f, rate);
+            total = beatsLeft = HeartRunMath.BeatsFor(Vector3.Distance(from, valve.transform.position), swim != null ? swim.TopSpeed : 5.5f, rate, GameSettings.Difficulty);
             valve.Hold(0f);
         }
 

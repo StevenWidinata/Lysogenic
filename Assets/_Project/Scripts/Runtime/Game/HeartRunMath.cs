@@ -1,3 +1,4 @@
+using Lysogenic.Core;
 using UnityEngine;
 
 namespace Lysogenic.Game
@@ -32,6 +33,13 @@ namespace Lysogenic.Game
             float seconds = distance / Mathf.Max(0.5f, speed * Pace) + Bearings;
             int beats = Mathf.CeilToInt(seconds * beatsPerMinute / 60f);
             return Mathf.Max(1, Mathf.CeilToInt(beats / (float)Bar)) * Bar;
+        }
+
+        /// <summary>The same at difficulty <paramref name="d"/>: a gentle heart gives you at least a whole bar more, a fierce one expects you to be faster.</summary>
+        public static int BeatsFor(float distance, float speed, float beatsPerMinute, ImmuneDifficulty d)
+        {
+            int beats = BeatsFor(distance, speed * DifficultyMath.RunPace(d), beatsPerMinute);
+            return d == ImmuneDifficulty.Gentle ? Mathf.Max(beats, BeatsFor(distance, speed, beatsPerMinute) + Bar) : beats;
         }
 
         /// <summary>The count on screen: "Go" while the valve is open for you, else the beats left.</summary>

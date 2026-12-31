@@ -15,7 +15,6 @@ namespace Lysogenic.Game
 
         private static readonly string[] PageNames = { "Sound", "Graphics", "Controls", "Accessibility" };
         private static readonly string[] Qualities = { "Fast", "Balanced", "Sharp" };
-        private static readonly string[] Difficulties = { "Gentle", "Normal", "Fierce" };
 
         public static bool IsOpen { get; private set; }
         public static Page Current { get; set; }
@@ -188,16 +187,12 @@ namespace Lysogenic.Game
             y += 44f;
             GameSettings.HoldToBreakFree = UiStyle.Toggle(new Rect(0f, y, w, 38f), "Hold the attack key to break free, instead of mashing it", GameSettings.HoldToBreakFree);
             y += 52f;
-            GameSettings.Difficulty = (ImmuneDifficulty)UiStyle.Choice(new Rect(0f, y, w, 40f), "Immune system", Difficulties, (int)GameSettings.Difficulty);
+            GameSettings.Difficulty = (ImmuneDifficulty)UiStyle.Choice(new Rect(0f, y, w, 40f), "Immune system", DifficultyScreen.Names, (int)GameSettings.Difficulty);
             y += 46f;
-            string about = GameSettings.Difficulty switch
-            {
-                ImmuneDifficulty.Gentle => "Immune cells notice you more slowly and swim a little slower, their hits cost a plate less, and you get longer to break free.",
-                ImmuneDifficulty.Fierce => "Immune cells notice you sooner and swim faster, and their hits cost a plate more.",
-                _ => "The immune system as it's meant to be played.",
-            };
-            GUI.Label(new Rect(4f, y, w - 8f, 44f), about, note);
-            y += 52f;
+            string about = DifficultyScreen.About(GameSettings.Difficulty);
+            float aboutH = note.CalcHeight(new GUIContent(about), w - 8f);
+            GUI.Label(new Rect(4f, y, w - 8f, aboutH), about, note);
+            y += aboutH + 14f;
             GUI.Label(new Rect(4f, y, w - 8f, 60f), "Receptor shapes never rely on colour: each spike and socket has its own shape. Any setting can be changed at any time.", note);
         }
     }

@@ -68,6 +68,12 @@ namespace Lysogenic.Game
                 if (session.State == GameSession.Mode.Playing && !Paused) SettingsScreen.Close();
                 return;
             }
+            // Esc on the difficulty sheet goes back to the title.
+            if (DifficultyScreen.IsOpen)
+            {
+                if (back || !onTitle) DifficultyScreen.Close();
+                return;
+            }
             // Esc on the how-to-play sheet goes back to the title or the pause menu under it.
             if (HowToPlay.IsOpen)
             {
@@ -140,7 +146,13 @@ namespace Lysogenic.Game
             UiStyle.InkedHeadline(new Rect(x - 200f, y, w + 400f, 90f), "Lysogenic", UiStyle.Hero, UiStyle.Mint);
             y += 130f;
             if (SettingsScreen.IsOpen) return;
-            // New game shows how to play first; its buttons start the game, with or without the guided first minute.
+            // New game asks how hard the body should fight, then shows how to play.
+            if (DifficultyScreen.IsOpen)
+            {
+                if (DifficultyScreen.Draw()) HowToPlay.Open(HowToPlay.From.Title);
+                return;
+            }
+            // Its buttons start the game, with or without the guided first minute.
             if (HowToPlay.IsOpen)
             {
                 HowToPlay.Choice c = HowToPlay.Draw();
@@ -187,7 +199,7 @@ namespace Lysogenic.Game
                 if (UiStyle.Button(new Rect(x, y, w, 48f), "New game", primary: !session.HasSave))
                 {
                     if (session.HasSave) confirmNew = true;
-                    else HowToPlay.Open(HowToPlay.From.Title);
+                    else DifficultyScreen.Open();
                 }
             }
             else
@@ -195,7 +207,7 @@ namespace Lysogenic.Game
                 var note = new Rect(x - 40f, y - 6f, w + 80f, 26f);
                 UiStyle.PlateAt(new Rect(x, y - 4f, w, 24f));
                 GUI.Label(note, "This replaces your saved game", small);
-                if (UiStyle.Button(new Rect(x, y + 26f, w * 0.48f, 44f), "Start over")) { confirmNew = false; HowToPlay.Open(HowToPlay.From.Title); }
+                if (UiStyle.Button(new Rect(x, y + 26f, w * 0.48f, 44f), "Start over")) { confirmNew = false; DifficultyScreen.Open(); }
                 if (UiStyle.Button(new Rect(x + w * 0.52f, y + 26f, w * 0.48f, 44f), "Keep it", primary: true)) confirmNew = false;
             }
             y += confirmNew ? 84f : 60f;

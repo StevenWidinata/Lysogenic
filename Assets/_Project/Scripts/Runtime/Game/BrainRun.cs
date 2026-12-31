@@ -1,5 +1,6 @@
 using System;
 using Lysogenic.Audio;
+using Lysogenic.Core;
 using Lysogenic.Immune;
 using Lysogenic.Infection;
 using Lysogenic.Movement;
@@ -43,8 +44,11 @@ namespace Lysogenic.Game
         public bool IsOpen => State == Phase.Running && Broken >= BrainRunMath.Seams;
         /// <summary>Seconds of spark left, 0 with none.</summary>
         public float Spark { get; private set; }
+        /// <summary>Seconds a broken seam holds, and a spark lasts, at this difficulty. A spark never lasts less than on Normal: a slow germ needs all of it to reach the barrier.</summary>
+        private static float MendTime => BrainRunMath.MendSeconds * DifficultyMath.RunTime(GameSettings.Difficulty);
+        private static float SparkTime => BrainRunMath.SparkSeconds * Mathf.Max(1f, DifficultyMath.RunTime(GameSettings.Difficulty));
         /// <summary>Seconds until a broken seam mends, or null when none can.</summary>
-        public float? MendsIn => State == Phase.Running && Broken > 0 && !IsOpen ? Mathf.Max(0f, BrainRunMath.MendSeconds - sinceBroken) : null;
+        public float? MendsIn => State == Phase.Running && Broken > 0 && !IsOpen ? Mathf.Max(0f, MendTime - sinceBroken) : null;
         /// <summary>Times a spark was snipped this time through, seams mended, and times it went back to the start.</summary>
         public int Snipped { get; private set; }
         public int Mended { get; private set; }
@@ -142,7 +146,7 @@ namespace Lysogenic.Game
                 return;
             }
             sinceBroken += dt;
-            if (Broken > 0 && sinceBroken >= BrainRunMath.MendSeconds)
+            if (Broken > 0 && sinceBroken >= MendTime)
             {
                 Broken--;
                 Mended++;
@@ -193,7 +197,7 @@ namespace Lysogenic.Game
             NerveSignal now = NerveSignal.Of(you.GetComponent<SwimController>().Riding);
             if (now == null && riding != null && (riding.State == NerveSignal.Phase.Resting || riding.Distance > riding.Nerve.Path.Length - NerveSignal.LetGo - 1f))
             {
-                Spark = BrainRunMath.SparkSeconds;
+                Spark = SparkTime;
                 Sound.Play(Sfx.Spark, 0.6f);
             }
             riding = now;
@@ -202,7 +206,7 @@ namespace Lysogenic.Game
             if (!lit) return;
             halo.position = you.transform.position;
             // It shrinks as it runs down, and flickers at the end.
-            float left = Spark / BrainRunMath.SparkSeconds;
+            float left = Spark / SparkTime;
             halo.localScale = Vector3.one * (Mathf.Lerp(1.5f, 2.6f, left) * (Spark < 3f ? 1f + 0.12f * Mathf.Sin(Spark * 14f) : 1f));
         }
 

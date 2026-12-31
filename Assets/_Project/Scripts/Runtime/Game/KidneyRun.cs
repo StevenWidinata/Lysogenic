@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Lysogenic.Audio;
 using Lysogenic.Body;
+using Lysogenic.Core;
 using Lysogenic.Immune;
 using Lysogenic.Infection;
 using Lysogenic.Movement;
@@ -160,7 +161,7 @@ namespace Lysogenic.Game
         private void Hold(int stop)
         {
             Front = stopAt[stop] - KidneyRunMath.StartBehind;
-            holdLeft = KidneyRunMath.HeadStart;
+            holdLeft = KidneyRunMath.HeadStart * DifficultyMath.RunTime(GameSettings.Difficulty);
         }
 
         private void Run(ImmuneTarget you, KidneyRoute route)
@@ -174,7 +175,7 @@ namespace Lysogenic.Game
             if (holdLeft <= 0f)
             {
                 var swim = you.GetComponent<SwimController>();
-                Front += KidneyRunMath.Speed(Gap, swim != null ? swim.TopSpeed : 5.5f, swim != null ? swim.Flow.magnitude : 0f) * Time.deltaTime;
+                Front += KidneyRunMath.Speed(Gap, (swim != null ? swim.TopSpeed : 5.5f) * DifficultyMath.RunPace(GameSettings.Difficulty), swim != null ? swim.Flow.magnitude : 0f) * Time.deltaTime;
             }
             Pour();
             if (Gap > KidneyRunMath.Catches) return;

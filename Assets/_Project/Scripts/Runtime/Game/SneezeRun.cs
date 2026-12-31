@@ -1,6 +1,7 @@
 using Lysogenic.Audio;
 using Lysogenic.Body;
 using Lysogenic.Cameras;
+using Lysogenic.Core;
 using Lysogenic.Immune;
 using Lysogenic.Infection;
 using Lysogenic.Movement;
@@ -238,7 +239,7 @@ namespace Lysogenic.Game
         public Vector3 GobAt(int row, int i, float ahead = 0f)
         {
             float t = (State == Phase.Blast ? SneezeMath.InhaleSeconds : 0f) + clock + ahead;
-            Vector2 p = SneezeMath.GobAt(row, i, t);
+            Vector2 p = SneezeMath.GobAt(row, i, t * DifficultyMath.RunPace(GameSettings.Difficulty));
             TubePath.Sample s = trachea.Path.Evaluate(SneezeMath.RowAt(row));
             return s.Position + s.Normal * p.x + s.Binormal * p.y;
         }

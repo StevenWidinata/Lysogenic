@@ -30,6 +30,30 @@ namespace Lysogenic.Tests
             Assert.That(DifficultyMath.BreakFreeTime(4f, ImmuneDifficulty.Fierce), Is.EqualTo(4f));
         }
 
+        /// <summary>32.2: the bosses, the finale runs and the body clock follow the difficulty too.</summary>
+        [Test]
+        public void BossesAndFinalesFollowTheDifficultyAndNormalIsUnchanged()
+        {
+            ImmuneDifficulty gentle = ImmuneDifficulty.Gentle, normal = ImmuneDifficulty.Normal, fierce = ImmuneDifficulty.Fierce;
+            foreach (System.Func<ImmuneDifficulty, float> of in new System.Func<ImmuneDifficulty, float>[] { DifficultyMath.Opening, DifficultyMath.RunTime })
+            {
+                Assert.That(of(normal), Is.EqualTo(1f));
+                Assert.That(of(gentle), Is.GreaterThan(1f), "more time");
+                Assert.That(of(fierce), Is.InRange(0.5f, 0.99f), "less, but not hopeless");
+            }
+            Assert.That(DifficultyMath.RunPace(normal), Is.EqualTo(1f));
+            Assert.That(DifficultyMath.RunPace(gentle), Is.LessThan(1f));
+            Assert.That(DifficultyMath.RunPace(fierce), Is.GreaterThan(1f));
+            Assert.That(DifficultyMath.BossHeals(gentle), Is.False);
+            Assert.That(DifficultyMath.BossHeals(normal) && DifficultyMath.BossHeals(fierce), Is.True);
+            // What chases you stays slower than you are, even at its fiercest.
+            Assert.That(StomachRunMath.Rise(5f, 5.5f * DifficultyMath.RunPace(fierce)), Is.LessThan(5.5f));
+            Assert.That(KidneyRunMath.Speed(5f, 5.5f * DifficultyMath.RunPace(fierce), 0f), Is.LessThan(5.5f));
+            // The clocks grow and shrink as a whole.
+            Assert.That(GutRunMath.AfterPatch(100f, DifficultyMath.RunTime(gentle)), Is.EqualTo(GutRunMath.MostSeconds * DifficultyMath.RunTime(gentle)));
+            Assert.That(LiverRunMath.AfterStore(0f, DifficultyMath.RunTime(fierce)), Is.EqualTo(LiverRunMath.SecondsPerStore * DifficultyMath.RunTime(fierce)).Within(1e-4f));
+        }
+
         [Test]
         public void LookSpeedIsOneAtTheMiddleOfTheSlider()
         {

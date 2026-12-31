@@ -5,7 +5,7 @@ namespace Lysogenic.Tests
 {
     /// <summary>
     /// Every play-mode test runs on a save slot of its own, even one that forgets to pick one: the real save is the
-    /// player's, and the test runner shares its folder.
+    /// player's, and the test runner shares its folder. They play on Normal too, whatever the player's own setting is.
     /// </summary>
     [SetUpFixture]
     public sealed class RealSaveGuard
@@ -18,6 +18,7 @@ namespace Lysogenic.Tests
             slotWas = SaveStore.Slot;
             SaveStore.Slot = "playmode-test";
             SaveStore.Delete();
+            GameSettings.PlayAt(ImmuneDifficulty.Normal);
         }
 
         [OneTimeTearDown]

@@ -22,6 +22,7 @@ namespace Lysogenic.Game
         /// <summary>What taking the liver does: it feeds you between meals, so your skill is ready again this much sooner.</summary>
         public const float SkillWaitAfter = 0.7f;
 
-        public static float AfterStore(float left) => Mathf.Min(MostSeconds, left + SecondsPerStore);
+        /// <param name="time">Multiplies the seconds, by difficulty.</param>
+        public static float AfterStore(float left, float time = 1f) => Mathf.Min(MostSeconds * time, left + SecondsPerStore * time);
     }
 }

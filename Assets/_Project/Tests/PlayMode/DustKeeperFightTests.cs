@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using Lysogenic.Body;
 using Lysogenic.Combat;
+using Lysogenic.Core;
 using Lysogenic.Immune;
 using Lysogenic.Infection;
 using Lysogenic.Movement;
@@ -30,7 +31,28 @@ namespace Lysogenic.Tests
             foreach (Object o in spawned)
                 if (o != null) Object.Destroy(o);
             spawned.Clear();
+            GameSettings.PlayAt(ImmuneDifficulty.Normal);
             yield return null;
+        }
+
+        /// <summary>32.2: a gentle boss keeps its wounds when you leave and stalls for longer; a fierce one gives you less time.</summary>
+        [UnityTest]
+        public IEnumerator AGentleBossStaysHurtAndStallsLonger()
+        {
+            ImmuneTarget player = Player(new Vector3(0f, 0f, -9f));
+            DustKeeper k = Keeper(new Vector3(0f, 0f, 5f));
+            yield return null;
+            float normal = k.StallTime;
+            GameSettings.PlayAt(ImmuneDifficulty.Fierce);
+            Assert.That(k.StallTime, Is.LessThan(normal));
+            GameSettings.PlayAt(ImmuneDifficulty.Gentle);
+            Assert.That(k.StallTime, Is.GreaterThan(normal));
+            k.Weaken(3);
+            player.GetComponent<SwimController>().Teleport(new Vector3(0f, 0f, 60f));
+            yield return null;
+            yield return null;
+            Assert.That(k.PlayerInArena, Is.False);
+            Assert.That(k.Health, Is.EqualTo(15), "it didn't heal");
         }
 
         [UnityTest]

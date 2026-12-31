@@ -17,9 +17,12 @@ namespace Lysogenic.Immune
         /// <summary>Days that count as one organ: 45 minutes of play, longer than an organ is meant to take.</summary>
         public const float DaysPerStep = 4.5f;
 
-        /// <summary>The step a stage arrives at.</summary>
-        /// <param name="sooner">Steps sooner than in a first game (New Game+). The body always leaves you your first organ.</param>
-        public static int StepOf(BodyStage stage, int sooner = 0) => stage == BodyStage.Innate ? 0 : Mathf.Max(1, (int)stage * 2 - sooner);
+        /// <summary>The last step a stage can wait for: with every organ but the brain yours, all three are out.</summary>
+        public const int LastStep = 6;
+
+        /// <summary>The step a stage arrives at. The stages never share a step, and the body always leaves you your first organ.</summary>
+        /// <param name="sooner">Steps sooner than in a first game on Normal (New Game+, Fierce), or later below 0 (Gentle).</param>
+        public static int StepOf(BodyStage stage, int sooner = 0) => stage == BodyStage.Innate ? 0 : Mathf.Clamp((int)stage * 2 - sooner, (int)stage, LastStep);
 
         /// <summary>How far along the body is, in steps.</summary>
         public static float Steps(float day, int organs, float daysPerStep = DaysPerStep) => Mathf.Max(organs, (day - 1f) / Mathf.Max(0.01f, daysPerStep));

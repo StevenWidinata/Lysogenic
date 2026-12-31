@@ -1,6 +1,7 @@
 using System;
 using Lysogenic.Audio;
 using Lysogenic.Combat;
+using Lysogenic.Core;
 using Lysogenic.Infection;
 using Lysogenic.World;
 using UnityEngine;
@@ -12,7 +13,7 @@ namespace Lysogenic.Immune
     /// giant in its own round arena that it never leaves. It drifts about the middle until it notices you, closes in,
     /// <b>warns</b>, <b>strikes</b>, then <b>stalls</b> with its nucleus glowing. Only the glowing nucleus can be hurt,
     /// once a stall. It has 18 health in three stages of 6; leave the arena or be popped and it heals to the top of the
-    /// stage you reached. Once beaten it stays beaten (the session saves it).
+    /// stage you reached (not on Gentle). Once beaten it stays beaten (the session saves it).
     /// <para>
     /// Every kit has a job (17.4): an arena cell taken or a colony planted while it isn't hunting you knocks off a ninth
     /// (6 times in all); 6 copies hitting it within 3 s make it stop to eat them and stall, once a stage; blooming with
@@ -112,7 +113,8 @@ namespace Lysogenic.Immune
         public bool FooledByShape => Disguise.AllFresh && !seenThroughShape;
         public Vector3 ArenaCentre => hasArena ? arenaCentre : transform.position;
         public float ArenaRadius => arenaRadius;
-        public float StallTime => stallTime;
+        /// <summary>Seconds it stalls with its nucleus glowing, at this difficulty.</summary>
+        public float StallTime => stallTime * DifficultyMath.Opening(GameSettings.Difficulty);
 
         /// <summary>True while <paramref name="at"/> is inside its arena.</summary>
         public bool InArena(Vector3 at) => (at - ArenaCentre).sqrMagnitude <= arenaRadius * arenaRadius;
@@ -310,7 +312,7 @@ namespace Lysogenic.Immune
             if (!inArena && State != Mode.Lunge && State != Mode.Stall)
             {
                 // You left, or were popped and came back at a resting cell: it heals to the top of your stage and settles.
-                int healTo = DustKeeperMath.HealTo(Health);
+                int healTo = DifficultyMath.BossHeals(GameSettings.Difficulty) ? DustKeeperMath.HealTo(Health) : Health;
                 if (Health < healTo)
                 {
                     SetHealth(healTo);
@@ -433,7 +435,7 @@ namespace Lysogenic.Immune
         protected void LungeAlong(float dt)
         {
             transform.rotation = Quaternion.LookRotation(aim, Vector3.up);
-            float step = lungeSpeed * dt;
+            float step = lungeSpeed * DifficultyMath.Speed(GameSettings.Difficulty) * dt;
             float moved = SlideBy(aim * step);
             lunged += step;
             if (TryCatch(0.5f)) return;
@@ -449,7 +451,7 @@ namespace Lysogenic.Immune
             Stop(dt);
             // After some moves, or being made to stall, it slowly turns back to where it last saw you.
             if (TurnsBackInStall || opened) Face(Interest - transform.position, dt, 2f);
-            if (ModeTime < stallTime) return;
+            if (ModeTime < StallTime) return;
             opened = false;
             if (SeesPlayer && Awareness >= 1f) { SetMode(Mode.Chase); unseenFor = 0f; }
             else { Awareness = Mathf.Max(Awareness, 0.5f); SetMode(Mode.Search); }
