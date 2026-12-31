@@ -91,7 +91,8 @@ namespace Lysogenic.Dev
         private void Counter()
         {
             int hits = ram.Hits;
-            float x = Mathf.Min(Screen.width - 150f, Screen.width * 0.66f), y = Screen.height * 0.4f;
+            // Clear of the name of whatever is in the crosshair, on a small screen too.
+            float x = Mathf.Min(Screen.width - 150f, Mathf.Max(Screen.width * 0.66f, Screen.width * 0.5f + 330f)), y = Screen.height * 0.4f;
             bool named = Time.time - ram.LastFinisherAt < FinisherShown;
             if (hits >= 2)
             {
@@ -102,6 +103,8 @@ namespace Lysogenic.Dev
                 GUI.matrix = was;
                 UiStyle.Bar(new Rect(x + 13f, y + 54f, 64f, 5f), ram.RunLeft, ComboMath.BonusDamage(hits) > 0 ? UiStyle.Gold : UiStyle.Paper, Spent);
             }
+            if (ram.BurstReady != null)
+                UiStyle.Print(new Rect(x - 65f, y + 98f, 220f, 22f), Prompts.Fill("{Burst}  burst the infected cell"), centred);
             if (!named) return;
             string move = ComboMath.Name(ram.LastFinisher);
             if (move != null) UiStyle.InkedHeadline(new Rect(x - 65f, y + 64f, 220f, 30f), move, 22, UiStyle.Paper);

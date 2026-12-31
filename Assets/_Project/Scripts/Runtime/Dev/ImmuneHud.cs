@@ -57,7 +57,8 @@ namespace Lysogenic.Dev
                 string by = (player.LastStruckBy ?? "an immune cell").ToLowerInvariant();
                 int lost = player.Plates != null ? player.Plates.LastHitPlates : 0;
                 string tip = by == "neutrophil" ? " Get off its line, or dash just before it lunges."
-                    : by.Contains("t cell") ? " Step off its thin line once it's set, or dash just before it jabs." : "";
+                    : by.Contains("t cell") ? " The thin line is a feint. Dash when it turns thick."
+                    : by == "macrophage" ? " Get out of its ring before it slams, or dash just as it does." : "";
                 note = $"Hit by the {by.Replace("t cell", "T cell")}: {lost} plate{(lost == 1 ? "" : "s")} off.{tip}";
             }
             if (note != null)
@@ -72,6 +73,7 @@ namespace Lysogenic.Dev
         private void Indicator(ImmuneAgent a)
         {
             if (a.IsPopped) return;
+            if (a.IsWarning && OffScreen(a)) return;
             bool chase = a.State == ImmuneAgent.Mode.Chase;
             float inspect = a is TCell t ? t.InspectProgress : 0f;
             if (!chase && a.Awareness < 0.05f && inspect <= 0f) return;
@@ -95,6 +97,29 @@ namespace Lysogenic.Dev
             }
             mark.normal.textColor = chase ? Alarmed : Color.white;
             UiStyle.Print(r, chase ? "!" : "?", mark);
+        }
+
+        /// <summary>
+        /// About to attack from where you can't see it: a "!" at the edge of the screen on its side, filling up until it
+        /// strikes. False if it's in view.
+        /// </summary>
+        private bool OffScreen(ImmuneAgent a)
+        {
+            if ((a.transform.position - player.transform.position).sqrMagnitude > 20f * 20f) return false;
+            Vector3 p = viewCamera.WorldToViewportPoint(a.transform.position);
+            if (p.z > 0f && p.x is > 0.02f and < 0.98f && p.y is > 0.02f and < 0.98f) return false;
+            // Which way it is from the middle of the view; one right behind you shows at the bottom.
+            Vector3 local = viewCamera.transform.InverseTransformPoint(a.transform.position);
+            var way = new Vector2(local.x, local.z < 0f ? Mathf.Min(local.y, -0.35f * Mathf.Abs(local.z)) : local.y);
+            way = way.sqrMagnitude > 1e-4f ? way.normalized : Vector2.down;
+            float hw = Screen.width * 0.5f - 60f, hh = Screen.height * 0.5f - 90f;
+            float k = Mathf.Min(hw / Mathf.Max(1e-3f, Mathf.Abs(way.x)), hh / Mathf.Max(1e-3f, Mathf.Abs(way.y)));
+            var r = new Rect(Screen.width * 0.5f + way.x * k - 17f, Screen.height * 0.5f - way.y * k - 18f, 34f, 36f);
+            UiStyle.PlateAt(r);
+            Fill(new Rect(r.x, r.yMax - r.height * a.WarnProgress, r.width, r.height * a.WarnProgress), new Color(Wary.r, Wary.g, Wary.b, 0.7f));
+            mark.normal.textColor = Color.white;
+            UiStyle.Print(r, "!", mark);
+            return true;
         }
 
         private static bool SavedACellJustNow()

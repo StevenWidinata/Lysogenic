@@ -15,6 +15,7 @@ namespace Lysogenic.Immune
     /// Since Phase 33.2 it fights with a chain: it reaches back and <b>grabs</b> at you (caught, you're swallowed as
     /// above), and if it misses it rears up and <b>slams</b>, hurting everything close by, then it's worn out with its
     /// nucleus showing. A perfect dodge or a block of either breaks the chain, and it's open for longer.
+    /// In a group (Phase 33.3) it braces itself in your way while the others have their turn.
     /// </summary>
     public sealed class Macrophage : ImmuneAgent
     {
@@ -34,6 +35,8 @@ namespace Lysogenic.Immune
         [Header("Chain")]
         [Tooltip("It starts its grab when the gap between you is this small, m.")]
         [SerializeField] private float grabRange = 3f;
+        [Tooltip("When it isn't its turn, it stops and braces itself with this much of a gap between you, m.")]
+        [SerializeField] private float guardRange = 4f;
         [SerializeField] private float grabWarn = 0.75f;
         [SerializeField] private float grabSpeed = 10f;
         [Tooltip("How far a grab goes, m.")]
@@ -73,6 +76,10 @@ namespace Lysogenic.Immune
         }
 
         protected override bool HasChain => true;
+        /// <summary>Braced in your way while the others have their turn: hits still hurt it, but don't shift or daze it.</summary>
+        public bool IsGuarding => IsWaiting;
+        protected override float KnockShare => IsGuarding ? 0.15f : 1f;
+        protected override float StunShare => IsGuarding ? 0f : 1f;
         /// <summary>The second beat of its chain, not the grab.</summary>
         public bool IsSlamming => slamming && (IsWarning || IsStriking);
         /// <summary>How far from its middle a slam hurts, m.</summary>
@@ -166,9 +173,16 @@ namespace Lysogenic.Immune
             {
                 case Mode.Chase:
                     unseenFor = SeesPlayer ? 0f : unseenFor + Time.deltaTime;
+                    ImmuneTarget near = ImmuneTarget.Current;
+                    if (SeesPlayer && near != null && Gap(near) < guardRange && !AskTurn(near))
+                    {
+                        // Not its turn: it plants itself in your way.
+                        Stop(dt);
+                        Face(near.transform.position - transform.position, dt, 9f);
+                        break;
+                    }
                     MoveToward(Interest, chaseSpeed, dt, 0.3f);
                     if (TryCatch()) return;
-                    ImmuneTarget near = ImmuneTarget.Current;
                     if (State == Mode.Chase && SeesPlayer && near != null && Gap(near) < grabRange)
                     {
                         BeginChain();

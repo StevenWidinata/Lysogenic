@@ -62,6 +62,7 @@ namespace Lysogenic.Infection
         private Scanner scanner;
         private InputAction move, burst, swap, dockKey;
         private Combat.ShellPlates plates;
+        private Combat.SpikeRam ram;
         private Immune.ImmuneTarget target;
         private FoodChest chest;
         private float absorbT, absorbStartedAt;
@@ -185,6 +186,7 @@ namespace Lysogenic.Infection
             swap = InputSystem.actions.FindAction("Player/SwapSpike", true);
             dockKey = InputSystem.actions.FindAction("Player/Dock", true);
             plates = GetComponent<Combat.ShellPlates>();
+            ram = GetComponent<Combat.SpikeRam>();
             target = GetComponent<Immune.ImmuneTarget>();
             crawler = GetComponent<Movement.CrawlController>();
             carrier = new GameObject("Dock Carrier").transform;
@@ -440,7 +442,8 @@ namespace Lysogenic.Infection
             if (burst.WasPressedThisFrame())
             {
                 burstPressedAt = Time.time;
-                burstUsed = false;
+                // In the middle of a run of hits it's a finisher (33.3), at once.
+                burstUsed = ram != null && ram.BurstCell();
             }
             bool holding = burst.IsPressed() && burstPressedAt >= 0f && !burstUsed && sleeping.Count > 0;
             WakeAllProgress = holding ? Mathf.Clamp01((Time.time - burstPressedAt) / holdToWakeAll) : 0f;

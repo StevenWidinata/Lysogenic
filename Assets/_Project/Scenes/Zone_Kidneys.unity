@@ -20366,7 +20366,7 @@ MonoBehaviour:
     title: Neutrophil
     whatItIs: The most common white blood cell, and usually the first to arrive.
     whatItDoes: It patrols, rushes toward trouble and swallows germs. More arrive when the alarm goes up.
-    whatItMeansForYou: 'It follows a fixed route, so learn it. When it''s sure of you it glows yellow and shakes, a line shows where it will lunge, then it shoots along it: get off the line, or dash right before it goes for a perfect dodge. After a lunge it stalls, dizzy, with its lobed nucleus showing: ram it then for double damage. Crawling on tissue makes you harder to spot.'
+    whatItMeansForYou: 'It follows a fixed route, so learn it. When it''s sure of you it glows yellow and shakes, a line shows where it will lunge, then it shoots along it: get off the line, or dash right before it goes for a perfect dodge. It turns and does that three times, then stalls, dizzy, with its lobed nucleus showing: hit it then for double damage. A perfect dodge ends it early. Crawling on tissue makes you harder to spot.'
   sightRange: 14
   sightHalfAngle: 50
   noticeTime: 1.2
@@ -31236,7 +31236,7 @@ MonoBehaviour:
     title: Macrophage
     whatItIs: A big white blood cell. Its name means "big eater".
     whatItDoes: It wanders through tissue and swallows germs, dead cells and anything else that shouldn't be there.
-    whatItMeansForYou: 'It''s slower than you, but it swallows whatever it touches. It loves copies: send a few its way and it stops to eat them.'
+    whatItMeansForYou: 'It''s slower than you, but it swallows whatever it touches. It loves copies: send a few its way and it stops to eat them. In a fight it grabs, then slams everything close by, and then its nucleus shows.'
   sightRange: 14
   sightHalfAngle: 50
   noticeTime: 1.2
@@ -34336,7 +34336,7 @@ MonoBehaviour:
     title: Neutrophil
     whatItIs: The most common white blood cell, and usually the first to arrive.
     whatItDoes: It patrols, rushes toward trouble and swallows germs. More arrive when the alarm goes up.
-    whatItMeansForYou: 'It follows a fixed route, so learn it. When it''s sure of you it glows yellow and shakes, a line shows where it will lunge, then it shoots along it: get off the line, or dash right before it goes for a perfect dodge. After a lunge it stalls, dizzy, with its lobed nucleus showing: ram it then for double damage. Crawling on tissue makes you harder to spot.'
+    whatItMeansForYou: 'It follows a fixed route, so learn it. When it''s sure of you it glows yellow and shakes, a line shows where it will lunge, then it shoots along it: get off the line, or dash right before it goes for a perfect dodge. It turns and does that three times, then stalls, dizzy, with its lobed nucleus showing: hit it then for double damage. A perfect dodge ends it early. Crawling on tissue makes you harder to spot.'
   sightRange: 14
   sightHalfAngle: 50
   noticeTime: 1.2
@@ -37539,7 +37539,7 @@ MonoBehaviour:
     title: Neutrophil
     whatItIs: The most common white blood cell, and usually the first to arrive.
     whatItDoes: It patrols, rushes toward trouble and swallows germs. More arrive when the alarm goes up.
-    whatItMeansForYou: 'It follows a fixed route, so learn it. When it''s sure of you it glows yellow and shakes, a line shows where it will lunge, then it shoots along it: get off the line, or dash right before it goes for a perfect dodge. After a lunge it stalls, dizzy, with its lobed nucleus showing: ram it then for double damage. Crawling on tissue makes you harder to spot.'
+    whatItMeansForYou: 'It follows a fixed route, so learn it. When it''s sure of you it glows yellow and shakes, a line shows where it will lunge, then it shoots along it: get off the line, or dash right before it goes for a perfect dodge. It turns and does that three times, then stalls, dizzy, with its lobed nucleus showing: hit it then for double damage. A perfect dodge ends it early. Crawling on tissue makes you harder to spot.'
   sightRange: 14
   sightHalfAngle: 50
   noticeTime: 1.2
@@ -40930,7 +40930,7 @@ MonoBehaviour:
     title: Killer T cell
     whatItIs: A white blood cell trained to recognise one particular invader.
     whatItDoes: It checks the body's cells and destroys any that are infected with something it has learned to recognise.
-    whatItMeansForYou: 'It destroys cells you''ve infected, sleeping ones too, but only ones opened by a spike the body has learned, and it only fights you while you wear a learned spike. Watch for its thin aiming line and step aside. Its weak spot is open while it checks one of your cells: hit it then to save the cell.'
+    whatItMeansForYou: 'It destroys cells you''ve infected, sleeping ones too, but only ones opened by a spike the body has learned, and it only fights you while you wear a learned spike. Its first strike is a feint with a thin aiming line; the real one comes straight after, and its line turns thick. Its weak spot is open while it checks one of your cells: hit it then to save the cell.'
   sightRange: 14
   sightHalfAngle: 50
   noticeTime: 1.2

@@ -1,3 +1,4 @@
+using Lysogenic.Immune;
 using Lysogenic.Infection;
 using Lysogenic.Progression;
 using Lysogenic.Game;
@@ -147,7 +148,7 @@ namespace Lysogenic.Dev
         private void ScanReadout(float cx, float cy)
         {
             IScannable target = scanner != null ? scanner.Target : null;
-            if (target == null) return;
+            if (target == null || (scanner.Progress <= 0f && Fighting(target))) return;
             bool known = Encyclopedia.IsKnown(target.Entry);
             string line = Prompts.Fill(known
                 ? $"{target.ScanName}   (scanned, {{Notebook}} notebook)"
@@ -160,6 +161,10 @@ namespace Lysogenic.Dev
             UiStyle.Print(plate, line, centred);
             if (scanner.Progress > 0f) Bar(new Rect(plate.x + 12f, plate.yMax + 6f, Mathf.Min(160f, tw - 24f), 6f), scanner.Progress, Mint);
         }
+
+        /// <summary>In the middle of a fight with it, so its name stays out of the way. Holding scan still shows it.</summary>
+        private static bool Fighting(IScannable target) => target is ImmuneAgent a &&
+            (a.IsWarning || a.IsStriking || a.IsRecovering || Time.time - a.LastHitAt < 2f);
 
         /// <summary>What planting is doing: a golden patch's rings, or the walls helping on the breath in (18.3).</summary>
         private string PlantingLine()

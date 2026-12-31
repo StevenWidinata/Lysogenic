@@ -19,6 +19,8 @@ namespace Lysogenic.Immune
         public DustKeeperMath.Move Move;
         /// <summary>0..1: how close the one it swallowed is to breaking out.</summary>
         public float Push;
+        /// <summary>A macrophage braced in your way while others attack.</summary>
+        public bool Guard;
     }
 
     /// <summary>
@@ -110,6 +112,15 @@ namespace Lysogenic.Immune
             p.Mouth = 0.85f + 0.1f * ooze;
             switch (m.Mode)
             {
+                case ImmuneAgent.Mode.Chase when m.Guard:
+                    // Braced: squat and wide, arms spread, mouth shut.
+                    p.Body.Scale = new Vector3(1.2f, 0.94f, 0.9f);
+                    p.Body.Turn = Vector3.zero;
+                    p.Reach = 0.16f;
+                    p.ReachAlong = new Vector3(Mathf.Sin(t * 1.4f), 0.1f, 0.45f);
+                    p.Mouth = 0.45f;
+                    p.Eyes = Set;
+                    return p;
                 case ImmuneAgent.Mode.Chase:
                     p.Reach = 0.3f + 0.09f * Mathf.Sin(t * 5.5f);
                     p.Body.Turn += new Vector3(8f, 0f, 0f);

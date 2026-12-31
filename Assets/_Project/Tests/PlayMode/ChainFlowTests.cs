@@ -167,6 +167,7 @@ namespace Lysogenic.Tests
             ImmuneTarget player = Player(new Vector3(0f, 0f, 3.8f));
             yield return new WaitForSeconds(Grace);
             Macrophage m = Agent<Macrophage>(Vector3.zero, Vector3.forward);
+            Alert(m, player);
             yield return WaitFor(() => m.IsWarning, 8f, "it draws back");
             Assert.That(m.IsSlamming, Is.False);
             yield return WaitFor(() => player.IsSwallowed, 2f, "it grabs you");
@@ -180,6 +181,7 @@ namespace Lysogenic.Tests
             ImmuneTarget player = Player(new Vector3(0f, 0f, 3.8f));
             yield return new WaitForSeconds(Grace);
             Macrophage m = Agent<Macrophage>(Vector3.zero, Vector3.forward);
+            Alert(m, player);
             yield return WaitFor(() => m.AimLocked, 8f, "its way is set");
             StepAside(player, m, 3f);
             yield return WaitFor(() => m.IsWarning && m.IsSlamming, 2f, "it missed, and rears up");
@@ -196,6 +198,7 @@ namespace Lysogenic.Tests
             ImmuneTarget player = Player(new Vector3(0f, 0f, 3.8f));
             yield return new WaitForSeconds(Grace);
             Macrophage m = Agent<Macrophage>(Vector3.zero, Vector3.forward);
+            Alert(m, player);
             yield return WaitFor(() => m.AimLocked, 8f, "its way is set");
             StepAside(player, m, 3f);
             yield return WaitFor(() => m.IsWarning && m.IsSlamming, 2f, "it rears up");
@@ -210,6 +213,7 @@ namespace Lysogenic.Tests
             ImmuneTarget player = Player(new Vector3(0f, 0f, 3.8f));
             yield return new WaitForSeconds(Grace);
             Macrophage m = Agent<Macrophage>(Vector3.zero, Vector3.forward);
+            Alert(m, player);
             yield return WaitFor(() => m.IsWarning && m.ModeTime >= m.WarnTime - 0.2f, 8f, "the end of its warning");
             Assert.That(player.GetComponent<Dash>().TryDash(Vector3.right), Is.True);
             Assert.That(m.ChainBroken, Is.True);
@@ -228,6 +232,7 @@ namespace Lysogenic.Tests
             ImmuneTarget player = Player(new Vector3(0f, 0f, 3.8f));
             yield return new WaitForSeconds(Grace);
             Macrophage m = Agent<Macrophage>(Vector3.zero, Vector3.forward);
+            Alert(m, player);
             Shield(player, m);
             yield return WaitFor(() => m.IsRecovering, 8f, "it bounces off");
             Assert.That(m.ChainBroken, Is.True);
@@ -248,11 +253,25 @@ namespace Lysogenic.Tests
             return a;
         }
 
+        /// <summary>
+        /// It knows you're there and comes for you. Left to notice you by itself it might not: you hold still in these tests,
+        /// and holding still hides you.
+        /// </summary>
+        private static void Alert(ImmuneAgent a, ImmuneTarget player) => a.TakeRam(0, player.transform.position, 0f, 0.05f);
+
         private static IEnumerator WaitFor(System.Func<bool> done, float seconds, string what)
         {
             float t = 0f;
-            while (!done() && t < seconds) { t += Time.deltaTime; yield return null; }
-            Assert.That(done(), Is.True, what);
+            var story = new System.Text.StringBuilder();
+            ImmuneAgent.Mode? last = null;
+            while (!done() && t < seconds)
+            {
+                foreach (ImmuneAgent a in ImmuneAgent.All)
+                    if (a.State != last) { last = a.State; story.Append($" {t:0.00}:{a.State}{(a.SeesPlayer ? "" : "(blind)")}@{a.transform.position}"); }
+                t += Time.deltaTime;
+                yield return null;
+            }
+            Assert.That(done(), Is.True, $"{what} |{story}");
         }
 
         /// <summary>Out of the way of the line it has just set.</summary>

@@ -22,6 +22,8 @@ namespace Lysogenic.Combat
         DashStrike,
         /// <summary>Jump, click: down on it from above, catching what's beside it.</summary>
         Dive,
+        /// <summary>Burst, in the middle of a run: an infected cell close by goes off and hits everything round it (33.3).</summary>
+        CellBurst,
     }
 
     /// <summary>
@@ -71,10 +73,16 @@ namespace Lysogenic.Combat
                 case ComboMove.Skewer: extra += 3; push = Mathf.Max(5f, push); daze = Mathf.Max(1f, daze); break;
                 case ComboMove.Slam: extra += 2; push = 10f; daze = Mathf.Max(1.6f, daze); spread = 5f; break;
                 case ComboMove.DashStrike: extra += 1; break;
+                case ComboMove.CellBurst: extra += 4; push = 9f; daze = Mathf.Max(1.8f, daze); spread = 0f; break;
                 case ComboMove.Dive: extra += 2; push = Mathf.Max(5f, push); daze = Mathf.Max(1.6f, daze); spread = Mathf.Max(2.5f, spread); break;
             }
             return new RamStats(basic.Damage + extra, push, daze, spread);
         }
+
+        /// <summary>Hits in a row before an infected cell can be burst as a finisher.</summary>
+        public const int CellBurstFrom = 3;
+        /// <summary>How near you that cell must be, and how far from its middle the burst hits, m.</summary>
+        public const float CellBurstNear = 8f, CellBurstReach = 9f;
 
         /// <summary>How far a skewer runs through past the first cell it meets, m.</summary>
         public const float SkewerLength = 6f;
@@ -107,6 +115,7 @@ namespace Lysogenic.Combat
         {
             ComboMove.Hit => null,
             ComboMove.DashStrike => "Dash strike",
+            ComboMove.CellBurst => "Cell burst",
             _ => move.ToString(),
         };
 

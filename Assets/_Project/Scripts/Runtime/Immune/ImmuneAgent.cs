@@ -155,6 +155,30 @@ namespace Lysogenic.Immune
         /// <summary>Its attack is a chain that a perfect dodge or a block breaks (bosses keep to their own rules).</summary>
         protected virtual bool HasChain => false;
 
+        // ---- Taking turns (Phase 33.3) ----
+
+        private float askedAt = -100f;
+        /// <summary>When its last attack ended: whoever has waited longest goes next.</summary>
+        public float LastTurnAt { get; private set; } = -100f;
+        /// <summary>Close, after you, and waiting for its turn to attack.</summary>
+        public bool IsWaiting => State == Mode.Chase && !IsStunned && Time.time - askedAt < 0.2f;
+
+        /// <summary>It's ready to attack the player: true if it's its turn, false if it has to wait.</summary>
+        protected bool AskTurn(ImmuneTarget player)
+        {
+            if (FightTurns.Mine(this, player.transform.position)) return true;
+            askedAt = Time.time;
+            return false;
+        }
+
+        /// <summary>Waiting: it circles to its place round you, eyes on you.</summary>
+        protected void Flank(ImmuneTarget player, float speed, float dt)
+        {
+            Vector3 you = player.transform.position;
+            MoveToward(FightTurns.WaitAt(this, you), speed, dt, 1.5f);
+            Face(you - transform.position, dt, 14f);
+        }
+
         /// <summary>A cell's chain of attacks was broken.</summary>
         public static event System.Action<ImmuneAgent> AnyChainBroken;
         /// <summary>A cell was rammed: the cell, the damage.</summary>
@@ -382,6 +406,7 @@ namespace Lysogenic.Immune
             if (was == Mode.Scrape) EndScrape();
             State = mode;
             ModeTime = 0f;
+            if (was is Mode.Windup or Mode.Lunge or Mode.Hold && mode is not (Mode.Windup or Mode.Lunge or Mode.Hold)) LastTurnAt = Time.time;
             if (mode == Mode.Chase) Sound.PlayNear(Sfx.Spotted, transform.position, 0.6f, 30f);
             else if (mode == Mode.Suspicious && was == Mode.Patrol)
             {

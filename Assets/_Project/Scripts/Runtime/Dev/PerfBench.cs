@@ -172,6 +172,7 @@ namespace Lysogenic.Dev
             var swim = FindAnyObjectByType<SwimController>();
             var cam = FindAnyObjectByType<Cameras.ThirdPersonCamera>();
             if (Knob("ab") is { } switches) { yield return Compare(session, swim, cam, Knob("at") ?? "Zone_Liver", switches); yield break; }
+            if (Knob("fight") != null) { yield return Fight(session, swim, cam, Knob("at")); yield break; }
             if (!knobs.Contains("organs=only"))
             {
                 yield return Tour("lungs-tour", swim, cam, 7, 2.2f);
@@ -438,6 +439,67 @@ namespace Lysogenic.Dev
             Report("boss-stage-3");
             Debug.Log($"[Bench] boss-stage-3 slammed: {slammed}, big breath: {breathed}");
             if (SwarmController.Current != null) SwarmController.Current.Clear();
+        }
+
+        /// <summary>
+        /// A group fight (Phase 33.3, <c>?bench&amp;fight=1</c>, in another organ with <c>&amp;at=Zone_Heart</c>): a macrophage and
+        /// two neutrophils go through their chains at you, then you fight back with every kind of combo. Each move is a line,
+        /// so the test script can take its pictures. Nothing can hurt you.
+        /// </summary>
+        private IEnumerator Fight(GameSession session, SwimController swim, Cameras.ThirdPersonCamera cam, string zone)
+        {
+            if (zone != null)
+            {
+                session.Travel(zone, "from-bloodstream");
+                yield return null;
+                yield return WaitForPlay(session);
+                yield return new WaitForSecondsRealtime(1.5f);
+            }
+            ImmuneTarget you = ImmuneTarget.Current;
+            var ram = swim.GetComponent<Combat.SpikeRam>();
+            Vector3 home = swim.transform.position;
+            Debug.Log($"[Bench] fight called: {FightCall.Call(home, swim.transform.forward)}");
+            foreach (string part in new[] { "watch", "combo" })
+            {
+                bool fighting = part == "combo";
+                float next = 0f;
+                int press = 0, told = 0;
+                Begin($"fight-{part}");
+                var seen = new Dictionary<ImmuneAgent, ImmuneAgent.Mode>();
+                for (float t = 0f; t < 18f; t += Time.unscaledDeltaTime)
+                {
+                    you.SafeFor(1f);
+                    ImmuneAgent facing = null;
+                    foreach (ImmuneAgent a in FightCall.Called)
+                    {
+                        if (a == null || a.IsPopped) continue;
+                        if (facing == null || a.IsWarning || a.IsStriking) facing = a;
+                        if (seen.TryGetValue(a, out ImmuneAgent.Mode was) && was == a.State) continue;
+                        seen[a] = a.State;
+                        if (a.IsWarning || a.IsStriking || a.IsRecovering)
+                            Debug.Log($"[Bench] fight {part}: {a.GetType().Name}{(a is Macrophage { IsSlamming: true } ? " slam" : "")} {a.State}");
+                    }
+                    if (cam != null && facing != null) cam.RequestLook(facing.transform.position - swim.transform.position);
+                    if (fighting && ram != null)
+                    {
+                        // Clicks, with every fourth or so held, so each finisher comes round.
+                        if (t >= next && ram.IsReady)
+                        {
+                            ram.Press();
+                            bool hold = press % 5 == 3;
+                            if (!hold) ram.LetGo();
+                            next = t + (hold ? 0.6f : 0.05f);
+                            press++;
+                        }
+                        else if (t >= next - 0.2f) ram.LetGo();
+                        if (ram.Hits != told) { told = ram.Hits; Debug.Log($"[Bench] fight combo: {told} hits, {ram.Move}"); }
+                    }
+                    yield return null;
+                }
+                recording = false;
+                Report($"fight-{part}");
+            }
+            Finish(null);
         }
 
         private void Finish(string problem)

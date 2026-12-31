@@ -156,6 +156,7 @@ namespace Lysogenic.Immune
                 ImmuneTarget player = ImmuneTarget.Current;
                 if (SeesPlayer && player != null && (player.transform.position - transform.position).sqrMagnitude < Sq(strikeRange))
                 {
+                    if (!AskTurn(player)) { Flank(player, chaseSpeed, dt); return; }
                     BeginChain();
                     StartAiming(player.transform.position, true);
                     return;

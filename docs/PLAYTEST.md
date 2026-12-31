@@ -28,6 +28,8 @@ The sandbox is a grey-box test space. It's meant to show whether a mechanic feel
 | Ultimate, once charged (the virus: Lytic storm; the shape-shifter: New shape; the bacterium: Bloom) | V | D-pad right |
 | Switch species, while resting in a resting cell | T | D-pad up |
 | Spike ram, the shape-shifter's quick jab or the bacterium's tail lash (at the locked immune cell, or straight ahead) | Left click | X |
+| Combos: click for a chain of four, hold for a heavy hit, and mix in clicks, holds, dashes and jumps ("Phase 33 check") | Left click | X |
+| After three hits in a row, burst an infected cell close by as a finisher | F | Y |
 | Dash (where you're steering, or straight ahead) | Left Shift | Left stick press |
 | Break out of a macrophage that swallowed you (mash; or hold, with the pause-menu setting) | Left click | X |
 | Switch the lock to the next immune cell to the right | X or middle mouse | Right stick press |
@@ -891,6 +893,40 @@ You have **exp and a level** now, shown under your plates (**Lv** and a gold bar
 1. Do you notice the bits and go and collect them? Is 7 m the right pull?
 2. Does a level-up feel like anything, or only a number? (Try level 1 against level 5 with Shift+F11: does the speed show?)
 3. After a full fight in the right air sacs, what level are you?
+
+## Phase 33 check: is fighting fun by itself? (about fifteen minutes)
+
+Phase 33 is done when **fighting a macrophage and two neutrophils is fun by itself, and you want to do it again.** The numbers are first guesses, so say what feels wrong even if you can't say why.
+
+**1. Your combos.** Find a neutrophil and try each of these:
+
+| Do this | You get |
+|---|---|
+| Click four times | A chain that ends in a flurry |
+| Hold | A heavy hit |
+| Click, then hold | An uppercut |
+| Click twice, then hold | A skewer that goes through everything in line |
+| Click three times, then hold | A slam that throws everyone near you |
+| Dash, then click straight away | A dash strike, and the chain goes on |
+| Jump (Space), then click straight away | A dive |
+
+- Do the clicks flow, or do you wait for the game? Does holding ever happen when you meant to click?
+- Can you read the hit number without looking away from the fight?
+
+**2. Their chains.** Let each one attack without hitting back first, until you know its rhythm.
+- **Neutrophil:** three slashes, then it's dizzy.
+- **Macrophage:** a grab, then a slam (get out of the ring).
+- **T cell:** a feint with a thin line, then the real stab with a thick one.
+- Dash just as an attack lands. The chain stops and the cell stays open for longer. Is that worth the risk?
+
+**3. The group.** Press **Shift+F8** to go to the heart, then **Shift+F1**: a macrophage and two neutrophils swim in ahead of you. Press it again for a fresh group. (Both are playtest keys. In the lungs only the two neutrophils come, because the macrophage there is the boss.)
+- Did you always know who was about to attack, also from behind you?
+- Was it hard but fair, too easy, or a mess? Which of the three did you go for first, and why?
+- Hide in a cell near the fight first, then come back and press **F** (Burst) after three hits in a row. Did you see it coming?
+
+| Tester | Date | Fun by itself? (1 to 5) | Fair? (1 to 5) | Again? (yes / no) | Notes |
+|---|---|---|---|---|---|
+| | | | | | |
 
 ## Phase 14 check: the "done when" test (about forty minutes)
 

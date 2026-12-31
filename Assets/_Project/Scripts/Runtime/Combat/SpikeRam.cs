@@ -403,6 +403,61 @@ namespace Lysogenic.Combat
             Landed?.Invoke(first, stats, hitCount);
         }
 
+        /// <summary>
+        /// The infected cell you could burst as a finisher right now: the nearest sleeping one close by, once your run is
+        /// long enough. Null if there isn't one.
+        /// </summary>
+        public HostCell BurstReady
+        {
+            get
+            {
+                if (Hits < ComboMath.CellBurstFrom || Busy) return null;
+                HostCell best = null;
+                float near = ComboMath.CellBurstNear * ComboMath.CellBurstNear;
+                foreach (HostCell c in HostCell.Cells)
+                {
+                    if (c.State != HostCell.CellState.Sleeping) continue;
+                    float d = (c.transform.position - transform.position).sqrMagnitude;
+                    if (d < near) { near = d; best = c; }
+                }
+                return best;
+            }
+        }
+
+        /// <summary>Burst <see cref="BurstReady"/>: your copies pour out, and every immune cell round it is thrown off, dizzy.</summary>
+        public bool BurstCell()
+        {
+            HostCell cell = BurstReady;
+            if (cell == null) return false;
+            Vector3 at = cell.transform.position;
+            if (!cell.Burst()) return false;
+            winding = false;
+            endsAt = -1f;
+            pending = ComboMove.CellBurst;
+            ReceptorShape spike = docker != null ? docker.Spike : ReceptorShape.Wedge;
+            RamStats stats = LevelMath.Ram(ComboMath.Shape(CombatMath.Hit(spike, QuickJab), pending, Hits), Experience.Level);
+            ImmuneAgent first = null;
+            float nearest = float.MaxValue;
+            int hitCount = 0;
+            foreach (ImmuneAgent a in new System.Collections.Generic.List<ImmuneAgent>(ImmuneAgent.All))
+            {
+                if (a == null || !a.CanBeHit) continue;
+                float d = Vector3.Distance(a.transform.position, at);
+                if (d > ComboMath.CellBurstReach + a.BodyRadius) continue;
+                Strike(a, stats, at, 1f);
+                hitCount++;
+                if (d < nearest) { nearest = d; first = a; }
+            }
+            if (target != null) target.SafeFor(landedGrace);
+            CarryOn(chainCooldown);
+            if (first == null) return true;
+            LastHit = first;
+            LastHitAt = Time.time;
+            Sound.Play(Sfx.Hit, 0.7f);
+            Landed?.Invoke(first, stats, hitCount);
+            return true;
+        }
+
         /// <summary>One cell takes the hit. Only a hit that hurts counts for the run and fills your ultimate.</summary>
         private void Strike(ImmuneAgent a, RamStats stats, Vector3 from, float share)
         {
@@ -432,7 +487,7 @@ namespace Lysogenic.Combat
             if (!ends) return;
             // A finisher lands with weight: time catches for a blink and the view jolts.
             if (!SlowMotion.Active) SlowMotion.Trigger(0.2f, 0.07f);
-            Cameras.CameraShake.Kick(pending == ComboMove.Slam ? 0.9f : 0.55f);
+            Cameras.CameraShake.Kick(pending is ComboMove.Slam or ComboMove.CellBurst ? 0.9f : 0.55f);
         }
     }
 }
