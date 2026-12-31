@@ -33,7 +33,7 @@ namespace Lysogenic.Infection
             RedBloodCell = "red-blood-cell", Cough = "cough";
         public const string Antibodies = "antibodies", Interferon = "interferon-alarm", Fever = "fever";
         public const string You = "your-virus";
-        /// <summary>The species' pages (Phase 16.5): how each plays. Real-life facts come with the learning layer (Phase 39).</summary>
+        /// <summary>The species' pages (Phase 16.5): how each plays. Real-life facts come with the learning layer (Phase 49).</summary>
         public const string ShapeShifterPage = "the-shape-shifter", BacteriumPage = "the-bacterium";
         /// <summary>The lungs boss (Phase 17): fills in when you beat it.</summary>
         public const string DustKeeperPage = "the-dust-keeper";

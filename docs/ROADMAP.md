@@ -644,7 +644,7 @@ Each organ is its own phase, built the same way: **layout and signature mechanic
 
 ### Phase 32: Balance and polish
 - **Delivers:** a full campaign playtest, tuning for the body clock and the immune system, difficulty options, a bug fix pass and a final performance check.
-- **Built in five parts:** 32.1 the body clock follows the organs you take; 32.2 Gentle, Normal and Fierce also change bosses, finale runs and the body clock, and you pick one at New game; 32.3 speed (why the liver, kidneys and gut dropped to about 44 fps) and the download; 32.4 bug fixes, starting with the release build that crashed twice while loading on the owner's machine; 32.5 the owner plays the whole campaign, then the numbers are tuned.
+- **Built in five parts:** 32.1 the body clock follows the organs you take; 32.2 Gentle, Normal and Fierce also change bosses, finale runs and the body clock, and you pick one at New game; 32.3 speed (why the liver, kidneys and gut dropped to about 44 fps); 32.4 bug fixes, starting with the release build that crashed twice while loading on the owner's machine; 32.5 (the owner plays the whole campaign, then the numbers are tuned) moved into Phase 43 on 2026-12-31, because the big revision changes most of those numbers.
 - **32.1 Built (2026-12-31):** `BodyCalendar` counts steps, not days: a step is an organ taken or 4.5 days gone by, whichever is further. `BodyClock.SetOrgansTaken` is told by `GameSession`, and a save brings the stage back at once. The body map's timeline is in organs, and it and the corner panel say what brings the next stage. T cells now only show up in the last organ, the brain: weigh that up in 32.5.
   - **Checked:** 491 of 491 quick tests and 328 of 329 play tests; the other, a gamepad menu test, can't decide without a window. The body map and the corner panel were looked at in a real window with 0, 3 and 6 organs. The browser build wasn't measured again: only code changed. Nobody has played it yet.
 - **32.2 Built (2026-12-31):** `DifficultyMath` grew the numbers for bosses (`Opening`, `BossHeals`), finales (`RunPace`, `RunTime`) and the body clock (`StepsSooner`); `Boss`, the seven finales, the sneeze and `BodyClock` read them. `DifficultyScreen` is New game's first sheet, before how to play. On Fierce a finale's clock is a tenth shorter and what chases you a tenth faster, but still slower than you. All of these are first guesses for 32.5.
@@ -652,35 +652,77 @@ Each organ is its own phase, built the same way: **layout and signature mechanic
 
 ---
 
-## Milestone 5: More body and more modes
+## Milestone 5: The big revision
 
-### Phase 33: The whole human
+Decided 2026-12-31 by the owner: the game becomes **a free-roaming fighting game first and an adventure second**. The decisions and the 23 germs are in GDD section 3.4. This is the plan; each phase is split into parts when it starts, and each part ends with something to play. The old Phase 34 (wardrobe and more species) is now part of it, and the old Phases 33 and 35 to 39 are now 44 to 49.
+
+### Phase 33: Fighting, the biggest phase, in four parts
+- **33.1 Your combos.** Click for a chain of four hits, hold for a heavy hit, and mix clicks, holds, Shift and jumps for different finishers. A combo counter raises damage and fills your ultimate faster.
+- **33.2 Immune cells fight back with combos.** Each kind gets its own chain you can learn: the neutrophil slashes three times then tires, the macrophage grabs then slams, the T cell feints then stabs. Dodge or block at the right moment to break the chain and hit back.
+- **33.3 Group fights.** Immune cells attack in teams, for example a macrophage blocking while neutrophils flank. They take turns, so it's hard but fair. Infected cells near you can be burst in the middle of a combo as a finisher.
+- **33.4 More to fight.** More enemies roam each organ, with stronger elite cells, ambushes and optional fight arenas that pay well. Bosses get combos too.
+- **Done when** fighting a macrophage and two neutrophils is fun by itself, and you want to do it again.
+
+### Phase 34: Weapons and shields
+- **Delivers:** Two slots, with gear grown from real germ parts: spike lance, toxin needle, tail whip, slime shield, sugar-coat shield. Gear levels up, and some only fits viruses or only bacteria. Each weapon changes your combo, not just its damage.
+
+### Phase 35: Germ kit and group 1
+- **Delivers:** Reusable parts for building germs (shoot, split, teleport, freeze, pull, shield), then the first four. Groups 2 to 5 follow at the end of Phases 36, 37, 39 and 41.
+
+### Phase 36: Coins, shop and chests, plus germ group 2
+- **Delivers:** Fights, quests and chests pay coins and exp. Sugar found around the body is traded for exclusive items.
+
+### Phase 37: Open body and statues, plus germ group 3
+- **Delivers:** Organ gates open after the lungs. Every organ gets statues that save, heal and teleport.
+
+### Phase 38: 3D map
+- **Delivers:** A see-through body you can spin and zoom. Click an organ, then a statue, to travel.
+
+### Phase 39: Quests, plus germ group 4
+- **Delivers:** Story quests (the main path, with Sam and Robin), side quests in each organ, and three small daily quests. Most are about fighting, such as beating an elite cell or landing a long combo. Achievements too.
+
+### Phase 40: Esc menu, character page and accessories
+- **Delivers:** Your germ in 3D on one side and a grid of buttons on the other: Character, Germs, Gear, Shop, Quests, Achievements, Map, Notebook, Settings. The layout idea comes from your picture, in our own lab-paper style. Accessories include a Santa hat and never change stats.
+
+### Phase 41: A minigame for every cell, plus germ group 5
+- **Delivers:** Three short versions per organ, built on its rhythm. Missing costs a little time, never the whole try. Copies infect cells without one.
+
+### Phase 42: Quiet screen
+- **Delivers:** Only health, skills and one goal line stay visible. Hold Tab to see facts about what you're looking at; the notebook moves to the Esc menu. New rules are taught by doing, one at a time.
+
+### Phase 43: Balance and playtest
+- **Delivers:** All 23 germs are balanced against each other. You play the whole game, then two small groups try it: people who want an adventure, and biology students.
+
+**In every phase:** old saves keep working, there are tests and a browser check, and it ends with a commit and push. Germ facts are checked against trusted health sources (WHO, CDC, NHS) before they go in the game, and made-up powers are marked as a game twist.
+
+---
+
+## Milestone 6: More body and more modes
+
+### Phase 44: The whole human
 - **Delivers:** new zones beyond the eight organs: eyes, mouth, nose, head, skin and hands, feet. Different species start in different places (flu in the nose, tetanus in a cut on the hand).
 
-### Phase 34: Wardrobe and more species
-- **Delivers:** cosmetic clothes and capsid patterns (no stats) from chests, jackpot cells and the quiz; more playable viruses, bacteria and maybe fungi.
-
-### Phase 35: Game modes
+### Phase 45: Game modes
 - **Delivers:** quiz mode about real viruses and bacteria, time attack, survival, daily challenge, arena, the organ minigames playable on their own, and maybe a doctor mode (play the immune system) and co-op.
 
 ---
 
-## Milestone 6: Platforms and launch
+## Milestone 7: Platforms and launch
 
-### Phase 36: Desktop
+### Phase 46: Desktop
 - **Delivers:** Windows and Mac builds, full gamepad support, graphics settings, and optionally a Steam page.
 
-### Phase 37: Mobile
+### Phase 47: Mobile
 - **Delivers:** touch controls, a UI layout for phones, mobile performance tuning, then Android and iOS builds and store listings.
 
-### Phase 38: Launch
+### Phase 48: Launch
 - **Delivers:** the trailer, store pages, the press kit, release builds on every platform, and a plan for the first patch.
 
-## Milestone 7: Learning layer
+## Milestone 8: Learning layer
 
 Decided 2026-12-06 and moved to the end on 2026-12-07: the game's flow and design come first, and the learning content is added after every other phase is done. The design is in GDD section 6.13.
 
-### Phase 39: Learn the immune system by playing it
+### Phase 49: Learn the immune system by playing it
 - **Goal:** players learn how the immune system really works, without the game turning into homework.
 - **Delivers:** discovery cards the first time you meet something (time pauses, one key closes), Real / Game twist tags, simple text with a Go deeper button, an optional bonus question on every notebook page, and cards for every cell, immune cell, structure and event in the game. Every fact is checked against trusted health sources (WHO, CDC, NHS).
 - **Also delivers:** the host's habits as game events (sleeping, a vaccine, eating well and drinking water, being active, and hand-washing in the skin zones), each followed by a tip card in the germ's grumpy voice. Tips stay general healthy habits, never medical advice. The exact effects are chosen on a design page at the start of this phase.

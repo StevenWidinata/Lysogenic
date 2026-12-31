@@ -77,9 +77,65 @@ The current virus keeps everything it has: spikes are its surface proteins and t
 - **Decided 2026-12-09:** ultimates **charge by playing**: infecting cells, popping immune cells and slipping past them fill a meter, and a full meter fires it, so it can't be waited out somewhere safe. The bacterium is based on ***Pseudomonas aeruginosa***, a real lung germ that swims with a whip-like flagellum (the tail lash) and builds slimy biofilms (the slime shield and its colonies).
 - **Decided 2026-12-10 (the shape-shifter):** its quick jab is the same with every spike (1 damage, a light shove), since its spikes are for hiding, not fighting. Shift still shakes off the antibodies when you've only grown the Wedge (the swap needs a second spike). New shape protects you and your cells: T cells skip the cells you opened while it's on, and the body learns nothing about your spike meanwhile. Starting numbers: Shift loses the antibodies for 4 s, New shape lasts 20 s.
 - **Decided 2026-12-10 (the bacterium):** it plants a colony by holding E for about 2 s while crawling on any wall, free, at least 6 m from another; planting pays like taking a cell (2 exp, 1 genetic material, 10% ultimate charge). Its coat is one shape it can't change: the body learns it and antibodies stick to it, but T cells leave it alone, since they hunt infected cells and it has none. The tail lash does 1 damage and a big shove to every immune cell in its arc (about 140 degrees, 2.5 m). The slime shield stops everything from the front for about 2 s, swallows too; hits from behind land. Popped, it comes back at the last colony it rested in (else the last resting cell).
-- **Decided 2026-12-10 (own branches, Phase 16.5):** the virus keeps **Entry**. The shape-shifter's **Disguise**: Block spike (2), Long shift (4: antibodies lose you 7 s after a Shift, not 4), Star spike (5), Lasting shape (6: New shape lasts 30 s, not 20); the spikes are **shared** with Entry, grown once and yours as either virus. The bacterium's **Biofilm**: Quick planting (2: a colony in 1 s), Fast growth (4: a size every 40 s, buds sooner too), Tough mats (5: scraping takes 8 s), Wide bloom (6: 45 m, 3 spores each). Each species has a notebook page on **how it plays** and which real germ it's based on; the real-life facts and illness come with the learning layer (Phase 39).
+- **Decided 2026-12-10 (own branches, Phase 16.5):** the virus keeps **Entry**. The shape-shifter's **Disguise**: Block spike (2), Long shift (4: antibodies lose you 7 s after a Shift, not 4), Star spike (5), Lasting shape (6: New shape lasts 30 s, not 20); the spikes are **shared** with Entry, grown once and yours as either virus. The bacterium's **Biofilm**: Quick planting (2: a colony in 1 s), Fast growth (4: a size every 40 s, buds sooner too), Tough mats (5: scraping takes 8 s), Wide bloom (6: 45 m, 3 spores each). Each species has a notebook page on **how it plays** and which real germ it's based on; the real-life facts and illness come with the learning layer (Phase 49).
 - **Decided 2026-12-10 (colonies, Phase 16.4):** each colony **counts like a taken cell** towards the organ's control, a full-grown one like two, on the same bar as cells (so one meter for every species). Colonies **grow, then bud**: seedling, mound and mat, a size every minute you play in the zone; a mat buds a new seedling nearby every 90 s, up to 12 colonies a zone. **Neutrophils scrape** colonies they see on patrol (4 s, down a size; a seedling is gone) and **macrophages eat seedlings** they touch, more of both as the zone alert rises; knocking the scraper off saves the colony. **Bloom** grows every colony within 30 m a size and throws 2 spores from each that start new seedlings nearby; it's loud. Buds and spores pay nothing; only planting by hand pays.
 - **Starting numbers (2026-12-10):** plates and speed: virus 5 and normal, shape-shifter 4 and 25% faster, bacterium 6 and 15% slower. Skill cooldowns: Decoys 12 s, Shift 8 s, Slime shield 10 s. The ultimate fills 10% per cell taken, 25% per immune cell popped, 15% per immune cell slipped past.
+
+### 3.4 The big revision (decided 2026-12-31, by the owner)
+Where this section and an older one disagree, this one wins. What's built still follows the older ones until its phase arrives (ROADMAP, Phases 33–43).
+
+- After the lungs, any organ in any order. The story suggests a path and each organ shows a suggested level.
+- Coins buy gear, accessories and some germs. Genetic material still buys mutations. Exp still levels you up.
+- **Fighting is the heart of the game**, with combos on both sides: yours and the immune cells'. Sneaking, hide or burst, and the quiet ending stay as a choice.
+- Clicks hit immune cells and bosses only. Body cells are infected through a minigame.
+- 23 germs in total, counting the three already built. Today's virus becomes Chickenpox.
+- Germs use their real names. You get them with coins, by level, or from story quests.
+- No download limit. The size is still reported after each phase, because a bigger game loads slower and uses more memory in the browser.
+- Every body cell gets a short infection minigame (3 to 8 seconds), with three versions in each organ. Copies infect cells without one.
+- Quests: a story line, side quests in each organ and three small daily ones, all paying coins and exp. No real money, no punishment for missing a day, and limited items come back later.
+- Statues in every organ save, heal and teleport. The body map becomes a 3D body you can spin.
+- Esc opens a menu with your germ on one side and a grid of buttons on the other. Accessories never change stats.
+- Little text on screen: facts show only while Tab is held.
+- The game is for players who want an adventure and for biology students, and it's tested with both.
+
+**The 23 germs.** Each gets its own click combo, finisher, power, skill and ultimate. This is the one trick each is built around.
+
+**The three already built, given real names**
+- **Chickenpox** (today's virus): hides in cells and wakes up later. The real one is breathed in and hides in nerves for life, just like the quiet ending.
+- **Flu** (today's shape-shifter): changes its coat so antibodies lose it.
+- **Pseudomonas** (today's bacterium): slime colonies and a tail whip.
+
+**Group 1**
+- **Pneumonia** (pneumococcus), coins: shoots a toxin that punches holes.
+- **Tuberculosis**, story: splits off a twin, and survives inside macrophages.
+- **Listeria**, coins: teleports from one infected cell to another.
+- **Measles**, level: makes the body forget the shapes it has learned.
+
+**Group 2**
+- **Common cold**, level: tiny and the fastest of all.
+- **Tetanus**, coins: its toxin freezes enemies stiff.
+- **Stomach germ H. pylori**, story: drills like a corkscrew and shrugs off acid.
+- **E. coli**, coins: grabs walls and enemies with sticky hooks and pulls.
+
+**Group 3**
+- **COVID-19**, level: a crown of spikes, and mutes the first alarm.
+- **Rotavirus**, coins: wheel-shaped, so it rolls through enemies.
+- **Cholera**, story: calls a flood that sweeps enemies away.
+- **Staph**, coins: builds a wall of clots to block with.
+
+**Group 4**
+- **Rabies**, story: rides nerves at great speed.
+- **RSV**, coins: glues neighbouring cells together into a trap.
+- **Strep**, level: grows into a long chain and uses it as a whip.
+- **Salmonella**, coins: injects with a tiny needle at close range.
+
+**Group 5**
+- **Hepatitis B**, story: floods the area with empty decoys.
+- **Meningitis**, story: slips through barriers others can't.
+- **Whooping cough**, coins: a cough shockwave that stops the sweeping hairs.
+- **Norovirus**, level: needs very few copies, so its bursts spread furthest.
+
+The tricks above are Claude's first picks, approved by the owner. The biology still has to be checked against trusted health sources before each germ is built. HIV and Ebola were left out on purpose: they're heavy topics for a cute game.
 
 ## 4. Story and tone
 
@@ -193,7 +249,7 @@ You start with the Wedge spike only. Block and Star spikes are bought. Spikes ar
 - **Decided 2026-12-23 (Phase 22.5):** spikes swap in resting cells too. A scripted first-timer grew a Block spike, burst its cell and was left among Wedge cells with no way to swap back, for nine minutes. Resting cells are always there and always open, so there is always a way out, and the goal line sends you to one when the spike you're wearing has nothing near. Swapping anywhere stays the shape-shifter's own. In a resting cell the swap key now means spikes, as it does everywhere; switching species moved to the mutations key.
 
 ### 6.8 The notebook
-Styled as a notebook (the exact look is set in the art phase). Every entry has three short parts: *what it is*, *what it does in the body*, and *what it means for you*. Reading it is optional, but every entry gives one gameplay hint. It also holds a **catalogue page** for each species. Later (Phase 39), every page also gets **Real / Game twist tags**, a **Go deeper** part and a **bonus question** (section 6.13).
+Styled as a notebook (the exact look is set in the art phase). Every entry has three short parts: *what it is*, *what it does in the body*, and *what it means for you*. Reading it is optional, but every entry gives one gameplay hint. It also holds a **catalogue page** for each species. Later (Phase 49), every page also gets **Real / Game twist tags**, a **Go deeper** part and a **bonus question** (section 6.13).
 - **Pages are found three ways:** scanning (cells, immune cells and structures such as the airway walls, mucus and cilia), having something happen to you (antibodies, the interferon alarm, fever, the cough), or starting with it (your own page).
 - **Unfound pages show as blank slots** with a hint on how to find them, and a count of pages found. The slice has 19.
 - **Only cells and immune cells pay genetic material** when scanned, so a bigger notebook doesn't change the mutation budget.
@@ -283,7 +339,7 @@ Styled as a notebook (the exact look is set in the art phase). Every entry has t
     - **The bacterium's version (decided 2026-12-10, before 18.3):** planting fills 1.5 times as fast while the lungs' rings are open (the breath in). A golden patch sits on the wall beside each jackpot cell. Planting on one works like a jackpot cell's lock: it only takes on breaths in, a ring for each held breath in, three in a row, a missed breath puts them out, and nothing notices you while you plant there. The colony starts full-grown (a mat), counts towards the lungs like any colony, and pays the jackpot's 5 genetic material and 10 exp (instead of a colony's 1 and 2). A used patch goes plain for good.
 
 ### 6.13 Learning layer: learn the immune system by playing it
-Decided 2026-12-06; built last (Phase 39). Every enemy is a real part of the immune system, so the game teaches as you play, without turning into homework.
+Decided 2026-12-06; built last (Phase 49). Every enemy is a real part of the immune system, so the game teaches as you play, without turning into homework.
 - **Learn by playing.** Every mechanic is a real biology idea, and the game names it as it happens ("You just did the lytic cycle!"): a short card, then straight back to playing.
 - **Discovery cards.** The first time you meet something (a cell, an immune cell, a structure, an event), a card slides in with one real fact. Time pauses, one key closes it, and it's saved to its notebook page. Cards stay very short.
 - **Real / Game twist tags.** Every card and notebook page tags what's **Real** and what's a **Game twist** (for example: neutrophils are real first responders; lunging at you is a game twist). Science and fiction never blur.
@@ -291,7 +347,7 @@ Decided 2026-12-06; built last (Phase 39). Every enemy is a real part of the imm
 - **Bonus questions.** Each notebook page has one optional question. A right answer pays a little genetic material; a wrong one shows the answer, with no penalty. The amounts are balanced against the mutation budget (section 6.7).
 - **The host's habits are events.** You're the germ, so healthy habits are your enemies. The host's real life changes the game: they sleep (immune cells get stronger), wash their hands (a flood in the skin zones, later), get a vaccine (antibodies already know a spike), eat well, move, or stay away from smoke. After each event a **tip card** explains the real habit in the germ's grumpy voice ("Soap is my nightmare"). This builds on the host's existing schedule (section 4).
 - **Accuracy rules.** Every fact is checked against trusted health sources (such as the WHO, CDC and NHS) before it ships. Health tips stay general healthy habits (sleep, hand-washing, vaccines, varied food and water, daily activity, not smoking or vaping) and never replace a doctor: the game says "ask a doctor" for anything personal. Never scary or gross.
-- **Built last:** the game's flow and design come first. The learning layer (all of the above, host habits included) is built after every other phase is done, as Phase 39.
+- **Built last:** the game's flow and design come first. The learning layer (all of the above, host habits included) is built after every other phase is done, as Phase 49.
 
 ## 7. Zones
 
@@ -444,7 +500,7 @@ The game autosaves on zone exit, at infected cells and at checkpoints. The brows
 ## 12. Scope
 - **Full game:** eight organs, both endings, New Game+.
 - **First milestone (vertical slice):** the bloodstream plus the lungs, built to final quality and playable in the browser. Before the art phase, the slice also gets fighting, health and checkpoints, exp, levels and food chests, the three species, the lungs boss and the lungs minigame (Phases 14–18).
-- **After the full game:** the whole human (eyes, mouth, nose, head, hands, feet), the wardrobe (cosmetics only, no stats), more species, and new modes (quiz, time attack, survival, daily challenge, arena, and maybe doctor mode and co-op). See Phases 33–35.
+- **After the full game:** the whole human (eyes, mouth, nose, head, hands, feet), the wardrobe (cosmetics only, no stats), more species, and new modes (quiz, time attack, survival, daily challenge, arena, and maybe doctor mode and co-op). See Phases 44 and 45; the wardrobe and the species are in the big revision (Phases 33–43).
 
 ## 13. Open questions
 - The second virus's look (it's based on flu; its kit and starting stats are in 3.3)
