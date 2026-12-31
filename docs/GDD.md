@@ -93,7 +93,10 @@ Where this section and an older one disagree, this one wins. What's built still 
 - No download limit. The size is still reported after each phase, because a bigger game loads slower and uses more memory in the browser.
 - Every body cell gets a short infection minigame (3 to 8 seconds), with three versions in each organ. Copies infect cells without one.
 - Quests: a story line, side quests in each organ and three small daily ones, all paying coins and exp. No real money, no punishment for missing a day, and limited items come back later.
-- Statues in every organ save, heal and teleport. The body map becomes a 3D body you can spin.
+- Statues in every organ save, heal and teleport. M opens a 3D map you can spin: the organ you're in with you on it, and the whole body one step back. Click a statue you've woken to go there. Places you haven't been are hidden.
+- Germs and friendly cells you can talk to: some sell things, some guard a way, some ask for a favour (a side story).
+- New players are taught the whole game step by step, by doing it, and can replay any lesson.
+- The ultimate has its own bar with a number, so you can see how far off it is.
 - Esc opens a menu with your germ on one side and a grid of buttons on the other. Accessories never change stats.
 - Little text on screen: facts show only while Tab is held.
 - The game is for players who want an adventure and for biology students, and it's tested with both.

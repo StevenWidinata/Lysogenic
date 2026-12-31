@@ -164,7 +164,7 @@ namespace Lysogenic.Tests
             SpikeRam ram = player.GetComponent<SpikeRam>();
             Assert.That(ram.TryRam(), Is.True);
             yield return new WaitForSeconds(0.3f);
-            Assert.That(low.Health, Is.EqualTo(1), "a Wedge does 2 at level 1");
+            Assert.That(low.MaxHealth - low.Health, Is.EqualTo(2), "a Wedge does 2 at level 1");
 
             Experience.Gain(LevelMath.TotalFor(5), "test");
             yield return new WaitForSeconds(ram.Cooldown + 0.5f);
@@ -174,7 +174,7 @@ namespace Lysogenic.Tests
             yield return null;
             Assert.That(ram.TryRam(), Is.True);
             yield return new WaitForSeconds(0.3f);
-            Assert.That(low.IsPopped, Is.True, "3 damage at level 5 pops a neutrophil in one ram");
+            Assert.That(low.MaxHealth - low.Health, Is.EqualTo(3), "and 3 at level 5");
         }
 
         /// <summary>Swim in a straight line at <paramref name="speed"/> m/s.</summary>

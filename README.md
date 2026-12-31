@@ -50,7 +50,7 @@ The bloodstream and the lungs are playable in the browser and in the editor. The
 | 24 | Slice release and playtest | Planned |
 | 25–31 | The other six organs, the story, both endings and New Game+ | Built, waiting on a playtest |
 | **32** | **Balance and polish** (32.1 the body answers what you take; 32.2 the three difficulties; 32.3 speed; 32.4 the loading crash) | **Built; the loading crash was never seen here, so its cause isn't known** |
-| **33–43** | **The big revision: fighting first** (see below) | **Planned, next** |
+| **33–43** | **The big revision: fighting first** (see below) | **Started: 33.1 to 33.3 built (your combos, theirs, group fights)** |
 | 44–48 | The whole human, more modes, desktop, mobile and launch | Planned |
 | 49 | The learning layer: discovery cards, real-or-game tags, bonus questions and the host's healthy habits ([GDD 6.13](docs/GDD.md)) | Planned, last |
 
@@ -63,12 +63,14 @@ The owner's new direction: **a free-roaming fighting game first, and an adventur
 - **35** The parts every germ is built from, and the first four new germs
 - **36** Coins, the shop and chests; four more germs
 - **37** Open body and teleport statues; four more germs
-- **38** A 3D body map you can spin
-- **39** Story, side and daily quests, achievements; four more germs
+- **38** A 3D map you can spin, with you on it, and teleporting to statues you've woken
+- **39** Story, side and daily quests, characters to talk to, achievements; four more germs
 - **40** The Esc menu, character page and accessories
 - **41** A short minigame for every cell; the last four germs
-- **42** A quiet screen: facts only while you hold Tab
+- **42** A quiet screen: facts only while you hold Tab, an ultimate bar, and a step-by-step tutorial
 - **43** Balance, and a playtest with adventure players and biology students
+
+They're built in this order: the first parts of 33, then 42, 40, 37, 38, 36 and 39, then the rest.
 
 The plan for each is in [docs/ROADMAP.md](docs/ROADMAP.md) (Milestone 5). The decisions and the list of germs are in [docs/GDD.md](docs/GDD.md), section 3.4.
 
@@ -98,7 +100,10 @@ Read this section before writing any code. If you are a new person (or a new Cla
 
 ### Where things stand
 
-- **Phase 31 (story and endings) is done, 2026-12-31.** This is the newest note; the ones under it are older.
+- **Phase 33 (fighting) has started, 2026-12-31.** This is the newest note; the ones under it are older.
+  - **Built:** your combos with a hit counter and finishers (33.1), immune cells with chains you can break by dodging (33.2), and group fights where they take turns (33.3). To try it, press Shift+F8 for the heart, then Shift+F1 for a macrophage and two neutrophils. Shift+F8 changes your save, so use a private window to keep it.
+  - **Next:** the owner played it and asked for a clearer game first: an ultimate bar, facts only on Tab, a full tutorial, an Esc menu, statues to teleport to and a 3D map. The new order is in [docs/ROADMAP.md](docs/ROADMAP.md), Milestone 5.
+- **Phase 31 (story and endings) is done, 2026-12-31.**
   - **Built:** the host's day (31.1), their lines (31.2), the sneeze ending (31.3; Shift+F10 goes straight to it), the hidden ending (31.4; Shift+F12) and New Game+ (31.5). The eight organs are built, the brain last. The download is 14.97 MB of 15 with gzip, so anything new has to make room first (32.3).
   - **Phase 32, balance and polish, is built.** 32.1 is built: fever, antibodies and T cells come after the 2nd, 4th and 6th organ, or by a latest day. 32.2 is built: Gentle, Normal and Fierce also change bosses, finales and the body clock, and you pick one at New game. 32.3 is built: every organ runs 3 to 5 fps faster, and the picture draws a little less while frames are slow. 32.4: the loading crash didn't happen in 30 loads, so its cause isn't known; the loading page now shows the reason if it does. After those comes the big revision, starting with fighting (Phase 33). The owner dropped the 15 MB download limit on 2026-12-31. The plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
   - **Waiting on the owner:** upload `Builds/lysogenic-web-brotli-test.zip` to itch.io as a restricted page and see whether it starts. It's 12.3 MB, and at 20 Mbit/s it starts in 6.8 s against 7.9 s. If it starts there, switch the game to Brotli; until then it stays on gzip. Also listen to the gut, liver, kidney and brain sounds (`docs/audio/listen.html`).

@@ -660,11 +660,19 @@ Each organ is its own phase, built the same way: **layout and signature mechanic
 
 Decided 2026-12-31 by the owner: the game becomes **a free-roaming fighting game first and an adventure second**. The decisions and the 23 germs are in GDD section 3.4. This is the plan; each phase is split into parts when it starts, and each part ends with something to play. The old Phase 34 (wardrobe and more species) is now part of it, and the old Phases 33 and 35 to 39 are now 44 to 49.
 
+**The order changed the same evening**, after the owner played the fighting preview: they didn't know how the game works, the map was poor, and there was too much text. The phases keep their numbers but are built in this order: 33.4a, **42** (quiet screen and tutorial), **40** (Esc menu), **37** (statues), **38** (3D map), then **36** and **39** (coins, a shop, people to talk to, quests), then the rest of 33.4, and 34, 35, 41 and 43. The new germ groups keep their order and come once 35 is built.
+
 ### Phase 33: Fighting, the biggest phase, in four parts
 - **33.1 Your combos.** Click for a chain of four hits, hold for a heavy hit, and mix clicks, holds, Shift and jumps for different finishers. A combo counter raises damage and fills your ultimate faster.
 - **33.2 Immune cells fight back with combos.** Each kind gets its own chain you can learn: the neutrophil slashes three times then tires, the macrophage grabs then slams, the T cell feints then stabs. Dodge or block at the right moment to break the chain and hit back.
 - **33.3 Group fights.** Immune cells attack in teams, for example a macrophage blocking while neutrophils flank. They take turns, so it's hard but fair. Infected cells near you can be burst in the middle of a combo as a finisher.
 - **33.4 More to fight.** More enemies roam each organ, with stronger elite cells, ambushes and optional fight arenas that pay well. Bosses get combos too.
+- **33.1 Built (2026-12-31):** `ComboMath` has the rules (which move a click or hold makes, what it does, what a run of hits is worth) and `SpikeRam` plays them for all three germs: the ram and the jab lunge on to the cell they knocked away, the tail lash does the same moves as sweeps. A click a little too early still counts. Ordinary immune cells have twice the health; bosses are unchanged. The hit counter is in `CombatHud`.
+  - **Checked:** All 527 edit-mode tests and all 356 play-mode tests pass, except `GamepadMenuTests.APressesWhatTheRingIsOn`, which needs a screen to draw on, as always. In the full run three failed. `ExpFlowTests.AHigherLevelRamShovesHarder` still expected a neutrophil's old health, so the test was corrected. The other two (`MutationFlowTests`, `GamepadMenuTests`) failed because one test copy had lost some of Unity's own package files; both pass in a good copy with the elites of 33.4a already in it. In the browser the combos, the counter and the finishers were watched in the staged fight. **Not checked:** how they feel to play.
+- **33.2 Built (2026-12-31):** `ChainMath` has the rules, and `Neutrophil`, `Macrophage` and `TCell` play them. `ImmuneAgent.BreakChain` is what a perfect dodge or a block calls. Once a chain is broken nothing more of it can land. The notebook pages say how each chain goes. Bosses keep their old moves until 33.4.
+  - **Checked:** The same runs. The chains were watched in the browser in the staged fight. **Not checked:** whether a new player can learn them.
+- **33.3 Built (2026-12-31):** `FightTurns` decides whose turn it is and where the others stand. `SpikeRam.BurstCell` is the infected-cell finisher. `ImmuneHud` marks an attack coming from off-screen. **Shift+F1** calls a macrophage and two neutrophils for a playtest, and `?bench&fight=1` plays that fight by itself and measures it.
+  - **Checked:** The same runs. In the release WebGL build the staged fight (a macrophage and two neutrophils) runs at about 91 fps with no console errors. The pictures showed two faults: the crosshair's cell name sat on top of the fight and touched the hit counter, and the finisher's star was hard to see. Both are fixed in the code. The lungs have no ordinary macrophage, so Shift+F1 brings only the two neutrophils there; use the heart.
 - **Done when** fighting a macrophage and two neutrophils is fun by itself, and you want to do it again.
 
 ### Phase 34: Weapons and shields
@@ -677,13 +685,14 @@ Decided 2026-12-31 by the owner: the game becomes **a free-roaming fighting game
 - **Delivers:** Fights, quests and chests pay coins and exp. Sugar found around the body is traded for exclusive items.
 
 ### Phase 37: Open body and statues, plus germ group 3
-- **Delivers:** Organ gates open after the lungs. Every organ gets statues that save, heal and teleport.
+- **Delivers:** Organ gates open after the lungs. Every organ gets statues that save, heal and teleport. Statues stand in the organ itself, so you can see them from far away. Waking one the first time puts it on the map, with its name. You can teleport to any statue you woke before, in any organ, but not in the middle of a fight.
 
 ### Phase 38: 3D map
 - **Delivers:** A see-through body you can spin and zoom. Click an organ, then a statue, to travel.
+- **The owner asked for (2026-12-31):** press M for a map like the one in Genshin Impact, but in 3D because the organs are. It shows where you are and which way you face, the statues you can teleport to, gates, the boss, and where the goal is. Places you haven't been stay hidden until you go there. You can turn it, zoom it, and step back from one organ to the whole body.
 
 ### Phase 39: Quests, plus germ group 4
-- **Delivers:** Story quests (the main path, with Sam and Robin), side quests in each organ, and three small daily quests. Most are about fighting, such as beating an elite cell or landing a long combo. Achievements too.
+- **Delivers:** Story quests (the main path, with Sam and Robin), side quests in each organ, and three small daily quests. Most are about fighting, such as beating an elite cell or landing a long combo. Achievements too. **People to talk to (asked for 2026-12-31):** other germs and a few friendly body cells live in the organs. Some sell things, some guard a way through, and some ask for a favour, which starts a side story.
 
 ### Phase 40: Esc menu, character page and accessories
 - **Delivers:** Your germ in 3D on one side and a grid of buttons on the other: Character, Germs, Gear, Shop, Quests, Achievements, Map, Notebook, Settings. The layout idea comes from your picture, in our own lab-paper style. Accessories include a Santa hat and never change stats.
@@ -692,7 +701,9 @@ Decided 2026-12-31 by the owner: the game becomes **a free-roaming fighting game
 - **Delivers:** Three short versions per organ, built on its rhythm. Missing costs a little time, never the whole try. Copies infect cells without one.
 
 ### Phase 42: Quiet screen
+- **In three parts:** 42.1 the ultimate bar and facts on Tab, 42.2 the tutorial, 42.3 the rest of the screen.
 - **Delivers:** Only health, skills and one goal line stay visible. Hold Tab to see facts about what you're looking at; the notebook moves to the Esc menu. New rules are taught by doing, one at a time.
+- **The tutorial (asked for 2026-12-31):** new players learn the whole game step by step by doing it: moving, scanning, getting into a cell, hide or burst, fighting, dodging, the skill, the ultimate, resting and the map. Each step stays until it's done, and you can skip it. Every lesson can be read or played again from the Esc menu.
 
 ### Phase 43: Balance and playtest
 - **Delivers:** All 23 germs are balanced against each other. You play the whole game, then two small groups try it: people who want an adventure, and biology students.
