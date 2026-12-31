@@ -48,7 +48,7 @@ namespace Lysogenic.Core
             new Row { Label = "Mutations", Action = "Player/Mutate" },
             new Row { Label = "Skill", Action = "Player/Skill" },
             new Row { Label = "Ultimate", Action = "Player/Ultimate" },
-            new Row { Label = "Notebook", Action = "Player/Notebook" },
+            new Row { Label = "Facts (hold)", Action = "Player/Notebook" },
             new Row { Label = "Body map", Action = "Player/Map" },
         };
 

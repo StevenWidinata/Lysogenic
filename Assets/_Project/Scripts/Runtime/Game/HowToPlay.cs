@@ -12,7 +12,7 @@ namespace Lysogenic.Game
         public enum From { None, Title, Pause }
 
         /// <summary>What the sheet's buttons did this frame.</summary>
-        public enum Choice { None, Start, StartWithoutTutorial, Back }
+        public enum Choice { None, Start, StartWithoutTutorial, Back, Tutorial }
 
         public const string Heading = "How to play";
         public const string Goal =
@@ -30,7 +30,8 @@ namespace Lysogenic.Game
             ("{Burst}", "burst the cell you're in, into copies of you"),
             ("{Ram}", "attack: click for a combo, hold for a heavy hit"),
             ("{Dash}", "dodge"),
-            ("{Pause}", "pause, settings and this page"),
+            ("hold {Notebook}", "read about what you're looking at"),
+            ("{Pause}", "pause: notebook, map, settings and this page"),
         };
 
         /// <summary>Where it was opened from, or None when it's shut.</summary>
@@ -64,7 +65,7 @@ namespace Lysogenic.Game
             float goalH = goal.CalcHeight(new GUIContent(Goal), inner);
             float footH = footer.CalcHeight(new GUIContent(Lysogenic.Core.Prompts.Fill(Footer)), inner);
             bool fromTitle = Showing == From.Title;
-            float buttonsH = fromTitle ? 48f + 12f + 42f : 44f;
+            float buttonsH = 48f + 12f + 42f;
             float h = pad + 44f + 10f + goalH + 18f + Rows.Length * rowH + 14f + footH + 22f + buttonsH + pad;
             var r = new Rect((Screen.width - w) * 0.5f, Mathf.Max(12f, (Screen.height - h) * 0.5f), w, h);
 
@@ -94,7 +95,12 @@ namespace Lysogenic.Game
                 if (UiStyle.Button(new Rect(x, y, inner, 42f), "Start without the tutorial", size: UiStyle.Body + 1))
                     choice = Choice.StartWithoutTutorial;
             }
-            else if (UiStyle.Button(new Rect(x, y, inner, 44f), "Back", primary: true)) choice = Choice.Back;
+            else
+            {
+                if (UiStyle.Button(new Rect(x, y, inner, 48f), "Back", primary: true)) choice = Choice.Back;
+                y += 60f;
+                if (UiStyle.Button(new Rect(x, y, inner, 42f), "Play the tutorial", size: UiStyle.Body + 1)) choice = Choice.Tutorial;
+            }
 
             if (choice != Choice.None) Close();
             return choice;

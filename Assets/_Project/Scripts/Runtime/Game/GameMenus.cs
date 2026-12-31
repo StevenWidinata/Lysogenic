@@ -233,10 +233,14 @@ namespace Lysogenic.Game
             if (SettingsScreen.IsOpen) return;
             if (HowToPlay.IsOpen)
             {
-                HowToPlay.Draw();
+                if (HowToPlay.Draw() == HowToPlay.Choice.Tutorial)
+                {
+                    SetPaused(false);
+                    if (GuidedStart.Current != null) GuidedStart.Current.Begin();
+                }
                 return;
             }
-            int buttons = 5 + (GuidedStart.Active ? 1 : 0) + (session.CanRestartOrgan ? 1 : 0) + (BodyMapScreen.Current != null ? 1 : 0) + (Feedback.Available ? 1 : 0);
+            int buttons = 5 + (GuidedStart.Active ? 1 : 0) + (session.CanRestartOrgan ? 1 : 0) + (BodyMapScreen.Current != null ? 1 : 0) + (NotebookScreen.Current != null ? 1 : 0) + (Feedback.Available ? 1 : 0);
             float w = 400f, h = 72f + buttons * 52f + 64f;
             var r = new Rect((Screen.width - w) * 0.5f, (Screen.height - h) * 0.5f, w, h);
             UiStyle.Sheet(r);
@@ -247,6 +251,11 @@ namespace Lysogenic.Game
             if (BodyMapScreen.Current != null)
             {
                 if (UiStyle.Button(new Rect(bx, y, bw, 42f), "Body map")) { SetPaused(false); BodyMapScreen.Current.Open(); }
+                y += 52f;
+            }
+            if (NotebookScreen.Current != null)
+            {
+                if (UiStyle.Button(new Rect(bx, y, bw, 42f), "Notebook")) { SetPaused(false); NotebookScreen.Current.Open(); }
                 y += 52f;
             }
             if (UiStyle.Button(new Rect(bx, y, bw, 42f), "How to play")) HowToPlay.Open(HowToPlay.From.Pause);

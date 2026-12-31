@@ -1,21 +1,31 @@
+using System.Text.RegularExpressions;
+using Lysogenic.Audio;
+using Lysogenic.Combat;
+using Lysogenic.Immune;
 using Lysogenic.Infection;
 using Lysogenic.Movement;
+using Lysogenic.Progression;
+using Lysogenic.Species;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace Lysogenic.Game
 {
     /// <summary>
-    /// The guided first minute (Phase 22.6b): once the opening breath sets you down, five steps one at a time at the top
-    /// of the screen, each staying until it's done, with a dot per step. Look, swim, swim to the circled lining cell and
-    /// scan it, dock and fit your spike, get out. Then a last line hands over to the goal, and the usual hints carry on.
+    /// The tutorial (Phase 22.6b; the whole game since 42.2, after the owner's playtest): once the opening breath sets you
+    /// down, one step at a time at the top of the screen, each staying until you've done it, with a dot per step. Look,
+    /// swim, scan the circled lining cell, dock with it, get out; then a neutrophil comes to practise on (combo, dodge,
+    /// heavy hit), then the skill, the ultimate (filled for you), facts on Tab and the map. While you practise your shell
+    /// can't run out. Then a last line hands over to the goal, and the usual hints carry on.
     /// Only a new game started from the title's how-to-play sheet runs it (<see cref="Arm"/>), so tests that call
     /// <see cref="GameSession.NewGame"/> start as before. Added by <see cref="TutorialHints"/>, which stays quiet while
     /// it runs.
     /// </summary>
     public sealed class GuidedStart : MonoBehaviour
     {
-        public const int StepCount = 5;
+        public const int StepCount = 12;
+        /// <summary>The first step that isn't about cells, and the first after the practice fight.</summary>
+        public const int FightStep = 5, SkillStep = 8;
         /// <summary>Seconds the closing line stays up.</summary>
         public const float ReadySeconds = 6f;
         /// <summary>Close enough to the ringed cell to scan and dock with it, metres.</summary>
@@ -27,9 +37,18 @@ namespace Lysogenic.Game
             "Swim with {Move}. You go where you're looking.",
             "Swim to the circled cell (flat, no hairs: your spike fits it). Point at it and hold {Scan} to scan it.",
             "Press {Dock} on its socket. Then turn your spike with {Turn} until it lines up, and hold it there.",
-            "You're in! Get out again: {Dock} slips out quietly, {Burst} bursts the cell into copies of you.",
+            "You're in! Now choose: {Dock} hides (quiet, the cell sleeps), {Burst} bursts it into copies of you (loud).",
+            "A neutrophil: it hunts germs. Face it and click {Ram} again and again for a combo.",
+            "It turns yellow just before it strikes. Move and press {Dash} right then to dodge.",
+            "Now a heavy hit: hold {Ram}, then let go. After a few clicks it becomes a finisher.",
+            "{Skill} is your skill, <b>[skill]</b>. Use it now. It needs a few seconds before the next one.",
+            "The long bar at the bottom is your ultimate, <b>[ultimate]</b>. Fighting and taking cells fill it. It's full now: press {Ultimate}.",
+            "Hold {Notebook} while you look at something to read about it. Let go to close it.",
+            "Press {Map} to see where you are and what's taken. Press it again to close it.",
         };
-        public const string ReadyText = "You're ready. Now take the lungs: the goal at the top always says what's next.";
+        public const string ReadyText = "That's everything. Now take the lungs: the goal at the top says what's next. {Pause} has this tutorial again.";
+        /// <summary>With no cell to practise on for this long (another organ), the cell steps are left out, seconds.</summary>
+        private const float GiveUpOnCells = 6f;
 
         private static bool armed;
 
@@ -53,20 +72,35 @@ namespace Lysogenic.Game
         private DockingController docker;
         private InputAction look, move;
         private bool running, wasInside;
+        private float lastDash = -100f;
         private float lookTravel, swimTime, readyAt = -1f, alpha;
-        private GUIStyle style;
+        private float stepTime, factsTime, noPartnerFor;
+        private int dodges;
+        private bool usedSkill, usedUltimate, sawMap;
+        private SpikeRam ram;
+        private Dash dash;
+        private ShellPlates plates;
+        private ImmuneAgent partner;
+        private GUIStyle style, skipStyle;
 
         /// <summary>The step on screen, 0 to 4, or <see cref="StepCount"/> for the closing line.</summary>
         public int Step { get; private set; }
         /// <summary>The cell the guide rings: the nearest lining cell your spike fits.</summary>
         public HostCell Target { get; private set; }
-        public string Text => !running ? null : Step < StepCount ? Steps[Step] : ReadyText;
+        public string Text => !running ? null : Step >= StepCount ? ReadyText
+            : Steps[Step].Replace("[skill]", PlayerSpecies.Current.Skill).Replace("[ultimate]", PlayerSpecies.Current.Ultimate);
+        /// <summary>The neutrophil that came to practise on, or null.</summary>
+        public ImmuneAgent Partner => partner;
 
         public void Configure(GameSession gameSession, SwimController swim, DockingController dock)
         {
             session = gameSession;
             swimmer = swim;
             docker = dock;
+            if (swim == null) return;
+            ram = swim.GetComponent<SpikeRam>();
+            dash = swim.GetComponent<Dash>();
+            plates = swim.GetComponent<ShellPlates>();
         }
 
         private void Awake()
@@ -75,11 +109,30 @@ namespace Lysogenic.Game
             move = InputSystem.actions.FindAction("Player/Move", true);
         }
 
-        private void OnEnable() => Current = this;
+        private void OnEnable()
+        {
+            Current = this;
+            SpeciesAbilities.Used += OnUsed;
+            ImmuneAgent.AnyPopped += OnPopped;
+        }
 
         private void OnDisable()
         {
             if (Current == this) Current = null;
+            SpeciesAbilities.Used -= OnUsed;
+            ImmuneAgent.AnyPopped -= OnPopped;
+        }
+
+        private void OnUsed(string ability)
+        {
+            if (ability == PlayerSpecies.Current.Skill) usedSkill = true;
+            else if (ability == PlayerSpecies.Current.Ultimate) usedUltimate = true;
+        }
+
+        /// <summary>The one you practised on isn't one of the organ's own: it doesn't come back.</summary>
+        private void OnPopped(ImmuneAgent a)
+        {
+            if (a == partner && a != null) Destroy(a.gameObject, 3f);
         }
 
         /// <summary>Starts the guide from the first step (the title's Start, or a test).</summary>
@@ -91,12 +144,33 @@ namespace Lysogenic.Game
             readyAt = -1f;
             wasInside = false;
             Target = null;
+            Enter();
+        }
+
+        /// <summary>A new step: what it counts starts again.</summary>
+        private void Enter()
+        {
+            stepTime = factsTime = 0f;
+            dodges = 0;
+            lastDash = dash != null ? dash.LastDashAt : -100f;
+            usedSkill = usedUltimate = sawMap = false;
+            // The ultimate normally takes a while to fill: here it's full, so you can see what it does.
+            if (running && Step == SkillStep + 1) PlayerSpecies.AddCharge(1f);
+        }
+
+        private void MoveOn(int to)
+        {
+            Step = to;
+            Enter();
+            if (Step == StepCount) readyAt = Time.unscaledTime;
+            Sound.Play(Sfx.Fit, 0.4f);
         }
 
         /// <summary>Jumps straight to a step, as if the ones before were done. For tests.</summary>
         public void SkipTo(int step)
         {
             Step = Mathf.Clamp(step, 0, StepCount);
+            Enter();
             if (Step == StepCount) readyAt = Time.unscaledTime;
         }
 
@@ -121,6 +195,9 @@ namespace Lysogenic.Game
             {
                 armed = false;
                 Begin();
+                // For checks in the browser: ?lesson=8 starts at that step.
+                Match asked = Regex.Match(Application.absoluteURL ?? "", @"[?&]lesson=(\d+)");
+                if (asked.Success) SkipTo(int.Parse(asked.Groups[1].Value));
             }
             if (!running) return;
             // Nothing while the opening breath carries you in.
@@ -130,11 +207,9 @@ namespace Lysogenic.Game
                 return;
             }
             Track();
-            if (Step < StepCount && Done(Step))
-            {
-                Step++;
-                if (Step == StepCount) readyAt = Time.unscaledTime;
-            }
+            if (Step < StepCount && Done(Step)) MoveOn(Step + 1);
+            // Played again in an organ with no cell like that: on to the fight.
+            else if ((Step == 2 || Step == 3) && Target == null && stepTime > GiveUpOnCells) MoveOn(FightStep);
             if (Step == StepCount && Time.unscaledTime - readyAt > ReadySeconds) running = false;
             alpha = Mathf.MoveTowards(alpha, session.Fade < 0.5f ? 1f : 0f, Time.unscaledDeltaTime * 4f);
         }
@@ -142,6 +217,10 @@ namespace Lysogenic.Game
         private void Track()
         {
             float dt = Time.deltaTime;
+            stepTime += dt;
+            if (Facts.Held) factsTime += dt;
+            if (BodyMapScreen.Current != null && BodyMapScreen.Current.IsOpen) sawMap = true;
+            if (Step >= FightStep && Step < SkillStep) Practise(dt);
             lookTravel += look.ReadValue<Vector2>().magnitude;
             if (move.ReadValue<Vector2>().magnitude > 0.5f) swimTime += dt;
             if (docker != null && docker.IsInside) wasInside = true;
@@ -150,6 +229,28 @@ namespace Lysogenic.Game
                 // Keep a target until it's yours; pick again if it's gone (taken by the swarm, burst, shielded for long).
                 if (Target == null || Target.State != HostCell.CellState.Healthy) Target = PickTarget();
             }
+        }
+
+        /// <summary>Somebody to fight, brought again if it's popped or lost, and a shell that never runs out while you learn.</summary>
+        private void Practise(float dt)
+        {
+            if (swimmer == null) return;
+            if (plates != null && plates.Current <= 1) plates.RefillAll();
+            if (docker != null && docker.State != DockingController.Phase.None) return;
+            Vector3 you = swimmer.transform.position;
+            bool here = partner != null && !partner.IsPopped && (partner.transform.position - you).sqrMagnitude < 30f * 30f;
+            noPartnerFor = here ? 0f : noPartnerFor + dt;
+            if (here || noPartnerFor < 1f) return;
+            noPartnerFor = 0f;
+            if (partner != null) Destroy(partner.gameObject);
+            Neutrophil like = null;
+            foreach (Neutrophil n in FindObjectsByType<Neutrophil>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (n != partner) { like = n; break; }
+            // None in this organ: nothing to practise on, so on to the skill.
+            if (like == null) { MoveOn(SkillStep); return; }
+            Transform view = Camera.main != null ? Camera.main.transform : swimmer.transform;
+            partner = Arrivals.Copy(like, you, view.forward * 9f, "Neutrophil (practice)");
+            partner.SendAfter(you);
         }
 
         private bool Done(int step)
@@ -163,9 +264,23 @@ namespace Lysogenic.Game
                            && (Target.transform.position - swimmer.transform.position).sqrMagnitude < Near * Near * 4f;
                 case 3: return docker != null && docker.IsInside;
                 case 4: return wasInside && docker != null && docker.State == DockingController.Phase.None;
+                case 5: return ram == null || ram.Hits >= 3;
+                case 6:
+                    if (dash == null) return true;
+                    if (dash.LastDashAt > lastDash) { lastDash = dash.LastDashAt; dodges++; }
+                    // A dodge as it strikes, or two tries at it.
+                    return stepTime > 1f && (dodges >= 2 || (dodges >= 1 && partner != null && (partner.IsWarning || partner.IsStriking)));
+                case 7: return ram == null || (stepTime > 0.5f && Time.time - ram.LastHitAt < 0.5f && IsHeld(ram.Move));
+                case 8: return usedSkill;
+                case 9: return usedUltimate;
+                case 10: return factsTime > 0.8f && !Facts.Held;
+                case 11: return sawMap && (BodyMapScreen.Current == null || !BodyMapScreen.Current.IsOpen);
             }
             return false;
         }
+
+        /// <summary>A move you get by holding the attack button.</summary>
+        private static bool IsHeld(ComboMove move) => move is ComboMove.Heavy or ComboMove.Uppercut or ComboMove.Skewer or ComboMove.Slam;
 
         /// <summary>The nearest healthy, ordinary cell your spike fits on your own, calmest first (a lining cell).</summary>
         private HostCell PickTarget()
@@ -206,7 +321,7 @@ namespace Lysogenic.Game
             UiStyle.Outline(r, ink, 2.5f, UiStyle.ControlRadius + 4f);
             UiStyle.Rounded(new Rect(r.x + 8f, r.y + 9f, 5f, r.height - 18f), new Color(UiStyle.Gold.r, UiStyle.Gold.g, UiStyle.Gold.b, alpha), 2.5f);
             UiStyle.Print(new Rect(r.x + 18f, r.y + 6f, r.width - 30f, textH + 8f), text, style);
-            const float dot = 12f, gap = 10f;
+            const float dot = 10f, gap = 7f;
             float dotsW = StepCount * dot + (StepCount - 1) * gap;
             float dx = r.center.x - dotsW * 0.5f, dy = r.yMax - 22f;
             for (int i = 0; i < StepCount; i++)
@@ -218,6 +333,9 @@ namespace Lysogenic.Game
                     : new Color(UiStyle.Paper.r, UiStyle.Paper.g, UiStyle.Paper.b, alpha), dot * 0.5f);
                 UiStyle.Outline(d, ink, now ? 2.5f : 1.5f, dot * 0.5f);
             }
+            skipStyle ??= UiStyle.Label(UiStyle.Small, UiStyle.InkSoft, TextAnchor.MiddleRight);
+            skipStyle.normal.textColor = new Color(UiStyle.InkSoft.r, UiStyle.InkSoft.g, UiStyle.InkSoft.b, alpha);
+            if (Step < StepCount) UiStyle.Print(new Rect(r.xMax - 134f, r.yMax - 26f, 120f, 20f), "{Pause} to skip", skipStyle);
             TutorialHints.GuideBottom = r.yMax;
 
             if ((Step == 2 || Step == 3) && Target != null && Camera.main != null) RingTarget(Camera.main);

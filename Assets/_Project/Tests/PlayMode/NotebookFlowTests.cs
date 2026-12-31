@@ -32,6 +32,7 @@ namespace Lysogenic.Tests
         public IEnumerator TearDown()
         {
             NotebookScreen.Current?.Close();
+            Facts.Press(false);
             SaveStore.Delete();
             SaveStore.Slot = slotWas;
             Time.timeScale = 1f;
@@ -117,6 +118,32 @@ namespace Lysogenic.Tests
             Encyclopedia.Restore(saved.notebook);
             Assert.That(Encyclopedia.IsKnown(NotebookCatalog.Trachea), Is.True);
             Assert.That(Encyclopedia.Lookup(NotebookCatalog.Trachea).title, Is.EqualTo("Trachea"));
+        }
+
+        [UnityTest]
+        public IEnumerator APageShowsOnlyWhileTabIsHeld()
+        {
+            yield return NewGame();
+            var hud = Object.FindAnyObjectByType<Lysogenic.Dev.InfectionHud>();
+            Assert.That(hud, Is.Not.Null);
+            EncyclopediaEntry trachea = Find<NotebookScanTarget>("Trachea").Entry;
+            Encyclopedia.Learn(trachea);
+            yield return null;
+            Assert.That(hud.Reading, Is.Null, "nothing pops up by itself");
+            Assert.That(NotebookScreen.Current.IsOpen, Is.False);
+
+            Facts.Press(true);
+            yield return null;
+            yield return null;
+            Assert.That(hud.Reading, Is.SameAs(trachea), "what you just found");
+            Assert.That(NotebookScreen.Current.IsOpen, Is.False, "Tab no longer opens the notebook");
+            yield return new WaitForSecondsRealtime(Facts.ReadFor + 0.3f);
+            Assert.That(Facts.EverRead, Is.True);
+
+            Facts.Press(false);
+            yield return null;
+            yield return null;
+            Assert.That(hud.Reading, Is.Null, "gone again when you let go");
         }
 
         private static T Find<T>(string name) where T : Component

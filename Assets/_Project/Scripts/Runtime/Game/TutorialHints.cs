@@ -97,11 +97,11 @@ namespace Lysogenic.Game
             Add("grow", "You have genetic material. Inside a cell you're safe: press {Mutate} to grow mutations.",
                 () => docker != null && docker.State == DockingController.Phase.Inside && Genome.Material >= 2,
                 () => MutationScreen.Current != null && MutationScreen.Current.IsOpen, wait: 1.5f, anytime: true);
-            Add("notebook", "New notebook page. Press {Notebook} to read it.",
+            Add("facts", "Hold {Notebook} to read about what you're looking at. Every page is kept in the notebook, in the {Pause} menu.",
                 () => NotebookScreen.FoundCount > StartingPages,
-                () => NotebookScreen.Current != null && NotebookScreen.Current.EverOpened, wait: 4f, anytime: true);
+                () => Facts.EverRead, wait: 4f, anytime: true);
             Add("body-map", "Press {Map} to see the whole body and how far you've spread.",
-                () => NotebookScreen.Current != null && NotebookScreen.Current.EverOpened && HostCell.InfectedCount >= 2,
+                () => session.HintDone("facts") && HostCell.InfectedCount >= 2,
                 () => BodyMapScreen.Current != null && BodyMapScreen.Current.EverOpened, wait: 20f, anytime: true);
             Add("lungs-taken", "The lungs are yours. The way out to the bloodstream, off the right air sacs, is open.",
                 () => LungsCough.Current != null && LungsCough.Current.JustFinished, () => takenTime > 6f, wait: 0f, anytime: true);

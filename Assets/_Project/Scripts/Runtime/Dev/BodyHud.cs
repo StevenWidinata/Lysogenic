@@ -54,7 +54,8 @@ namespace Lysogenic.Dev
                 small.normal.textColor = Color.white;
             }
 
-            Panel(clock, player.Docker);
+            // How the body is doing and which spikes it knows: a look with Tab. News of a new stage still speaks up.
+            if (Facts.Held) Panel(clock, player.Docker);
             if (Time.time < noteUntil) StageNote(clock, player.ShownShape);
             if (player.Stuck > 0)
             {

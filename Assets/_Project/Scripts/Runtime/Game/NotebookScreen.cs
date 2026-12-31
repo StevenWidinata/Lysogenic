@@ -8,7 +8,7 @@ using UnityEngine.InputSystem;
 namespace Lysogenic.Game
 {
     /// <summary>
-    /// The notebook (Tab). A list of every page on the left, by section, with the ones you haven't found as blank
+    /// The notebook, from the pause menu (Tab shows single facts, <see cref="Facts"/>). A list of every page on the left, by section, with the ones you haven't found as blank
     /// slots saying how to fill them; the open page on the right. Time stands still while it's open, like the pause
     /// menu. A sheet of lab paper in the game's UI style (<see cref="UiStyle"/>), like the mutation screen and body map.
     /// </summary>
@@ -81,7 +81,6 @@ namespace Lysogenic.Game
                 pageScroll.y = Mathf.Max(0f, pageScroll.y - UiNav.ScrollStick * 700f * Time.unscaledDeltaTime);
                 return;
             }
-            if (tab && CanOpen) Open();
         }
 
         public void Open()
@@ -142,7 +141,7 @@ namespace Lysogenic.Game
 
             UiStyle.Print(new Rect(panel.x + 28f, panel.y + 18f, w - 56f, 36f), "Notebook", head);
             UiStyle.Print(new Rect(panel.x + 28f, panel.y + 24f, w - 56f, 26f),
-                $"<b>{FoundCount}</b> of {TotalCount} pages found.   {{Notebook}} or {{Back}} to close", smallRight);
+                $"<b>{FoundCount}</b> of {TotalCount} pages found.   {{Back}} to close", smallRight);
 
             float listW = Mathf.Min(270f, w * 0.36f);
             var list = new Rect(panel.x + 20f, panel.y + 68f, listW, h - 88f);

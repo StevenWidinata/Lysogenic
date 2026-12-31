@@ -30,6 +30,8 @@ namespace Lysogenic.Tests
         public IEnumerator TearDown()
         {
             GuidedStart.Arm(false);
+            Facts.Press(false);
+            BodyMapScreen.Current?.Close();
             SaveStore.Delete();
             SaveStore.Slot = slotWas;
             Time.timeScale = 1f;
@@ -78,6 +80,77 @@ namespace Lysogenic.Tests
             Assert.That(guide.Text, Is.EqualTo(GuidedStart.ReadyText));
             yield return new WaitForSeconds(GuidedStart.ReadySeconds + 0.5f);
             Assert.That(GuidedStart.Active, Is.False, "done");
+        }
+
+        /// <summary>42.2: after the cell steps comes someone to practise on, then the skill, the ultimate, Tab and the map.</summary>
+        [UnityTest]
+        public IEnumerator ItTeachesFightingTheSkillTheUltimateTabAndTheMap()
+        {
+            yield return NewGame(true, _ => { });
+            BreathedIn.Current.Stop();
+            for (int i = 0; i < 5; i++) yield return null;
+            GuidedStart guide = GuidedStart.Current;
+            var you = Object.FindFirstObjectByType<Lysogenic.Movement.SwimController>();
+            var ram = you.GetComponent<Lysogenic.Combat.SpikeRam>();
+            var dash = you.GetComponent<Lysogenic.Combat.Dash>();
+            var plates = you.GetComponent<Lysogenic.Combat.ShellPlates>();
+            var abilities = you.GetComponent<Lysogenic.Species.SpeciesAbilities>();
+
+            guide.SkipTo(GuidedStart.FightStep);
+            yield return Until(() => guide.Partner != null, "a neutrophil comes", 5f);
+            Assert.That(guide.Partner.CanBeHit, Is.True);
+            Assert.That(guide.Partner.IsElite, Is.False, "an ordinary one");
+            plates.TakeHit(plates.Current - 1, "test");
+            yield return null;
+            yield return null;
+            Assert.That(plates.Current, Is.EqualTo(plates.Max), "your shell doesn't run out while you learn");
+
+            // Popped too early: another comes.
+            var first = guide.Partner;
+            first.Pop();
+            yield return Until(() => guide.Partner != null && guide.Partner != first && !guide.Partner.IsPopped, "another one", 6f);
+
+            guide.SkipTo(GuidedStart.FightStep + 1);
+            yield return new WaitForSeconds(1.2f);
+            Assert.That(guide.Step, Is.EqualTo(GuidedStart.FightStep + 1), "no dodge yet");
+            for (int i = 0; i < 2; i++)
+            {
+                yield return Until(() => dash.TryDash(you.transform.right), "a dodge", 5f);
+                yield return null;
+                yield return null;
+            }
+            yield return Until(() => guide.Step == GuidedStart.FightStep + 2, "two dodges are enough", 1f);
+            Assert.That(ram, Is.Not.Null);
+
+            guide.SkipTo(GuidedStart.SkillStep);
+            Assert.That(guide.Text, Does.Contain("Decoys"), "it names your own skill");
+            yield return Until(() => abilities.TrySkill(), "the skill", 5f);
+            yield return null;
+            yield return null;
+            Assert.That(guide.Step, Is.EqualTo(GuidedStart.SkillStep + 1));
+            Assert.That(Lysogenic.Progression.PlayerSpecies.UltimateReady, Is.True, "filled, to try it");
+            yield return Until(() => abilities.TryUltimate(), "the ultimate", 5f);
+            yield return null;
+            yield return null;
+            Assert.That(guide.Step, Is.EqualTo(GuidedStart.SkillStep + 2));
+
+            Facts.Press(true);
+            yield return new WaitForSeconds(1.2f);
+            Assert.That(guide.Step, Is.EqualTo(GuidedStart.SkillStep + 2), "still reading");
+            Facts.Press(false);
+            yield return Until(() => guide.Step == GuidedStart.SkillStep + 3, "let go: on to the map", 2f);
+            BodyMapScreen.Current.Open();
+            yield return null;
+            yield return null;
+            BodyMapScreen.Current.Close();
+            yield return Until(() => guide.Step == GuidedStart.StepCount, "that's everything", 2f);
+        }
+
+        private static IEnumerator Until(System.Func<bool> done, string what, float limit)
+        {
+            bool did = false;
+            for (float t = 0f; !(did = done()) && t < limit; t += Time.unscaledDeltaTime) yield return null;
+            Assert.That(did, Is.True, what);
         }
 
         [UnityTest]
