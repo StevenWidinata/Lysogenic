@@ -146,6 +146,7 @@ namespace Lysogenic.Cameras
 
             transform.SetPositionAndRotation(pivot + back * currentDistance, rot);
             ApplyShake();
+            Lysogenic.Immune.ImmuneAgent.KeepClearOf(transform.position);
         }
 
         /// <summary>A small jitter on top of the final pose, while something shakes the body (a cough).</summary>

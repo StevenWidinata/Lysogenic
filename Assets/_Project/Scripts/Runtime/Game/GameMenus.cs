@@ -18,7 +18,7 @@ namespace Lysogenic.Game
         private InputAction pause;
         private InputActionMap playerMap;
         private bool confirmNew;
-        private GUIStyle heading, small, note, prompt;
+        private GUIStyle small, prompt;
 
         public bool Paused { get; private set; }
 
@@ -81,6 +81,8 @@ namespace Lysogenic.Game
                 if (session.State == GameSession.Mode.Playing && !Paused) HowToPlay.Close();
                 return;
             }
+            // Esc on one of the menu's own pages goes back to its grid first.
+            if (Paused && (pause.WasPressedThisFrame() || UiNav.BackPressed) && EscMenu.Back()) return;
             if (session.State == GameSession.Mode.Playing && pause.WasPressedThisFrame() && !screenHasIt) SetPaused(!Paused);
             else if (Paused && UiNav.BackPressed) SetPaused(false);
             if (session.State != GameSession.Mode.Playing && Paused) SetPaused(false);
@@ -104,7 +106,7 @@ namespace Lysogenic.Game
                 if (on) a.Disable(); else a.Enable();
             }
             if (on) PointerGate.Hold(); else PointerGate.Release();
-            if (on) UiNav.Reset();
+            if (on) { UiNav.Reset(); EscMenu.Open(); } else EscMenu.Close();
             if (!on && HowToPlay.Showing == HowToPlay.From.Pause) HowToPlay.Close();
             confirmNew = false;
         }
@@ -240,48 +242,20 @@ namespace Lysogenic.Game
                 }
                 return;
             }
-            int buttons = 5 + (GuidedStart.Active ? 1 : 0) + (session.CanRestartOrgan ? 1 : 0) + (BodyMapScreen.Current != null ? 1 : 0) + (NotebookScreen.Current != null ? 1 : 0) + (Feedback.Available ? 1 : 0);
-            float w = 400f, h = 72f + buttons * 52f + 64f;
-            var r = new Rect((Screen.width - w) * 0.5f, (Screen.height - h) * 0.5f, w, h);
-            UiStyle.Sheet(r);
-            GUI.Label(new Rect(r.x, r.y + 18f, r.width, 40f), "Paused", heading);
-            float y = r.y + 72f, bx = r.x + 28f, bw = r.width - 56f;
-            if (UiStyle.Button(new Rect(bx, y, bw, 42f), "Resume", primary: true)) SetPaused(false);
-            y += 52f;
-            if (BodyMapScreen.Current != null)
+            switch (EscMenu.Draw(session.CanRestartOrgan))
             {
-                if (UiStyle.Button(new Rect(bx, y, bw, 42f), "Body map")) { SetPaused(false); BodyMapScreen.Current.Open(); }
-                y += 52f;
+                case EscMenu.Choice.Resume: SetPaused(false); break;
+                case EscMenu.Choice.Map: if (BodyMapScreen.Current != null) { SetPaused(false); BodyMapScreen.Current.Open(); } break;
+                case EscMenu.Choice.Notebook: if (NotebookScreen.Current != null) { SetPaused(false); NotebookScreen.Current.Open(); } break;
+                case EscMenu.Choice.Mutations: if (MutationScreen.Current != null) { SetPaused(false); MutationScreen.Current.OpenToLook(); } break;
+                case EscMenu.Choice.HowToPlay: HowToPlay.Open(HowToPlay.From.Pause); break;
+                case EscMenu.Choice.Settings: SettingsScreen.Open(); break;
+                case EscMenu.Choice.Feedback: Feedback.Open(); break;
+                case EscMenu.Choice.Save: session.SaveNow(); break;
+                case EscMenu.Choice.SkipTutorial: if (GuidedStart.Current != null) GuidedStart.Current.Skip(); SetPaused(false); break;
+                case EscMenu.Choice.Restart: SetPaused(false); session.RestartOrgan(); break;
+                case EscMenu.Choice.Quit: SetPaused(false); session.QuitToTitle(); break;
             }
-            if (NotebookScreen.Current != null)
-            {
-                if (UiStyle.Button(new Rect(bx, y, bw, 42f), "Notebook")) { SetPaused(false); NotebookScreen.Current.Open(); }
-                y += 52f;
-            }
-            if (UiStyle.Button(new Rect(bx, y, bw, 42f), "How to play")) HowToPlay.Open(HowToPlay.From.Pause);
-            y += 52f;
-            if (GuidedStart.Active)
-            {
-                if (UiStyle.Button(new Rect(bx, y, bw, 42f), "Skip tutorial")) { GuidedStart.Current.Skip(); SetPaused(false); }
-                y += 52f;
-            }
-            if (UiStyle.Button(new Rect(bx, y, bw, 42f), "Settings")) SettingsScreen.Open();
-            y += 52f;
-            if (UiStyle.Button(new Rect(bx, y, bw, 42f), "Save")) session.SaveNow();
-            y += 52f;
-            if (Feedback.Available)
-            {
-                if (UiStyle.Button(new Rect(bx, y, bw, 42f), FeedbackLabel, size: Feedback.WasBlocked ? UiStyle.Body : UiStyle.Large)) Feedback.Open();
-                y += 52f;
-            }
-            if (session.CanRestartOrgan)
-            {
-                if (UiStyle.Button(new Rect(bx, y, bw, 42f), "Restart this organ")) { SetPaused(false); session.RestartOrgan(); }
-                y += 52f;
-            }
-            if (UiStyle.Button(new Rect(bx, y, bw, 42f), "Save and quit to title")) { SetPaused(false); session.QuitToTitle(); }
-            y += 60f;
-            GUI.Label(new Rect(r.x + 24f, y, r.width - 48f, 40f), "The game also saves when you leave a zone or enter a cell.", note);
         }
 
         private void GatePrompt()
@@ -302,10 +276,8 @@ namespace Lysogenic.Game
 
         private void MakeStyles()
         {
-            if (heading != null) return;
-            heading = UiStyle.Headline(UiStyle.Title, UiStyle.Ink, TextAnchor.MiddleCenter);
+            if (small != null) return;
             small = UiStyle.Label(UiStyle.Small, UiStyle.PlateText, TextAnchor.MiddleCenter);
-            note = UiStyle.Label(UiStyle.Small, UiStyle.InkSoft, TextAnchor.UpperCenter, wrap: true);
             prompt = UiStyle.Label(UiStyle.Body, UiStyle.PlateText, TextAnchor.MiddleCenter, wrap: true);
             prompt.padding = new RectOffset(20, 14, 0, 0);
         }

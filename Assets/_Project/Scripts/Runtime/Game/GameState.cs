@@ -43,6 +43,8 @@ namespace Lysogenic.Game
         public string respawnCell;
         [Tooltip("Resting cells you've lit (zone/name), the one you rested in most recently last: that's your checkpoint.")]
         public List<string> restingCells = new();
+        [Tooltip("Chambers and vessels you've been in (zone/name): the map draws them (Phase 38).")]
+        public List<string> explored = new();
         [Tooltip("Food chests you've absorbed (zone/name): they stay empty.")]
         public List<string> emptyChests = new();
         [Tooltip("The bacterium's golden patches used (zone/name), 18.3.")]
@@ -116,6 +118,7 @@ namespace Lysogenic.Game
                 s.hintsDone ??= new List<string>();
                 s.mutations ??= new List<string>();
                 s.restingCells ??= new List<string>();
+                s.explored ??= new List<string>();
                 s.emptyChests ??= new List<string>();
                 s.goldenPatches ??= new List<string>();
                 s.turnedCrowds ??= new List<string>();

@@ -165,9 +165,8 @@ namespace Lysogenic.Tests
             for (int i = 0; i < 3; i++) yield return null;
             if (!UiNav.EverDrawn) Assert.Inconclusive("No IMGUI drawing in a headless run, so nothing can be pressed here; the browser check walks the menus.");
             Assert.That(UiNav.Focus, Is.EqualTo(0), "the pause menu opens with the ring on Resume");
-            // Down to Settings (Resume, Body map, Settings) and press A.
-            UiNav.Simulate(move: 1);
-            UiNav.Simulate(move: 1);
+            // To Settings (Resume, then the grid column by column: Map, Germs, Notebook, Mutations, Combos, How to play) and press A.
+            for (int i = 0; i < 7; i++) UiNav.Simulate(move: 1);
             UiNav.Simulate(submit: true);
             for (int i = 0; i < 3; i++) yield return null;
             Assert.That(SettingsScreen.IsOpen, Is.True, "A on Settings opens the settings");

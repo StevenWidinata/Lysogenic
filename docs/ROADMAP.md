@@ -688,16 +688,22 @@ Decided 2026-12-31 by the owner: the game becomes **a free-roaming fighting game
 
 ### Phase 37: Open body and statues, plus germ group 3
 - **Delivers:** Organ gates open after the lungs. Every organ gets statues that save, heal and teleport. Statues stand in the organ itself, so you can see them from far away. Waking one the first time puts it on the map, with its name. You can teleport to any statue you woke before, in any organ, but not in the middle of a fight.
+- **Statues built (2026-12-31):** `Statue` puts a stone figure of your germ at every resting cell when a zone loads, so old saves have them too. Resting wakes it: it turns mint, and the map can take you there from any organ. Arriving refills your plates and makes it your checkpoint. `GameSession.TravelTo` does the travelling and `CanTravel` says no while something hunts you or during an organ's finale. Still to do here: opening the organ gates after the lungs, and germ group 3.
+  - **Checked:** The same test run. In the browser a statue was woken and travelled to from the map. **Not checked:** travelling between two organs in the browser (a test does it).
 
 ### Phase 38: 3D map
 - **Delivers:** A see-through body you can spin and zoom. Click an organ, then a statue, to travel.
 - **The owner asked for (2026-12-31):** press M for a map like the one in Genshin Impact, but in 3D because the organs are. It shows where you are and which way you face, the statues you can teleport to, gates, the boss, and where the goal is. Places you haven't been stay hidden until you go there. You can turn it, zoom it, and step back from one organ to the whole body.
+- **Built (2026-12-31):** `OrganMap` copies the organ's real walls under the zone and draws them with `OrganMap.shader`, cut open towards you, in the organ's own colours. It marks you and which way you face, the statues, the ways out, the boss, the goal and the cells. `Explorer` notes every chamber and vessel you swim into (`Explored`, in the save), says a chamber's name the first time, and the map only draws those; the rest is a faint outline. Drag or A/D/W/S turns it, scroll or Q/E zooms. "Whole body" steps back to the old chart, where you can pick another organ and travel to its statues.
+  - **Checked:** The same test run. In the browser the lungs and the heart were opened, turned and zoomed. **Known fault:** the openings between the heart's rooms look jagged. The owner wants a map that looks more hand-made; later. **Not checked:** the speed of a build with the new map in it.
 
 ### Phase 39: Quests, plus germ group 4
 - **Delivers:** Story quests (the main path, with Sam and Robin), side quests in each organ, and three small daily quests. Most are about fighting, such as beating an elite cell or landing a long combo. Achievements too. **People to talk to (asked for 2026-12-31):** other germs and a few friendly body cells live in the organs. Some sell things, some guard a way through, and some ask for a favour, which starts a side story.
 
 ### Phase 40: Esc menu, character page and accessories
 - **Delivers:** Your germ in 3D on one side and a grid of buttons on the other: Character, Germs, Gear, Shop, Quests, Achievements, Map, Notebook, Settings. The layout idea comes from your picture, in our own lab-paper style. Accessories include a Santa hat and never change stats.
+- **First part built (2026-12-31):** `EscMenu` replaces the pause list: your germ turning in 3D with its level and plates, eight icon buttons (Map, Germs, Notebook, Mutations, Combos, How to play, Settings, Feedback), what to do now, and Save, Restart and Quit along the bottom. **Germs** explains each germ's attack, skill and ultimate; **Combos** lists every move with its keys. The mutation tree can be read anywhere but still only grows inside a cell. Gear, Shop, Quests, Achievements and accessories join it when those phases are built.
+  - **Checked:** The same test run. In the browser the menu, Germs, Combos and How to play were opened by mouse at 1280×720, 1024×600 and 1920×1080. **The owner didn't like the look** (2027-01-01): no colour told one thing from another, the germ started with its back to you, and two germs could overlap in the picture. All three are being redone in Phase 36.2. **Not checked:** a gamepad on the new pages.
 
 ### Phase 41: A minigame for every cell, plus germ group 5
 - **Delivers:** Three short versions per organ, built on its rhythm. Missing costs a little time, never the whole try. Copies infect cells without one.

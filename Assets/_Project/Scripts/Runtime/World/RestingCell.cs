@@ -30,6 +30,9 @@ namespace Lysogenic.World
         public static event Action<RestingCell> Lit;
 
         public string DisplayName => displayName;
+        public Material UnlitMaterial => unlitMaterial;
+        public Material LitMaterial => litMaterial;
+        public Material GlowMaterial => glow != null && glow.TryGetComponent(out Renderer r) ? r.sharedMaterial : litMaterial;
         public bool IsLit { get; private set; }
         public Transform Door => door;
         public Vector3 ExitPoint => door.position + door.forward * 1.6f;

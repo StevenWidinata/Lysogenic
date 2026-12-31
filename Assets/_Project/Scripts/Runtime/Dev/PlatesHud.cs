@@ -108,7 +108,7 @@ namespace Lysogenic.Dev
             }
         }
 
-        private void OnLit(RestingCell c) => Toast($"{c.DisplayName} lit. If you're popped, you come back here.", Mint);
+        private void OnLit(RestingCell c) => Toast($"Statue awake: {Explored.NameOf(c.gameObject.scene.name, c.name)}. Travel here from the map ({{Map}}).", Mint);
 
         private void OnGained(int amount, string why)
         {

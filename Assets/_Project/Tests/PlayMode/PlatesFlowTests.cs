@@ -104,7 +104,7 @@ namespace Lysogenic.Tests
             yield return null;
 
             Assert.That(dock.RestingCandidate, Is.SameAs(rest), "in reach");
-            Assert.That(dock.Prompt, Does.Contain("checkpoint"), "an unlit one says it becomes your checkpoint");
+            Assert.That(dock.Prompt, Does.Contain("come back here"), "an unlit one says you come back to it");
             Assert.That(rest.IsLit, Is.False);
             Assert.That(dock.HandleDockPress(), Is.True, "dock press slips in, no receptor to fit");
             Assert.That(dock.IsResting && swim.IsHeld, Is.True);

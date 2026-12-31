@@ -57,6 +57,17 @@ namespace Lysogenic.World
         public static int Escapes { get; private set; }
         public static event Action<MucusPatch> Grabbed;
 
+        /// <summary>No mucus grabs you for a while: you've only just arrived.</summary>
+        public static void LetBe(float seconds) => freeUntil = Mathf.Max(freeUntil, Time.time + seconds);
+
+        /// <summary>Is there room for you at <paramref name="at"/>, clear of every blob?</summary>
+        public static bool ClearAt(Vector3 at, float room)
+        {
+            foreach (MucusPatch m in FindObjectsByType<MucusPatch>(FindObjectsSortMode.None))
+                if (m.TryGetComponent(out SphereCollider c) && (c.bounds.center - at).magnitude < c.bounds.extents.x + room) return false;
+            return true;
+        }
+
         public float Progress => wriggle.Progress;
         public float Distance => distance;
 

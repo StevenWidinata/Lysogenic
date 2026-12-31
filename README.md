@@ -50,7 +50,7 @@ The bloodstream and the lungs are playable in the browser and in the editor. The
 | 24 | Slice release and playtest | Planned |
 | 25–31 | The other six organs, the story, both endings and New Game+ | Built, waiting on a playtest |
 | **32** | **Balance and polish** (32.1 the body answers what you take; 32.2 the three difficulties; 32.3 speed; 32.4 the loading crash) | **Built; the loading crash was never seen here, so its cause isn't known** |
-| **33–43** | **The big revision: fighting first** (see below) | **Started: 33.1 to 33.3 built (your combos, theirs, group fights)** |
+| **33–43** | **The big revision: fighting first** (see below) | **Started: 33.1 to 33.3 and 33.4a built (combos, group fights, elites and ambushes), 42 (tutorial), statues (37), the 3D map (38), the first Esc menu (40)** |
 | 44–48 | The whole human, more modes, desktop, mobile and launch | Planned |
 | 49 | The learning layer: discovery cards, real-or-game tags, bonus questions and the host's healthy habits ([GDD 6.13](docs/GDD.md)) | Planned, last |
 
@@ -102,7 +102,8 @@ Read this section before writing any code. If you are a new person (or a new Cla
 
 - **Phase 33 (fighting) has started, 2026-12-31.** This is the newest note; the ones under it are older.
   - **Built:** your combos with a hit counter and finishers (33.1), immune cells with chains you can break by dodging (33.2), and group fights where they take turns (33.3). To try it, press Shift+F8 for the heart, then Shift+F1 for a macrophage and two neutrophils. Shift+F8 changes your save, so use a private window to keep it.
-  - **Next:** the owner played it and asked for a clearer game first: an ultimate bar, facts only on Tab, a full tutorial, an Esc menu, statues to teleport to and a 3D map. The new order is in [docs/ROADMAP.md](docs/ROADMAP.md), Milestone 5.
+  - **Built after that, because the owner asked for a clearer game first:** elites and ambushes (33.4a), an ultimate bar and facts only on Tab (42.1), a tutorial you do step by step (42.2), statues you can travel to (37), a 3D map of the organ on M (38) and an Esc menu with every combo and germ in it (40).
+  - **Next:** menus in a 16-bit adventure style with one colour for each section, and a mutation tree of its own for each germ. The order is in [docs/ROADMAP.md](docs/ROADMAP.md), Milestone 5.
 - **Phase 31 (story and endings) is done, 2026-12-31.**
   - **Built:** the host's day (31.1), their lines (31.2), the sneeze ending (31.3; Shift+F10 goes straight to it), the hidden ending (31.4; Shift+F12) and New Game+ (31.5). The eight organs are built, the brain last. The download is 14.97 MB of 15 with gzip, so anything new has to make room first (32.3).
   - **Phase 32, balance and polish, is built.** 32.1 is built: fever, antibodies and T cells come after the 2nd, 4th and 6th organ, or by a latest day. 32.2 is built: Gentle, Normal and Fierce also change bosses, finales and the body clock, and you pick one at New game. 32.3 is built: every organ runs 3 to 5 fps faster, and the picture draws a little less while frames are slow. 32.4: the loading crash didn't happen in 30 loads, so its cause isn't known; the loading page now shows the reason if it does. After those comes the big revision, starting with fighting (Phase 33). The owner dropped the 15 MB download limit on 2026-12-31. The plan is in [docs/ROADMAP.md](docs/ROADMAP.md).

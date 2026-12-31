@@ -932,6 +932,30 @@ Phase 33 is done when **fighting a macrophage and two neutrophils is fun by itse
 |---|---|---|---|---|---|
 | | | | | | |
 
+## Phases 37, 38, 40 and 42: can a new player find their way? (about twenty minutes)
+
+Best with somebody who has never played. Start a **new game** and say nothing.
+
+**1. The tutorial (42.2).** Twelve steps, each waits until it's done.
+- Which step took longest, and what did they try first? Did they ever do something the card didn't mean?
+- After it, can they tell you what the bar at the bottom is for, and how to dodge?
+
+**2. Tab and the ultimate bar (42.1).**
+- Do they hold Tab without being told again? Is anything still on screen that they never look at?
+
+**3. Statues (37).** Rest at the first one, swim on, then press **M** and go back to it.
+- Did they see the statue before they were next to it? Did they know what it was for?
+
+**4. The map (38).** Ask them to point at where they are, then to turn the map so it matches what they see.
+- How long did it take? Could they find the way to the goal from the map alone?
+
+**5. The Esc menu (40).** Ask: "What does your skill do?" and "How do you do an uppercut?"
+- Did they find Germs and Combos by themselves?
+
+| Tester | Date | Tutorial clear? (1 to 5) | Map clear? (1 to 5) | Got lost? | Notes |
+|---|---|---|---|---|---|
+| | | | | | |
+
 ## Phase 14 check: the "done when" test (about forty minutes)
 
 Phase 14 is done when **a fight with a neutrophil feels fair and readable, and a player can still finish the lungs without fighting.** Play these three runs from a **new game**, in order, without reading the 14.x sections below first (they're the reference if something is unclear). Every immune cell in the lungs is in the air sacs: a neutrophil patrols each side, and the macrophage drifts in the right air sacs. The trachea and bronchi have none.

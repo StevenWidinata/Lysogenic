@@ -146,6 +146,35 @@ namespace Lysogenic.Tests
             Assert.That(hud.Reading, Is.Null, "gone again when you let go");
         }
 
+        [UnityTest]
+        public IEnumerator TheEscMenuShowsYourGermAndTheTreeIsLookOnlyOutsideACell()
+        {
+            yield return NewGame();
+            var menus = Object.FindAnyObjectByType<GameMenus>();
+            menus.SetPaused(true);
+            yield return null;
+            Assert.That(Time.timeScale, Is.EqualTo(0f));
+            Assert.That(GameObject.Find("Mutation Preview"), Is.Not.Null, "your germ, turning");
+            EscMenu.Go(EscMenu.Page.Combos);
+            Assert.That(EscMenu.Back(), Is.True, "Esc on a page goes back to the grid");
+            Assert.That(EscMenu.Showing, Is.EqualTo(EscMenu.Page.Menu));
+            Assert.That(EscMenu.Back(), Is.False, "and on the grid it leaves the menu");
+            menus.SetPaused(false);
+            yield return null;
+            Assert.That(GameObject.Find("Mutation Preview"), Is.Null, "gone with the menu");
+            Assert.That(Time.timeScale, Is.EqualTo(1f));
+
+            // The tree can be read anywhere, but nothing grows outside a cell.
+            Genome.Restore(20, null);
+            MutationScreen tree = MutationScreen.Current;
+            tree.OpenToLook();
+            yield return null;
+            Assert.That(tree.IsOpen, Is.True, "it stays open outside a cell");
+            tree.BuySelected();
+            Assert.That(Genome.Material, Is.EqualTo(20), "nothing was spent");
+            tree.Close();
+        }
+
         private static T Find<T>(string name) where T : Component
         {
             GameObject go = GameObject.Find(name);

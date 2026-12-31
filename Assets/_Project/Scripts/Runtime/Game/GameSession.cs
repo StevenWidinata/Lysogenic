@@ -488,6 +488,128 @@ namespace Lysogenic.Game
             StartCoroutine(EnterZone(zone, entrance, false, applyGlobal: false));
         }
 
+        // ---- Statues (Phase 37) ----
+
+        /// <summary>How an entrance that's a statue is written: this, then the resting cell's name.</summary>
+        public const string StatueEntrance = "statue:";
+        private Material statueStone, statueAwake;
+
+        /// <summary>The names of the resting cells you've woken in <paramref name="zone"/>.</summary>
+        public System.Collections.Generic.List<string> StatuesAwake(string zone)
+        {
+            var names = new System.Collections.Generic.List<string>();
+            if (state == null) return names;
+            string prefix = zone + "/";
+            foreach (string key in state.restingCells)
+                if (key != null && key.StartsWith(prefix)) names.Add(key.Substring(prefix.Length));
+            names.Sort(StringComparer.Ordinal);
+            return names;
+        }
+
+        /// <summary>Whether the map can take you anywhere now, and if not, why.</summary>
+        public bool CanTravel(out string why)
+        {
+            why = null;
+            if (State != Mode.Playing || swimmer == null || (BreathedIn.Current != null && BreathedIn.Current.Riding)) why = "Not right now.";
+            else if (Finale.Running) why = "Not while the organ is throwing you out.";
+            else if (target != null && target.IsSwallowed) why = "Get free first.";
+            else
+                foreach (ImmuneAgent a in ImmuneAgent.All)
+                    if (a.CanBeHit && a.IsAfterYou && (a.transform.position - swimmer.transform.position).sqrMagnitude < 30f * 30f)
+                        why = "Something is after you. Lose it first.";
+            return why == null;
+        }
+
+        /// <summary>To a statue you've woken, in this organ or another. False if you can't go now.</summary>
+        public bool TravelTo(string zone, string restingCell)
+        {
+            if (!CanTravel(out _) || !state.IsRestingCellLit(GameState.CellKey(zone, restingCell))) return false;
+            if (zone != loadedZone)
+            {
+                Travel(zone, StatueEntrance + restingCell);
+                return true;
+            }
+            RestingCell to = FindStatue(StatueEntrance + restingCell);
+            if (to == null) return false;
+            StartCoroutine(Hop(to));
+            return true;
+        }
+
+        private IEnumerator Hop(RestingCell to)
+        {
+            State = Mode.Loading;
+            yield return FadeTo(1f);
+            swimmer.Teleport(Beside(to));
+            ArriveAt(to);
+            State = Mode.Playing;
+            SaveNow();
+            yield return FadeTo(0f);
+        }
+
+        /// <summary>A little further out than the door, so there's room for the camera, and not in a blob of mucus.</summary>
+        private static Vector3 Beside(RestingCell r)
+        {
+            Transform door = r.Door;
+            foreach (Vector3 step in new[] { door.forward, door.forward + door.right * 2f, door.forward - door.right * 2f, door.forward * 2.5f })
+                if (Lysogenic.World.MucusPatch.ClearAt(r.ExitPoint + step, 0.8f) && !Physics.CheckSphere(r.ExitPoint + step, 0.6f, ~0, QueryTriggerInteraction.Ignore))
+                    return r.ExitPoint + step;
+            return r.ExitPoint;
+        }
+
+        /// <summary>Beside a statue: it's your checkpoint now, your shell is whole and your copies are with you.</summary>
+        private void ArriveAt(RestingCell at)
+        {
+            RestingCell.Last = at;
+            state.RestedIn(GameState.CellKey(at.gameObject.scene.name, at.name));
+            Lysogenic.World.MucusPatch.LetBe(4f);
+            if (player.TryGetComponent(out Lysogenic.Combat.ShellPlates plates)) plates.RefillAll();
+            if (target != null)
+            {
+                target.Shed();
+                target.Shelter();
+            }
+            if (swarm != null) swarm.Bring(Beside(at));
+            // Look along the wall: the statue to one side, the way on ahead.
+            Statue s = at.GetComponentInChildren<Statue>();
+            if (s != null && Camera.main != null && Camera.main.TryGetComponent(out Lysogenic.Cameras.ThirdPersonCamera view)) view.RequestLook(s.transform.right);
+            Lysogenic.Audio.Sound.Play(Lysogenic.Audio.Sfx.Checkpoint, 0.5f);
+        }
+
+        private RestingCell FindStatue(string entrance)
+        {
+            if (string.IsNullOrEmpty(entrance) || !entrance.StartsWith(StatueEntrance)) return null;
+            string wanted = entrance.Substring(StatueEntrance.Length);
+            foreach (RestingCell r in RestingCell.All)
+                if (r.gameObject.scene.name == loadedZone && r.name == wanted) return r;
+            return null;
+        }
+
+        /// <summary>A statue at every resting cell of the zone just loaded, carved like the germ you are.</summary>
+        private void RaiseStatues()
+        {
+            var model = player != null ? player.GetComponentInChildren<MutationLook>(true) : null;
+            foreach (RestingCell r in RestingCell.All)
+            {
+                if (r.gameObject.scene.name != loadedZone) continue;
+                if (statueStone == null && r.UnlitMaterial != null)
+                {
+                    statueStone = new Material(r.UnlitMaterial) { name = "Statue Stone", hideFlags = HideFlags.DontSave };
+                    statueStone.SetColor("_BaseColor", new Color(0.72f, 0.68f, 0.78f));
+                    // Pale jade: awake, and still stone, so it's never taken for a second you.
+                    statueAwake = new Material(r.LitMaterial) { name = "Statue Awake", hideFlags = HideFlags.DontSave };
+                    statueAwake.SetColor("_BaseColor", new Color(0.62f, 0.78f, 0.71f));
+                    statueAwake.SetColor("_EmissionColor", new Color(0.2f, 0.75f, 0.55f) * 0.12f);
+                }
+                // For checks in the browser: ?statues=1 has them all awake.
+                if ((Application.absoluteURL ?? "").Contains("statues=1"))
+                {
+                    state.RestedIn(GameState.CellKey(loadedZone, r.name));
+                    r.SetLit(true);
+                }
+                Statue.Create(r, model, statueStone, statueAwake, r.GlowMaterial);
+            }
+        }
+
         /// <summary>For playtests (Shift+F8): the lungs taken, the heart gate's level reached, and into the heart.</summary>
         public void SkipToHeart()
         {
@@ -618,8 +740,11 @@ namespace Lysogenic.Game
             ApplyZone();
 
             player.SetActive(true);
+            RaiseStatues();
             Vector3 at = usePosition ? state.position : ArrivalPoint(entrance);
             swimmer.Teleport(at);
+            RestingCell statue = usePosition ? null : FindStatue(entrance);
+            if (statue != null) ArriveAt(statue);
 
             Zone z = Zone.At(at);
             if (z != null && z.IsOrgan && string.IsNullOrEmpty(state.organEntry))
@@ -650,6 +775,8 @@ namespace Lysogenic.Game
 
         private Vector3 ArrivalPoint(string entrance)
         {
+            RestingCell statue = FindStatue(entrance);
+            if (statue != null) return Beside(statue);
             ZoneEntrance e = ZoneEntrance.Find(entrance) ?? ZoneEntrance.Find(firstEntrance);
             if (e != null) return e.transform.position;
             foreach (Zone z in FindObjectsByType<Zone>(FindObjectsSortMode.None))
@@ -746,6 +873,8 @@ namespace Lysogenic.Game
                 foreach (ReceptorShape s in (ReceptorShape[])Enum.GetValues(typeof(ReceptorShape)))
                     state.spikeMemory.Add(new SpikeLevel { shape = (int)s, level = clock.Memory[s] });
             }
+            state.explored.Clear();
+            state.explored.AddRange(Explored.All);
             state.notebook.Clear();
             state.notebook.AddRange(Encyclopedia.KnownIdList);
             state.material = Genome.Material;
@@ -794,6 +923,7 @@ namespace Lysogenic.Game
             }
             Genome.Restore(state.material, state.mutations);
             Experience.Restore(state.exp);
+            Explored.Restore(state.explored);
             PlayerSpecies.Restore(state.species, state.ultimateCharge);
             // The shape-shifter's disguises are short and never saved.
             Lysogenic.Immune.Disguise.Clear();

@@ -44,11 +44,13 @@ namespace Lysogenic.Game
             "{Skill} is your skill, <b>[skill]</b>. Use it now. It needs a few seconds before the next one.",
             "The long bar at the bottom is your ultimate, <b>[ultimate]</b>. Fighting and taking cells fill it. It's full now: press {Ultimate}.",
             "Hold {Notebook} while you look at something to read about it. Let go to close it.",
-            "Press {Map} to see where you are and what's taken. Press it again to close it.",
+            "[map] to see where you are. Rest where a statue stands to wake it: then the map can take you there. Close it when you've looked.",
         };
         public const string ReadyText = "That's everything. Now take the lungs: the goal at the top says what's next. {Pause} has this tutorial again.";
         /// <summary>With no cell to practise on for this long (another organ), the cell steps are left out, seconds.</summary>
         private const float GiveUpOnCells = 6f;
+        /// <summary>How far off the one to practise on starts, metres.</summary>
+        private const float PartnerFrom = 9f;
 
         private static bool armed;
 
@@ -88,7 +90,13 @@ namespace Lysogenic.Game
         /// <summary>The cell the guide rings: the nearest lining cell your spike fits.</summary>
         public HostCell Target { get; private set; }
         public string Text => !running ? null : Step >= StepCount ? ReadyText
-            : Steps[Step].Replace("[skill]", PlayerSpecies.Current.Skill).Replace("[ultimate]", PlayerSpecies.Current.Ultimate);
+            : Words(Step);
+        /// <summary>A step's words with your germ's own skill and ultimate in them. A gamepad has no map button unless you give it one.</summary>
+        public static string Words(int step) => Steps[step].Replace("[skill]", PlayerSpecies.Current.Skill)
+            .Replace("[ultimate]", PlayerSpecies.Current.Ultimate)
+            .Replace("[map]", Lysogenic.Core.Prompts.Name("Map") == "(unbound)" ? "Press {Pause} and pick the map" : "Press {Map}");
+        /// <summary>On one of the steps with somebody to fight.</summary>
+        public static bool Fighting => Active && Current.Step >= FightStep && Current.Step < SkillStep;
         /// <summary>The neutrophil that came to practise on, or null.</summary>
         public ImmuneAgent Partner => partner;
 
@@ -156,6 +164,12 @@ namespace Lysogenic.Game
             usedSkill = usedUltimate = sawMap = false;
             // The ultimate normally takes a while to fill: here it's full, so you can see what it does.
             if (running && Step == SkillStep + 1) PlayerSpecies.AddCharge(1f);
+            if (!running || Step <= SkillStep + 1) return;
+            // The practice fight is over: nobody interrupts the reading, and the noise you were told to make doesn't count.
+            if (partner != null) Destroy(partner.gameObject);
+            partner = null;
+            Zone here = swimmer != null ? Zone.At(swimmer.transform.position) : null;
+            if (here != null) here.CalmBy(0f);
         }
 
         private void MoveOn(int to)
@@ -220,6 +234,8 @@ namespace Lysogenic.Game
             stepTime += dt;
             if (Facts.Held) factsTime += dt;
             if (BodyMapScreen.Current != null && BodyMapScreen.Current.IsOpen) sawMap = true;
+            // A shell that never runs out while you learn.
+            if (Step >= FightStep && Step < StepCount && plates != null && plates.Current <= 1) plates.RefillAll();
             if (Step >= FightStep && Step < SkillStep) Practise(dt);
             lookTravel += look.ReadValue<Vector2>().magnitude;
             if (move.ReadValue<Vector2>().magnitude > 0.5f) swimTime += dt;
@@ -231,11 +247,10 @@ namespace Lysogenic.Game
             }
         }
 
-        /// <summary>Somebody to fight, brought again if it's popped or lost, and a shell that never runs out while you learn.</summary>
+        /// <summary>Somebody to fight, brought again if it's popped or lost: in front of you if there's room, else where there is.</summary>
         private void Practise(float dt)
         {
             if (swimmer == null) return;
-            if (plates != null && plates.Current <= 1) plates.RefillAll();
             if (docker != null && docker.State != DockingController.Phase.None) return;
             Vector3 you = swimmer.transform.position;
             bool here = partner != null && !partner.IsPopped && (partner.transform.position - you).sqrMagnitude < 30f * 30f;
@@ -249,7 +264,18 @@ namespace Lysogenic.Game
             // None in this organ: nothing to practise on, so on to the skill.
             if (like == null) { MoveOn(SkillStep); return; }
             Transform view = Camera.main != null ? Camera.main.transform : swimmer.transform;
-            partner = Arrivals.Copy(like, you, view.forward * 9f, "Neutrophil (practice)");
+            Vector3 way = view.forward;
+            float room = 0f;
+            foreach (float turn in new[] { 0f, 35f, -35f, 70f, -70f, 110f, -110f, 180f })
+            {
+                Vector3 to = Quaternion.AngleAxis(turn, view.up) * view.forward;
+                float r = Arrivals.Room(you, to, PartnerFrom, like.BodyRadius);
+                if (r <= room + 0.5f) continue;
+                room = r;
+                way = to;
+                if (room >= PartnerFrom - 1f) break;
+            }
+            partner = Arrivals.Copy(like, you, way * PartnerFrom, "Neutrophil (practice)");
             partner.SendAfter(you);
         }
 
@@ -338,25 +364,29 @@ namespace Lysogenic.Game
             if (Step < StepCount) UiStyle.Print(new Rect(r.xMax - 134f, r.yMax - 26f, 120f, 20f), "{Pause} to skip", skipStyle);
             TutorialHints.GuideBottom = r.yMax;
 
-            if ((Step == 2 || Step == 3) && Target != null && Camera.main != null) RingTarget(Camera.main);
+            if (Camera.main == null) return;
+            if ((Step == 2 || Step == 3) && Target != null) RingTarget(Camera.main, Target.transform.position, 1.4f);
+            // Who to hit, or which way to turn to face it.
+            else if (Step >= FightStep && Step < SkillStep && partner != null && !partner.IsPopped)
+                RingTarget(Camera.main, partner.transform.position, partner.BodyRadius, ring: false);
         }
 
         /// <summary>
-        /// A mint ring round the target cell, or a mint arrow at the screen's edge pointing to it, kept below the cards at
+        /// A mint ring round the target, or a mint arrow at the screen's edge pointing to it, kept below the cards at
         /// the top. Mint, not gold: the golden jackpot cell has gold rings of its own.
         /// </summary>
-        private void RingTarget(Camera cam)
+        private void RingTarget(Camera cam, Vector3 world, float size, bool ring = true)
         {
             Color gold = new(UiStyle.Mint.r, UiStyle.Mint.g, UiStyle.Mint.b, alpha);
             Color ink = new(UiStyle.Ink.r, UiStyle.Ink.g, UiStyle.Ink.b, alpha);
-            Vector3 world = Target.transform.position;
             Vector3 sp = cam.WorldToScreenPoint(world);
             var centre = new Vector2(sp.x, Screen.height - sp.y);
             bool inView = sp.z > 0f && centre.x > 0f && centre.x < Screen.width && centre.y > 0f && centre.y < Screen.height;
             if (inView)
             {
+                if (!ring) return;
                 // About the cell's size on screen, never tiny.
-                Vector3 edge = cam.WorldToScreenPoint(world + cam.transform.right * 1.4f);
+                Vector3 edge = cam.WorldToScreenPoint(world + cam.transform.right * size);
                 float radius = Mathf.Clamp(Mathf.Abs(edge.x - sp.x) * 1.25f, 34f, 260f);
                 float pulse = 1f + 0.06f * Mathf.Sin(Time.unscaledTime * 4f);
                 Circle(centre, radius * pulse + 2f, ink, 6f);

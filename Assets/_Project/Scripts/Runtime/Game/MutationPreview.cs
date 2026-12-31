@@ -65,6 +65,14 @@ namespace Lysogenic.Game
             return preview;
         }
 
+        /// <summary>Step the camera back (above 1), so the whole germ is in the picture, spike and all.</summary>
+        public void StepBack(float by)
+        {
+            if (cam == null) return;
+            cam.transform.localPosition = new Vector3(0f, 0.62f, 1.9f * by);
+            cam.transform.LookAt(transform.position + Vector3.up * 0.14f);
+        }
+
         /// <summary>Draw only while the screen is open.</summary>
         public void Show(bool on)
         {

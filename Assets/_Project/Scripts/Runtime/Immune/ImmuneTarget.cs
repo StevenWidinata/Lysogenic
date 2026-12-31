@@ -447,6 +447,9 @@ namespace Lysogenic.Immune
             Respawned?.Invoke();
         }
 
+        /// <summary>You just travelled somewhere: a moment before anything can touch you, like after a pop.</summary>
+        public void Shelter() => safeUntil = Time.time + grace;
+
         private void Calm(Zone z)
         {
             if (z == null) return;

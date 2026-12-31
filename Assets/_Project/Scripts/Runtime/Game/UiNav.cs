@@ -33,6 +33,8 @@ namespace Lysogenic.Game
         public static int PageFlip { get; private set; }
         /// <summary>OnGUI has drawn at least one control since startup (it doesn't in a headless test run).</summary>
         public static bool EverDrawn { get; private set; }
+        /// <summary>The place in the order of the control drawn last, for a grid's own left and right.</summary>
+        public static int LastIndex { get; private set; } = -1;
         /// <summary>Controls drawn last frame.</summary>
         public static int Count => lastCount;
 
@@ -94,7 +96,7 @@ namespace Lysogenic.Game
                 keyType = e.type;
                 count = 0;
             }
-            int index = count++;
+            int index = LastIndex = count++;
             if (e.type == EventType.Repaint)
             {
                 EverDrawn = true;

@@ -188,12 +188,15 @@ namespace Lysogenic.Dev
                 string parts = $"Swarm {swarm.Count}";
                 if (swarm.WaitingCount > 0) parts += $" ({swarm.WaitingCount} waiting as decoys)";
                 if (swarm.BusyCount > 0) parts += $" ({swarm.BusyCount} on their way or docking)";
-                lines.Add($"{parts}:  {{SwarmSend}} send one where you aim, hold {{SwarmSend}} send all,  {{SwarmRecall}} recall");
+                lines.Add($"{parts}:  {{SwarmSend}} send one,  hold {{SwarmSend}} send all,  {{SwarmRecall}} recall");
             }
             if (lines.Count == 0 && docker.WakeAllProgress <= 0f) return;
             float h = 10f + lines.Count * 20f + (docker.WakeAllProgress > 0f ? 14f : 0f);
             // Above the attack and dodge readies in the bottom left.
-            var r = new Rect(16f, Screen.height - h - 46f, 560f, h);
+            float w = docker.WakeAllProgress > 0f ? 200f : 0f;
+            foreach (string l in lines) w = Mathf.Max(w, small.CalcSize(new GUIContent(Prompts.Fill(l))).x + 24f);
+            // A line for a cell or a wall in the middle, when there's no room beside it, goes underneath.
+            var r = new Rect(16f, Screen.height - h - (string.IsNullOrEmpty(docker.Prompt) || Screen.width > 1500f ? 46f : 96f), Mathf.Min(w, Screen.width - 32f), h);
             UiStyle.PlateAt(r);
             for (int i = 0; i < lines.Count; i++)
                 UiStyle.Print(new Rect(r.x + 10f, r.y + 5f + i * 20f, r.width - 20f, 20f), lines[i], small);
@@ -209,7 +212,8 @@ namespace Lysogenic.Dev
         private void ScanReadout(float cx, float cy)
         {
             IScannable target = scanner != null ? scanner.Target : null;
-            if (target == null || (scanner.Progress <= 0f && Fighting(target))) return;
+            // Nothing to read about while something is after you, unless you scan on purpose.
+            if (target == null || (scanner.Progress <= 0f && (Fighting(target) || Hunted() || GuidedStart.Fighting))) return;
             // Once you know it, its name and page only show while Tab is held.
             if (Encyclopedia.IsKnown(target.Entry)) return;
             string line = Prompts.Fill($"{target.ScanName}   hold {{Scan}} to scan");
@@ -220,6 +224,12 @@ namespace Lysogenic.Dev
             UiStyle.PlateAt(plate);
             UiStyle.Print(plate, line, centred);
             if (scanner.Progress > 0f) Bar(new Rect(plate.x + 12f, plate.yMax + 6f, Mathf.Min(160f, tw - 24f), 6f), scanner.Progress, Mint);
+        }
+
+        private static bool Hunted()
+        {
+            foreach (ImmuneAgent a in ImmuneAgent.All) if (a.CanBeHit && a.IsAfterYou) return true;
+            return false;
         }
 
         /// <summary>In the middle of a fight with it, so its name stays out of the way. Holding scan still shows it.</summary>
@@ -429,7 +439,8 @@ namespace Lysogenic.Dev
 
         private void Banner(string message, float y)
         {
-            float w = Mathf.Min(720f, Screen.width - 40f);
+            // As wide as the words, so it stays clear of the swarm's line on the left.
+            float w = Mathf.Min(centred.CalcSize(new GUIContent(Prompts.Fill(message))).x + 32f, Screen.width - 40f);
             var r = new Rect((Screen.width - w) * 0.5f, y, w, 34f);
             UiStyle.PlateAt(r);
             UiStyle.Print(r, message, centred);

@@ -80,6 +80,26 @@ namespace Lysogenic.Immune
         public float SightRange => sightRange * Boost;
         public float SightHalfAngle => sightHalfAngle;
         public float BodyRadius => bodyRadius;
+
+        private Renderer[] shown;
+
+        /// <summary>
+        /// A cell the camera is inside of isn't drawn: from in there its ink line fills the whole screen. The camera calls this
+        /// every frame with where it is.
+        /// </summary>
+        public static void KeepClearOf(Vector3 eye)
+        {
+            foreach (ImmuneAgent a in All)
+            {
+                if (a == null) continue;
+                float reach = a.bodyRadius * 1.15f + (a.shown != null ? 0.35f : 0.2f);
+                bool inside = (a.transform.position - eye).sqrMagnitude < reach * reach;
+                if (inside == (a.shown != null)) continue;
+                Renderer[] looks = inside ? a.GetComponentsInChildren<Renderer>(true) : a.shown;
+                foreach (Renderer r in looks) if (r != null) r.forceRenderingOff = inside;
+                a.shown = inside ? looks : null;
+            }
+        }
         /// <summary>
         /// Damage it takes to pop. Doubled in Phase 33.1, so a whole chain fits in a fight: the hits come about twice as
         /// fast as before, so a fight lasts about as long.

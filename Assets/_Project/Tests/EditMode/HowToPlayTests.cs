@@ -53,9 +53,11 @@ namespace Lysogenic.Tests
             foreach (Prompts.Device d in new[] { Prompts.Device.Keyboard, Prompts.Device.Gamepad })
             {
                 Prompts.Forced = d;
-                foreach (string step in GuidedStart.Steps)
+                for (int i = 0; i < GuidedStart.StepCount; i++)
                 {
+                    string step = GuidedStart.Words(i);
                     string shown = Prompts.Fill(step);
+                    Assert.That(shown, Does.Not.Contain("["), $"{step} on {d}");
                     Assert.That(shown, Does.Not.Contain("{"), $"{step} on {d}");
                     Assert.That(shown, Does.Not.Contain("(unbound)"), $"{step} on {d}");
                 }

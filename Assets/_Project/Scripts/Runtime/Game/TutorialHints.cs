@@ -100,7 +100,7 @@ namespace Lysogenic.Game
             Add("facts", "Hold {Notebook} to read about what you're looking at. Every page is kept in the notebook, in the {Pause} menu.",
                 () => NotebookScreen.FoundCount > StartingPages,
                 () => Facts.EverRead, wait: 4f, anytime: true);
-            Add("body-map", "Press {Map} to see the whole body and how far you've spread.",
+            Add("body-map", "Press {Map} for the map: where you are, what you've found and the statues you can travel to.",
                 () => session.HintDone("facts") && HostCell.InfectedCount >= 2,
                 () => BodyMapScreen.Current != null && BodyMapScreen.Current.EverOpened, wait: 20f, anytime: true);
             Add("lungs-taken", "The lungs are yours. The way out to the bloodstream, off the right air sacs, is open.",
@@ -115,6 +115,9 @@ namespace Lysogenic.Game
             // An elite (33.4) shrugs off ordinary hits: say so once, or it looks like they don't work.
             Add("elite", "A pale outline means an <b>elite</b>. Only a finisher, or breaking its chain with a last-moment dodge, dazes it.",
                 () => NearElite(14f), () => eliteTime > 8f, wait: 0.5f, anytime: true);
+            // The first statue you come near (37): what it's for.
+            Add("statue", "A <b>statue</b> marks a resting cell. Press {Dock} at its round door to rest and wake it: you come back here if you're popped, and the map can bring you here.",
+                () => session.HintDone("fit") && NearSleepingStatue(12f), () => AnyStatueAwake(), wait: 1.5f, anytime: true);
             // The least urgent: a jackpot nearby (18.2), once you've been inside a cell and know how docking goes
             // (one sits just below where the opening breath leaves you, 22.4).
             Add("jackpot", "A golden <b>jackpot</b> cell. Its lock only fills on breaths in: dock, line your spike up and hold it through three breaths in a row.",
@@ -141,6 +144,18 @@ namespace Lysogenic.Game
                 foreach (NotebookSlot s in NotebookCatalog.All) if (s.Find == NotebookFind.Start) n++;
                 return n;
             }
+        }
+
+        private bool NearSleepingStatue(float range)
+        {
+            RestingCell r = swimmer != null ? RestingCell.Nearest(swimmer.transform.position, range, out _) : null;
+            return r != null && !r.IsLit;
+        }
+
+        private static bool AnyStatueAwake()
+        {
+            foreach (RestingCell r in RestingCell.All) if (r.IsLit) return true;
+            return false;
         }
 
         private bool NearElite(float range)

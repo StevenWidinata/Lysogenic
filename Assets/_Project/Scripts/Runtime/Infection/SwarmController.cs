@@ -267,6 +267,18 @@ namespace Lysogenic.Infection
             copies.Clear();
         }
 
+        /// <summary>You travelled: the copies that follow you come along, round <paramref name="at"/>.</summary>
+        public void Bring(Vector3 at)
+        {
+            RecallAll();
+            foreach (Copy c in copies)
+            {
+                if (c.Decoy || c.Body == null) continue;
+                c.Body.position = at + Random.insideUnitSphere * 0.8f;
+                c.Velocity = Vector3.zero;
+            }
+        }
+
         public void RecallAll()
         {
             foreach (Copy c in copies)

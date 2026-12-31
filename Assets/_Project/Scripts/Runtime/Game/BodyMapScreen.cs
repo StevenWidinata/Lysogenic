@@ -7,7 +7,8 @@ using UnityEngine.InputSystem;
 namespace Lysogenic.Game
 {
     /// <summary>
-    /// The whole-body map (M), styled as an anatomy chart. The person is drawn in code, with each part of the body
+    /// The map (M). It opens on the organ you're in as a 3D model with the statues you can travel to (<see cref="OrganMap"/>,
+    /// Phase 38); a button steps back to the whole body, styled as an anatomy chart. There the person is drawn in code, with each part of the body
     /// filled by its state: taken, being infected (filling up as cells fall), open, locked, or later. Click a part for
     /// its progress, what opens it and a line about what it does. A strip along the bottom shows the body clock and
     /// when the fever, antibodies and T cells arrive. Time stands still while it's open. Placeholder look until the
@@ -27,6 +28,9 @@ namespace Lysogenic.Game
         private static readonly Color LockedFill = UiStyle.Hex(0xC9C1D3);
         private static readonly Color HubFill = UiStyle.Hex(0xC2283F);
 
+        public enum View { Organ, Body }
+
+        private OrganMap organ;
         private InputAction pause;
         private InputAction toggle;
         private InputActionMap playerMap;
@@ -40,6 +44,10 @@ namespace Lysogenic.Game
         public bool IsOpen { get; private set; }
         public bool HoldsPause => IsOpen || closedFrame == Time.frameCount;
         public string Selected => selected;
+        /// <summary>The organ in 3D, or the whole body.</summary>
+        public View Showing { get; private set; }
+        /// <summary>The organ's model while the map is open, or null.</summary>
+        public OrganMap Organ => organ;
         public bool EverOpened { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -50,6 +58,7 @@ namespace Lysogenic.Game
             pause = InputSystem.actions.FindAction("Player/Pause", true);
             toggle = InputSystem.actions.FindAction("Player/Map", true);
             playerMap = pause.actionMap;
+            if (!TryGetComponent(out Explorer _)) gameObject.AddComponent<Explorer>();
         }
 
         private void OnEnable() => Current = this;
@@ -94,12 +103,42 @@ namespace Lysogenic.Game
             style = GameSession.Current.Style;
             // Start on where you are.
             selected = (BodyAtlas.ForZone(GameSession.Current?.ZoneName) ?? BodyAtlas.Find(BodyAtlas.Lungs)).Id;
+            if (organ != null) Destroy(organ.gameObject);
+            organ = OrganMap.Create(GameSession.Current.ZoneName);
+            Showing = organ != null ? View.Organ : View.Body;
+            // The statue you'd most likely want: the one you rested at last.
+            if (organ != null && World.RestingCell.Last != null) organ.Select(World.RestingCell.Last.name, look: false);
+        }
+
+        /// <summary>From the organ to the whole body, or back.</summary>
+        public void Show(View view)
+        {
+            if (view == View.Organ && organ == null) return;
+            Showing = view;
+            UiNav.Reset(focusFirst: false);
+            Sound.Play(Sfx.UiMove, 0.5f);
+        }
+
+        /// <summary>To a statue you've woken. If you can't go now, the map says why and stays.</summary>
+        public bool Travel(string zone, string restingCell)
+        {
+            GameSession session = GameSession.Current;
+            if (session == null) return false;
+            if (!session.CanTravel(out _))
+            {
+                Sound.Play(Sfx.UiDenied, 0.6f);
+                return false;
+            }
+            if (IsOpen) Close();
+            return session.TravelTo(zone, restingCell);
         }
 
         public void Close()
         {
             if (!IsOpen) return;
             IsOpen = false;
+            if (organ != null) Destroy(organ.gameObject);
+            organ = null;
             Sound.Play(Sfx.UiClose, 0.45f);
             closedFrame = Time.frameCount;
             Time.timeScale = 1f;
@@ -140,11 +179,16 @@ namespace Lysogenic.Game
             MakeStyles();
             GUI.depth = -10;
             UiStyle.DimScreen();
+            if (Showing == View.Organ && organ != null)
+            {
+                DrawOrgan();
+                return;
+            }
             float w = Mathf.Min(960f, Screen.width - 30f), h = Mathf.Min(620f, Screen.height - 30f);
             var panel = new Rect((Screen.width - w) * 0.5f, (Screen.height - h) * 0.5f, w, h);
             UiStyle.Sheet(panel);
             UiStyle.Print(new Rect(panel.x + 28f, panel.y + 18f, w - 56f, 36f), "The body", head);
-            UiStyle.Print(new Rect(panel.x + 28f, panel.y + 24f, w - 56f, 26f), Prompts.Fill((Prompts.UsingGamepad && Prompts.Name("Map") == "(unbound)" ? "Pick a part.   {Back} to close" : "Pick a part.   {Map} or {Back} to close")), smallRight);
+            UiStyle.Print(new Rect(panel.x + 28f, panel.y + 24f, w - 56f, 26f), Prompts.Fill((Prompts.UsingGamepad && Prompts.Name("Map") == "(unbound)" ? "Pick a part.   {Back} to close" : "Pick a part.   " + CloseHint)), smallRight);
 
             const float clockH = 84f;
             float figH = h - 64f - clockH - 12f;
@@ -157,6 +201,95 @@ namespace Lysogenic.Game
             DrawDetails(new Rect(detailX, panel.y + 64f, panel.xMax - detailX - 28f, figH - 10f));
             DrawClock(new Rect(panel.x + 28f, panel.yMax - clockH - 8f, w - 56f, clockH));
         }
+
+        private const string CloseHint = "{Map} or {Back} to close";
+        private static string Closing => Prompts.UsingGamepad && Prompts.Name("Map") == "(unbound)" ? "{Back} to close" : CloseHint;
+
+        /// <summary>The organ in 3D on the left, and what's in it on the right: the statues first, because they're where you can go.</summary>
+        private void DrawOrgan()
+        {
+            GameSession session = GameSession.Current;
+            string zone = session.ZoneName;
+            BodyPart part = BodyAtlas.ForZone(zone);
+            float w = Mathf.Min(1480f, Screen.width - 24f), h = Mathf.Min(880f, Screen.height - 24f);
+            var panel = new Rect(Mathf.Round((Screen.width - w) * 0.5f), Mathf.Round((Screen.height - h) * 0.5f), w, h);
+            UiStyle.Sheet(panel);
+            float side = Mathf.Clamp(w * 0.26f, 250f, 330f);
+            var area = new Rect(panel.x + 6f, panel.y + 6f, w - side - 18f, h - 12f);
+            string pressed = organ.Draw(area);
+            if (pressed != null)
+            {
+                Sound.Play(Sfx.UiMove, 0.5f);
+                organ.Select(pressed);
+                }
+            UiStyle.Print(new Rect(area.x + 20f, area.y + 14f, area.width, 40f), part != null ? part.Name : "Map", head);
+            UiStyle.Print(new Rect(area.x + 20f, area.yMax - 30f, area.width - 40f, 20f),
+                Prompts.UsingGamepad ? "Right stick turns it, the triggers zoom" : "Drag to turn it, scroll to zoom", small);
+
+            var r = new Rect(area.xMax + 6f, panel.y + 22f, side - 22f, h - 44f);
+            Fill(new Rect(r.x - 8f, panel.y + 18f, 1f, h - 36f), Line);
+            r.xMin += 10f;
+            UiStyle.Print(new Rect(r.x, r.y, r.width, 20f), Closing, smallRight);
+            float y = r.y + 28f;
+            if (part != null)
+            {
+                string progress = part.Built ? BodyAtlas.ProgressLine(Cells(part), Total(part), Colonies(part)) : null;
+                string line = progress ?? BodyAtlas.StatusLine(part, StateOf(part), Finished, Progression.Experience.Exp);
+                float lh = body.CalcHeight(new GUIContent(line), r.width);
+                UiStyle.Print(new Rect(r.x, y, r.width, lh), line, body);
+                y += lh + 6f;
+                if (progress != null) UiStyle.Bar(new Rect(r.x, y, r.width, 8f), Taken(part) / (float)Mathf.Max(1, Total(part)), Mint, Line);
+                y += 24f;
+            }
+
+            // Every statue here: the awake ones by name, the rest only counted.
+            var awake = session.StatuesAwake(zone);
+            int all = 0;
+            foreach (World.RestingCell c in World.RestingCell.All) if (c.gameObject.scene.name == zone) all++;
+            UiStyle.Print(new Rect(r.x, y, r.width, 28f), "Statues", title);
+            UiStyle.Print(new Rect(r.x, y + 7f, r.width, 20f), $"{awake.Count} of {all} awake", smallRight);
+            y += 36f;
+            foreach (string name in awake)
+            {
+                bool picked = name == organ.Selected;
+                var row = new Rect(r.x, y, r.width, 40f);
+                bool clicked = UiStyle.Button(row, Explored.NameOf(zone, name), size: UiStyle.Body + 1);
+                int nav = UiNav.LastIndex;
+                if (picked) UiStyle.Rounded(new Rect(row.x + 8f, row.y + 9f, 5f, row.height - 18f), Mint, 2.5f);
+                if (UiNav.IsFocused(nav) && !picked && Event.current.type == EventType.Repaint) { organ.Select(name); }
+                // With the mouse a click picks it; with the ring it's picked already, so pressing goes there.
+                if (clicked && UiNav.Active && picked) { Travel(zone, name); return; }
+                if (clicked) { organ.Select(name); }
+                y += 48f;
+            }
+            if (awake.Count < all)
+            {
+                string more = awake.Count == 0 ? "None awake yet. Rest in a resting cell to wake its statue. Then you can travel to it from here." : "Rest in a resting cell to wake its statue.";
+                smallWrap ??= UiStyle.Label(UiStyle.Body, FadedInk, wrap: true);
+                float mh = smallWrap.CalcHeight(new GUIContent(more), r.width);
+                UiStyle.Print(new Rect(r.x, y, r.width, mh), more, smallWrap);
+            }
+
+            // The way there, at the bottom.
+            bool can = session.CanTravel(out string why);
+            string to = organ.Selected != null && awake.Contains(organ.Selected) ? organ.Selected : null;
+            float by = r.yMax - 44f;
+            float half = (r.width - 10f) * 0.5f;
+            if (to != null)
+            {
+                if (!can)
+                {
+                    smallWrap ??= UiStyle.Label(UiStyle.Body, FadedInk, wrap: true);
+                    float wh = smallWrap.CalcHeight(new GUIContent(why), r.width);
+                    UiStyle.Print(new Rect(r.x, by - 62f - wh, r.width, wh), why, smallWrap);
+                }
+                if (UiStyle.Button(new Rect(r.x, by - 54f, r.width, 46f), "Travel there", primary: true, enabled: can)) { Travel(zone, to); return; }
+            }
+            if (UiStyle.Button(new Rect(r.x, by, half, 40f), "Find me", size: UiStyle.Body)) organ.LookAtYou();
+            if (UiStyle.Button(new Rect(r.x + half + 10f, by, half, 40f), "Whole body", size: UiStyle.Body)) Show(View.Body);
+        }
+
+        private GUIStyle smallWrap;
 
         private void DrawFigure(Rect fig, float scale)
         {
@@ -179,6 +312,8 @@ namespace Lysogenic.Game
                 // On a gamepad, the d-pad moves round the parts and whichever is in focus is shown.
                 int nav = UiNav.Register(ShapeRect(fig, scale, p.Shapes[0]));
                 if (UiNav.IsFocused(nav) && e.type == EventType.Repaint) selected = p.Id;
+                // Right goes over to the part's buttons, which are drawn after the parts.
+                if (UiNav.Side(nav) > 0 && UiNav.Count > BodyAtlas.All.Count) UiNav.MoveTo(BodyAtlas.All.Count);
                 if (Hit(p, fig, scale, e.mousePosition)) hover = p;
             }
 
@@ -270,6 +405,7 @@ namespace Lysogenic.Game
             y += 8f;
             float bh = body.CalcHeight(new GUIContent(p.Blurb), r.width);
             UiStyle.Print(new Rect(r.x, y, r.width, bh), p.Blurb, body);
+            y = DrawStatues(p, new Rect(r.x, y + bh + 14f, r.width, r.yMax - 34f - y - bh)) - bh;
             // Loud or quiet (31.3), above the key, if the window leaves room for it.
             var leaning = new Rect(r.x, r.yMax - 106f, Mathf.Min(320f, r.width), 72f);
             if (y + bh + 10f <= leaning.y) DrawStyle(leaning);
@@ -285,6 +421,42 @@ namespace Lysogenic.Game
                 UiStyle.Print(new Rect(sw.xMax + 6f, ky, 70f, 20f), name, label);
                 kx += 90f;
             }
+        }
+
+        /// <summary>The statues you've woken in the part picked: press one to go there. Returns where they end.</summary>
+        private float DrawStatues(BodyPart p, Rect r)
+        {
+            float y = r.y;
+            GameSession session = GameSession.Current;
+            var awake = p.Built && session != null ? session.StatuesAwake(p.Zone) : null;
+            bool here = organ != null && session != null && p.Zone == session.ZoneName;
+            if (awake != null && awake.Count > 0)
+            {
+                bool can = session.CanTravel(out string why);
+                UiStyle.Print(new Rect(r.x, y, r.width, 22f), can ? "<b>Travel to a statue</b>" : $"<b>{why}</b>", body);
+                y += 28f;
+                float bw = (Mathf.Min(r.width, 400f) - 10f) * 0.5f;
+                for (int i = 0; i < awake.Count; i++)
+                {
+                    var b = new Rect(r.x + (i % 2) * (bw + 10f), y + i / 2 * 44f, bw, 36f);
+                    if (UiStyle.Button(b, Explored.NameOf(p.Zone, awake[i]), size: UiStyle.Body, enabled: can)) { Travel(p.Zone, awake[i]); return y; }
+                    BackToFigure(p);
+                }
+                y += (awake.Count + 1) / 2 * 44f;
+            }
+            if (here)
+            {
+                if (UiStyle.Button(new Rect(r.x, y, 190f, 36f), $"See the {p.Name.ToLowerInvariant()} in 3D", size: UiStyle.Body)) Show(View.Organ);
+                BackToFigure(p);
+                y += 44f;
+            }
+            return y;
+        }
+
+        private static void BackToFigure(BodyPart p)
+        {
+            if (UiNav.Side(UiNav.LastIndex) >= 0) return;
+            for (int i = 0; i < BodyAtlas.All.Count; i++) if (BodyAtlas.All[i] == p) UiNav.MoveTo(i);
         }
 
         /// <summary>How you've played, from quiet to loud, with a mark where you are now. It decides the ending.</summary>

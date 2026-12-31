@@ -388,6 +388,8 @@ namespace Lysogenic.Game
         public static void Outline(Rect r, Color c, float width, float radius)
         {
             if (Event.current.type != EventType.Repaint) return;
+            // Straight edges need whole pixels: half of one shows up only beside the corner, as a tick. Rings can have it.
+            if (radius < Mathf.Min(r.width, r.height) * 0.5f - 0.5f) width = Mathf.Max(1f, Mathf.Floor(width));
             Color was = GUI.color;
             GUI.color = Color.white;
             GUI.DrawTexture(r, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, Gpu(c), width, radius);

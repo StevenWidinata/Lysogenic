@@ -923,7 +923,8 @@ namespace Lysogenic.Game
         {
             UiStyle.Begin();
             if (Event.current.type == EventType.Layout) PlateBottom = 0f;
-            if (raw == null || alpha <= 0.01f || Time.timeScale <= 0f) return;
+            // The guided start says what to do itself: one thing to read at a time.
+            if (raw == null || alpha <= 0.01f || Time.timeScale <= 0f || GuidedStart.Active) return;
             if (MutationScreen.Current != null && MutationScreen.Current.IsOpen) return;
             if (NotebookScreen.Current != null && NotebookScreen.Current.IsOpen) return;
             if (BodyMapScreen.Current != null && BodyMapScreen.Current.IsOpen) return;

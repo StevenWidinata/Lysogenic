@@ -27,7 +27,7 @@ namespace Lysogenic.Game
         private InputActionMap playerMap;
         private string selected;
         private int closedFrame = -10;
-        private bool preview;
+        private bool preview, lookOnly;
         private string toast;
         private float toastUntil;
         private MutationPreview previewRig;
@@ -125,10 +125,19 @@ namespace Lysogenic.Game
             Open();
         }
 
+        /// <summary>From the Esc menu: read the tree anywhere. Growing still takes the safety of a cell you've infected.</summary>
+        public void OpenToLook()
+        {
+            preview = true;
+            lookOnly = !InSafeRoom;
+            Open();
+        }
+
         public void Close()
         {
             if (!IsOpen) return;
             IsOpen = false;
+            lookOnly = false;
             Sound.Play(Sfx.UiClose, 0.45f);
             preview = false;
             closedFrame = Time.frameCount;
@@ -142,7 +151,7 @@ namespace Lysogenic.Game
         public bool BuySelected()
         {
             if (selected == null) return false;
-            if (!Genome.Buy(selected))
+            if (lookOnly || !Genome.Buy(selected))
             {
                 Sound.Play(Sfx.UiDenied, 0.6f);
                 return false;
@@ -253,6 +262,7 @@ namespace Lysogenic.Game
                 Genome.Verdict v = Genome.Check(sel.Id);
                 string label = v switch
                 {
+                    Genome.Verdict.Ok when lookOnly => "Grow inside a cell",
                     Genome.Verdict.Ok => UiNav.Active ? $"{Prompts.Name("Press")}: grow it ({sel.Cost})" : $"Grow it ({sel.Cost})",
                     Genome.Verdict.Owned => "Already grown",
                     Genome.Verdict.NeedsEarlier => "Needs the one above",
@@ -260,7 +270,7 @@ namespace Lysogenic.Game
                     _ => $"Need {sel.Cost - Genome.Material} more",
                 };
                 if (UiStyle.Button(new Rect(detail.xMax - 176f, detail.y + 4f, 176f, 42f), label, primary: true, size: UiStyle.Body + 1,
-                        enabled: v == Genome.Verdict.Ok, focusable: false)) BuySelected();
+                        enabled: v == Genome.Verdict.Ok && !lookOnly, focusable: false)) BuySelected();
                 UiStyle.Print(new Rect(detail.xMax - 176f, detail.y + 48f, 176f, 34f), "Permanent: there are no refunds.", smallInkRight);
             }
         }

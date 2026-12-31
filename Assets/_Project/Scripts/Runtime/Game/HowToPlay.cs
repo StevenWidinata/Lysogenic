@@ -59,14 +59,18 @@ namespace Lysogenic.Game
         {
             if (!IsOpen) return Choice.None;
             MakeStyles();
-            const float pad = 32f, rowH = 30f;
+            const float pad = 32f;
+            float rowH = 30f;
             float w = Mathf.Min(660f, Screen.width - 32f);
             float inner = w - pad * 2f;
             float goalH = goal.CalcHeight(new GUIContent(Goal), inner);
             float footH = footer.CalcHeight(new GUIContent(Lysogenic.Core.Prompts.Fill(Footer)), inner);
             bool fromTitle = Showing == From.Title;
-            float buttonsH = 48f + 12f + 42f;
-            float h = pad + 44f + 10f + goalH + 18f + Rows.Length * rowH + 14f + footH + 22f + buttonsH + pad;
+            // A low window: the two buttons share a line, and the rows move up.
+            float rest = pad + 44f + 10f + goalH + 18f + 14f + footH + 22f + 48f + pad;
+            bool low = rest + 54f + Rows.Length * rowH > Screen.height - 24f;
+            if (low) rowH = Mathf.Clamp((Screen.height - 24f - rest) / Rows.Length, 20f, rowH);
+            float h = rest + (low ? 0f : 54f) + Rows.Length * rowH;
             var r = new Rect((Screen.width - w) * 0.5f, Mathf.Max(12f, (Screen.height - h) * 0.5f), w, h);
 
             UiStyle.DimScreen(0.6f);
@@ -88,18 +92,18 @@ namespace Lysogenic.Game
             y += footH + 22f;
 
             Choice choice = Choice.None;
+            float half = (inner - 12f) * 0.5f;
+            Rect first = new(x, y, low ? half : inner, 48f), second = low ? new Rect(x + half + 12f, y, half, 48f) : new Rect(x, y + 60f, inner, 42f);
             if (fromTitle)
             {
-                if (UiStyle.Button(new Rect(x, y, inner, 48f), "Start", primary: true)) choice = Choice.Start;
-                y += 60f;
-                if (UiStyle.Button(new Rect(x, y, inner, 42f), "Start without the tutorial", size: UiStyle.Body + 1))
+                if (UiStyle.Button(first, "Start", primary: true)) choice = Choice.Start;
+                if (UiStyle.Button(second, "Start without the tutorial", size: UiStyle.Body + 1))
                     choice = Choice.StartWithoutTutorial;
             }
             else
             {
-                if (UiStyle.Button(new Rect(x, y, inner, 48f), "Back", primary: true)) choice = Choice.Back;
-                y += 60f;
-                if (UiStyle.Button(new Rect(x, y, inner, 42f), "Play the tutorial", size: UiStyle.Body + 1)) choice = Choice.Tutorial;
+                if (UiStyle.Button(first, "Back", primary: true)) choice = Choice.Back;
+                if (UiStyle.Button(second, "Play the tutorial", size: UiStyle.Body + 1)) choice = Choice.Tutorial;
             }
 
             if (choice != Choice.None) Close();

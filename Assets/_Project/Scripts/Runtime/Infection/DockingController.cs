@@ -627,7 +627,7 @@ namespace Lysogenic.Infection
 
         private static string RestPrompt(RestingCell c) => c.IsLit
             ? $"{{Dock}} rest in the {c.DisplayName.ToLowerInvariant()}: refills your plates"
-            : $"{{Dock}} rest in the {c.DisplayName.ToLowerInvariant()}: it lights up as your checkpoint and refills your plates";
+            : $"{{Dock}} rest in the {c.DisplayName.ToLowerInvariant()}: wakes its statue. You come back here if you're popped, and the map can take you here";
 
         private void BeginRest(RestingCell c)
         {
