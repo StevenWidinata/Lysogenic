@@ -108,6 +108,13 @@ namespace Lysogenic.Progression
             Genome.Bought -= OnBought;
         }
 
+        /// <summary>Take every grown part off a copy of a body: it's somebody else, with none of your mutations.</summary>
+        public static void HideParts(Transform copy)
+        {
+            foreach (Transform t in copy.GetComponentsInChildren<Transform>(true))
+                if (t.name.StartsWith(PartPrefix) || ModelPartId(t.name) != null) t.gameObject.SetActive(false);
+        }
+
         /// <summary>True if this look is showing <paramref name="id"/> right now.</summary>
         public bool Shows(string id)
         {

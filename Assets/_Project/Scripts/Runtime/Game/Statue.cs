@@ -48,6 +48,9 @@ namespace Lysogenic.Game
                 MonoBehaviour[] scripts = clone.GetComponentsInChildren<MonoBehaviour>(true);
                 for (int i = scripts.Length - 1; i >= 0; i--) DestroyImmediate(scripts[i]);
                 foreach (Collider c in clone.GetComponentsInChildren<Collider>(true)) Destroy(c);
+                // Carved from the germ, not from what it's wearing today.
+                Transform hat = clone.transform.Find(Species.AccessoryLook.PartName);
+                if (hat != null) DestroyImmediate(hat.gameObject);
                 foreach (Renderer r in clone.GetComponentsInChildren<Renderer>(true)) r.enabled = true;
                 clone.transform.SetLocalPositionAndRotation(new Vector3(0f, 0.56f + 0.62f * Scale, 0f), Quaternion.identity);
                 clone.transform.localScale = Vector3.one * Scale;

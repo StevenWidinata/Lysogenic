@@ -15,7 +15,7 @@ namespace Lysogenic.Game
         private InputAction pause;
         private string ending, how;
         private int closedFrame = -10;
-        private GUIStyle head, body, note, last;
+        private GUIStyle body, note, last;
 
         public static EndingScreen Current { get; private set; }
         public bool IsOpen { get; private set; }
@@ -101,18 +101,15 @@ namespace Lysogenic.Game
                 return;
             }
 
-            head ??= UiStyle.Headline(UiStyle.Title, UiStyle.Ink);
             body ??= UiStyle.Label(UiStyle.Large, UiStyle.Ink, wrap: true);
             note ??= UiStyle.Label(UiStyle.Body, UiStyle.InkSoft, wrap: true);
-            float w = Mathf.Min(580f, Screen.width - 30f), inner = w - 72f;
+            float w = Mathf.Min(640f, Screen.width - 30f), inner = w - 72f;
             string story = Story(ending);
             float storyH = body.CalcHeight(new GUIContent(story), inner), howH = note.CalcHeight(new GUIContent(how), inner);
             float h = 88f + storyH + 24f + howH + 28f + 156f + 24f;
             var r = new Rect((Screen.width - w) * 0.5f, Mathf.Max(10f, (Screen.height - h) * 0.5f), w, h);
-            UiStyle.Sheet(r);
-            float x = r.x + 36f, y = r.y + 28f;
-            UiStyle.Print(new Rect(x, y, inner, 44f), Title(ending), head);
-            y += 60f;
+            UiStyle.Window(r, Section.Germs, Title(ending));
+            float x = r.x + 36f, y = r.y + UiStyle.TitleH + 28f;
             UiStyle.Print(new Rect(x, y, inner, storyH), story, body);
             y += storyH + 24f;
             UiStyle.Print(new Rect(x, y, inner, howH), how, note);

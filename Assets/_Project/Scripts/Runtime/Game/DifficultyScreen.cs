@@ -5,7 +5,7 @@ namespace Lysogenic.Game
 {
     /// <summary>
     /// New game's first question (Phase 32.2): how hard the body fights. Three buttons, each with what it changes, and the
-    /// one you played last in mint. It's the same setting as "Immune system" in the settings, so it can be changed at
+    /// one you played last ticked. It's the same setting as "Immune system" in the settings, so it can be changed at
     /// any time. Drawn by <see cref="GameMenus"/>, which shows how to play next.
     /// </summary>
     public static class DifficultyScreen
@@ -17,7 +17,7 @@ namespace Lysogenic.Game
 
         public static bool IsOpen { get; private set; }
 
-        private static GUIStyle heading, about, footer;
+        private static GUIStyle about, footer;
         private static bool focusPick;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -45,26 +45,24 @@ namespace Lysogenic.Game
         {
             if (!IsOpen) return false;
             MakeStyles();
-            const float pad = 32f, buttonH = 46f, gap = 14f;
-            float w = Mathf.Min(600f, Screen.width - 32f), inner = w - pad * 2f;
-            float headH = heading.CalcHeight(new GUIContent(Heading), inner), footH = footer.CalcHeight(new GUIContent(Footer), inner);
-            float h = pad + headH + 18f + footH + 16f + 42f + pad;
+            const float buttonH = 48f, gap = 14f;
+            float w = Mathf.Min(640f, Screen.width - 32f), inner = w - 52f;
+            float footH = footer.CalcHeight(new GUIContent(Footer), inner);
+            float h = UiStyle.TitleH + 24f + footH + 14f + 44f + 22f;
             for (int i = 0; i < Names.Length; i++) h += buttonH + 6f + AboutHeight(i, inner) + gap;
             var r = new Rect((Screen.width - w) * 0.5f, Mathf.Max(12f, (Screen.height - h) * 0.5f), w, h);
 
             UiStyle.DimScreen(0.6f);
-            UiStyle.Sheet(r);
+            Rect page = UiStyle.Window(r, Section.Combos, Heading);
             // On a gamepad the ring starts on the one you played last.
             if (focusPick && Prompts.UsingGamepad) UiNav.MoveTo((int)GameSettings.Difficulty);
             focusPick = false;
-            float x = r.x + pad, y = r.y + pad;
-            GUI.Label(new Rect(x, y, inner, headH), Heading, heading);
-            y += headH + 18f;
+            float x = page.x, y = page.y;
             bool picked = false;
             for (int i = 0; i < Names.Length; i++)
             {
                 var d = (ImmuneDifficulty)i;
-                if (UiStyle.Button(new Rect(x, y, inner, buttonH), Names[i], primary: GameSettings.Difficulty == d))
+                if (UiStyle.Button(new Rect(x, y, inner, buttonH), Names[i], tint: i == 0 ? UiStyle.Go : i == 1 ? UiStyle.Gold : UiStyle.Leave, icon: GameSettings.Difficulty == d ? "check" : null))
                 {
                     GameSettings.Difficulty = d;
                     picked = true;
@@ -75,8 +73,8 @@ namespace Lysogenic.Game
                 y += aboutH + gap;
             }
             GUI.Label(new Rect(x, y, inner, footH), Footer, footer);
-            y += footH + 16f;
-            if (UiStyle.Button(new Rect(x, y, inner, 42f), "Back", size: UiStyle.Body + 1) || picked) Close();
+            y += footH + 14f;
+            if (UiStyle.Button(new Rect(x, y, inner, 44f), "Back") || picked) Close();
             return picked;
         }
 
@@ -84,9 +82,7 @@ namespace Lysogenic.Game
 
         private static void MakeStyles()
         {
-            if (heading != null) return;
-            heading = UiStyle.Headline(UiStyle.Title, UiStyle.Ink, TextAnchor.MiddleCenter);
-            heading.wordWrap = true;
+            if (about != null) return;
             about = UiStyle.Label(UiStyle.Body, UiStyle.Ink, TextAnchor.UpperLeft, wrap: true);
             footer = UiStyle.Label(UiStyle.Small, UiStyle.InkSoft, TextAnchor.UpperCenter, wrap: true);
         }

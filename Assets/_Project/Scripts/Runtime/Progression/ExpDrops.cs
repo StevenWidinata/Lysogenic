@@ -34,13 +34,17 @@ namespace Lysogenic.Progression
             public string Why;
             public Scene Scene;
             public float Phase;
+            /// <summary>A coin (Phase 36), not exp.</summary>
+            public bool Coin;
         }
 
         private const float Size = 0.27f;
         private readonly List<Bit> bits = new();
 
-        /// <summary>Bits waiting to be picked up.</summary>
-        public int Count => bits.Count;
+        /// <summary>Exp bits waiting to be picked up.</summary>
+        public int Count => bits.Count - CoinCount;
+        /// <summary>Coins waiting to be picked up.</summary>
+        public int CoinCount { get { int n = 0; foreach (Bit b in bits) if (b.Coin) n++; return n; } }
         /// <summary>A cell popped and paid this much exp (0: it's been popped too often here to pay).</summary>
         public static event Action<ImmuneAgent, int> Rewarded;
         /// <summary>You picked one up: where it was.</summary>
@@ -81,7 +85,36 @@ namespace Lysogenic.Progression
         {
             int reward = LevelMath.PopReward(agent.Worth, agent.TimesPopped - 1);
             Rewarded?.Invoke(agent, reward);
-            if (reward > 0) Spawn(agent.transform.position, reward, agent.ScanName.ToLowerInvariant(), agent.gameObject.scene);
+            if (reward <= 0) return;
+            Spawn(agent.transform.position, reward, agent.ScanName.ToLowerInvariant(), agent.gameObject.scene);
+            SpawnCoins(agent.transform.position, Wallet.CoinsFor(reward), agent.ScanName.ToLowerInvariant(), agent.gameObject.scene);
+        }
+
+        /// <summary>Throw <paramref name="worth"/> coins out at <paramref name="at"/>, in up to six pieces.</summary>
+        public void SpawnCoins(Vector3 at, int worth, string why, Scene scene)
+        {
+            if (worth <= 0) return;
+            int n = Mathf.Clamp(Mathf.CeilToInt(worth / 2f), 1, 6);
+            int each = worth / n, extra = worth - each * n;
+            for (int i = 0; i < n; i++)
+            {
+                var go = new GameObject("Coin");
+                go.transform.SetPositionAndRotation(at, UnityEngine.Random.rotation);
+                go.AddComponent<MeshFilter>().sharedMesh = Species.AccessoryShapes.Coin;
+                var r = go.AddComponent<MeshRenderer>();
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                r.sharedMaterial = Species.AccessoryShapes.CoinPaint;
+                bits.Add(new Bit
+                {
+                    Body = go.transform,
+                    Velocity = UnityEngine.Random.onUnitSphere * 3.2f,
+                    Value = each + (i < extra ? 1 : 0),
+                    Why = why,
+                    Scene = scene,
+                    Phase = UnityEngine.Random.value * 6.28f,
+                    Coin = true,
+                });
+            }
         }
 
         /// <summary>Burst <paramref name="exp"/> into bits at <paramref name="at"/> (also tests and other sources).</summary>
@@ -136,7 +169,7 @@ namespace Lysogenic.Progression
                 float d = to.magnitude;
                 if (d <= collectRange)
                 {
-                    Experience.Gain(b.Value, b.Why);
+                    if (b.Coin) Wallet.Earn(b.Value, b.Why); else Experience.Gain(b.Value, b.Why);
                     Collected?.Invoke(b.Body.position);
                     Destroy(b.Body.gameObject);
                     bits.RemoveAt(i);
@@ -155,7 +188,7 @@ namespace Lysogenic.Progression
                 }
                 b.Body.position += b.Velocity * dt;
                 // Turning, so its faces catch the light; quicker as it flies to you.
-                if (shape != null) b.Body.Rotate(new Vector3(0.3f, 1f, 0f), (90f + 60f * b.Velocity.magnitude) * dt, Space.World);
+                if (shape != null || b.Coin) b.Body.Rotate(new Vector3(0.3f, 1f, 0f), (90f + 60f * b.Velocity.magnitude) * dt, Space.World);
             }
         }
 

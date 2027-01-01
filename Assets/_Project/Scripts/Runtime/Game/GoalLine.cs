@@ -927,6 +927,7 @@ namespace Lysogenic.Game
             if (raw == null || alpha <= 0.01f || Time.timeScale <= 0f || GuidedStart.Active) return;
             if (MutationScreen.Current != null && MutationScreen.Current.IsOpen) return;
             if (NotebookScreen.Current != null && NotebookScreen.Current.IsOpen) return;
+            if (TalkScreen.Current != null && TalkScreen.Current.IsOpen) return;
             if (BodyMapScreen.Current != null && BodyMapScreen.Current.IsOpen) return;
 
             // Top centre and a size up (Phase 22.6c, the owner's playtest: the corner plate went unseen), under the

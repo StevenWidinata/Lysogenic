@@ -6,7 +6,7 @@ namespace Lysogenic.Game
     /// <summary>
     /// Menus without a mouse (Phase 22.2): the d-pad, the left stick or the arrow keys move a focus through the
     /// controls on screen in the order they're drawn, A (Cross) or Enter presses the one in focus, left and right
-    /// change a slider or a choice, and B (Circle) goes back. The focus shows as a thick mint ring and only once you
+    /// change a slider or a choice, and B (Circle) goes back. The focus shows as a thick gold ring and the spike, and only once you
     /// navigate; moving the mouse hides it again. Every <see cref="UiStyle"/> control takes part on its own.
     /// </summary>
     public static class UiNav
@@ -104,8 +104,7 @@ namespace Lysogenic.Game
                 if (Active && index == Focus)
                 {
                     FocusRect = new Rect(GUIUtility.GUIToScreenPoint(r.position), r.size);
-                    var ring = new Rect(r.x - 4f, r.y - 4f, r.width + 8f, r.height + 8f);
-                    UiStyle.Outline(ring, UiStyle.MintDark, 4f, UiStyle.ControlRadius + 4f);
+                    UiStyle.Ring(r);
                 }
             }
             return index;

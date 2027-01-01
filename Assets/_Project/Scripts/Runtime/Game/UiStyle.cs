@@ -4,15 +4,15 @@ using UnityEngine.InputSystem;
 namespace Lysogenic.Game
 {
     /// <summary>
-    /// The UI style sheet in code (Phase 19.5, docs/art/ui-style.html). Every screen and HUD piece draws through this,
-    /// so the game has one look: menus, the notebook and the body map are sheets of blue-ruled lab graph paper drawn
-    /// with the same plum ink outline the characters wear; the HUD is rounded plum plates with paper-white text.
-    /// Mint means you and the main action, gold exp, jackpots and a ready ultimate, coral danger. Type: Grandstander
-    /// (chunky, for titles, numbers and buttons), Atkinson Hyperlegible (for reading), Gochi Hand (the hand-lettered
-    /// callouts with a leader line and a dot, like labels on an anatomy chart; only there).
+    /// The UI style sheet in code (Phase 19.5, docs/art/ui-style.html; the menus since 2027-01-01). Every screen and HUD
+    /// piece draws through this, so the game has one look. What runs while you play is rounded plum plates with paper-white
+    /// text; anything that stops time is a 16-bit menu (UiPixel.cs): pixel frames and lettering, and a colour for every
+    /// section. Mint means you and going on, gold exp, jackpots and a ready ultimate, coral danger. Type in play:
+    /// Grandstander (chunky, for numbers) and Atkinson Hyperlegible (for reading, in the menus too), Gochi Hand (the
+    /// hand-lettered callouts with a leader line and a dot, like labels on an anatomy chart; only there).
     /// Call <see cref="Begin"/> at the top of OnGUI.
     /// </summary>
-    public static class UiStyle
+    public static partial class UiStyle
     {
         // ---- Colours (GDD 8: plum ink #24122E, mint #3FE0B5, gold #FFD23F, coral #FF6B5B)
 
@@ -141,26 +141,6 @@ namespace Lysogenic.Game
             Fill(new Rect(0f, 0f, Screen.width, Screen.height), new Color(Veil.r, Veil.g, Veil.b, Veil.a * alpha));
         }
 
-        /// <summary>
-        /// A sheet of lab paper: blue rules every 20 px (every fifth a little stronger) inside a margin, outlined in
-        /// plum ink like the characters.
-        /// </summary>
-        public static void Sheet(Rect r, bool ruled = true)
-        {
-            Rounded(r, Paper, SheetRadius);
-            if (ruled && Event.current.type == EventType.Repaint)
-            {
-                Rect inner = new Rect(r.x + SheetRadius, r.y + SheetRadius, r.width - SheetRadius * 2f, r.height - SheetRadius * 2f);
-                int n = 0;
-                for (float x = inner.x; x <= inner.xMax; x += RuleStep, n++)
-                    Fill(new Rect(Mathf.Round(x), inner.y, 1f, inner.height), n % 5 == 0 ? RuleStrong : Rule);
-                n = 0;
-                for (float y = inner.y; y <= inner.yMax; y += RuleStep, n++)
-                    Fill(new Rect(inner.x, Mathf.Round(y), inner.width, 1f), n % 5 == 0 ? RuleStrong : Rule);
-            }
-            Outline(r, Ink, InkWidth, SheetRadius);
-        }
-
         /// <summary>A plum HUD plate.</summary>
         public static void PlateAt(Rect r, float alpha = 1f) =>
             Rounded(r, new Color(Plate.r, Plate.g, Plate.b, Plate.a * alpha), PlateRadius);
@@ -186,7 +166,7 @@ namespace Lysogenic.Game
         private static int drawnFrame = -10;
 
         /// <summary>
-        /// A slider for a 0..1 setting: its name on the left, an ink track with a mint fill and a paper knob, and the
+        /// A slider for a 0..1 setting: its name on the left, a green meter with a white knob, and the
         /// value as a percentage. Drag or click anywhere on the track. Returns the new value.
         /// </summary>
         public static float Slider(Rect r, string label, float value, string shown = null)
@@ -217,12 +197,9 @@ namespace Lysogenic.Game
                     break;
             }
             GUI.Label(new Rect(r.x + 8f, r.y, labelW - 16f, r.height), label, Label(Body, Ink, TextAnchor.MiddleLeft));
-            Rounded(track, InkLine, 5f);
-            Rounded(new Rect(track.x, track.y, Mathf.Max(10f, track.width * value), track.height), Mint, 5f);
-            var knob = new Rect(track.x + track.width * value - 9f, track.y - 5f, 18f, 20f);
-            Rounded(knob, Paper, 9f);
-            Outline(knob, Ink, 2f, 9f);
-            GUI.Label(new Rect(r.xMax - numW, r.y, numW, r.height), shown ?? $"{Mathf.RoundToInt(value * 100f)}%", Label(Body, InkSoft, TextAnchor.MiddleRight));
+            Meter(new Rect(track.x, track.y - 3f, track.width, 16f), value, Go);
+            Box(new Rect(track.x + (track.width - 18f) * value, track.y - 9f, 18f, 28f), White, White, Bone, 2);
+            Write(new Rect(r.xMax - numW - 8f, r.y, numW + 8f, r.height), shown ?? $"{Mathf.RoundToInt(value * 100f)}%", Body, Ink, TextAnchor.MiddleRight);
             int nav = UiNav.Register(r);
             int side = UiNav.Side(nav);
             if (side != 0)
@@ -235,20 +212,39 @@ namespace Lysogenic.Game
         }
 
         /// <summary>
-        /// A button: paper with an ink outline, or mint for the main action; it lightens under the pointer and dips
-        /// when pressed. Returns true when clicked.
+        /// A pixel button: white, green for the main action, or <paramref name="tint"/> when its colour means something. It
+        /// lightens under the pointer, the spike points at it, and it sinks when pressed. Its lettering takes the biggest
+        /// size that fits; <paramref name="icon"/> is a picture before it. Returns true when clicked.
         /// </summary>
-
-        public static bool Button(Rect r, string label, bool primary = false, int size = Large, bool enabled = true, bool focusable = true)
+        public static bool Button(Rect r, string label, bool primary = false, int size = Large, bool enabled = true, bool focusable = true,
+            Color? tint = null, string icon = null)
         {
+            r = Snap(r);
             bool hover = enabled && r.Contains(Event.current.mousePosition);
             bool down = hover && Mouse.current != null && Mouse.current.leftButton.isPressed;
-            Color fill = !enabled ? PaperHover : primary ? (hover ? MintLight : Mint) : (hover ? PaperHover : Paper);
-            Rect face = down ? new Rect(r.x, r.y + 2f, r.width, r.height - 2f) : r;
-            Rounded(face, fill, ControlRadius);
-            Outline(face, enabled ? Ink : InkLine, 2.5f, ControlRadius);
-            GUIStyle text = Headline(size, enabled ? Ink : InkSoft, TextAnchor.MiddleCenter);
-            GUI.Label(face, label, text);
+            int u = U;
+            Color fill = !enabled ? Hex(0xDAD5E6) : tint ?? (primary ? Go : White);
+            if (hover) fill = Color.Lerp(fill, tint == null && !primary ? Hex(0xFFE58A) : Color.white, 0.4f);
+            Rect face = down ? new Rect(r.x, r.y + 2 * u, r.width, r.height - 2 * u) : r;
+            Color shade = !enabled ? Hex(0xBDB6CE) : fill == White ? Bone : Color.Lerp(fill, Hex(0x3A1A5E), 0.35f);
+            Box(face, fill, enabled ? Color.Lerp(fill, Color.white, 0.6f) : fill, shade, down ? 1 : 2, enabled ? Ink : Hex(0x8E86A6));
+            if (!string.IsNullOrEmpty(label))
+            {
+                Color text = enabled ? Ink : InkSoft;
+                var room = new Rect(face.x + 10f, face.y, face.width - 20f, face.height - (down ? u : 2 * u));
+                if (icon == null) Write(room, label, Mathf.Max(size, r.height >= 40f ? Large : Small), text, TextAnchor.MiddleCenter);
+                else
+                {
+                    // The picture and the words together in the middle.
+                    float pic = r.height >= 40f ? 32f : 16f, gap = 8f;
+                    GUIStyle s = Kept(Large, text, TextAnchor.MiddleLeft);
+                    if (s.CalcSize(new GUIContent(label)).x > room.width - pic - gap) s = Kept(Body, text, TextAnchor.MiddleLeft);
+                    float w = Mathf.Min(s.CalcSize(new GUIContent(label)).x, room.width - pic - gap), x = room.center.x - (w + pic + gap) * 0.5f;
+                    Picture(icon, new Vector2(x + pic * 0.5f, room.center.y), pic > 20f ? 2 : 1, enabled ? 1f : 0.5f);
+                    GUI.Label(Snap(new Rect(x + pic + gap, room.y, w + 4f, room.height)), label, s);
+                }
+            }
+            if (hover && !UiNav.Active) Pointer(r);
             if (clickArea == null) clickArea = new GUIStyle(GUIStyle.none);
             bool was = GUI.enabled;
             GUI.enabled = was && enabled;
@@ -273,21 +269,18 @@ namespace Lysogenic.Game
         }
 
         /// <summary>
-        /// An on/off setting: its name on the left and a small paper switch on the right (mint and pushed right when on,
+        /// An on/off setting: its name on the left and a small switch on the right (green and pushed right when on,
         /// with "On"/"Off" written beside it, so it never relies on colour). Click anywhere on the row. Returns the new value.
         /// </summary>
         public static bool Toggle(Rect r, string label, bool value)
         {
             bool hover = r.Contains(Event.current.mousePosition);
-            if (hover) Rounded(r, new Color(PaperHover.r, PaperHover.g, PaperHover.b, 0.7f), ControlRadius);
+            if (hover) Fill(Snap(r), new Color(1f, 1f, 1f, 0.6f));
             GUI.Label(new Rect(r.x + 8f, r.y, r.width - 120f, r.height), label, Label(Body, Ink, TextAnchor.MiddleLeft, wrap: true));
-            var track = new Rect(r.xMax - 60f, r.y + r.height * 0.5f - 11f, 48f, 22f);
-            Rounded(track, value ? Mint : InkLine, 11f);
-            Outline(track, Ink, 2f, 11f);
-            var knob = new Rect(value ? track.xMax - 20f : track.x + 2f, track.y + 2f, 18f, 18f);
-            Rounded(knob, Paper, 9f);
-            Outline(knob, Ink, 2f, 9f);
-            GUI.Label(new Rect(track.x - 44f, r.y, 38f, r.height), value ? "On" : "Off", Label(Small, InkSoft, TextAnchor.MiddleRight));
+            var track = new Rect(r.xMax - 64f, r.y + r.height * 0.5f - 12f, 52f, 24f);
+            Well(track, value ? Go : Hex(0x8E86A6), Ink);
+            Box(new Rect(value ? track.xMax - 26f : track.x, track.y - 1f, 26f, 26f), White, White, Bone, 2);
+            Write(new Rect(track.x - 52f, r.y, 44f, r.height), value ? "On" : "Off", Body, value ? Ink : InkSoft, TextAnchor.MiddleRight);
             if (clickArea == null) clickArea = new GUIStyle(GUIStyle.none);
             int nav = UiNav.Register(r);
             if (GUI.Button(r, GUIContent.none, clickArea) || UiNav.Pressed(nav) || UiNav.Side(nav) != 0)
@@ -299,8 +292,8 @@ namespace Lysogenic.Game
         }
 
         /// <summary>
-        /// One of a few choices: its name on the left and the choices as a row of joined buttons, the chosen one mint and
-        /// bold. Returns the chosen index.
+        /// One of a few choices: its name on the left and the choices as a row of buttons, the chosen one green
+        /// and pushed in. Returns the chosen index.
         /// </summary>
         public static int Choice(Rect r, string label, string[] options, int index)
         {
@@ -312,9 +305,8 @@ namespace Lysogenic.Game
             {
                 var b = new Rect(x + i * w, r.y + 3f, w - 4f, r.height - 6f);
                 bool on = i == index, hover = b.Contains(Event.current.mousePosition);
-                Rounded(b, on ? Mint : hover ? PaperHover : Paper, ControlRadius);
-                Outline(b, Ink, on ? 2.5f : 1.5f, ControlRadius);
-                GUI.Label(b, options[i], on ? Headline(Body, Ink, TextAnchor.MiddleCenter) : Label(Body, Ink, TextAnchor.MiddleCenter));
+                if (on) Box(b, Go, 1); else Box(b, hover ? Hex(0xFFF3C4) : White, White, Bone, 2);
+                Write(new Rect(b.x + 6f, b.y, b.width - 12f, b.height - U), options[i], Body, Ink, TextAnchor.MiddleCenter);
                 if (!on && GUI.Button(b, GUIContent.none, clickArea))
                 {
                     Lysogenic.Audio.Sound.Play(Lysogenic.Audio.Sfx.UiConfirm, 0.4f);
@@ -335,14 +327,15 @@ namespace Lysogenic.Game
         }
 
         /// <summary>
-        /// The signature: a hand-lettered label joined to what it names by a leader line ending in a dot, like an
+        /// A label joined to what it names by a leader line ending in a dot, like an
         /// anatomy chart's. <paramref name="dot"/> is the point named, <paramref name="at"/> where the label starts.
         /// </summary>
-        public static void Callout(Vector2 dot, Vector2 at, string label, Color ink, int size = Large)
+        public static void Callout(Vector2 dot, Vector2 at, string label, Color ink, int size = Large, bool pixel = false)
         {
             Rounded(new Rect(dot.x - 3.5f, dot.y - 3.5f, 7f, 7f), ink, 3.5f);
             Line(dot, at, ink, 1.5f);
-            GUIStyle s = Lettering(size, ink, at.x >= dot.x ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight);
+            TextAnchor side = at.x >= dot.x ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight;
+            GUIStyle s = pixel ? Kept(size, ink, side) : Lettering(size, ink, side);
             float w = s.CalcSize(new GUIContent(label)).x + 4f;
             Rect r = at.x >= dot.x ? new Rect(at.x + 4f, at.y - size, w, size * 2f) : new Rect(at.x - 4f - w, at.y - size, w, size * 2f);
             GUI.Label(r, label, s);

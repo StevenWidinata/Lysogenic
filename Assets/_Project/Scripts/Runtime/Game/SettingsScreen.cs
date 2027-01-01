@@ -6,7 +6,7 @@ namespace Lysogenic.Game
 {
     /// <summary>
     /// The settings sheet (Phase 22.1), opened from the title or the pause menu: four pages, Sound, Graphics, Controls
-    /// and Accessibility, on one sheet of lab paper. Every change takes effect at once and is kept between games
+    /// and Accessibility, on one sheet. Every change takes effect at once and is kept between games
     /// (<see cref="GameSettings"/>, <see cref="AudioMix"/>, <see cref="Bindings"/>). Drawn by <see cref="GameMenus"/>.
     /// </summary>
     public static class SettingsScreen
@@ -20,7 +20,7 @@ namespace Lysogenic.Game
         public static Page Current { get; set; }
 
         private static Vector2 scroll;
-        private static GUIStyle heading, note;
+        private static GUIStyle note;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
@@ -55,14 +55,12 @@ namespace Lysogenic.Game
         public static void Draw()
         {
             if (!IsOpen) return;
-            heading ??= UiStyle.Headline(UiStyle.Title, UiStyle.Ink, TextAnchor.MiddleCenter);
             note ??= UiStyle.Label(UiStyle.Small, UiStyle.InkSoft, TextAnchor.UpperLeft, wrap: true);
 
             UiStyle.DimScreen();
-            float w = Mathf.Min(600f, Screen.width - 32f), h = Mathf.Min(600f, Screen.height - 32f);
+            float w = Mathf.Min(660f, Screen.width - 32f), h = Mathf.Min(620f, Screen.height - 32f);
             var r = new Rect((Screen.width - w) * 0.5f, (Screen.height - h) * 0.5f, w, h);
-            UiStyle.Sheet(r);
-            GUI.Label(new Rect(r.x, r.y + 14f, r.width, 40f), "Settings", heading);
+            UiStyle.Window(r, Section.Settings, "Settings");
 
             // The pages, as tabs along the top; on a gamepad the shoulder buttons flip them.
             if (UiNav.PageFlip != 0 && Event.current.type == EventType.Repaint && !Bindings.IsListening)
@@ -77,8 +75,8 @@ namespace Lysogenic.Game
             float tx = r.x + 24f, tw = (r.width - 48f) / PageNames.Length;
             for (int i = 0; i < PageNames.Length; i++)
             {
-                var b = new Rect(tx + i * tw + 2f, r.y + 62f, tw - 4f, 38f);
-                if (UiStyle.Button(b, PageNames[i], primary: (int)Current == i, size: UiStyle.Body) && (int)Current != i)
+                var b = new Rect(tx + i * tw + 2f, r.y + 76f, tw - 4f, 40f);
+                if (UiStyle.Button(b, PageNames[i], tint: (int)Current == i ? Section.Settings.Light : null) && (int)Current != i)
                 {
                     Bindings.CancelListening();
                     Current = (Page)i;
@@ -86,7 +84,7 @@ namespace Lysogenic.Game
                 }
             }
 
-            var body = new Rect(r.x + 24f, r.y + 114f, r.width - 48f, r.height - 114f - 70f);
+            var body = new Rect(r.x + 24f, r.y + 130f, r.width - 48f, r.height - 130f - 80f);
             float contentH = Current switch { Page.Controls => ControlsHeight(), Page.Accessibility => 520f, _ => 260f };
             scroll = GUI.BeginScrollView(body, scroll, new Rect(0f, 0f, body.width - 16f, contentH));
             float cw = body.width - (contentH > body.height ? 16f : 0f);
@@ -100,9 +98,9 @@ namespace Lysogenic.Game
             GUI.EndScrollView();
             UiNav.KeepInView(ref scroll, body);
 
-            float by = r.yMax - 58f, bw = (r.width - 60f) * 0.5f;
-            if (UiStyle.Button(new Rect(r.x + 24f, by, bw, 40f), "Reset this page", size: UiStyle.Body + 1)) ResetPage();
-            if (UiStyle.Button(new Rect(r.xMax - 24f - bw, by, bw, 40f), "Done", primary: true, size: UiStyle.Body + 2)) Close();
+            float by = r.yMax - 66f, bw = (r.width - 60f) * 0.5f;
+            if (UiStyle.Button(new Rect(r.x + 24f, by, bw, 44f), "Reset this page", tint: UiStyle.Careful)) ResetPage();
+            if (UiStyle.Button(new Rect(r.xMax - 24f - bw, by, bw, 44f), "Done", primary: true, size: UiStyle.Body + 2)) Close();
         }
 
         private static void ResetPage()

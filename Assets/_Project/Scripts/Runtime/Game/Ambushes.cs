@@ -234,6 +234,7 @@ namespace Lysogenic.Game
             if (left.Count > 0) return;
             int bonus = AmbushMath.Bonus(who);
             Experience.Gain(bonus, "ambush beaten");
+            Wallet.Earn(Wallet.AmbushCoins, "ambush beaten");
             Beaten?.Invoke(bonus);
         }
     }

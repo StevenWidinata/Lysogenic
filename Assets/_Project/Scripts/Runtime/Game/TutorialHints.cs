@@ -288,6 +288,7 @@ namespace Lysogenic.Game
             if (Time.timeScale <= 0f) return;
             if (MutationScreen.Current != null && MutationScreen.Current.IsOpen) return;
             if (NotebookScreen.Current != null && NotebookScreen.Current.IsOpen) return;
+            if (TalkScreen.Current != null && TalkScreen.Current.IsOpen) return;
             if (BodyMapScreen.Current != null && BodyMapScreen.Current.IsOpen) return;
             style ??= UiStyle.Label(UiStyle.Large - 1, UiStyle.Ink, TextAnchor.MiddleCenter, wrap: true);
             style.normal.textColor = new Color(Ink.r, Ink.g, Ink.b, alpha);

@@ -285,6 +285,7 @@ namespace Lysogenic.Game
             }
             if (e.type == EventType.Repaint)
             {
+                Traders(inside);
                 Bosses(inside);
                 Goal(inside);
                 You(inside);
@@ -415,6 +416,20 @@ namespace Lysogenic.Game
                 taken.Add(box);
                 BodyPart to = BodyAtlas.ForZone(g.TargetZone);
                 if (to != null) Name(g.IsOpen ? $"To the {to.Name.ToLowerInvariant()}" : $"{to.Name} (shut)", at + new Vector2(0f, 14f), area);
+            }
+        }
+
+        /// <summary>A coin where somebody trades, once you've been there.</summary>
+        private void Traders(Rect area)
+        {
+            foreach (Trader t in Trader.All)
+            {
+                if (t.Zone != zone || !Seen(t.transform) || !Spot(t.transform.position, area, out Vector2 at)) continue;
+                // Beside the statue's mark when the two fall together.
+                foreach (Rect r in taken) if (r.Contains(at)) { at = new Vector2(r.xMax + 9f, r.yMax - 8f); break; }
+                TalkScreen.Token(at, sugar: false);
+                taken.Add(new Rect(at.x - 9f, at.y - 9f, 18f, 18f));
+                Name(t.Name, at + new Vector2(0f, 11f), area);
             }
         }
 

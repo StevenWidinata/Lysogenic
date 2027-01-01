@@ -135,26 +135,25 @@ namespace Lysogenic.Game
             MakeStyles();
             GUI.depth = -10;
             UiStyle.DimScreen();
-            float w = Mathf.Min(920f, Screen.width - 30f), h = Mathf.Min(560f, Screen.height - 30f);
+            float w = Mathf.Min(1060f, Screen.width - 24f), h = Mathf.Min(Mathf.Max(600f, Screen.height * 0.7f), Screen.height - 24f);
             var panel = new Rect((Screen.width - w) * 0.5f, (Screen.height - h) * 0.5f, w, h);
-            UiStyle.Sheet(panel);
+            Rect inside = UiStyle.Window(panel, Section.Notebook, "Notebook");
+            UiStyle.TitleNote($"{FoundCount} of {TotalCount} pages found");
 
-            UiStyle.Print(new Rect(panel.x + 28f, panel.y + 18f, w - 56f, 36f), "Notebook", head);
-            UiStyle.Print(new Rect(panel.x + 28f, panel.y + 24f, w - 56f, 26f),
-                $"<b>{FoundCount}</b> of {TotalCount} pages found.   {{Back}} to close", smallRight);
-
-            float listW = Mathf.Min(270f, w * 0.36f);
-            var list = new Rect(panel.x + 20f, panel.y + 68f, listW, h - 88f);
-            var page = new Rect(list.xMax + 28f, list.y, panel.xMax - list.xMax - 52f, list.height);
-            // The page's margin line, in ink like a ruled notebook's.
-            UiStyle.Fill(new Rect(list.xMax + 13f, list.y, 1.5f, list.height), new Color(UiStyle.Coral.r, UiStyle.Coral.g, UiStyle.Coral.b, 0.55f));
-            DrawList(list);
-            DrawPage(page);
+            float listW = Mathf.Min(300f, w * 0.36f);
+            var list = new Rect(inside.x, inside.y, listW, inside.height);
+            var page = new Rect(list.xMax + 14f, list.y, inside.xMax - list.xMax - 14f, list.height);
+            UiStyle.Well(list, UiStyle.White, Section.Notebook.Dark);
+            UiStyle.Box(page, UiStyle.White, UiStyle.White, Section.Notebook.Light);
+            DrawList(new Rect(list.x + 4f, list.y + 4f, list.width - 8f, list.height - 8f));
+            DrawPage(new Rect(page.x + 20f, page.y + 16f, page.width - 34f, page.height - 30f));
+            // Last, so the ring still starts on the list.
+            if (UiStyle.Button(UiStyle.TitleRight, "Back")) Close();
         }
 
         private void DrawList(Rect r)
         {
-            const float rowH = 26f, headH = 30f;
+            const float rowH = 28f, headH = 36f;
             float contentH = 0f;
             NotebookSection? last = null;
             foreach (NotebookSlot s in NotebookCatalog.All)
@@ -169,7 +168,10 @@ namespace Lysogenic.Game
             {
                 if (s.Section != last)
                 {
-                    UiStyle.Print(new Rect(8f, y + 6f, r.width - 26f, 22f), NotebookCatalog.SectionTitle(s.Section), section);
+                    var bar = new Rect(2f, y + 5f, r.width - 22f, 26f);
+                    UiStyle.Box(bar, Look(s.Section).Colour);
+                    UiStyle.Picture(Look(s.Section).Icon, new Vector2(bar.x + 15f, bar.center.y - 1f), 1);
+                    UiStyle.Write(new Rect(bar.x + 28f, bar.y, bar.width - 32f, bar.height - 2f), NotebookCatalog.SectionTitle(s.Section), UiStyle.Body, UiStyle.Ink);
                     y += headH;
                     last = s.Section;
                 }
@@ -177,10 +179,10 @@ namespace Lysogenic.Game
                 bool known = Encyclopedia.IsKnown(s.Id);
                 bool isNew = known && !seen.Contains(s.Id);
                 string label = known ? Encyclopedia.Lookup(s.Id)?.title ?? s.Id : "?";
-                if (isNew) label += $"   <color=#{ColorUtility.ToHtmlStringRGB(Coral)}><size=12>new</size></color>";
                 GUIStyle style = s.Id == selected ? itemSelected : known ? item : blank;
-                if (s.Id == selected) UiStyle.Rounded(new Rect(row.x, row.y + 3f, 4f, row.height - 6f), UiStyle.MintDark, 2f);
                 if (GUI.Button(row, label, style)) Select(s.Id);
+                if (s.Id == selected) UiStyle.Picture("cursor", new Vector2(row.x + 9f, row.center.y), 1);
+                if (isNew) UiStyle.Tag(new Vector2(row.xMax - UiStyle.TagWidth("new") - 2f, row.y + 1f), "ultimate", "new", UiStyle.Gold);
                 int nav = UiNav.Register(row);
                 if (UiNav.IsFocused(nav) && selected != s.Id && Event.current.type == EventType.Repaint) Select(s.Id);
                 y += rowH;
@@ -213,12 +215,12 @@ namespace Lysogenic.Game
             foreach (string p in parts) contentH += body.CalcHeight(new GUIContent(Prompts.Fill(p)), textW) + 14f;
             pageScroll = GUI.BeginScrollView(r, pageScroll, new Rect(0f, 0f, textW, contentH), false, false, none, GUI.skin.verticalScrollbar);
             UiStyle.Print(new Rect(0f, 0f, textW, 34f), e.title, title);
-            // The section, hand-lettered beside the title, like a label on a specimen.
+            // The section, as a tag beside the title.
             string sectionName = NotebookCatalog.SectionTitle(slot.Section);
             if (sectionName != e.title)
             {
                 float tw = title.CalcSize(new GUIContent(e.title)).x;
-                UiStyle.Print(new Rect(Mathf.Min(tw + 14f, textW - 160f), 2f, 200f, 32f), sectionName, lettering);
+                UiStyle.Tag(new Vector2(Mathf.Min(tw + 14f, textW - UiStyle.TagWidth(sectionName) - 4f), 4f), Look(slot.Section).Icon, sectionName, Look(slot.Section).Colour);
             }
             float y = 52f;
             foreach (string p in parts)
@@ -233,17 +235,17 @@ namespace Lysogenic.Game
         private void MakeStyles()
         {
             if (head != null) return;
-            head = UiStyle.Headline(UiStyle.Title, Ink);
+            head = UiStyle.Pixel(UiStyle.Title, Ink);
             section = UiStyle.Label(UiStyle.Small, FadedInk, bold: true);
-            title = UiStyle.Headline(UiStyle.Heading, Ink);
+            title = UiStyle.Pixel(UiStyle.Heading, Ink);
             lettering = UiStyle.Lettering(UiStyle.Large + 2, UiStyle.MintDark, TextAnchor.MiddleLeft);
             body = UiStyle.Label(UiStyle.Body + 1, Ink, wrap: true);
             small = UiStyle.Label(UiStyle.Small, FadedInk);
             smallRight = UiStyle.Label(UiStyle.Small, Ink, TextAnchor.UpperRight);
-            // Rows let the paper show through; the selected one is washed mint.
+            // Rows let the page show through; the selected one takes the notebook's colour, and the spike points at it.
             var clear = new Color(0f, 0f, 0f, 0f);
             item = Row(Ink, clear, UiStyle.PaperHover);
-            itemSelected = Row(Ink, UiStyle.MintLight, UiStyle.MintLight);
+            itemSelected = Row(Ink, Section.Notebook.Light, Section.Notebook.Light);
             blank = Row(FadedInk, clear, UiStyle.PaperHover);
             none = GUIStyle.none;
         }
@@ -253,7 +255,7 @@ namespace Lysogenic.Game
             var s = new GUIStyle(GUI.skin.button)
             {
                 font = UiStyle.Text, fontSize = UiStyle.Body - 1, alignment = TextAnchor.MiddleLeft, richText = true,
-                padding = new RectOffset(14, 8, 2, 2), border = new RectOffset(0, 0, 0, 0),
+                padding = new RectOffset(22, 8, 2, 2), border = new RectOffset(0, 0, 0, 0),
             };
             s.normal.background = Solid(fill);
             s.hover.background = Solid(hover);
@@ -265,5 +267,14 @@ namespace Lysogenic.Game
         }
 
         private static Texture2D Solid(Color c) => UiStyle.Solid(c);
+
+        /// <summary>Each part of the notebook's picture and colour.</summary>
+        private static (string Icon, Color Colour) Look(NotebookSection s) => s switch
+        {
+            NotebookSection.Cells => ("area", UiStyle.Hex(0xFFA9C6)),
+            NotebookSection.Immune => ("damage", UiStyle.Hex(0xFF9A8F)),
+            NotebookSection.Body => ("map", UiStyle.Hex(0x9CCBFF)),
+            _ => ("germs", UiStyle.Hex(0x8FE8CC)),
+        };
     }
 }

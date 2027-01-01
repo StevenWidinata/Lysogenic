@@ -18,7 +18,7 @@ namespace Lysogenic.Game
         public static float Draw(Rect area)
         {
             label ??= UiStyle.Label(UiStyle.Body, UiStyle.Ink, TextAnchor.MiddleLeft, wrap: true);
-            header ??= UiStyle.Headline(UiStyle.Body, UiStyle.Ink, TextAnchor.MiddleCenter);
+            header ??= UiStyle.Pixel(UiStyle.Body, UiStyle.Ink, TextAnchor.MiddleCenter);
             fixedNote ??= UiStyle.Label(UiStyle.Small, UiStyle.InkSoft, TextAnchor.UpperLeft, wrap: true);
 
             // Start cancels a gamepad listen (Esc is the rebinding's own cancel).

@@ -114,6 +114,7 @@ namespace Lysogenic.Species
             ram = GetComponentInParent<SpikeRam>();
             target = GetComponentInParent<ImmuneTarget>();
             motion = GetComponent<Movement.PlayerVisual>();
+            if (!TryGetComponent(out AccessoryLook _)) gameObject.AddComponent<AccessoryLook>();
         }
 
         private void OnEnable()
@@ -244,6 +245,36 @@ namespace Lysogenic.Species
                 float yaw = Mathf.Lerp(wave, i == 0 ? lash : lash * 0.25f, blend);
                 tailJoints[i].localRotation = Quaternion.Euler(Mathf.Lerp(lift, 0f, blend), yaw, 0f);
             }
+        }
+
+        /// <summary>
+        /// Somebody else (Phase 36): a copy of <paramref name="from"/>'s body as the germ <paramref name="species"/>, its shell
+        /// painted <paramref name="shell"/>. Only its face is alive. Make it under a sleeping parent, so none of the player's
+        /// scripts ever starts on it.
+        /// </summary>
+        public static Transform Figure(SpeciesLook from, string species, Transform parent, Color shell)
+        {
+            GameObject clone = Instantiate(from.gameObject, parent);
+            clone.name = "Figure";
+            clone.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            var look = clone.GetComponent<SpeciesLook>();
+            bool bacterium = species == SpeciesCatalog.Bacterium;
+            int shown = bacterium ? 2 : species == SpeciesCatalog.ShapeShifter ? 1 : 0;
+            for (int i = 0; i < look.bodyModels.Length; i++) if (look.bodyModels[i] != null) look.bodyModels[i].SetActive(i == shown);
+            foreach (GameObject g in look.virusOnly) if (g != null) g.SetActive(!bacterium);
+            Renderer skin = shown < look.modelShells.Length ? look.modelShells[shown] : null;
+            if (skin != null) skin.sharedMaterial = new Material(skin.sharedMaterial) { color = shell, name = "Figure Shell", hideFlags = HideFlags.DontSave };
+            foreach (Transform t in clone.transform)
+            {
+                if (t.name == "Shape-shifter Coat") t.gameObject.SetActive(shown == 1);
+                else if (t.name == "Bacterium Flagellum") t.gameObject.SetActive(bacterium);
+                else if (t.name is "Slime Shield" or AccessoryLook.PartName) t.gameObject.SetActive(false);
+            }
+            MutationLook.HideParts(clone.transform);
+            MonoBehaviour[] scripts = clone.GetComponentsInChildren<MonoBehaviour>(true);
+            for (int i = scripts.Length - 1; i >= 0; i--) if (scripts[i] is not FaceLook) DestroyImmediate(scripts[i]);
+            foreach (Collider c in clone.GetComponentsInChildren<Collider>(true)) DestroyImmediate(c);
+            return clone.transform;
         }
 
         // ---- Building the parts ----

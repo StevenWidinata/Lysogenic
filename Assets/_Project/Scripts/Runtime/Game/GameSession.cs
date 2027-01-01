@@ -130,6 +130,8 @@ namespace Lysogenic.Game
             HostCell.BurstOpen += OnCellBurst;
             Encyclopedia.Learned += OnLearned;
             FoodChest.Absorbed += OnChestAbsorbed;
+            SugarCrystal.Taken += OnSugarTaken;
+            Wardrobe.Changed += OnWardrobeChanged;
             GoldenPatch.Used += OnPatchUsed;
             GutCrowd.Turned += OnCrowdTurned;
             Experience.LevelledUp += OnLevelledUp;
@@ -153,6 +155,8 @@ namespace Lysogenic.Game
             HostCell.BurstOpen -= OnCellBurst;
             Encyclopedia.Learned -= OnLearned;
             FoodChest.Absorbed -= OnChestAbsorbed;
+            SugarCrystal.Taken -= OnSugarTaken;
+            Wardrobe.Changed -= OnWardrobeChanged;
             GoldenPatch.Used -= OnPatchUsed;
             GutCrowd.Turned -= OnCrowdTurned;
             Experience.LevelledUp -= OnLevelledUp;
@@ -741,10 +745,19 @@ namespace Lysogenic.Game
 
             player.SetActive(true);
             RaiseStatues();
+            RaiseTradeAndSugar();
             Vector3 at = usePosition ? state.position : ArrivalPoint(entrance);
             swimmer.Teleport(at);
             RestingCell statue = usePosition ? null : FindStatue(entrance);
             if (statue != null) ArriveAt(statue);
+            // For checks in the browser: ?trader=1 starts you beside the trader with something to spend.
+            if (Trader.All.Count > 0 && (Application.absoluteURL ?? "").Contains("trader=1"))
+            {
+                Trader t = Trader.All[0];
+                swimmer.Teleport(t.transform.position + t.Facing * 2.4f);
+                if (Camera.main != null && Camera.main.TryGetComponent(out Lysogenic.Cameras.ThirdPersonCamera view)) view.RequestLook(-t.Facing);
+                Wallet.Restore(Mathf.Max(Wallet.Coins, 260), Mathf.Max(Wallet.Sugar, 9));
+            }
 
             Zone z = Zone.At(at);
             if (z != null && z.IsOrgan && string.IsNullOrEmpty(state.organEntry))
@@ -827,6 +840,50 @@ namespace Lysogenic.Game
             SaveNow();
         }
 
+        /// <summary>A sugar crystal found: it's gone for good. Saves.</summary>
+        private void OnSugarTaken(SugarCrystal c)
+        {
+            if (state == null || State != Mode.Playing) return;
+            string key = GameState.CellKey(c.gameObject.scene.name, c.Place);
+            if (!state.sugarFound.Contains(key)) state.sugarFound.Add(key);
+            SaveNow();
+        }
+
+        /// <summary>Bought or changed what you wear. Saves.</summary>
+        private void OnWardrobeChanged()
+        {
+            if (state != null && State == Mode.Playing) SaveNow();
+        }
+
+        /// <summary>Whether you've talked to <paramref name="zone"/>'s trader before.</summary>
+        public bool HasMet(string zone) => state != null && state.tradersMet.Contains(zone);
+
+        public void Meet(string zone)
+        {
+            if (state != null && !string.IsNullOrEmpty(zone) && !HasMet(zone)) state.tradersMet.Add(zone);
+        }
+
+        /// <summary>How many of the zone's crystals you've found, of how many it has.</summary>
+        public (int Found, int All) SugarHere => (sugarSpots - SugarCrystal.All.Count, sugarSpots);
+
+        /// <summary>The zone's trader and its sugar (Phase 36): made when it loads, so old saves have them too.</summary>
+        private void RaiseTradeAndSugar()
+        {
+            var model = player != null ? player.GetComponentInChildren<Lysogenic.Species.SpeciesLook>(true) : null;
+            // Coming into a zone that's still loaded: clear the last ones first, so there are never two.
+            foreach (Trader t in System.Linq.Enumerable.ToArray(Trader.All)) { t.gameObject.SetActive(false); Destroy(t.gameObject); }
+            foreach (SugarCrystal c in System.Linq.Enumerable.ToArray(SugarCrystal.All)) { c.gameObject.SetActive(false); Destroy(c.gameObject); }
+            Trader.Create(loadedZone, model);
+            sugarSpots = 0;
+            foreach ((Transform place, Vector3 at) in SugarHunt.Spots(loadedZone))
+            {
+                sugarSpots++;
+                if (!state.sugarFound.Contains(GameState.CellKey(loadedZone, place.name))) SugarCrystal.Create(place, at);
+            }
+        }
+
+        private int sugarSpots;
+
         /// <summary>A food chest absorbed: it stays empty. Saves.</summary>
         private void OnChestAbsorbed(FoodChest chest)
         {
@@ -879,6 +936,11 @@ namespace Lysogenic.Game
             state.notebook.AddRange(Encyclopedia.KnownIdList);
             state.material = Genome.Material;
             state.exp = Experience.Exp;
+            state.coins = Wallet.Coins;
+            state.sugar = Wallet.Sugar;
+            state.accessories.Clear();
+            state.accessories.AddRange(Wardrobe.Owned);
+            state.worn = Wardrobe.Worn;
             state.species = PlayerSpecies.CurrentId;
             state.ultimateCharge = PlayerSpecies.Charge;
             state.mutations.Clear();
@@ -923,6 +985,8 @@ namespace Lysogenic.Game
             }
             Genome.Restore(state.material, state.mutations);
             Experience.Restore(state.exp);
+            Wallet.Restore(state.coins, state.sugar);
+            Wardrobe.Restore(state.accessories, state.worn);
             Explored.Restore(state.explored);
             PlayerSpecies.Restore(state.species, state.ultimateCharge);
             // The shape-shifter's disguises are short and never saved.

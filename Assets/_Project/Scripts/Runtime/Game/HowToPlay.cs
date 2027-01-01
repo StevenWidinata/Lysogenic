@@ -38,7 +38,7 @@ namespace Lysogenic.Game
         public static From Showing { get; private set; }
         public static bool IsOpen => Showing != From.None;
 
-        private static GUIStyle heading, goal, keys, what, footer;
+        private static GUIStyle goal, what, footer;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
@@ -59,41 +59,39 @@ namespace Lysogenic.Game
         {
             if (!IsOpen) return Choice.None;
             MakeStyles();
-            const float pad = 32f;
-            float rowH = 30f;
-            float w = Mathf.Min(660f, Screen.width - 32f);
-            float inner = w - pad * 2f;
+            float w = Mathf.Min(720f, Screen.width - 32f);
+            float inner = w - 52f;
             float goalH = goal.CalcHeight(new GUIContent(Goal), inner);
             float footH = footer.CalcHeight(new GUIContent(Lysogenic.Core.Prompts.Fill(Footer)), inner);
             bool fromTitle = Showing == From.Title;
-            // A low window: the two buttons share a line, and the rows move up.
-            float rest = pad + 44f + 10f + goalH + 18f + 14f + footH + 22f + 48f + pad;
-            bool low = rest + 54f + Rows.Length * rowH > Screen.height - 24f;
-            if (low) rowH = Mathf.Clamp((Screen.height - 24f - rest) / Rows.Length, 20f, rowH);
-            float h = rest + (low ? 0f : 54f) + Rows.Length * rowH;
+            float rest = UiStyle.TitleH + 24f + goalH + 14f + 12f + footH + 16f + 48f + 22f;
+            float rowH = Mathf.Clamp((Screen.height - 24f - rest) / Rows.Length, 24f, 40f);
+            float h = rest + Rows.Length * rowH;
             var r = new Rect((Screen.width - w) * 0.5f, Mathf.Max(12f, (Screen.height - h) * 0.5f), w, h);
 
             UiStyle.DimScreen(0.6f);
-            UiStyle.Sheet(r);
-            float x = r.x + pad, y = r.y + pad;
-            GUI.Label(new Rect(x, y, inner, 44f), Heading, heading);
-            y += 54f;
+            Rect page = UiStyle.Window(r, Section.HowTo, Heading);
+            float x = page.x, y = page.y;
             GUI.Label(new Rect(x, y, inner, goalH), Goal, goal);
-            y += goalH + 18f;
-            float keyW = Mathf.Min(230f, inner * 0.4f);
-            foreach ((string k, string d) in Rows)
+            y += goalH + 14f;
+            UiStyle.Box(new Rect(x, y - 4f, inner, Rows.Length * rowH + 8f), UiStyle.White, UiStyle.White, Section.HowTo.Light);
+            float keyW = Mathf.Min(230f, inner * 0.38f);
+            for (int i = 0; i < Rows.Length; i++)
             {
-                UiStyle.Print(new Rect(x, y, keyW, rowH), k, keys);
-                UiStyle.Print(new Rect(x + keyW + 16f, y, inner - keyW - 16f, rowH), d, what);
+                (string k, string d) = Rows[i];
+                if (i % 2 == 1) UiStyle.Fill(new Rect(x + UiStyle.U * 2, y, inner - UiStyle.U * 4, rowH), Section.HowTo.Tint);
+                float keyH = Mathf.Min(32f, rowH - 4f);
+                UiStyle.Keys(new Vector2(x + 14f, y + (rowH - keyH) * 0.5f), k, keyH);
+                UiStyle.Print(new Rect(x + keyW + 16f, y, inner - keyW - 24f, rowH), d, what);
                 y += rowH;
             }
-            y += 14f;
+            y += 12f;
             UiStyle.Print(new Rect(x, y, inner, footH), Footer, footer);
-            y += footH + 22f;
+            y += footH + 16f;
 
             Choice choice = Choice.None;
             float half = (inner - 12f) * 0.5f;
-            Rect first = new(x, y, low ? half : inner, 48f), second = low ? new Rect(x + half + 12f, y, half, 48f) : new Rect(x, y + 60f, inner, 42f);
+            Rect first = new(x, y, half, 48f), second = new(x + half + 12f, y, half, 48f);
             if (fromTitle)
             {
                 if (UiStyle.Button(first, "Start", primary: true)) choice = Choice.Start;
@@ -112,10 +110,8 @@ namespace Lysogenic.Game
 
         private static void MakeStyles()
         {
-            if (heading != null) return;
-            heading = UiStyle.Headline(UiStyle.Title, UiStyle.Ink, TextAnchor.MiddleCenter);
+            if (goal != null) return;
             goal = UiStyle.Label(UiStyle.Large, UiStyle.Ink, TextAnchor.UpperLeft, wrap: true);
-            keys = UiStyle.Label(UiStyle.Body + 1, UiStyle.Ink, TextAnchor.MiddleRight);
             what = UiStyle.Label(UiStyle.Body + 1, UiStyle.Ink, TextAnchor.MiddleLeft);
             footer = UiStyle.Label(UiStyle.Body, UiStyle.InkSoft, TextAnchor.UpperLeft, wrap: true);
         }

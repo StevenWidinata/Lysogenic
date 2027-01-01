@@ -190,20 +190,17 @@ namespace Lysogenic.Game
 
             GUI.depth = -10;
             UiStyle.DimScreen();
-            float w = Mathf.Min(990f, Screen.width - 30f), h = Mathf.Min(420f, Screen.height - 30f);
+            float w = Mathf.Min(990f, Screen.width - 30f), h = Mathf.Min(450f, Screen.height - 30f);
             // The preview needs room; on a narrow screen the tree gets the whole width.
             bool showModel = previewRig != null && previewRig.Texture != null && w >= 760f;
             const float modelW = 200f;
             float treeW = w - 48f - (showModel ? modelW + 20f : 0f);
             var panel = new Rect((Screen.width - w) * 0.5f, (Screen.height - h) * 0.5f, w, h);
-            UiStyle.Sheet(panel);
-
-            UiStyle.Print(new Rect(panel.x + 28f, panel.y + 18f, w - 56f, 36f), "Mutations", head);
-            UiStyle.Print(new Rect(panel.x + 28f, panel.y + 24f, w - 56f, 30f),
-                $"<b>{Genome.Material}</b> genetic material.   {(Prompts.UsingGamepad ? "" : "{Mutate} or ")}{{Back}} to close", bodyRight);
+            UiStyle.Window(panel, Section.Mutations, "Mutations");
+            UiStyle.TitleNote($"{Genome.Material} genetic material");
 
             float colW = (treeW - 24f) / 3f;
-            float top = panel.y + 64f;
+            float top = panel.y + UiStyle.TitleH + 20f;
             if (showModel)
             {
                 var model = new Rect(panel.xMax - 24f - modelW, top, modelW, modelW);
@@ -287,8 +284,8 @@ namespace Lysogenic.Game
         private void MakeStyles()
         {
             if (head != null) return;
-            head = UiStyle.Headline(UiStyle.Title, Ink);
-            column = UiStyle.Headline(UiStyle.Body + 1, Ink);
+            head = UiStyle.Pixel(UiStyle.Title, Ink);
+            column = UiStyle.Pixel(UiStyle.Body + 1, Ink);
             body = UiStyle.Label(UiStyle.Body - 1, Ink, wrap: true);
             bodyRight = UiStyle.Label(UiStyle.Body - 1, Ink, TextAnchor.UpperRight, wrap: true);
             small = UiStyle.Label(UiStyle.Small, UiStyle.PlateText, TextAnchor.MiddleCenter, wrap: true);

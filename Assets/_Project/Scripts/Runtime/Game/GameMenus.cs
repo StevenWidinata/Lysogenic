@@ -32,6 +32,7 @@ namespace Lysogenic.Game
         {
             pause = InputSystem.actions.FindAction("Player/Pause", true);
             playerMap = InputSystem.actions.FindActionMap("Player", true);
+            if (TalkScreen.Current == null) gameObject.AddComponent<TalkScreen>();
         }
 
         private void OnEnable() => PointerGate.Hold();
@@ -58,6 +59,7 @@ namespace Lysogenic.Game
             bool screenHasIt = (MutationScreen.Current != null && MutationScreen.Current.HoldsPause)
                 || (NotebookScreen.Current != null && NotebookScreen.Current.HoldsPause)
                 || (BodyMapScreen.Current != null && BodyMapScreen.Current.HoldsPause)
+                || (TalkScreen.Current != null && TalkScreen.Current.HoldsPause)
                 || (EndingScreen.Current != null && EndingScreen.Current.HoldsPause);
             // Esc in the settings goes back to the menu under them (but not the Esc that cancelled a key change).
             bool back = pause.WasPressedThisFrame() || UiNav.BackPressed
@@ -145,7 +147,7 @@ namespace Lysogenic.Game
         private void Title()
         {
             float w = 320f, x = (Screen.width - w) * 0.5f, y = Screen.height * 0.26f;
-            UiStyle.InkedHeadline(new Rect(x - 200f, y, w + 400f, 90f), "Lysogenic", UiStyle.Hero, UiStyle.Mint);
+            UiStyle.WriteInked(new Rect(x - 200f, y, w + 400f, 100f), "Lysogenic", UiStyle.Hero, UiStyle.Go, TextAnchor.MiddleCenter, 5);
             y += 130f;
             if (SettingsScreen.IsOpen) return;
             // New game asks how hard the body should fight, then shows how to play.
@@ -171,7 +173,7 @@ namespace Lysogenic.Game
                 // Up and away from the title, on whichever side the virus is.
                 bool left = head.x < Screen.width * 0.5f;
                 var at = new Vector2(left ? Mathf.Max(150f, head.x - 50f) : Mathf.Min(head.x + 50f, Screen.width - 150f), Mathf.Max(40f, head.y - 110f));
-                UiStyle.Callout(head, at, "that's you", UiStyle.Ink, UiStyle.Heading);
+                UiStyle.Callout(head, at, "that's you", UiStyle.Ink, UiStyle.Heading, pixel: true);
             }
             if (session.HasSave)
             {
@@ -209,15 +211,15 @@ namespace Lysogenic.Game
                 var note = new Rect(x - 40f, y - 6f, w + 80f, 26f);
                 UiStyle.PlateAt(new Rect(x, y - 4f, w, 24f));
                 GUI.Label(note, "This replaces your saved game", small);
-                if (UiStyle.Button(new Rect(x, y + 26f, w * 0.48f, 44f), "Start over")) { confirmNew = false; DifficultyScreen.Open(); }
+                if (UiStyle.Button(new Rect(x, y + 26f, w * 0.48f, 44f), "Start over", tint: UiStyle.Leave)) { confirmNew = false; DifficultyScreen.Open(); }
                 if (UiStyle.Button(new Rect(x + w * 0.52f, y + 26f, w * 0.48f, 44f), "Keep it", primary: true)) confirmNew = false;
             }
             y += confirmNew ? 84f : 60f;
-            if (UiStyle.Button(new Rect(x, y, w, 44f), "Settings", size: UiStyle.Large)) SettingsScreen.Open();
+            if (UiStyle.Button(new Rect(x, y, w, 44f), "Settings", icon: "settings")) SettingsScreen.Open();
             if (Feedback.Available)
             {
                 y += 56f;
-                if (UiStyle.Button(new Rect(x, y, w, 44f), FeedbackLabel, size: Feedback.WasBlocked ? UiStyle.Body : UiStyle.Large)) Feedback.Open();
+                if (UiStyle.Button(new Rect(x, y, w, 44f), FeedbackLabel, icon: "feedback")) Feedback.Open();
             }
             if (!Application.isEditor && Application.platform != RuntimePlatform.WebGLPlayer)
             {
@@ -248,6 +250,7 @@ namespace Lysogenic.Game
                 case EscMenu.Choice.Map: if (BodyMapScreen.Current != null) { SetPaused(false); BodyMapScreen.Current.Open(); } break;
                 case EscMenu.Choice.Notebook: if (NotebookScreen.Current != null) { SetPaused(false); NotebookScreen.Current.Open(); } break;
                 case EscMenu.Choice.Mutations: if (MutationScreen.Current != null) { SetPaused(false); MutationScreen.Current.OpenToLook(); } break;
+                case EscMenu.Choice.Accessories: if (TalkScreen.Current != null) { SetPaused(false); TalkScreen.Current.OpenWardrobe(); } break;
                 case EscMenu.Choice.HowToPlay: HowToPlay.Open(HowToPlay.From.Pause); break;
                 case EscMenu.Choice.Settings: SettingsScreen.Open(); break;
                 case EscMenu.Choice.Feedback: Feedback.Open(); break;

@@ -104,6 +104,7 @@ namespace Lysogenic.World
                 case Nutrient.Iron: if (plates != null) plates.RefillAll(); break;
                 case Nutrient.Fat: Genome.Earn(FatMaterial * Worth, "fat"); break;
             }
+            Wallet.Earn(Wallet.ChestCoins, "chest");
             Show();
             Absorbed?.Invoke(this);
             return true;

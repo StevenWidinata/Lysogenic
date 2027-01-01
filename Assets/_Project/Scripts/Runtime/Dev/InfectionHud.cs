@@ -117,6 +117,7 @@ namespace Lysogenic.Dev
             ScrapeWarning();
 
             if (NotebookScreen.Current != null && NotebookScreen.Current.IsOpen) return;
+            if (TalkScreen.Current != null && TalkScreen.Current.IsOpen) return;
             if (Reading != null) Card(Reading, new Rect(Screen.width - 376f, 130f, 360f, 250f));
             else if (Facts.Held) Note("Nothing known about this yet. Hold {Scan} to scan it.");
             else if (card != null && Time.unscaledTime < cardUntil) Note($"New: <b>{card.title}</b>. Hold {{Notebook}} to read it.");

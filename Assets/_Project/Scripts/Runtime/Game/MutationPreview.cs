@@ -12,10 +12,13 @@ namespace Lysogenic.Game
     {
         private static readonly Vector3 Parking = new(0f, -5000f, 0f);
         private const float TurnSpeed = 28f;
+        /// <summary>Facing you, turned a little so it reads as a body and not a badge.</summary>
+        private const float FaceOn = -18f;
+        private static int made;
 
         private Transform model;
         private Camera cam;
-        private float angle = 200f;
+        private float angle = FaceOn;
 
         public RenderTexture Texture { get; private set; }
         public MutationLook Look { get; private set; }
@@ -25,14 +28,15 @@ namespace Lysogenic.Game
         {
             if (source == null) return null;
             var root = new GameObject("Mutation Preview");
-            root.transform.position = Parking;
+            // A spot of its own: two screens can each keep a copy, and one camera must never see the other's.
+            root.transform.position = Parking + Vector3.right * (40f * (made++ % 50));
             var preview = root.AddComponent<MutationPreview>();
 
             GameObject clone = Instantiate(source.gameObject, root.transform);
             clone.name = "Preview Virus";
             // Only the looks stay: no body language, no hiding inside cells.
             foreach (MonoBehaviour b in clone.GetComponents<MonoBehaviour>())
-                if (b is not MutationLook && b is not Infection.SpikeLook) b.enabled = false;
+                if (b is not MutationLook && b is not Infection.SpikeLook && b is not Species.AccessoryLook) b.enabled = false;
             clone.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
             clone.transform.localScale = Vector3.one;
             foreach (Renderer r in clone.GetComponentsInChildren<Renderer>(true)) r.enabled = true;
@@ -62,6 +66,7 @@ namespace Lysogenic.Game
             preview.cam.farClipPlane = 6f;
             preview.cam.targetTexture = preview.Texture;
             preview.cam.enabled = false;
+            preview.model.localRotation = Quaternion.Euler(0f, FaceOn, 0f);
             return preview;
         }
 
@@ -77,6 +82,8 @@ namespace Lysogenic.Game
         public void Show(bool on)
         {
             if (cam != null) cam.enabled = on;
+            // Every time you open the screen it's looking at you.
+            if (on) angle = FaceOn;
         }
 
         private void Update()

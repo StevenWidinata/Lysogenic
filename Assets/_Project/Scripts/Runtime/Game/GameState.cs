@@ -45,6 +45,16 @@ namespace Lysogenic.Game
         public List<string> restingCells = new();
         [Tooltip("Chambers and vessels you've been in (zone/name): the map draws them (Phase 38).")]
         public List<string> explored = new();
+        [Tooltip("Coins and sugar crystals not yet spent (Phase 36).")]
+        public int coins;
+        public int sugar;
+        [Tooltip("Where you've found a sugar crystal (zone/place): it's gone from there.")]
+        public List<string> sugarFound = new();
+        [Tooltip("Accessories bought (ids), and the one you're wearing.")]
+        public List<string> accessories = new();
+        public string worn;
+        [Tooltip("Zones whose trader you've talked to.")]
+        public List<string> tradersMet = new();
         [Tooltip("Food chests you've absorbed (zone/name): they stay empty.")]
         public List<string> emptyChests = new();
         [Tooltip("The bacterium's golden patches used (zone/name), 18.3.")]
@@ -89,6 +99,10 @@ namespace Lysogenic.Game
             s.mutations = kept.mutations;
             s.notebook = kept.notebook;
             s.hintsDone = kept.hintsDone;
+            s.coins = kept.coins;
+            s.sugar = kept.sugar;
+            s.accessories = kept.accessories;
+            s.worn = kept.worn;
             s.round = kept.round + 1;
             bool newHost = kept.LastEnding == SneezeRun.EndingId;
             s.hosts = kept.hosts + (newHost ? 1 : 0);
@@ -120,6 +134,9 @@ namespace Lysogenic.Game
                 s.restingCells ??= new List<string>();
                 s.explored ??= new List<string>();
                 s.emptyChests ??= new List<string>();
+                s.sugarFound ??= new List<string>();
+                s.accessories ??= new List<string>();
+                s.tradersMet ??= new List<string>();
                 s.goldenPatches ??= new List<string>();
                 s.turnedCrowds ??= new List<string>();
                 s.bossesBeaten ??= new List<string>();

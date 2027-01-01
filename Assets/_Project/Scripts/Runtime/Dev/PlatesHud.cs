@@ -42,6 +42,8 @@ namespace Lysogenic.Dev
         {
             RestingCell.Lit += OnLit;
             Experience.Gained += OnGained;
+            Wallet.Earned += OnEarned;
+            Lysogenic.World.SugarCrystal.Taken += OnSugar;
             Experience.LevelledUp += OnLevelledUp;
             ExpDrops.Rewarded += OnRewarded;
             SneakExp.SlippedPast += OnSlippedPast;
@@ -59,6 +61,8 @@ namespace Lysogenic.Dev
         {
             RestingCell.Lit -= OnLit;
             Experience.Gained -= OnGained;
+            Wallet.Earned -= OnEarned;
+            Lysogenic.World.SugarCrystal.Taken -= OnSugar;
             Experience.LevelledUp -= OnLevelledUp;
             ExpDrops.Rewarded -= OnRewarded;
             SneakExp.SlippedPast -= OnSlippedPast;
@@ -109,6 +113,21 @@ namespace Lysogenic.Dev
         }
 
         private void OnLit(RestingCell c) => Toast($"Statue awake: {Explored.NameOf(c.gameObject.scene.name, c.name)}. Travel here from the map ({{Map}}).", Mint);
+
+        private int earned;
+        private float earnedAt = -100f;
+
+        private void OnEarned(int coins, string why)
+        {
+            earned = Time.unscaledTime - earnedAt < 1.5f ? earned + coins : coins;
+            earnedAt = Time.unscaledTime;
+        }
+
+        private void OnSugar(Lysogenic.World.SugarCrystal c)
+        {
+            (int found, int all) = GameSession.Current != null ? GameSession.Current.SugarHere : (0, 0);
+            Toast(all > 0 ? $"<b>Sugar crystal.</b> {found} of {all} found here." : "<b>Sugar crystal.</b>", Mint);
+        }
 
         private void OnGained(int amount, string why)
         {
@@ -163,6 +182,7 @@ namespace Lysogenic.Dev
         {
             UiStyle.Begin();
             if (plates == null || !plates.isActiveAndEnabled) return;
+            if (TalkScreen.Current != null && TalkScreen.Current.IsOpen) return;
             MakeStyles();
             if (dev == null) dev = GetComponent<DevOverlay>();
             float x = 16f, y = dev != null && dev.Visible ? 124f : 16f;
@@ -195,6 +215,15 @@ namespace Lysogenic.Dev
             UiStyle.Bar(bar, Experience.Progress, Gold, Color.clear);
             if (Time.unscaledTime - gainedAt < 2f)
                 UiStyle.Print(new Rect(bar.xMax + 6f, row.y, 56f, row.height), $"<color=#FFDB6B>+{gained}</color>", small);
+
+            // Coins, only while they come in.
+            if (Time.unscaledTime - earnedAt < 2.5f)
+            {
+                var purse = new Rect(x, row.yMax, 132f, 26f);
+                UiStyle.PlateAt(purse);
+                TalkScreen.Token(new Vector2(purse.x + 17f, purse.center.y), sugar: false);
+                UiStyle.Print(new Rect(purse.x + 32f, purse.y, 98f, purse.height), $"<b>{Wallet.Coins}</b>  <color=#FFDB6B>+{earned}</color>", small);
+            }
 
             // Skill and ultimate, along the bottom.
             if (abilities == null) abilities = plates.GetComponent<SpeciesAbilities>();

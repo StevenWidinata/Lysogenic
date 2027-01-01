@@ -102,6 +102,8 @@ namespace Lysogenic.Infection
         public FoodChest ChestCandidate { get; private set; }
         /// <summary>The Squatters you're among that have a gene to swap (27.3), when nothing else is in reach.</summary>
         public GutCrowd GeneCandidate { get; private set; }
+        /// <summary>The trader near enough to talk to (Phase 36).</summary>
+        public Game.Trader TraderCandidate { get; private set; }
         /// <summary>The food chest you're latched onto, or null.</summary>
         public FoodChest Absorbing => chest;
         public bool IsAbsorbing => !ReferenceEquals(chest, null);
@@ -223,6 +225,7 @@ namespace Lysogenic.Infection
             if (caught != null && caught.gameObject == gameObject && caught.IsSwallowed) return false;
             // The brain's boss is listening for a pattern (30.3): that comes before anything in reach.
             if (Immune.Pruner.Current != null && Immune.Pruner.Current.TakePress()) return true;
+            if (TraderCandidate != null) return Game.TalkScreen.Current != null && Game.TalkScreen.Current.Talk(TraderCandidate);
             if (ChestCandidate != null)
             {
                 BeginAbsorb(ChestCandidate);
@@ -380,6 +383,7 @@ namespace Lysogenic.Infection
                     : Candidate == null ? "" : WhyNot(Candidate) ?? $"{{Dock}} dock with the {Candidate.ScanName.ToLowerInvariant()}";
                 if (PlayerSpecies.BuildsColonies) BacteriumCandidates();
                 FindGene();
+                FindTrader();
                 WakeInput();
                 Keyboard k = Keyboard.current;
                 HostCell back = RespawnCell;
@@ -391,6 +395,7 @@ namespace Lysogenic.Infection
             RestingCandidate = null;
             ChestCandidate = null;
             GeneCandidate = null;
+            TraderCandidate = null;
             if (cell == null) { ForceEnd(); return; }
             Candidate = null;
             Prompt = "";
@@ -415,6 +420,27 @@ namespace Lysogenic.Infection
                     if (burst.WasPressedThisFrame()) BurstAndLeave();
                     break;
             }
+        }
+
+        /// <summary>A trader, if it's nearer than anything else Dock would use, and nothing is after you.</summary>
+        private void FindTrader()
+        {
+            TraderCandidate = null;
+            Game.Trader t = Game.Trader.Nearest(transform.position, out float far);
+            if (t == null) return;
+            float other = float.MaxValue;
+            if (Candidate != null) other = Vector3.Distance(transform.position, Candidate.Receptor.position);
+            if (RestingCandidate != null) other = Mathf.Min(other, Vector3.Distance(transform.position, RestingCandidate.ExitPoint));
+            if (ChestCandidate != null) other = Mathf.Min(other, Vector3.Distance(transform.position, ChestCandidate.LatchPoint));
+            if (far > other) return;
+            foreach (Immune.ImmuneAgent a in Immune.ImmuneAgent.All)
+                if (a.CanBeHit && a.IsAfterYou && (a.transform.position - transform.position).sqrMagnitude < 20f * 20f) return;
+            Candidate = null;
+            RestingCandidate = null;
+            ChestCandidate = null;
+            GeneCandidate = null;
+            TraderCandidate = t;
+            Prompt = $"{{Dock}} talk to {t.Name}";
         }
 
         /// <summary>Among the Squatters with nothing else to use Dock on: swap genes with them (27.3).</summary>

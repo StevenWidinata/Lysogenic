@@ -184,26 +184,23 @@ namespace Lysogenic.Game
                 DrawOrgan();
                 return;
             }
-            float w = Mathf.Min(960f, Screen.width - 30f), h = Mathf.Min(620f, Screen.height - 30f);
+            float w = Mathf.Min(1000f, Screen.width - 24f), h = Mathf.Min(660f, Screen.height - 24f);
             var panel = new Rect((Screen.width - w) * 0.5f, (Screen.height - h) * 0.5f, w, h);
-            UiStyle.Sheet(panel);
-            UiStyle.Print(new Rect(panel.x + 28f, panel.y + 18f, w - 56f, 36f), "The body", head);
-            UiStyle.Print(new Rect(panel.x + 28f, panel.y + 24f, w - 56f, 26f), Prompts.Fill((Prompts.UsingGamepad && Prompts.Name("Map") == "(unbound)" ? "Pick a part.   {Back} to close" : "Pick a part.   " + CloseHint)), smallRight);
+            UiStyle.Window(panel, Section.Map, "The body");
+            UiStyle.TitleNote("Pick a part");
 
             const float clockH = 84f;
-            float figH = h - 64f - clockH - 12f;
+            float figH = h - UiStyle.TitleH - 20f - clockH - 18f;
             float scale = figH / BodyAtlas.FigureHeight;
-            var fig = new Rect(panel.x + 40f, panel.y + 58f, BodyAtlas.FigureWidth * scale, figH);
+            var fig = new Rect(panel.x + 40f, panel.y + UiStyle.TitleH + 20f, BodyAtlas.FigureWidth * scale, figH);
             DrawFigure(fig, scale);
 
             // A gutter for the "You are here" callout, so it never runs into the details.
             float detailX = fig.xMax + 150f;
-            DrawDetails(new Rect(detailX, panel.y + 64f, panel.xMax - detailX - 28f, figH - 10f));
-            DrawClock(new Rect(panel.x + 28f, panel.yMax - clockH - 8f, w - 56f, clockH));
+            DrawDetails(new Rect(detailX, panel.y + UiStyle.TitleH + 26f, panel.xMax - detailX - 28f, figH - 10f));
+            DrawClock(new Rect(panel.x + 28f, panel.yMax - clockH - 14f, w - 56f, clockH));
+            if (UiStyle.Button(UiStyle.TitleRight, "Back")) Close();
         }
-
-        private const string CloseHint = "{Map} or {Back} to close";
-        private static string Closing => Prompts.UsingGamepad && Prompts.Name("Map") == "(unbound)" ? "{Back} to close" : CloseHint;
 
         /// <summary>The organ in 3D on the left, and what's in it on the right: the statues first, because they're where you can go.</summary>
         private void DrawOrgan()
@@ -213,24 +210,20 @@ namespace Lysogenic.Game
             BodyPart part = BodyAtlas.ForZone(zone);
             float w = Mathf.Min(1480f, Screen.width - 24f), h = Mathf.Min(880f, Screen.height - 24f);
             var panel = new Rect(Mathf.Round((Screen.width - w) * 0.5f), Mathf.Round((Screen.height - h) * 0.5f), w, h);
-            UiStyle.Sheet(panel);
-            float side = Mathf.Clamp(w * 0.26f, 250f, 330f);
-            var area = new Rect(panel.x + 6f, panel.y + 6f, w - side - 18f, h - 12f);
+            UiStyle.Window(panel, Section.Map, part != null ? part.Name : "Map");
+            UiStyle.TitleNote(Prompts.UsingGamepad ? "Right stick turns it, the triggers zoom" : "Drag to turn it, scroll to zoom");
+            float side = Mathf.Clamp(w * 0.26f, 250f, 330f), top = panel.y + UiStyle.TitleH + UiStyle.U;
+            var area = new Rect(panel.x + 8f, top, w - side - 20f, panel.yMax - top - 8f);
             string pressed = organ.Draw(area);
             if (pressed != null)
             {
                 Sound.Play(Sfx.UiMove, 0.5f);
                 organ.Select(pressed);
                 }
-            UiStyle.Print(new Rect(area.x + 20f, area.y + 14f, area.width, 40f), part != null ? part.Name : "Map", head);
-            UiStyle.Print(new Rect(area.x + 20f, area.yMax - 30f, area.width - 40f, 20f),
-                Prompts.UsingGamepad ? "Right stick turns it, the triggers zoom" : "Drag to turn it, scroll to zoom", small);
-
-            var r = new Rect(area.xMax + 6f, panel.y + 22f, side - 22f, h - 44f);
-            Fill(new Rect(r.x - 8f, panel.y + 18f, 1f, h - 36f), Line);
+            var r = new Rect(area.xMax + 6f, top + 20f, side - 22f, panel.yMax - top - 44f);
+            Fill(new Rect(r.x - 6f, top, UiStyle.U, panel.yMax - top - 8f), UiStyle.Ink);
             r.xMin += 10f;
-            UiStyle.Print(new Rect(r.x, r.y, r.width, 20f), Closing, smallRight);
-            float y = r.y + 28f;
+            float y = r.y;
             if (part != null)
             {
                 string progress = part.Built ? BodyAtlas.ProgressLine(Cells(part), Total(part), Colonies(part)) : null;
@@ -238,8 +231,15 @@ namespace Lysogenic.Game
                 float lh = body.CalcHeight(new GUIContent(line), r.width);
                 UiStyle.Print(new Rect(r.x, y, r.width, lh), line, body);
                 y += lh + 6f;
-                if (progress != null) UiStyle.Bar(new Rect(r.x, y, r.width, 8f), Taken(part) / (float)Mathf.Max(1, Total(part)), Mint, Line);
-                y += 24f;
+                if (progress != null) UiStyle.Meter(new Rect(r.x, y, r.width, 16f), Taken(part) / (float)Mathf.Max(1, Total(part)), UiStyle.Go);
+                y += 28f;
+                (int found, int hidden) = session.SugarHere;
+                if (hidden > 0)
+                {
+                    TalkScreen.Token(new Vector2(r.x + 8f, y + 10f), sugar: true);
+                    UiStyle.Print(new Rect(r.x + 24f, y, r.width - 24f, 20f), $"{found} of {hidden} sugar crystals found", body);
+                    y += 32f;
+                }
             }
 
             // Every statue here: the awake ones by name, the rest only counted.
@@ -253,9 +253,9 @@ namespace Lysogenic.Game
             {
                 bool picked = name == organ.Selected;
                 var row = new Rect(r.x, y, r.width, 40f);
-                bool clicked = UiStyle.Button(row, Explored.NameOf(zone, name), size: UiStyle.Body + 1);
+                bool clicked = UiStyle.Button(row, Explored.NameOf(zone, name), tint: picked ? Section.Map.Light : null);
                 int nav = UiNav.LastIndex;
-                if (picked) UiStyle.Rounded(new Rect(row.x + 8f, row.y + 9f, 5f, row.height - 18f), Mint, 2.5f);
+                if (picked) UiStyle.Picture("statue", new Vector2(row.x + 22f, row.center.y - 2f), 2);
                 if (UiNav.IsFocused(nav) && !picked && Event.current.type == EventType.Repaint) { organ.Select(name); }
                 // With the mouse a click picks it; with the ring it's picked already, so pressing goes there.
                 if (clicked && UiNav.Active && picked) { Travel(zone, name); return; }
@@ -286,7 +286,8 @@ namespace Lysogenic.Game
                 if (UiStyle.Button(new Rect(r.x, by - 54f, r.width, 46f), "Travel there", primary: true, enabled: can)) { Travel(zone, to); return; }
             }
             if (UiStyle.Button(new Rect(r.x, by, half, 40f), "Find me", size: UiStyle.Body)) organ.LookAtYou();
-            if (UiStyle.Button(new Rect(r.x + half + 10f, by, half, 40f), "Whole body", size: UiStyle.Body)) Show(View.Body);
+            if (UiStyle.Button(new Rect(r.x + half + 10f, by, half, 40f), "Whole body", size: UiStyle.Body)) { Show(View.Body); return; }
+            if (UiStyle.Button(UiStyle.TitleRight, "Back")) Close();
         }
 
         private GUIStyle smallWrap;
@@ -323,7 +324,7 @@ namespace Lysogenic.Game
             {
                 // A hand-lettered callout, out beside the figure so it covers nothing (the anatomy chart's labels).
                 Rect r = ShapeRect(fig, scale, here.Shapes[here.Shapes.Length - 1]);
-                UiStyle.Callout(r.center, new Vector2(fig.xMax + 16f, r.center.y - 14f), "You are here", Coral, UiStyle.Large + 2);
+                UiStyle.Callout(r.center, new Vector2(fig.xMax + 16f, r.center.y - 14f), "You are here", Section.Map.Dark, UiStyle.Large, pixel: true);
             }
             if (hover != null)
             {
@@ -398,8 +399,8 @@ namespace Lysogenic.Game
             if (progress != null)
             {
                 UiStyle.Print(new Rect(r.x, y, r.width, 22f), progress, body);
-                var bar = new Rect(r.x, y + 26f, Mathf.Min(260f, r.width), 8f);
-                UiStyle.Bar(bar, Taken(p) / (float)Mathf.Max(1, Total(p)), Mint, Line);
+                var bar = new Rect(r.x, y + 25f, Mathf.Min(260f, r.width), 16f);
+                UiStyle.Meter(bar, Taken(p) / (float)Mathf.Max(1, Total(p)), UiStyle.Go);
                 y += 44f;
             }
             y += 8f;
@@ -634,8 +635,8 @@ namespace Lysogenic.Game
         private void MakeStyles()
         {
             if (head != null) return;
-            head = UiStyle.Headline(UiStyle.Title, Ink);
-            title = UiStyle.Headline(UiStyle.Heading, Ink);
+            head = UiStyle.Pixel(UiStyle.Title, Ink);
+            title = UiStyle.Pixel(UiStyle.Heading, Ink);
             body = UiStyle.Label(UiStyle.Body, Ink, wrap: true);
             small = UiStyle.Label(UiStyle.Small, FadedInk);
             smallRight = UiStyle.Label(UiStyle.Small, Ink, TextAnchor.UpperRight);
