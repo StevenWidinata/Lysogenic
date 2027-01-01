@@ -83,7 +83,7 @@ namespace Lysogenic.Progression
 
         private void OnPopped(ImmuneAgent agent)
         {
-            int reward = LevelMath.PopReward(agent.Worth, agent.TimesPopped - 1);
+            int reward = agent.PaysNothing ? 0 : LevelMath.PopReward(agent.Worth, agent.TimesPopped - 1);
             Rewarded?.Invoke(agent, reward);
             if (reward <= 0) return;
             Spawn(agent.transform.position, reward, agent.ScanName.ToLowerInvariant(), agent.gameObject.scene);

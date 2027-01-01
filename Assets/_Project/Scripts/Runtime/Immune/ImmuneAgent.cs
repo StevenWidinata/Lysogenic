@@ -257,6 +257,9 @@ namespace Lysogenic.Immune
             Health = MaxHealth;
         }
 
+        /// <summary>Only here to practise on: popping it pays no exp and no coins (Phase 39).</summary>
+        public bool PaysNothing { get; set; }
+
         /// <summary>A copy starts ordinary, in view and at full health, whatever the one it was copied from was up to.</summary>
         public void StartFresh()
         {

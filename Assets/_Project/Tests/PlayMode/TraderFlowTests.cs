@@ -62,7 +62,7 @@ namespace Lysogenic.Tests
             you.GetComponent<SwimController>().Teleport(pip.transform.position + pip.Facing * 2.2f);
             yield return null;
             yield return null;
-            Assert.That(you.Docker.TraderCandidate, Is.EqualTo(pip));
+            Assert.That(you.Docker.TalkCandidate, Is.EqualTo(pip));
             Assert.That(you.Docker.Prompt, Does.Contain(pip.Name));
             Assert.That(you.Docker.HandleDockPress(), Is.True);
             TalkScreen talk = TalkScreen.Current;

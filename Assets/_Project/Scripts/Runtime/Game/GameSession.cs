@@ -118,6 +118,7 @@ namespace Lysogenic.Game
         private void OnEnable()
         {
             if (GetComponent<Ambushes>() == null) gameObject.AddComponent<Ambushes>();
+            if (GetComponent<FavourRunner>() == null) gameObject.AddComponent<FavourRunner>();
             ZoneGate.Entered += OnGate;
             ZoneGate.OrganFinished = IsOrganFinished;
             if (docker != null) docker.EnteredCell += OnEnteredCell;
@@ -132,6 +133,7 @@ namespace Lysogenic.Game
             FoodChest.Absorbed += OnChestAbsorbed;
             SugarCrystal.Taken += OnSugarTaken;
             Wardrobe.Changed += OnWardrobeChanged;
+            Favours.Kept += OnWardrobeChanged;
             GoldenPatch.Used += OnPatchUsed;
             GutCrowd.Turned += OnCrowdTurned;
             Experience.LevelledUp += OnLevelledUp;
@@ -157,6 +159,7 @@ namespace Lysogenic.Game
             FoodChest.Absorbed -= OnChestAbsorbed;
             SugarCrystal.Taken -= OnSugarTaken;
             Wardrobe.Changed -= OnWardrobeChanged;
+            Favours.Kept -= OnWardrobeChanged;
             GoldenPatch.Used -= OnPatchUsed;
             GutCrowd.Turned -= OnCrowdTurned;
             Experience.LevelledUp -= OnLevelledUp;
@@ -758,6 +761,13 @@ namespace Lysogenic.Game
                 if (Camera.main != null && Camera.main.TryGetComponent(out Lysogenic.Cameras.ThirdPersonCamera view)) view.RequestLook(-t.Facing);
                 Wallet.Restore(Mathf.Max(Wallet.Coins, 260), Mathf.Max(Wallet.Sugar, 9));
             }
+            // ?favour=1 starts you beside whoever has a favour to ask.
+            if (Neighbour.All.Count > 0 && (Application.absoluteURL ?? "").Contains("favour=1"))
+            {
+                Neighbour n = Neighbour.All[0];
+                swimmer.Teleport(n.transform.position + n.Facing * 2.6f);
+                if (Camera.main != null && Camera.main.TryGetComponent(out Lysogenic.Cameras.ThirdPersonCamera look)) look.RequestLook(-n.Facing);
+            }
             // And ?grown=1 gives you all three germs, their first mutations and material for more.
             if ((Application.absoluteURL ?? "").Contains("grown=1") && Genome.OwnedCount == 0)
             {
@@ -860,7 +870,7 @@ namespace Lysogenic.Game
             SaveNow();
         }
 
-        /// <summary>Bought or changed what you wear. Saves.</summary>
+        /// <summary>Bought or changed what you wear, or got further with a favour. Saves.</summary>
         private void OnWardrobeChanged()
         {
             if (state != null && State == Mode.Playing) SaveNow();
@@ -884,7 +894,10 @@ namespace Lysogenic.Game
             // Coming into a zone that's still loaded: clear the last ones first, so there are never two.
             foreach (Trader t in System.Linq.Enumerable.ToArray(Trader.All)) { t.gameObject.SetActive(false); Destroy(t.gameObject); }
             foreach (SugarCrystal c in System.Linq.Enumerable.ToArray(SugarCrystal.All)) { c.gameObject.SetActive(false); Destroy(c.gameObject); }
+            foreach (Neighbour n in System.Linq.Enumerable.ToArray(Neighbour.All)) { n.gameObject.SetActive(false); Destroy(n.gameObject); }
+            foreach (LostThing l in System.Linq.Enumerable.ToArray(LostThing.All)) { l.gameObject.SetActive(false); Destroy(l.gameObject); }
             Trader.Create(loadedZone, model);
+            Neighbour.Create(loadedZone);
             sugarSpots = 0;
             foreach ((Transform place, Vector3 at) in SugarHunt.Spots(loadedZone))
             {
@@ -954,6 +967,8 @@ namespace Lysogenic.Game
             state.accessories.Clear();
             state.accessories.AddRange(Wardrobe.Owned);
             state.worn = Wardrobe.Worn;
+            state.favours = Favours.Save();
+            state.favourFollowed = Favours.Followed;
             state.species = PlayerSpecies.CurrentId;
             state.ultimateCharge = PlayerSpecies.Charge;
             state.mutations.Clear();
@@ -1000,6 +1015,7 @@ namespace Lysogenic.Game
             Experience.Restore(state.exp);
             Wallet.Restore(state.coins, state.sugar);
             Wardrobe.Restore(state.accessories, state.worn);
+            Favours.Restore(state.favours, state.favourFollowed);
             Explored.Restore(state.explored);
             PlayerSpecies.Restore(state.species, state.ultimateCharge);
             // The shape-shifter's disguises are short and never saved.

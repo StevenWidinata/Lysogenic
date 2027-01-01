@@ -8,6 +8,7 @@ using Lysogenic.Species;
 using Lysogenic.World;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Rendering;
 
 namespace Lysogenic.Game
 {
@@ -25,10 +26,12 @@ namespace Lysogenic.Game
         private InputAction pause;
         private InputActionMap playerMap;
         private int closedFrame = -10;
-        private Trader with;
+        private Talker with;
         private string line, selected;
+        private bool gifts;
         private Camera portrait;
         private RenderTexture portraitView;
+        private Renderer[] you = System.Array.Empty<Renderer>();
         private MutationPreview model;
         private AccessoryRack rack;
         private GUIStyle name, says, soft, price, right;
@@ -37,8 +40,11 @@ namespace Lysogenic.Game
         public bool IsOpen => Showing != Page.None;
         public bool HoldsPause => IsOpen || closedFrame == Time.frameCount;
         /// <summary>Who you're talking to, or null (the Esc menu's wardrobe).</summary>
-        public Trader With => with;
-        public string Line => line;
+        public Talker With => with;
+        /// <summary>The picture of them beside their words, or null.</summary>
+        public RenderTexture Portrait => portraitView;
+        /// <summary>What they're saying.</summary>
+        public string Line { get => line; set => line = value; }
         /// <summary>The accessory picked in the shop.</summary>
         public string Selected => selected;
 
@@ -62,12 +68,11 @@ namespace Lysogenic.Game
         private static bool CanOpen => GameSession.Current != null && GameSession.Current.State == GameSession.Mode.Playing && Time.timeScale > 0f;
 
         /// <summary>Start talking. False if it isn't the moment.</summary>
-        public bool Talk(Trader to)
+        public bool Talk(Talker to)
         {
             if (to == null || IsOpen || !CanOpen) return false;
             with = to;
-            line = to.Hello(GameSession.Current.HasMet(to.Zone));
-            GameSession.Current.Meet(to.Zone);
+            line = to.Greet();
             Begin(Page.Talk);
             // A picture of it from the front, with the organ behind it.
             portraitView = new RenderTexture(320, 320, 24) { name = "Portrait", antiAliasing = 4 };
@@ -75,10 +80,24 @@ namespace Lysogenic.Game
             if (Camera.main != null) portrait.CopyFrom(Camera.main);
             portrait.targetTexture = portraitView;
             portrait.fieldOfView = 36f;
-            portrait.nearClipPlane = 0.1f;
+            // You float about where this camera is, so you're left out of the picture, and so is anything else right up against it.
+            portrait.nearClipPlane = 1.2f;
+            you = Immune.ImmuneTarget.Current != null ? Immune.ImmuneTarget.Current.GetComponentsInChildren<Renderer>() : System.Array.Empty<Renderer>();
+            RenderPipelineManager.beginCameraRendering += HideYou;
+            RenderPipelineManager.endCameraRendering += ShowYou;
             Vector3 eye = to.Head + to.Facing * 2.7f + Vector3.up * 0.25f;
             portrait.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(to.Head + Vector3.up * 0.08f - eye));
             return true;
+        }
+
+        private void HideYou(ScriptableRenderContext context, Camera now)
+        {
+            if (now == portrait) foreach (Renderer r in you) if (r != null) r.forceRenderingOff = true;
+        }
+
+        private void ShowYou(ScriptableRenderContext context, Camera now)
+        {
+            if (now == portrait) foreach (Renderer r in you) if (r != null) r.forceRenderingOff = false;
         }
 
         /// <summary>From the Esc menu: change what you wear.</summary>
@@ -101,8 +120,9 @@ namespace Lysogenic.Game
             PointerGate.Hold();
         }
 
-        private void OpenShop()
+        public void OpenShop()
         {
+            if (with != null) Sound.Play(Sfx.UiOpen, 0.45f);
             Showing = Page.Shop;
             UiNav.Reset();
             DockingController you = ImmuneTarget.Current != null ? ImmuneTarget.Current.Docker : null;
@@ -112,9 +132,21 @@ namespace Lysogenic.Game
                 model.StepBack(1.5f);
                 model.Show(true);
             }
-            rack = AccessoryRack.Create();
-            Pick(Wardrobe.Worn ?? Wardrobe.All[0].Id);
+            ShowGifts(Wardrobe.IsGift(Wardrobe.Worn));
+            if (Wardrobe.Worn != null) Pick(Wardrobe.Worn);
         }
+
+        /// <summary>The other tab: what traders sell, or what people gave you for a favour.</summary>
+        public void ShowGifts(bool on)
+        {
+            gifts = on;
+            if (rack != null) Destroy(rack.gameObject);
+            rack = AccessoryRack.Create(Shelf);
+            Pick(Shelf[0].Id);
+        }
+
+        /// <summary>What's on the tab you're looking at.</summary>
+        private IReadOnlyList<Accessory> Shelf => gifts ? Wardrobe.Gifts : Wardrobe.All;
 
         private void CloseShop()
         {
@@ -142,6 +174,8 @@ namespace Lysogenic.Game
         {
             if (!IsOpen) return;
             CloseShop();
+            RenderPipelineManager.beginCameraRendering -= HideYou;
+            RenderPipelineManager.endCameraRendering -= ShowYou;
             if (portrait != null) Destroy(portrait.gameObject);
             if (portraitView != null) { portraitView.Release(); Destroy(portraitView); }
             portrait = null;
@@ -162,20 +196,12 @@ namespace Lysogenic.Game
 
         // ---- What you can do ----
 
-        /// <summary>The answers in a talk, in order: the shop, who they are, what to look for, goodbye.</summary>
+        /// <summary>Say one of their <see cref="Talker.Options"/>.</summary>
         public void Say(int option)
         {
-            if (Showing != Page.Talk || with == null) return;
-            switch (option)
-            {
-                case 0: Sound.Play(Sfx.UiOpen, 0.45f); OpenShop(); break;
-                case 1: line = Trader.WhoLine; break;
-                case 2:
-                    BodyPart organ = BodyAtlas.ForZone(with.Zone);
-                    line = Trader.LookLine(SugarCrystal.All.Count, organ?.Name);
-                    break;
-                default: Close(); break;
-            }
+            if (Showing != Page.Talk || with == null || option < 0 || option >= with.Options.Count) return;
+            UiNav.Reset();
+            with.Answer(option, this);
         }
 
         /// <summary>Look at one: your germ tries it on.</summary>
@@ -191,7 +217,7 @@ namespace Lysogenic.Game
         {
             Accessory a = Wardrobe.Find(selected);
             if (a == null) return false;
-            bool done = Wardrobe.Has(a.Id) ? Wardrobe.Wear(Wardrobe.Worn == a.Id ? null : a.Id) : with != null && Wardrobe.Buy(a.Id);
+            bool done = Wardrobe.Has(a.Id) ? Wardrobe.Wear(Wardrobe.Worn == a.Id ? null : a.Id) : with is Trader && Wardrobe.Buy(a.Id);
             if (done) Sound.Play(Wardrobe.Worn == a.Id ? Sfx.Chest : Sfx.UiClose, 0.5f);
             return done;
         }
@@ -230,17 +256,17 @@ namespace Lysogenic.Game
             float textW = r.xMax - x - optionW - 42f;
             // The name on a tab over the frame, the way it's always been done.
             var tab = new Rect(x - 6f, r.y - 18f, 40f + 15f * with.Name.Length, 36f);
-            UiStyle.Box(tab, Section.Accessories.Main);
+            UiStyle.Box(tab, with.Colour);
             UiStyle.WriteInked(new Rect(tab.x, tab.y, tab.width, tab.height - UiStyle.U), with.Name, UiStyle.Large, UiStyle.White, TextAnchor.MiddleCenter, 1);
             // It says it a letter at a time.
             if (saying != line) { saying = line; saidAt = Time.unscaledTime; }
             int shown = GameSettings.ReduceMotion ? line.Length : Mathf.Min(line.Length, Mathf.FloorToInt((Time.unscaledTime - saidAt) * 70f));
             UiStyle.Print(new Rect(x, r.y + 32f, textW, h - 48f), line.Substring(0, shown), says);
 
-            (string Say, string Icon)[] options = { ("What do you sell?", "coin"), ("Who are you?", "howto"), ("What's hidden here?", "sugar"), ("Goodbye", "quit") };
+            IReadOnlyList<(string Say, string Icon)> options = with.Options;
             const float optionH = 40f, gap = 4f;
-            float y = r.y + 18f;
-            for (int i = 0; i < options.Length; i++)
+            float y = r.y + 18f + (4 - options.Count) * (optionH + gap) * 0.5f;
+            for (int i = 0; i < options.Count; i++)
             {
                 if (UiStyle.Button(new Rect(r.xMax - optionW - 20f, y, optionW, optionH), options[i].Say, primary: i == 0, icon: options[i].Icon)) { Say(i); return; }
                 y += optionH + gap;
@@ -267,29 +293,37 @@ namespace Lysogenic.Game
             Accessory a = Wardrobe.Find(selected);
             if (a != null)
             {
-                bool mine = Wardrobe.Has(a.Id), worn = Wardrobe.Worn == a.Id, can = mine || (with != null && Wallet.CanPay(a.Coins, a.Sugar));
+                bool mine = Wardrobe.Has(a.Id), worn = Wardrobe.Worn == a.Id, gift = Wardrobe.IsGift(a.Id), can = mine || (!gift && with != null && Wallet.CanPay(a.Coins, a.Sugar));
                 UiStyle.Print(new Rect(left.x, pic.yMax + 8f, side, 30f), a.Name, name);
-                string note = mine ? (worn ? "You're wearing it." : "Yours.") : with == null ? "Sold by the trader in every organ."
+                string note = mine ? (worn ? "You're wearing it." : "Yours.") : gift ? $"From {a.From}, for a favour." : with == null ? "Sold by the trader in every organ."
                     : can ? "Only for looks." : a.Sugar > 0 ? $"You need {a.Sugar - Wallet.Sugar} more sugar." : $"You need {a.Coins - Wallet.Coins} more coins.";
                 UiStyle.Print(new Rect(left.x, pic.yMax + 40f, side, 22f), note, soft);
-                string act = worn ? "Take it off" : mine ? "Wear it" : a.Sugar > 0 ? $"Buy for {a.Sugar} sugar" : $"Buy for {a.Coins} coins";
-                if (UiStyle.Button(new Rect(left.x, r.yMax - 48f, side, 48f), act, primary: true, enabled: can, icon: mine ? "accessories" : a.Sugar > 0 ? "sugar" : "coin")) Act();
+                string act = worn ? "Take it off" : mine ? "Wear it" : gift ? "Not yours yet" : a.Sugar > 0 ? $"Buy for {a.Sugar} sugar" : $"Buy for {a.Coins} coins";
+                if (UiStyle.Button(new Rect(left.x, r.yMax - 48f, side, 48f), act, primary: true, enabled: can, icon: mine || gift ? "accessories" : a.Sugar > 0 ? "sugar" : "coin")) Act();
             }
 
-            // Everything there is, in rows of four.
+            // Two tabs: for sale, and given to you.
             float gx = left.xMax + 24f, gw = r.xMax - gx;
+            const float tabH = 40f;
+            float tabW = Mathf.Min(220f, (gw - 12f) * 0.5f);
+            if (UiStyle.Button(new Rect(gx, top, tabW, tabH), "For sale", tint: gifts ? null : Section.Accessories.Light, icon: "coin") && gifts) { ShowGifts(false); return; }
+            if (UiStyle.Button(new Rect(gx + tabW + 12f, top, tabW, tabH), "Gifts", tint: gifts ? Section.Accessories.Light : null, icon: "accessories") && !gifts) { ShowGifts(true); return; }
+            top += tabH + 14f;
+
+            // Everything there is, in rows of four.
+            IReadOnlyList<Accessory> shelf = Shelf;
             const float gap = 12f;
-            int cols = gw >= 480f ? 4 : 2, rows = Mathf.CeilToInt(Wardrobe.All.Count / (float)cols);
+            int cols = gw >= 480f ? 4 : 2, rows = Mathf.CeilToInt(shelf.Count / (float)cols);
             float tw = (gw - gap * (cols - 1)) / cols, th = Mathf.Min((r.yMax - top - gap * (rows - 1)) / rows, 260f);
-            for (int i = 0; i < Wardrobe.All.Count; i++)
+            for (int i = 0; i < shelf.Count; i++)
             {
-                Accessory it = Wardrobe.All[i];
+                Accessory it = shelf[i];
                 var at = new Rect(gx + i % cols * (tw + gap), top + i / cols * (th + gap), tw, th);
                 bool picked = it.Id == selected;
                 bool worn1 = Wardrobe.Worn == it.Id;
                 bool clicked = UiStyle.Button(at, "", tint: picked ? Section.Accessories.Light : Wardrobe.Has(it.Id) ? UiStyle.Hex(0xDDF8EE) : UiStyle.White);
                 int nav = UiNav.LastIndex, to = UiNav.Side(nav);
-                if (to != 0 && i + to >= 0 && i + to < Wardrobe.All.Count) UiNav.MoveTo(nav + to);
+                if (to != 0 && i + to >= 0 && i + to < shelf.Count) UiNav.MoveTo(nav + to);
                 if (UiNav.IsFocused(nav) && UiNav.Active && !picked && Event.current.type == EventType.Repaint) Pick(it.Id);
                 if (clicked && UiNav.Active && picked) Act();
                 else if (clicked) Pick(it.Id);
@@ -301,6 +335,7 @@ namespace Lysogenic.Game
                 var foot = new Rect(at.x, at.yMax - 34f, at.width, 22f);
                 if (worn1) UiStyle.Tag(new Vector2(foot.center.x - UiStyle.TagWidth("Wearing") * 0.5f, foot.y - 4f), "check", "Wearing", UiStyle.Go);
                 else if (Wardrobe.Has(it.Id)) UiStyle.Tag(new Vector2(foot.center.x - UiStyle.TagWidth("Yours") * 0.5f, foot.y - 4f), "check", "Yours", UiStyle.White);
+                else if (gifts) UiStyle.Write(new Rect(foot.x + 4f, foot.y, foot.width - 8f, foot.height), $"from {it.From}", UiStyle.Body, UiStyle.InkSoft, TextAnchor.MiddleCenter);
                 else Price(foot, it);
             }
         }
@@ -359,12 +394,11 @@ namespace Lysogenic.Game
 
         public RenderTexture View { get; private set; }
 
-        public static AccessoryRack Create()
+        public static AccessoryRack Create(IReadOnlyList<Accessory> all)
         {
             var root = new GameObject("Accessory Rack");
             root.transform.position = Parking;
             var rack = root.AddComponent<AccessoryRack>();
-            IReadOnlyList<Accessory> all = Wardrobe.All;
             rack.down = Mathf.CeilToInt(all.Count / (float)Across);
             for (int i = 0; i < all.Count; i++)
             {

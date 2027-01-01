@@ -117,6 +117,10 @@ namespace Lysogenic.Game
                 return;
             }
             Decide(out string id, out string text, out Vector3? target, out int count);
+            MainText = text;
+            // A favour you follow, in its own organ, unless the organ has something more pressing to say (Phase 39).
+            if (!Pressing(id) && FavourRunner.Current != null && FavourRunner.Current.Goal(out string favour, out string asks, out Vector3? where, out int done))
+                (id, text, target, count) = (favour, asks, where, done);
             if (id != Id) shownAt = Time.unscaledTime;
             Id = id;
             raw = text;
@@ -130,6 +134,12 @@ namespace Lysogenic.Game
             if (!Pointing || Camera.main == null) return;
             Project(Camera.main, Waypoint);
         }
+
+        /// <summary>The main goal, whatever the line is showing.</summary>
+        public string MainText { get; private set; }
+
+        /// <summary>A finale, a boss in front of you, or acid at your heels: favours can wait.</summary>
+        private static bool Pressing(string id) => Finale.Running || FavourRunner.BossFight || id is "hold-on" or "sneeze" or "acid-inside" or "acid-covered" or "acid";
 
         // ---- What to do next ----
 

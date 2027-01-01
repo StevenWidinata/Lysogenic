@@ -25,7 +25,7 @@ namespace Lysogenic.Game
 
         public static readonly Section Map = new("map", 0x3E8FF0), Germs = new("germs", 0x2FBF96), Notebook = new("notebook", 0xF08A3C),
             Mutations = new("mutations", 0x9B5DE5), Combos = new("combos", 0xEF4B5A), Accessories = new("accessories", 0xF06CB8),
-            HowTo = new("howto", 0xF7C531), Settings = new("settings", 0x7C86A8), Feedback = new("feedback", 0x35BFD6);
+            HowTo = new("howto", 0xF7C531), Quests = new("quests", 0x86B92E), Settings = new("settings", 0x7C86A8);
     }
 
     /// <summary>

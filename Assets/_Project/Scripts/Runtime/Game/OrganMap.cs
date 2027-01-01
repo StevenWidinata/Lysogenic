@@ -286,6 +286,7 @@ namespace Lysogenic.Game
             if (e.type == EventType.Repaint)
             {
                 Traders(inside);
+                Neighbours(inside);
                 Bosses(inside);
                 Goal(inside);
                 You(inside);
@@ -430,6 +431,19 @@ namespace Lysogenic.Game
                 TalkScreen.Token(at, sugar: false);
                 taken.Add(new Rect(at.x - 9f, at.y - 9f, 18f, 18f));
                 Name(t.Name, at + new Vector2(0f, 11f), area);
+            }
+        }
+
+        /// <summary>Somebody with a favour to ask, once you've been there: a yellow mark while they want a word.</summary>
+        private void Neighbours(Rect area)
+        {
+            foreach (Neighbour n in Neighbour.All)
+            {
+                if (n.Zone != zone || !Seen(n.transform) || !Spot(n.transform.position, area, out Vector2 at)) continue;
+                foreach (Rect r in taken) if (r.Contains(at)) { at = new Vector2(r.xMax + 9f, r.yMax - 8f); break; }
+                UiStyle.Picture("quests", at, 1, n.WantsYou ? 1f : 0.6f);
+                taken.Add(new Rect(at.x - 9f, at.y - 9f, 18f, 18f));
+                Name(n.Name, at + new Vector2(0f, 11f), area);
             }
         }
 

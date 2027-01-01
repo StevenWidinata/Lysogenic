@@ -11,14 +11,15 @@ namespace Lysogenic.Species
     {
         public const string PartName = "Accessory";
 
-        /// <summary>Where things sit on one kind of germ: on top, tipped to one side of the spike, and at the neck.</summary>
+        /// <summary>Where things sit on one kind of germ: on top, tipped to one side of the spike, at the neck, and over the mouth.</summary>
         private readonly struct Fit
         {
-            public readonly Vector3 Top, Side, Neck;
+            public readonly Vector3 Top, Side, Neck, Lip;
             public readonly float Tilt, Size;
 
-            public Fit(Vector3 top, Vector3 side, float tilt, Vector3 neck, float size)
+            public Fit(Vector3 top, Vector3 side, float tilt, Vector3 neck, Vector3 lip, float size)
             {
+                Lip = lip;
                 Top = top;
                 Side = side;
                 Tilt = tilt;
@@ -27,9 +28,9 @@ namespace Lysogenic.Species
             }
         }
 
-        private static readonly Fit Virus = new(new Vector3(0f, 0.36f, 0f), new Vector3(0.19f, 0.36f, 0.02f), -30f, new Vector3(0f, -0.2f, 0.2f), 0.85f);
-        private static readonly Fit Shifter = new(new Vector3(0f, 0.4f, 0f), new Vector3(0.2f, 0.36f, 0.12f), -28f, new Vector3(0f, -0.26f, 0.42f), 0.9f);
-        private static readonly Fit Bacterium = new(new Vector3(0f, 0.32f, 0.3f), new Vector3(0.05f, 0.32f, 0.3f), -10f, new Vector3(0f, -0.3f, 0.5f), 0.9f);
+        private static readonly Fit Virus = new(new Vector3(0f, 0.36f, 0f), new Vector3(0.19f, 0.36f, 0.02f), -30f, new Vector3(0f, -0.2f, 0.2f), new Vector3(0f, -0.07f, 0.4f), 0.85f);
+        private static readonly Fit Shifter = new(new Vector3(0f, 0.4f, 0f), new Vector3(0.2f, 0.36f, 0.12f), -28f, new Vector3(0f, -0.26f, 0.42f), new Vector3(0f, -0.07f, 0.5f), 0.9f);
+        private static readonly Fit Bacterium = new(new Vector3(0f, 0.32f, 0.3f), new Vector3(0.05f, 0.32f, 0.3f), -10f, new Vector3(0f, -0.3f, 0.5f), new Vector3(0f, -0.07f, 0.72f), 0.9f);
 
         private Transform made;
         private string shown, body;
@@ -84,10 +85,10 @@ namespace Lysogenic.Species
             Fit f = species == SpeciesCatalog.Bacterium ? Bacterium : species == SpeciesCatalog.ShapeShifter ? Shifter : Virus;
             var holder = new GameObject(PartName).transform;
             holder.SetParent(visual, false);
-            // The spike comes up through the middle: rings go round it, hats sit to one side of it.
-            bool ring = id is Wardrobe.Crown or Wardrobe.Halo, neck = id == Wardrobe.BowTie;
-            holder.localPosition = neck ? f.Neck : ring ? f.Top : f.Side;
-            holder.localRotation = Quaternion.Euler(0f, 0f, neck || ring ? 0f : f.Tilt);
+            // The spike comes up through the middle: rings (and a band over the head) go round it, hats sit to one side of it.
+            bool ring = id is Wardrobe.Crown or Wardrobe.Halo or Wardrobe.Headphones, neck = id == Wardrobe.BowTie, lip = id == Wardrobe.Moustache;
+            holder.localPosition = lip ? f.Lip : neck ? f.Neck : ring ? f.Top : f.Side;
+            holder.localRotation = Quaternion.Euler(0f, 0f, lip || neck || ring ? 0f : f.Tilt);
             holder.localScale = Vector3.one * f.Size;
             AccessoryShapes.Build(id, holder);
             return holder;

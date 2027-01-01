@@ -14,20 +14,23 @@ namespace Lysogenic.Game
         public const float LongVessel = 14f;
         private const float Room = 0.7f;
 
-        /// <summary>Every place in <paramref name="zone"/> with a crystal, and where it hangs.</summary>
-        public static List<(Transform Place, Vector3 At)> Spots(string zone)
+        /// <summary>
+        /// Every place in <paramref name="zone"/> with a crystal, and where it hangs. Another <paramref name="salt"/> gives
+        /// other corners of the same places, for other things to find (Phase 39).
+        /// </summary>
+        public static List<(Transform Place, Vector3 At)> Spots(string zone, string salt = "")
         {
             var list = new List<(Transform, Vector3)>();
             foreach (JunctionChamber c in Object.FindObjectsByType<JunctionChamber>(FindObjectsSortMode.None))
-                if (c.gameObject.scene.name == zone && In(c, out Vector3 at)) list.Add((c.transform, at));
+                if (c.gameObject.scene.name == zone && In(c, salt, out Vector3 at)) list.Add((c.transform, at));
             foreach (ProceduralTube t in Object.FindObjectsByType<ProceduralTube>(FindObjectsSortMode.None))
-                if (t.gameObject.scene.name == zone && t.Path != null && t.Path.Length >= LongVessel && In(t, out Vector3 at)) list.Add((t.transform, at));
+                if (t.gameObject.scene.name == zone && t.Path != null && t.Path.Length >= LongVessel && In(t, salt, out Vector3 at)) list.Add((t.transform, at));
             return list;
         }
 
-        private static bool In(JunctionChamber c, out Vector3 at)
+        private static bool In(JunctionChamber c, string salt, out Vector3 at)
         {
-            uint seed = Seed(c.name);
+            uint seed = Seed(c.name + salt);
             for (int i = 0; i < 32; i++)
             {
                 // Low and to the side more often than overhead, and never in a doorway.
@@ -41,9 +44,9 @@ namespace Lysogenic.Game
             return false;
         }
 
-        private static bool In(ProceduralTube t, out Vector3 at)
+        private static bool In(ProceduralTube t, string salt, out Vector3 at)
         {
-            uint seed = Seed(t.name);
+            uint seed = Seed(t.name + salt);
             for (int i = 0; i < 32; i++)
             {
                 TubePath.Sample s = t.Path.Evaluate(t.Path.Length * Mathf.Lerp(0.25f, 0.75f, Next(ref seed)));

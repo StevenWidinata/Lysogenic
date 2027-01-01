@@ -58,6 +58,9 @@ namespace Lysogenic.Game
         public string worn;
         [Tooltip("Zones whose trader you've talked to.")]
         public List<string> tradersMet = new();
+        [Tooltip("Favours you've said yes to (Phase 39), and the one the goal line follows.")]
+        public List<FavourRecord> favours = new();
+        public string favourFollowed;
         [Tooltip("Food chests you've absorbed (zone/name): they stay empty.")]
         public List<string> emptyChests = new();
         [Tooltip("The bacterium's golden patches used (zone/name), 18.3.")]
@@ -143,6 +146,7 @@ namespace Lysogenic.Game
                 s.sugarFound ??= new List<string>();
                 s.accessories ??= new List<string>();
                 s.tradersMet ??= new List<string>();
+                s.favours ??= new List<FavourRecord>();
                 s.goldenPatches ??= new List<string>();
                 s.turnedCrowds ??= new List<string>();
                 s.bossesBeaten ??= new List<string>();

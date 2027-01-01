@@ -70,6 +70,8 @@ namespace Lysogenic.Dev
                 if (ambush.Left > 0) Say($"{a.ScanName} popped! {ambush.Left} to go.");
                 return;
             }
+            // One that came for a favour: the goal line counts them.
+            if (FavourRunner.Current != null && FavourRunner.Current.Brought(a)) { Say($"{a.ScanName} popped!"); return; }
             Say($"{a.ScanName} popped! Another one swims in after about a minute.");
         }
 

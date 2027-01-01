@@ -86,6 +86,9 @@ namespace Lysogenic.Dev
 
             float w = Mathf.Min(large ? 760f : 620f, Screen.width - 40f);
             float bottom = Screen.height * 0.86f;
+            // A neighbour calling out to you: words, not a sound, so they always show.
+            if (FavourRunner.Current != null && FavourRunner.Current.Saying is { } call && (TalkScreen.Current == null || !TalkScreen.Current.IsOpen) && Time.timeScale > 0f)
+                bottom = Plate($"<b><color=#D5F08A>{call.Name}:</color></b> {call.Line}", speech, w, bottom) - 6f;
             if (HostVoice.Speaking)
             {
                 string line = HostVoice.Line;

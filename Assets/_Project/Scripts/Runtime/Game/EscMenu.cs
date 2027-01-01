@@ -10,13 +10,13 @@ namespace Lysogenic.Game
 {
     /// <summary>
     /// What Esc opens (Phase 40, asked for by the owner): your germ turning in 3D on the left with its level and health, a
-    /// grid of everything you can look up on the right, each in its own colour, and what to do now underneath. Two pages of its own, the germs with
-    /// their attack, skill and ultimate, and every combo with the keys for it; the rest open their own screens. Drawn by
+    /// grid of everything you can look up on the right, each in its own colour, and what to do now underneath. Three pages of its own, the germs with
+    /// their attack, skill and ultimate, every combo with the keys for it, and the quests (<see cref="QuestPage"/>); the rest open their own screens. Drawn by
     /// <see cref="GameMenus"/>, which does what the buttons ask.
     /// </summary>
     public static class EscMenu
     {
-        public enum Page { Menu, Germs, Combos }
+        public enum Page { Menu, Germs, Combos, Quests }
 
         public enum Choice { None, Resume, Map, Notebook, Mutations, Accessories, HowToPlay, Settings, Feedback, Save, SkipTutorial, Restart, Quit }
 
@@ -90,6 +90,7 @@ namespace Lysogenic.Game
             Showing = page;
             scroll = Vector2.zero;
             UiNav.Reset();
+            if (page == Page.Quests) QuestPage.Open();
             Sound.Play(page == Page.Menu ? Sfx.UiClose : Sfx.UiOpen, 0.45f);
         }
 
@@ -113,6 +114,11 @@ namespace Lysogenic.Game
             {
                 case Page.Germs: Germs(UiStyle.Window(r, Section.Germs, "Germs")); return Choice.None;
                 case Page.Combos: ComboList(UiStyle.Window(r, Section.Combos, "Combos")); return Choice.None;
+                case Page.Quests:
+                    Rect inside = UiStyle.Window(r, Section.Quests, "Quests");
+                    BackButton();
+                    QuestPage.Draw(inside);
+                    return Choice.None;
                 default:
                     UiStyle.Board(r);
                     return Menu(new Rect(r.x + 26f, r.y + 24f, r.width - 52f, r.height - 48f), canRestart);
@@ -190,6 +196,7 @@ namespace Lysogenic.Game
             var small = new List<(string, Choice, Color?, string)> { ("Save", Choice.Save, null, "save") };
             if (GuidedStart.Active) small.Add(("Skip tutorial", Choice.SkipTutorial, null, "howto"));
             if (canRestart) small.Add(("Restart organ", Choice.Restart, UiStyle.Careful, "restart"));
+            if (Feedback.Available) small.Add((Feedback.WasBlocked ? "Use the mouse" : "Feedback", Choice.Feedback, null, "feedback"));
             small.Add(("Save and quit", Choice.Quit, UiStyle.Leave, "quit"));
             float sx = showGerm ? gx : gx + 162f, sw = (r.xMax - sx - gap * (small.Count - 1)) / small.Count;
             for (int i = 0; i < small.Count; i++)
@@ -207,18 +214,17 @@ namespace Lysogenic.Game
             (string label, string note, Section look) = i switch
             {
                 0 => ("Map", "travel to statues", Section.Map),
-                1 => ("Germs", PlayerSpecies.Current.Name, Section.Germs),
-                2 => ("Notebook", $"{NotebookScreen.FoundCount} of {NotebookScreen.TotalCount} pages", Section.Notebook),
+                1 => ("Quests", $"{Favours.Finished} of {FavourBook.All.Count} favours", Section.Quests),
+                2 => ("Germs", PlayerSpecies.Current.Name, Section.Germs),
                 3 => ("Mutations", $"{Genome.Material} to spend", Section.Mutations),
                 4 => ("Combos", $"{Combos.Length} moves", Section.Combos),
-                5 => ("Accessories", $"{Wardrobe.Owned.Count} of {Wardrobe.All.Count}", Section.Accessories),
-                6 => ("How to play", "keys and tutorial", Section.HowTo),
-                7 => ("Settings", "sound, picture, keys", Section.Settings),
-                _ => ("Feedback", Feedback.WasBlocked ? "click with the mouse" : "tell us what you think", Section.Feedback),
+                5 => ("Accessories", $"{Wardrobe.Owned.Count} of {Wardrobe.All.Count + Wardrobe.Gifts.Count}", Section.Accessories),
+                6 => ("Notebook", $"{NotebookScreen.FoundCount} of {NotebookScreen.TotalCount} pages", Section.Notebook),
+                7 => ("How to play", "keys and tutorial", Section.HowTo),
+                _ => ("Settings", "sound, picture, keys", Section.Settings),
             };
-            bool enabled = i != 8 || Feedback.Available;
             // The usual button underneath gives it the hover, the press, the ring and the sounds.
-            bool clicked = UiStyle.Button(r, "", enabled: enabled, tint: look.Main);
+            bool clicked = UiStyle.Button(r, "", tint: look.Main);
             int nav = UiNav.LastIndex, to = UiNav.Side(nav);
             if (to != 0 && i + to * rows >= 0 && i + to * rows < Tiles) UiNav.MoveTo(nav + to * rows);
             int u = UiStyle.U;
@@ -227,18 +233,18 @@ namespace Lysogenic.Game
             {
                 const float strip = 50f;
                 var s = new Rect(r.x + u, r.yMax - strip - 3 * u, r.width - 2 * u, strip);
-                UiStyle.Fill(s, enabled ? UiStyle.NightDark : UiStyle.NightLight);
+                UiStyle.Fill(s, UiStyle.NightDark);
                 UiStyle.Fill(new Rect(s.x, s.y, s.width, u), UiStyle.Ink);
                 float room = s.y - r.y;
                 int scale = room >= 104f ? 5 : room >= 72f ? 4 : 3;
-                UiStyle.Picture(look.Icon, new Vector2(r.center.x, r.y + u + room * 0.5f), scale, enabled ? 1f : 0.4f);
+                UiStyle.Picture(look.Icon, new Vector2(r.center.x, r.y + u + room * 0.5f), scale);
                 UiStyle.Write(new Rect(s.x + 6f, s.y + 3f, s.width - 12f, 27f), label, UiStyle.Large, UiStyle.White, TextAnchor.MiddleCenter);
-                UiStyle.Print(new Rect(s.x + 6f, s.y + 28f, s.width - 12f, 18f), enabled ? note : "no form in this version", noteOnTile);
+                UiStyle.Print(new Rect(s.x + 6f, s.y + 28f, s.width - 12f, 18f), note, noteOnTile);
             }
             else
             {
                 // A low window: the picture on the left, the name beside it.
-                UiStyle.Picture(look.Icon, new Vector2(r.x + 40f, r.center.y - u), 3, enabled ? 1f : 0.4f);
+                UiStyle.Picture(look.Icon, new Vector2(r.x + 40f, r.center.y - u), 3);
                 var s = new Rect(r.x + 76f, r.y + u, r.width - 76f - u, r.height - 4 * u);
                 UiStyle.Fill(s, UiStyle.NightDark);
                 UiStyle.Write(new Rect(s.x + 10f, s.center.y - 26f, s.width - 14f, 27f), label, UiStyle.Large, UiStyle.White);
@@ -250,14 +256,14 @@ namespace Lysogenic.Game
             switch (i)
             {
                 case 0: return Choice.Map;
-                case 1: Go(Page.Germs); return Choice.None;
-                case 2: return Choice.Notebook;
+                case 1: Go(Page.Quests); return Choice.None;
+                case 2: Go(Page.Germs); return Choice.None;
                 case 3: return Choice.Mutations;
                 case 4: Go(Page.Combos); return Choice.None;
                 case 5: return Choice.Accessories;
-                case 6: return Choice.HowToPlay;
-                case 7: return Choice.Settings;
-                default: return Choice.Feedback;
+                case 6: return Choice.Notebook;
+                case 7: return Choice.HowToPlay;
+                default: return Choice.Settings;
             }
         }
 

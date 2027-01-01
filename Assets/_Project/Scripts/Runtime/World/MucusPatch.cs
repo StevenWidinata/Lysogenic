@@ -68,6 +68,19 @@ namespace Lysogenic.World
             return true;
         }
 
+        /// <summary>Will any blob creep by within <paramref name="room"/> of <paramref name="at"/> on its way up its airway?</summary>
+        public static bool CreepsBy(Vector3 at, float room)
+        {
+            foreach (MucusPatch m in FindObjectsByType<MucusPatch>(FindObjectsSortMode.None))
+            {
+                if (m.IsFixed || m.airway.Path == null || !m.TryGetComponent(out SphereCollider c)) continue;
+                float near = c.bounds.extents.x + Vector3.Distance(c.bounds.center, m.transform.position) + room;
+                for (float d = m.topDistance; d <= m.homeDistance; d += 1f)
+                    if ((m.At(d, out _, out _) - at).sqrMagnitude < near * near) return true;
+            }
+            return false;
+        }
+
         public float Progress => wriggle.Progress;
         public float Distance => distance;
 
@@ -156,10 +169,18 @@ namespace Lysogenic.World
         private void Place()
         {
             if (airway == null || airway.Path == null) return;
-            TubePath.Sample s = airway.Path.Evaluate(distance);
+            Vector3 at = At(distance, out Vector3 tangent, out Vector3 side);
+            transform.SetPositionAndRotation(at, Quaternion.LookRotation(tangent, -side));
+        }
+
+        /// <summary>Where it is once it's <paramref name="along"/> metres along its airway, and which way that is.</summary>
+        private Vector3 At(float along, out Vector3 tangent, out Vector3 side)
+        {
+            TubePath.Sample s = airway.Path.Evaluate(along);
             float a = angle * Mathf.Deg2Rad;
-            Vector3 side = s.Normal * Mathf.Cos(a) + s.Binormal * Mathf.Sin(a);
-            transform.SetPositionAndRotation(s.Position + side * (s.Radius * radialOffset), Quaternion.LookRotation(s.Tangent, -side));
+            tangent = s.Tangent;
+            side = s.Normal * Mathf.Cos(a) + s.Binormal * Mathf.Sin(a);
+            return s.Position + side * (s.Radius * radialOffset);
         }
 
         private void OnTriggerEnter(Collider other) => TryGrab(other);
