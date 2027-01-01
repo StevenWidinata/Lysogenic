@@ -986,6 +986,21 @@ Start in the lungs and let them play. The trader floats near the statue in the b
 |---|---|---|---|---|---|---|
 | | | | | | | |
 
+## Phase 39.1: favours (about fifteen minutes)
+
+Start in the lungs. Puff floats in the bronchi, the round room where the airway splits, near the trader, with a yellow mark over its head.
+
+- Did they see the mark and go to it without being told? Did they read what Puff said, or click through?
+- **Did they smile?** At which line? Was any line not clear?
+- Did they always know what to do next? Did they use the arrow or look around by themselves?
+- Were the two neutrophils fair, or did they come at a bad moment?
+- After the gift, did they want to find the next neighbour?
+- Ask them to follow the main goal again. Did they find the button in Esc, Quests?
+
+| Tester | Date | Funny? (1 to 5) | Clear? (1 to 5) | Did all three steps? | Wanted another? | Notes |
+|---|---|---|---|---|---|---|
+| | | | | | | |
+
 ## Phase 14 check: the "done when" test (about forty minutes)
 
 Phase 14 is done when **a fight with a neutrophil feels fair and readable, and a player can still finish the lungs without fighting.** Play these three runs from a **new game**, in order, without reading the 14.x sections below first (they're the reference if something is unclear). Every immune cell in the lungs is in the air sacs: a neutrophil patrols each side, and the macrophage drifts in the right air sacs. The trachea and bronchi have none.

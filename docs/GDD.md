@@ -87,6 +87,21 @@ Where this section and an older one disagree, this one wins. What's built still 
 - After the lungs, any organ in any order. The story suggests a path and each organ shows a suggested level.
 - Coins buy gear, accessories and some germs. Genetic material still buys mutations. Exp still levels you up.
 - **Coins, sugar and traders (Phase 36.1, built 2027-01-01; prices by Claude, open to change).** A pop pays 0.4 coins for every exp it pays: a neutrophil 4, a macrophage 10, and nothing once its post is paid out. A food chest pays 10 and a beaten ambush 15. Sugar crystals are hidden, one in every chamber and long vessel, and each can be found once. They're a separate thing from the sugar in food chests, which gives exp. Every organ has a trader, a Squatter: a harmless bacterium that's on nobody's side. Flower 30 coins, party hat 45, bow tie 60, chef's hat 80, Santa hat 100, top hat 130; crown 8 sugar, halo 16. You wear one at a time.
+- **Favours (Phase 39.1, built 2027-01-01; the owner asked for funny, short ones; people, words and numbers by Claude, open to change).** Every organ has one friendly neighbour with a small problem in three steps, most of it fighting. Nothing is lost by saying no, by leaving half way, or by never doing them. They pay 40 to 120 coins and 30 to 100 exp, more the deeper the organ, and a hat or the like that changes nothing. What they say about themselves is true of the real thing:
+
+| Organ | Who | Really | The problem | The gift |
+|---|---|---|---|---|
+| Lungs | Puff | A type II lung cell: it makes the soap-like film that stops the air sacs sticking shut | Three bubbles got away | Bubble hat |
+| Heart | Bump | A heart muscle cell: it beats by itself | Wants to drum, has no sticks | Headphones |
+| Stomach | Yog | A Lactobacillus from yoghurt | Caught in the acid, umbrella in pieces | Umbrella hat |
+| Intestines | Colin | A harmless E. coli: most are, and they make vitamin K | Nobody believes he's nice | Moustache |
+| Liver | Olive | A liver cell with two nuclei, which is common there | Her two halves can't agree where the sugar is | Two-point hat |
+| Kidneys | Pebble | A kidney crystal: they grow when there's too little water | Wants to be a big stone | Hard hat |
+| Brain | Astrid | An astrocyte, a star-shaped cell that feeds and holds nerve cells | Keeps losing memories | Graduation cap |
+
+  **A game twist:** cells and crystals don't talk, lose things or wear hats, and a lost memory isn't an object you can pick up.
+
+  **Checked against** (2027-01-01): lung soap [1](https://pmc.ncbi.nlm.nih.gov/articles/PMC7152382), heart muscle beating by itself [2](https://courses.lumenlearning.com/suny-dutchess-ap1/chapter/cardiac-muscle-and-electrical-activity), harmless E. coli that make vitamins [3](https://www.cdc.gov/ecoli/general/) (K2: [4](https://pmc.ncbi.nlm.nih.gov/articles/PMC8917678)), liver cells with extra sets of genes, some in two nuclei [5](https://pmc.ncbi.nlm.nih.gov/articles/PMC8056861), stones and too little water [6](https://www.kidney.org/kidney-topics/kidney-stones), astrocytes [7](https://www.ncbi.nlm.nih.gov/books/NBK545142/). Yoghurt bacteria do badly in stomach acid, though some get through alive [8](https://pmc.ncbi.nlm.nih.gov/articles/PMC93140).
 - **Fighting is the heart of the game**, with combos on both sides: yours and the immune cells'. Sneaking, hide or burst, and the quiet ending stay as a choice.
 - Clicks hit immune cells and bosses only. Body cells are infected through a minigame.
 - 23 germs in total, counting the three already built. Today's virus becomes Chickenpox.
