@@ -956,6 +956,36 @@ Best with somebody who has never played. Start a **new game** and say nothing.
 |---|---|---|---|---|---|
 | | | | | | |
 
+## Phase 36: is it worth looking around? (about ten minutes)
+
+Start in the lungs and let them play. The trader floats near the statue in the bronchi.
+
+- Did they notice the trader without being told? Did they know they could talk to it?
+- Did they go looking for sugar after they heard about it? How many crystals did they find in ten minutes?
+- How many coins did they have after ten minutes, and what did they want to buy? (Flower 30, Santa hat 100, top hat 130.)
+- Did the hat ever get in the way of seeing the fight?
+
+| Tester | Date | Coins after 10 min | Sugar found | Bought what? | Notes |
+|---|---|---|---|---|---|
+| | | | | | |
+
+## Phases 36.2 and 36.3: menus and trees (about fifteen minutes)
+
+**1. The menus.** Press **Esc**. Ask, without letting them click: "Where would you change the sound? Where would you read about a cell? What does your ultimate do?"
+- Did they point at the right button at once? Did they use the colour, the picture or the word?
+- Can they tell which button leaves the game?
+
+**2. The tree.** Take a few cells, then press **G** inside one.
+- Can they say what the seven colours mean? Did they know what they could grow and what they couldn't yet?
+- What did they pick first, and why? Did they notice it in the next fight?
+- Change to the shape-shifter (level 3) or the bacterium (level 5) in a resting cell and open the tree again. Did it feel like another germ, or the same one in another colour?
+
+**3. Which powers are too strong or never worth it?** Pack hunt, Counter, Stolen face and Toxin are the ones most likely to be too strong.
+
+| Tester | Date | Menus clear? (1 to 5) | Tree clear? (1 to 5) | First three picks | Too strong / useless | Notes |
+|---|---|---|---|---|---|---|
+| | | | | | | |
+
 ## Phase 14 check: the "done when" test (about forty minutes)
 
 Phase 14 is done when **a fight with a neutrophil feels fair and readable, and a player can still finish the lungs without fighting.** Play these three runs from a **new game**, in order, without reading the 14.x sections below first (they're the reference if something is unclear). Every immune cell in the lungs is in the air sacs: a neutrophil patrols each side, and the macrophage drifts in the right air sacs. The trachea and bronchi have none.
