@@ -124,6 +124,33 @@ namespace Lysogenic.Tests
             Assert.That(Ambushes.Current.Party.Count, Is.EqualTo(0));
         }
 
+        /// <summary>By then the organ's only macrophage is an elite, and the one that comes is copied from it.</summary>
+        [UnityTest, Timeout(180000)]
+        public IEnumerator AMacrophageComesWithThemOnceYouHaveFourOrgans()
+        {
+            SceneManager.LoadScene("Game", LoadSceneMode.Single);
+            yield return null;
+            yield return null;
+            GameSession session = GameSession.Current;
+            session.NewGame();
+            yield return UntilZone(session, "Zone_Lungs");
+            session.SkipToLiver();
+            yield return UntilZone(session, "Zone_Liver");
+            Assert.That(Elites(), Is.EqualTo(2), "a neutrophil and a macrophage");
+            ImmuneTarget you = ImmuneTarget.Current;
+            you.SafeFor(600f);
+            // They swim in along a patrol, so wait for them near one.
+            Vector3 near = Object.FindFirstObjectByType<Neutrophil>().Route[0];
+            foreach (ImmuneAgent a in Object.FindObjectsByType<ImmuneAgent>(FindObjectsSortMode.None)) a.gameObject.SetActive(false);
+            you.GetComponent<SwimController>().Teleport(near);
+            Ambushes.Current.Warn();
+            yield return Until(() => Ambushes.Current.Party.Count > 0, "they swim in", 20f);
+            var party = new List<ImmuneAgent>(Ambushes.Current.Party);
+            Assert.That(party.Count, Is.EqualTo(3));
+            Assert.That(party.FindAll(a => a is Macrophage).Count, Is.EqualTo(1));
+            Assert.That(party.Find(a => a is Macrophage).IsElite, Is.True, "it leads them");
+        }
+
         private static int Elites()
         {
             int n = 0;

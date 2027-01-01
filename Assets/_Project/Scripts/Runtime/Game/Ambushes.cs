@@ -180,12 +180,17 @@ namespace Lysogenic.Game
             left.Add(one);
         }
 
-        /// <summary>An ordinary one of this zone to copy: any will do, on or off.</summary>
-        private static T Like<T>() where T : ImmuneAgent
+        /// <summary>
+        /// One of this zone to copy, on or off: an ordinary one if there is one. An organ's only macrophage is an elite once
+        /// you've taken four organs, and a copy always starts ordinary, so that one will do as well.
+        /// </summary>
+        internal static T Like<T>() where T : ImmuneAgent
         {
+            T elite = null;
             foreach (T a in FindObjectsByType<T>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-                if (!a.IsElite) return a;
-            return null;
+                if (a.IsElite) elite = a;
+                else return a;
+            return elite;
         }
 
         /// <summary>A spot on some neutrophil's patrol, so there's room and a way out of it, that you can't see.</summary>
@@ -208,7 +213,7 @@ namespace Lysogenic.Game
             return !float.IsNegativeInfinity(best);
         }
 
-        private static bool InView(Vector3 p)
+        internal static bool InView(Vector3 p)
         {
             Camera cam = Camera.main;
             if (cam == null) return false;
