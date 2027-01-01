@@ -5,6 +5,7 @@ using Lysogenic.Body;
 using Lysogenic.Core;
 using Lysogenic.Game;
 using Lysogenic.Immune;
+using Lysogenic.Infection;
 using Lysogenic.Progression;
 using NUnit.Framework;
 using UnityEngine;
@@ -48,6 +49,9 @@ namespace Lysogenic.Tests
             session.NewGame();
             for (float t = 0f; session.State != GameSession.Mode.Playing && t < 15f; t += Time.unscaledDeltaTime) yield return null;
             foreach (ImmuneAgent a in ImmuneAgent.All.ToArray()) a.enabled = false;
+            // One of them may have seen you on the way in, and the zone stays on its guard for a while after.
+            Zone lungs = Zone.At(ImmuneTarget.Current.transform.position);
+            lungs.CalmBy(0f);
             HeartMusic music = HeartMusic.Current;
             BodyRhythm.Current.BaseHeartRate = 90f;
             for (float t = 0f; t < 2f; t += Time.deltaTime) yield return null;
@@ -59,7 +63,7 @@ namespace Lysogenic.Tests
             int steps = music.Step - step0;
             Assert.That(steps, Is.InRange(20, 28), "90 beats a minute is 6 beats, 24 steps, in 4 s");
             Assert.That(music.Scheduled(MusicScore.Layer.Base) - base0, Is.GreaterThan(8), "notes are played");
-            Assert.That(music.Gain(MusicScore.Layer.Alarmed), Is.EqualTo(0f));
+            Assert.That(music.Gain(MusicScore.Layer.Alarmed), Is.EqualTo(0f), $"calm: the zone is {lungs.AlertLevel}, last hit {Time.time - ImmuneTarget.Current.LastStruckAt:0.0} s ago, {ImmuneAgent.All.Count(a => a.IsHunting)} hunting");
 
             // A faster heart, faster music.
             BodyRhythm.Current.BaseHeartRate = 150f;
