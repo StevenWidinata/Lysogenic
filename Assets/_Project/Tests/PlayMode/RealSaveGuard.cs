@@ -16,7 +16,8 @@ namespace Lysogenic.Tests
         public void Guard()
         {
             slotWas = SaveStore.Slot;
-            SaveStore.Slot = "playmode-test";
+            // Two test runs at once share the folder too: each gets its own, or one deletes what the other is reading.
+            SaveStore.Slot = $"playmode-test-{System.Diagnostics.Process.GetCurrentProcess().Id}";
             SaveStore.Delete();
             GameSettings.PlayAt(ImmuneDifficulty.Normal);
         }

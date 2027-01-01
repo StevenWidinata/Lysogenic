@@ -252,9 +252,10 @@ namespace Lysogenic.Tests
             float before = Vector3.Dot(wall - at, dir), aside = Vector3.ProjectOnPlane(wall - at, dir).magnitude;
             if (before > BrainRunMath.GuardsOff + 3.5f || aside > 1.5f && before > BrainRunMath.GuardsOff + 1.8f) { Aim(wall - dir * (BrainRunMath.GuardsOff + 3f)); return; }
             float speed = Swimmer().TopSpeed;
-            bool gap = true;
+            // With all four of them out there's rarely a wide gap. Go anyway before the spark is gone: a touch only costs some of it.
+            bool gap = true, last = run.Spark < BrainRunMath.SnipSeconds + 2.5f;
             Vector3 middle = wall - dir * BrainRunMath.GuardsOff;
-            if (before > BrainRunMath.GuardsOff + 1.5f)
+            if (!last && before > BrainRunMath.GuardsOff + 1.5f)
                 for (float t = Mathf.Max(0f, (before - BrainRunMath.GuardsOff - 2f) / speed); t < (before - BrainRunMath.GuardsOff + 2f) / speed + 0.4f; t += 0.05f)
                     for (int i = 0; i < BrainRunMath.GuardsFor(run.Broken); i++) gap &= Vector3.Distance(run.GuardAt(i, t), middle) > BrainRunMath.GuardReach + 0.3f;
             if (gap) Aim(wall); else Send(Vector2.zero);

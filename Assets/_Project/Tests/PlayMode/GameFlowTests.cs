@@ -22,7 +22,7 @@ namespace Lysogenic.Tests
         public void SetUp()
         {
             slotWas = SaveStore.Slot;
-            SaveStore.Slot = "playmode-test";
+            SaveStore.Slot = "playmode-game-flow-test";
             SaveStore.Delete();
         }
 
