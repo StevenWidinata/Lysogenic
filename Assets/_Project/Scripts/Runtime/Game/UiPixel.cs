@@ -39,7 +39,7 @@ namespace Lysogenic.Game
         public static readonly Color White = Hex(0xFFFDF8);
         /// <summary>The board the Esc menu's buttons sit on, and boxes people talk in.</summary>
         public static readonly Color Night = Hex(0x33225A), NightDark = Hex(0x231543), NightLight = Hex(0x6C56A8), NightText = Hex(0xCFC4F2);
-        public static readonly Color AttackRed = Hex(0xF0485A), SkillBlue = Hex(0x4FA3FF), UltimateGold = Gold;
+        public static readonly Color AttackRed = Hex(0xF0485A), SkillBlue = Hex(0x4FA3FF), UltimateGold = Hex(0xFFD23F);
         public static readonly Color Go = Hex(0x3FD9A8), Careful = Hex(0xFFB648), Leave = Hex(0xFF7A7F);
         private static readonly Color Bone = Hex(0xC9C2DE);
 
@@ -81,6 +81,17 @@ namespace Lysogenic.Game
             if (size > Heading + 2 && s.CalcSize(new GUIContent(label)).x > r.width) s = Kept(size = Heading, colour, align);
             if (size > Body + 1 && s.CalcSize(new GUIContent(label)).x > r.width) s = Kept(Body, colour, align);
             GUI.Label(Snap(r), label, s);
+        }
+
+        /// <summary>Small lettering over a picture, on two lines if it needs them, with a dark edge so it reads on anything.</summary>
+        public static void WriteOver(Rect r, string label, Color fill, TextAnchor align)
+        {
+            r = Snap(r);
+            GUIStyle ink = Kept(Body, NightDark, align, true);
+            for (int y = -2; y <= 2; y += 2)
+                for (int x = -2; x <= 2; x += 2)
+                    if (x != 0 || y != 0) GUI.Label(new Rect(r.x + x, r.y + y, r.width, r.height), label, ink);
+            GUI.Label(r, label, Kept(Body, fill, align, true));
         }
 
         /// <summary>Lettering with a dark edge all round and a drop under it: titles on a colour.</summary>
@@ -267,8 +278,16 @@ namespace Lysogenic.Game
         public static Rect TitleRight { get; private set; }
 
         /// <summary>A line of text in the band, left of where Back goes.</summary>
-        public static void TitleNote(string text) =>
-            WriteInked(new Rect(TitleRight.x - 420f, TitleRight.y, 404f, TitleRight.height), Prompts.Fill(text), Body, White, TextAnchor.MiddleRight, 1);
+        public static void TitleNote(string text, string icon = null)
+        {
+            text = System.Text.RegularExpressions.Regex.Replace(Prompts.Fill(text), "<.*?>", "");
+            float left = icon != null ? 34f : 12f;
+            float w = Mathf.Ceil(Kept(Body, White, TextAnchor.MiddleLeft).CalcSize(new GUIContent(text)).x) + left + 12f;
+            var r = new Rect(TitleRight.x - 14f - w, TitleRight.center.y - 15f, w, 30f);
+            Well(r, NightDark, Ink);
+            if (icon != null) Picture(icon, new Vector2(r.x + 19f, r.center.y), 1);
+            Write(new Rect(r.x + left, r.y, w - left, r.height), text, Body, White);
+        }
 
         /// <summary>The dark board: the Esc menu itself, and the box people talk in.</summary>
         public static void Board(Rect r)
@@ -279,9 +298,15 @@ namespace Lysogenic.Game
             Fill(new Rect(r.x + 3 * u, r.yMax, r.width - 3 * u, 3 * u), new Color(0f, 0f, 0f, 0.4f));
             Fill(new Rect(r.xMax, r.y + 3 * u, 3 * u, r.height - 3 * u), new Color(0f, 0f, 0f, 0.4f));
             Frame(r, White, Bone, Night);
-            // Small diamonds, barely there, like a menu's wallpaper.
+            Wallpaper(new Rect(r.x + 3 * u, r.y + 3 * u, r.width - 6 * u, r.height - 6 * u));
+        }
+
+        /// <summary>Small diamonds, barely there, for a big dark board.</summary>
+        public static void Wallpaper(Rect r)
+        {
+            if (Event.current.type != EventType.Repaint) return;
             weave ??= Dots(16, 16, (x, y) => Mathf.Abs(x - 4) + Mathf.Abs(y - 4) == 2 || Mathf.Abs(x - 12) + Mathf.Abs(y - 12) == 2);
-            Tile(new Rect(r.x + 3 * u, r.y + 3 * u, r.width - 6 * u, r.height - 6 * u), weave, u, new Color(NightLight.r, NightLight.g, NightLight.b, 0.16f));
+            Tile(r, weave, U, new Color(NightLight.r, NightLight.g, NightLight.b, 0.16f));
         }
 
         private static void Frame(Rect r, Color light, Color shade, Color fill)

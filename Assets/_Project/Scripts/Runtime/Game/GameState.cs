@@ -29,6 +29,9 @@ namespace Lysogenic.Game
         public List<string> finishedOrgans = new();
         [Tooltip("Genetic material not yet spent.")]
         public int material;
+        /// <summary>All the genetic material ever found, and what each germ has spent of it ("virus:12"). -1: a save from before each germ had its own tree.</summary>
+        public int materialFound = -1;
+        public List<string> materialSpent = new();
         [Tooltip("Exp earned in all (your level follows from it).")]
         public int exp;
         [Tooltip("The species you're playing (an id from the species catalogue). Empty: the virus.")]
@@ -96,6 +99,8 @@ namespace Lysogenic.Game
             s.species = kept.species;
             s.exp = kept.exp;
             s.material = kept.material;
+            s.materialFound = kept.materialFound;
+            s.materialSpent = kept.materialSpent;
             s.mutations = kept.mutations;
             s.notebook = kept.notebook;
             s.hintsDone = kept.hintsDone;
@@ -131,6 +136,7 @@ namespace Lysogenic.Game
                 s.finishedOrgans ??= new List<string>();
                 s.hintsDone ??= new List<string>();
                 s.mutations ??= new List<string>();
+                s.materialSpent ??= new List<string>();
                 s.restingCells ??= new List<string>();
                 s.explored ??= new List<string>();
                 s.emptyChests ??= new List<string>();

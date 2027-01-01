@@ -88,6 +88,7 @@ namespace Lysogenic.Game
         public static void Go(Page page)
         {
             Showing = page;
+            scroll = Vector2.zero;
             UiNav.Reset();
             Sound.Play(page == Page.Menu ? Sfx.UiClose : Sfx.UiOpen, 0.45f);
         }
@@ -116,6 +117,28 @@ namespace Lysogenic.Game
                     UiStyle.Board(r);
                     return Menu(new Rect(r.x + 26f, r.y + 24f, r.width - 52f, r.height - 48f), canRestart);
             }
+        }
+
+        private static Vector2 scroll;
+
+        /// <summary>
+        /// Start a page that may be taller than its window: then it scrolls, by the wheel, the right stick or the up and down
+        /// keys. Returns the room to draw in. Close it with GUI.EndScrollView.
+        /// </summary>
+        private static Rect Scrolled(Rect r, float needs)
+        {
+            bool over = needs > r.height + 1f;
+            if (!over) scroll = Vector2.zero;
+            else if (Event.current.type == EventType.Repaint)
+            {
+                UnityEngine.InputSystem.Keyboard kb = UnityEngine.InputSystem.Keyboard.current;
+                float push = -UiNav.ScrollStick;
+                if (kb != null) push += (kb.downArrowKey.isPressed ? 1f : 0f) - (kb.upArrowKey.isPressed ? 1f : 0f);
+                scroll.y = Mathf.Clamp(scroll.y + push * 700f * Time.unscaledDeltaTime, 0f, needs - r.height);
+            }
+            var inside = new Rect(0f, 0f, r.width - (over ? 20f : 0f), Mathf.Max(needs, r.height));
+            scroll = GUI.BeginScrollView(r, scroll, inside, false, false, GUIStyle.none, GUI.skin.verticalScrollbar);
+            return inside;
         }
 
         private static void BackButton()
@@ -170,9 +193,11 @@ namespace Lysogenic.Game
             small.Add(("Save and quit", Choice.Quit, UiStyle.Leave, "quit"));
             float sx = showGerm ? gx : gx + 162f, sw = (r.xMax - sx - gap * (small.Count - 1)) / small.Count;
             for (int i = 0; i < small.Count; i++)
-                if (UiStyle.Button(new Rect(sx + i * (sw + gap), bottom, sw, rowH), small[i].Item1, tint: small[i].Item3, icon: small[i].Item4)) choice = small[i].Item2;
+                if (UiStyle.Button(new Rect(sx + i * (sw + gap), bottom, sw, rowH), sw < 124f ? Brief(small[i].Item2, small[i].Item1) : small[i].Item1, tint: small[i].Item3, icon: small[i].Item4)) choice = small[i].Item2;
             return choice;
         }
+
+        private static string Brief(Choice c, string label) => c == Choice.Restart ? "Restart" : c == Choice.Quit ? "Quit" : label;
 
         private const int Tiles = 9;
 
@@ -218,7 +243,7 @@ namespace Lysogenic.Game
                 UiStyle.Fill(s, UiStyle.NightDark);
                 UiStyle.Write(new Rect(s.x + 10f, s.center.y - 26f, s.width - 14f, 27f), label, UiStyle.Large, UiStyle.White);
                 noteOnTile.alignment = TextAnchor.MiddleLeft;
-                UiStyle.Print(new Rect(s.x + 10f, s.center.y + 2f, s.width - 14f, 18f), note, noteOnTile);
+                if (noteOnTile.CalcSize(new GUIContent(note)).x <= s.width - 14f) UiStyle.Print(new Rect(s.x + 10f, s.center.y + 2f, s.width - 14f, 18f), note, noteOnTile);
                 noteOnTile.alignment = TextAnchor.MiddleCenter;
             }
             if (!clicked) return Choice.None;
@@ -234,6 +259,13 @@ namespace Lysogenic.Game
                 case 7: return Choice.Settings;
                 default: return Choice.Feedback;
             }
+        }
+
+        /// <summary>A germ's name without its "The": "Virus".</summary>
+        private static string Short(SpeciesInfo s)
+        {
+            string n = s.Name.StartsWith("The ") ? s.Name.Substring(4) : s.Name;
+            return char.ToUpperInvariant(n[0]) + n.Substring(1);
         }
 
         /// <summary>The colour a germ goes by in the menus: its own shell's.</summary>
@@ -300,6 +332,10 @@ namespace Lysogenic.Game
             UiStyle.TitleNote("Switch in a resting cell: {Mutate}");
             IReadOnlyList<SpeciesInfo> all = SpeciesCatalog.All;
             const float gap = 14f, headH = 88f;
+            float needs = 0f, guess = (r.width - 20f - gap * (all.Count - 1)) / all.Count - 32f;
+            foreach (SpeciesInfo s in all)
+                needs = Mathf.Max(needs, headH + 14f + 3f * 55f + TextH(s.AttackText, guess) + TextH(SkillLine(s), guess) + TextH(s.UltimateText, guess) + 34f);
+            r = Scrolled(r, needs);
             float w = (r.width - gap * (all.Count - 1)) / all.Count;
             for (int i = 0; i < all.Count; i++)
             {
@@ -315,7 +351,7 @@ namespace Lysogenic.Game
                 var face = new Vector2(top.x + 44f, top.center.y);
                 if (open) UiStyle.Picture(s.Id, face, 3); else UiStyle.Shadow(s.Id, face, 3, UiStyle.NightDark);
                 float tx = top.x + 88f, tw = top.xMax - tx - 8f;
-                UiStyle.WriteInked(new Rect(tx, top.y + 12f, tw, 30f), s.Name.Replace("The ", ""), UiStyle.Large, UiStyle.White, edge: 1);
+                UiStyle.WriteInked(new Rect(tx, top.y + 12f, tw, 30f), Short(s), tw < 130f ? UiStyle.Body : UiStyle.Large, UiStyle.White, edge: 1);
                 if (you) UiStyle.Tag(new Vector2(tx, top.y + 48f), "check", "This is you", UiStyle.Go);
                 else if (open) UiStyle.Tag(new Vector2(tx, top.y + 48f), "check", "Unlocked", UiStyle.White);
                 else UiStyle.Tag(new Vector2(tx, top.y + 48f), "lock", $"At level {s.UnlockLevel}", UiStyle.Gold);
@@ -323,13 +359,17 @@ namespace Lysogenic.Game
                 float x = c.x + 14f, y = top.yMax + 14f;
                 tw = c.width - 28f;
                 y = Part(x, y, tw, "attack", UiStyle.AttackRed, "Ram", s.AttackName, s.AttackText);
-                y = Part(x, y, tw, "skill", UiStyle.SkillBlue, "Skill", s.Skill, s.SkillText + $" Every {s.SkillCooldown:0}\u00a0s.");
+                y = Part(x, y, tw, "skill", UiStyle.SkillBlue, "Skill", s.Skill, SkillLine(s));
                 y = Part(x, y, tw, "ultimate", UiStyle.UltimateGold, "Ultimate", s.Ultimate, s.UltimateText);
                 if (y + 20f > c.yMax - 6f) continue;
                 UiStyle.Picture("plate", new Vector2(x + 8f, c.yMax - 24f), 1);
                 UiStyle.Print(new Rect(x + 22f, c.yMax - 34f, tw - 22f, 20f), $"{s.Plates} plates, {Speed(s.Speed)}", body);
             }
+            GUI.EndScrollView();
         }
+
+        private static string SkillLine(SpeciesInfo s) => s.SkillText + $" Every {Species.SpeciesAbilities.CooldownOf(s):0}\u00a0s.";
+        private static float TextH(string text, float w) => body.CalcHeight(new GUIContent(Prompts.Fill(text)), w);
 
         /// <summary>One thing a germ can do: a bar in its colour with its picture, name and key, and what it does.</summary>
         private static float Part(float x, float y, float w, string icon, Color c, string action, string head, string text)
@@ -362,9 +402,10 @@ namespace Lysogenic.Game
         private static void ComboList(Rect r)
         {
             BackButton();
-            float notesH = body.CalcHeight(new GUIContent(ComboNotes), r.width);
+            float notesH = body.CalcHeight(new GUIContent(ComboNotes), r.width - 20f);
             int cols = r.width >= 760f ? 2 : 1, rows = Mathf.CeilToInt(Combos.Length / (float)cols);
             const float gap = 12f;
+            r = Scrolled(r, rows * 98f + (rows - 1) * gap + 14f + notesH);
             float w = (r.width - gap * (cols - 1)) / cols, h = Mathf.Min((r.height - notesH - 14f - gap * (rows - 1)) / rows, 132f);
             for (int i = 0; i < Combos.Length; i++)
             {
@@ -394,6 +435,7 @@ namespace Lysogenic.Game
                 UiStyle.Print(new Rect(x, y, w - 28f, 22f), what, body);
             }
             UiStyle.Print(new Rect(r.x, r.yMax - notesH, r.width, notesH), ComboNotes, body);
+            GUI.EndScrollView();
         }
 
         private static void MakeStyles()

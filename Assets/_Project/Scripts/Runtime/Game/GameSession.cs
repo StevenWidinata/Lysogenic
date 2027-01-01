@@ -758,6 +758,17 @@ namespace Lysogenic.Game
                 if (Camera.main != null && Camera.main.TryGetComponent(out Lysogenic.Cameras.ThirdPersonCamera view)) view.RequestLook(-t.Facing);
                 Wallet.Restore(Mathf.Max(Wallet.Coins, 260), Mathf.Max(Wallet.Sugar, 9));
             }
+            // And ?grown=1 gives you all three germs, their first mutations and material for more.
+            if ((Application.absoluteURL ?? "").Contains("grown=1") && Genome.OwnedCount == 0)
+            {
+                Experience.Restore(Mathf.Max(Experience.Exp, LevelMath.TotalFor(5)));
+                Genome.Earn(17, "check");
+                foreach (string germ in new[] { SpeciesCatalog.Virus, SpeciesCatalog.ShapeShifter, SpeciesCatalog.Bacterium })
+                    foreach (TreeNode n in MutationTree.For(germ).Nodes)
+                        if (n.Needs.Length == 0 || Genome.OwnedCount % 3 == 0) Genome.Grant(n.Id);
+                foreach (string germ in new[] { SpeciesCatalog.ShapeShifter, SpeciesCatalog.Bacterium })
+                    if (Application.absoluteURL.Contains("germ=" + germ)) PlayerSpecies.Switch(germ);
+            }
 
             Zone z = Zone.At(at);
             if (z != null && z.IsOrgan && string.IsNullOrEmpty(state.organEntry))
@@ -935,6 +946,8 @@ namespace Lysogenic.Game
             state.notebook.Clear();
             state.notebook.AddRange(Encyclopedia.KnownIdList);
             state.material = Genome.Material;
+            state.materialFound = Genome.Found;
+            state.materialSpent = Genome.SpentLines();
             state.exp = Experience.Exp;
             state.coins = Wallet.Coins;
             state.sugar = Wallet.Sugar;
@@ -983,7 +996,7 @@ namespace Lysogenic.Game
                 clock.Memory.Clear();
                 foreach (SpikeLevel l in state.spikeMemory) clock.Memory.Set((ReceptorShape)l.shape, l.level);
             }
-            Genome.Restore(state.material, state.mutations);
+            Genome.Restore(state.material, state.mutations, state.materialFound, state.materialSpent);
             Experience.Restore(state.exp);
             Wallet.Restore(state.coins, state.sugar);
             Wardrobe.Restore(state.accessories, state.worn);

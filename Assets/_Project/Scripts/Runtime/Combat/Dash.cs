@@ -35,7 +35,7 @@ namespace Lysogenic.Combat
         private DockingController docker;
         private ImmuneTarget target;
         private InputAction dash;
-        private float readyAt;
+        private float readyAt, secondAt = -1f;
 
         public bool IsReady => Time.time >= readyAt;
         public float ReadyAt => readyAt;
@@ -75,6 +75,12 @@ namespace Lysogenic.Combat
             if (!swimmer.Burst(dir * speed, duration)) return false;
             LastDashAt = Time.time;
             readyAt = Time.time + duration + cooldown;
+            if (Progression.Genome.DodgesTwice && Time.time >= secondAt)
+            {
+                // Second dodge: this one is free, the next has the whole wait after it.
+                readyAt = Time.time + duration + 0.04f;
+                secondAt = Time.time + duration * 2f + cooldown * 1.5f;
+            }
             ImmuneAgent threat = Threat();
             if (target != null) target.SafeFor(threat != null ? perfectUntouchable : untouchable);
             Sound.Play(Sfx.Dash, 0.5f);

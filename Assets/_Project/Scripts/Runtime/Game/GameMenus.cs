@@ -55,6 +55,12 @@ namespace Lysogenic.Game
                 savedEnding = null;
                 confirmNext = false;
             }
+            // Back from something you opened in the Esc menu: the menu again, unless you travelled away from it.
+            if (away != null && !away())
+            {
+                away = null;
+                if (session.State == GameSession.Mode.Playing && !Paused && Time.timeScale > 0f) { SetPaused(true); return; }
+            }
             // Esc closes the mutation screen, the notebook or the body map rather than pausing.
             bool screenHasIt = (MutationScreen.Current != null && MutationScreen.Current.HoldsPause)
                 || (NotebookScreen.Current != null && NotebookScreen.Current.HoldsPause)
@@ -88,6 +94,17 @@ namespace Lysogenic.Game
             if (session.State == GameSession.Mode.Playing && pause.WasPressedThisFrame() && !screenHasIt) SetPaused(!Paused);
             else if (Paused && UiNav.BackPressed) SetPaused(false);
             if (session.State != GameSession.Mode.Playing && Paused) SetPaused(false);
+        }
+
+        /// <summary>Whether the full screen you went to from the Esc menu is still open (null: you didn't).</summary>
+        private System.Func<bool> away;
+
+        /// <summary>Leave the Esc menu for a full screen of its own; closing that brings the menu back.</summary>
+        public void GoTo(System.Action open, System.Func<bool> isOpen)
+        {
+            SetPaused(false);
+            open();
+            if (isOpen()) away = isOpen;
         }
 
         private bool wasTitle = true;
@@ -247,10 +264,10 @@ namespace Lysogenic.Game
             switch (EscMenu.Draw(session.CanRestartOrgan))
             {
                 case EscMenu.Choice.Resume: SetPaused(false); break;
-                case EscMenu.Choice.Map: if (BodyMapScreen.Current != null) { SetPaused(false); BodyMapScreen.Current.Open(); } break;
-                case EscMenu.Choice.Notebook: if (NotebookScreen.Current != null) { SetPaused(false); NotebookScreen.Current.Open(); } break;
-                case EscMenu.Choice.Mutations: if (MutationScreen.Current != null) { SetPaused(false); MutationScreen.Current.OpenToLook(); } break;
-                case EscMenu.Choice.Accessories: if (TalkScreen.Current != null) { SetPaused(false); TalkScreen.Current.OpenWardrobe(); } break;
+                case EscMenu.Choice.Map: if (BodyMapScreen.Current is { } map) GoTo(map.Open, () => map != null && map.IsOpen); break;
+                case EscMenu.Choice.Notebook: if (NotebookScreen.Current is { } book) GoTo(book.Open, () => book != null && book.IsOpen); break;
+                case EscMenu.Choice.Mutations: if (MutationScreen.Current is { } tree) GoTo(tree.OpenToLook, () => tree != null && tree.IsOpen); break;
+                case EscMenu.Choice.Accessories: if (TalkScreen.Current is { } shop) GoTo(() => shop.OpenWardrobe(), () => shop != null && shop.IsOpen); break;
                 case EscMenu.Choice.HowToPlay: HowToPlay.Open(HowToPlay.From.Pause); break;
                 case EscMenu.Choice.Settings: SettingsScreen.Open(); break;
                 case EscMenu.Choice.Feedback: Feedback.Open(); break;

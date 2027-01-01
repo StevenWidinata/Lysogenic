@@ -338,11 +338,12 @@ namespace Lysogenic.Game
             style.normal.textColor = ink;
 
             // The card: top centre, where the hints go, a little wider, with the step's dots under the words.
-            float w = Mathf.Min(620f, Screen.width - 40f);
+            float top = GoalLine.PlateBottom > 0f ? GoalLine.PlateBottom + 8f : Lysogenic.Dev.BossHud.BarUp ? Lysogenic.Dev.BossHud.Bottom : 20f;
+            Lysogenic.Dev.PlatesHud.TopCard(Screen.width, Lysogenic.Dev.PlatesHud.Corner, 620f, ref top, out float x, out float w);
             string text = Text;
             float textH = style.CalcHeight(new GUIContent(Lysogenic.Core.Prompts.Fill(text)), w - 44f);
             float h = Mathf.Max(64f, textH + 44f);
-            var r = new Rect((Screen.width - w) * 0.5f, GoalLine.PlateBottom > 0f ? GoalLine.PlateBottom + 8f : (Lysogenic.Dev.BossHud.BarUp ? Lysogenic.Dev.BossHud.Bottom : 20f), w, h);
+            var r = new Rect(x, top, w, h);
             UiStyle.Rounded(r, new Color(UiStyle.Paper.r, UiStyle.Paper.g, UiStyle.Paper.b, alpha), UiStyle.ControlRadius + 4f);
             UiStyle.Outline(r, ink, 2.5f, UiStyle.ControlRadius + 4f);
             UiStyle.Rounded(new Rect(r.x + 8f, r.y + 9f, 5f, r.height - 18f), new Color(UiStyle.Gold.r, UiStyle.Gold.g, UiStyle.Gold.b, alpha), 2.5f);

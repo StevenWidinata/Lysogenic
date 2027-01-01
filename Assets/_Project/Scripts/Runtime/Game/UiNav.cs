@@ -46,6 +46,7 @@ namespace Lysogenic.Game
             pendingMove = pendingSide = heldDir = heldSide = 0;
             pendingSubmit = false;
             Focus = -1;
+            Mover = null;
             Active = false;
             BackPressed = false;
             PageFlip = 0;
@@ -78,7 +79,7 @@ namespace Lysogenic.Game
             Active = true;
             pendingBack |= back;
             if (move != 0) Step(move);
-            pendingSide += side;
+            if (side != 0) Across(side);
             pendingSubmit |= submit;
         }
 
@@ -173,8 +174,21 @@ namespace Lysogenic.Game
             return kb != null && (control == kb.upArrowKey || control == kb.downArrowKey || control == kb.leftArrowKey || control == kb.rightArrowKey);
         }
 
+        /// <summary>
+        /// A screen whose controls aren't in a list: where the ring goes from a control (-1: none yet) when you push across
+        /// and down. Set while the screen is open, null after.
+        /// </summary>
+        public static System.Func<int, int, int, int> Mover { get; set; }
+
+        private static void Across(int side)
+        {
+            if (Mover != null) { Active = true; Focus = Mover(Focus, side, 0); }
+            else pendingSide += side;
+        }
+
         private static void Step(int dir)
         {
+            if (Mover != null) { Active = true; Focus = Mover(Focus, 0, dir); return; }
             int n = Mathf.Max(1, lastCount);
             Focus = Focus < 0 ? (dir > 0 ? 0 : n - 1) : ((Focus + dir) % n + n) % n;
         }
@@ -228,7 +242,7 @@ namespace Lysogenic.Game
                     bool wasActive = Active;
                     Active = true;
                     if (pressDir != 0) Step(wasActive || Focus >= 0 ? pressDir : 1);
-                    else pendingSide += pressSide;
+                    else Across(pressSide);
                     if (dir == 0 && side == 0) { dir = pressDir; side = pressSide; }
                 }
                 else if (dir != 0 || side != 0)
@@ -241,7 +255,7 @@ namespace Lysogenic.Game
                         bool wasActive = Active;
                         Active = true;
                         if (dir != 0) Step(wasActive || Focus >= 0 ? dir : 1);
-                        else pendingSide += side;
+                        else Across(side);
                     }
                 }
                 heldDir = dir;

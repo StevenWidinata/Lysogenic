@@ -25,7 +25,7 @@ namespace Lysogenic.Combat
         private float safeUntil = -1f;
         private int lastMax;
 
-        public int Max => Mathf.Max(1, maxPlates + PlayerSpecies.PlateBonus + Experience.ExtraPlates);
+        public int Max => Mathf.Max(1, maxPlates + PlayerSpecies.PlateBonus + Experience.ExtraPlates + Genome.ExtraPlates);
         public int Current { get; private set; }
         /// <summary>How much of the next plate has grown back (0..1).</summary>
         public float RegrowProgress { get; private set; }
@@ -51,6 +51,7 @@ namespace Lysogenic.Combat
             if (docker != null) docker.EnteredRestingCell += OnRested;
             Experience.Changed += OnLevel;
             PlayerSpecies.Changed += OnLevel;
+            Genome.Changed += OnLevel;
         }
 
         private void OnDestroy()
@@ -58,9 +59,10 @@ namespace Lysogenic.Combat
             if (docker != null) docker.EnteredRestingCell -= OnRested;
             Experience.Changed -= OnLevel;
             PlayerSpecies.Changed -= OnLevel;
+            Genome.Changed -= OnLevel;
         }
 
-        /// <summary>A level added a plate (it arrives whole), you switched to a species with more or fewer, or a save was loaded.</summary>
+        /// <summary>A level or a mutation added a plate (it arrives whole), you switched to a species with more or fewer, or a save was loaded.</summary>
         private void OnLevel()
         {
             int max = Max;
@@ -97,6 +99,18 @@ namespace Lysogenic.Combat
             Hit?.Invoke(plates);
             Changed?.Invoke();
             if (PlateMath.IsPopped(Current)) Popped?.Invoke();
+            return true;
+        }
+
+        /// <summary>Still in the moment after a hit (or a dash) when nothing else lands.</summary>
+        public bool JustHit => Time.time < safeUntil;
+
+        /// <summary>Put one plate back, whole. False if none is missing.</summary>
+        public bool Mend()
+        {
+            if (Current <= 0 || Current >= Max) return false;
+            Current++;
+            Changed?.Invoke();
             return true;
         }
 

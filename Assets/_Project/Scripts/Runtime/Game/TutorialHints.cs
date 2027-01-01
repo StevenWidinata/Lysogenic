@@ -292,10 +292,11 @@ namespace Lysogenic.Game
             if (BodyMapScreen.Current != null && BodyMapScreen.Current.IsOpen) return;
             style ??= UiStyle.Label(UiStyle.Large - 1, UiStyle.Ink, TextAnchor.MiddleCenter, wrap: true);
             style.normal.textColor = new Color(Ink.r, Ink.g, Ink.b, alpha);
-            float w = Mathf.Min(560f, Screen.width - 40f);
+            float top = GoalLine.PlateBottom > 0f ? GoalLine.PlateBottom + 8f : Lysogenic.Dev.BossHud.BarUp ? Lysogenic.Dev.BossHud.Bottom : 20f;
+            Lysogenic.Dev.PlatesHud.TopCard(Screen.width, Lysogenic.Dev.PlatesHud.Corner, 560f, ref top, out float x, out float w);
             // Top centre under the goal (22.6c), off the virus and the middle of the view.
             float h = Mathf.Max(48f, style.CalcHeight(new GUIContent(Lysogenic.Core.Prompts.Fill(showing.Text)), w - 44f) + 16f);
-            var r = new Rect((Screen.width - w) * 0.5f, GoalLine.PlateBottom > 0f ? GoalLine.PlateBottom + 8f : (Lysogenic.Dev.BossHud.BarUp ? Lysogenic.Dev.BossHud.Bottom : 20f), w, h);
+            var r = new Rect(x, top, w, h);
             cardBottom = r.yMax;
             // A paper card in ink, with a mint tab: the game talking to you.
             UiStyle.Rounded(r, new Color(Paper.r, Paper.g, Paper.b, alpha), UiStyle.ControlRadius + 4f);

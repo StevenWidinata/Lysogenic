@@ -933,13 +933,13 @@ namespace Lysogenic.Game
             // Top centre and a size up (Phase 22.6c, the owner's playtest: the corner plate went unseen), under the
             // boss's bar when that's up; the hint and guide cards sit under it.
             textStyle ??= UiStyle.Label(UiStyle.Large, UiStyle.PlateText, TextAnchor.MiddleCenter, wrap: true);
-            float w = Mathf.Min(620f, Screen.width - 40f);
+            float top = Lysogenic.Dev.BossHud.BarUp ? Lysogenic.Dev.BossHud.Bottom : 14f;
+            Lysogenic.Dev.PlatesHud.TopCard(Screen.width, Lysogenic.Dev.PlatesHud.Corner, 620f, ref top, out float x, out float w);
             string line = "<b>Goal:</b>  " + raw;
             float h = Mathf.Max(44f, textStyle.CalcHeight(new GUIContent(Prompts.Fill(line)), w - 40f) + 18f);
             // A new goal drops in once; nothing loops.
             float slide = 1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((Time.unscaledTime - shownAt) / 0.35f));
-            float top = Lysogenic.Dev.BossHud.BarUp ? Lysogenic.Dev.BossHud.Bottom : 14f;
-            var r = new Rect((Screen.width - w) * 0.5f, top - slide * 30f, w, h);
+            var r = new Rect(x, top - slide * 30f, w, h);
             PlateBottom = top + h;
             Color was = GUI.color;
             GUI.color = new Color(1f, 1f, 1f, alpha);

@@ -45,6 +45,8 @@ namespace Lysogenic.Tests
                 // Faint fades the shell rather than adding a part; the legs carry Sure grip and Strong tail for both
                 // viruses, and Quick lock's clamp rides the spike the virus model carries.
                 if (m.Id == MutationTree.Faint) continue;
+                // A germ's own powers are made in code (MutationStuds), only when they're grown.
+                if (m.Own != null) continue;
                 if (m.Id == MutationTree.SureGrip && file != "CH_Bacterium") continue;
                 if (m.Id == MutationTree.StrongTail && file == "CH_ShapeShifter") continue;
                 if (m.Id == MutationTree.QuickLock && file != "CH_Virus") continue;

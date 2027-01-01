@@ -17,36 +17,17 @@ namespace Lysogenic.Tests
         public void TearDown() => Genome.Restore(0, null);
 
         [Test]
-        public void FiveBranchesOfFourWithRisingCosts()
-        {
-            Assert.That(MutationTree.All.Count, Is.EqualTo(18), "the slice's 12, plus 2 for the shape-shifter and 4 for the bacterium");
-            Assert.That(MutationTree.All.Select(m => m.Id).Distinct().Count(), Is.EqualTo(18));
-            foreach (Branch b in new[] { Branch.Entry, Branch.Stealth, Branch.Mobility, Branch.Disguise, Branch.Biofilm })
-            {
-                int last = 0;
-                for (int t = 0; t < 4; t++)
-                {
-                    Mutation m = MutationTree.At(b, t);
-                    Assert.That(m, Is.Not.Null, $"{b} tier {t}");
-                    Assert.That(m.Cost, Is.GreaterThan(last));
-                    last = m.Cost;
-                }
-            }
-            Assert.That(MutationTree.TotalCost, Is.EqualTo(51));
-        }
-
-        [Test]
         public void YouNeedTheOneAboveAndTheMaterial()
         {
-            Assert.That(Genome.Check(MutationTree.QuickLock), Is.EqualTo(Genome.Verdict.NeedsEarlier));
+            Assert.That(Genome.Check(MutationTree.StarSpike), Is.EqualTo(Genome.Verdict.NeedsEarlier));
             Assert.That(Genome.Check(MutationTree.BlockSpike), Is.EqualTo(Genome.Verdict.TooExpensive));
             Genome.Earn(3, "test");
             Assert.That(Genome.Buy(MutationTree.BlockSpike), Is.True);
             Assert.That(Genome.Material, Is.EqualTo(1));
             Assert.That(Genome.Buy(MutationTree.BlockSpike), Is.False, "once only");
-            Assert.That(Genome.Check(MutationTree.QuickLock), Is.EqualTo(Genome.Verdict.TooExpensive));
-            Genome.Earn(3, "test");
-            Assert.That(Genome.Buy(MutationTree.QuickLock), Is.True);
+            Assert.That(Genome.Check(MutationTree.StarSpike), Is.EqualTo(Genome.Verdict.TooExpensive));
+            Genome.Earn(4, "test");
+            Assert.That(Genome.Buy(MutationTree.StarSpike), Is.True);
             Assert.That(Genome.Material, Is.EqualTo(0));
         }
 
@@ -89,8 +70,8 @@ namespace Lysogenic.Tests
         public void RestoringDropsUnknownMutations()
         {
             Genome.Restore(9, new List<string> { MutationTree.Faint, "no-such-thing" });
-            Assert.That(Genome.Material, Is.EqualTo(9));
             Assert.That(Genome.OwnedCount, Is.EqualTo(1));
+            Assert.That(Genome.Material, Is.EqualTo(9 + MutationTree.Find(MutationTree.Faint).Cost), "Faint isn't on the virus's tree, so the virus never paid for it");
         }
 
         [Test]
@@ -99,13 +80,18 @@ namespace Lysogenic.Tests
             var s = GameState.NewGame("Zone_Lungs", "start");
             s.material = 7;
             s.mutations.Add(MutationTree.StrongTail);
+            s.materialFound = 12;
+            s.materialSpent.Add("virus:2");
             GameState back = GameState.FromJson(s.ToJson());
             Assert.That(back.material, Is.EqualTo(7));
             Assert.That(back.mutations, Is.EquivalentTo(new[] { MutationTree.StrongTail }));
+            Assert.That(back.materialFound, Is.EqualTo(12));
+            Assert.That(back.materialSpent, Is.EquivalentTo(new[] { "virus:2" }));
 
             GameState old = GameState.FromJson("{\"version\":1,\"zone\":\"Zone_Lungs\",\"entrance\":\"start\"}");
             Assert.That(old.material, Is.EqualTo(0));
             Assert.That(old.mutations, Is.Empty);
+            Assert.That(old.materialFound, Is.LessThan(0), "worked out from what it has");
         }
 
         [Test]

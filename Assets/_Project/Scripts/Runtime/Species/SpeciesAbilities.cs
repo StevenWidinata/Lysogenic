@@ -1,5 +1,6 @@
 using System;
 using Lysogenic.Audio;
+using Lysogenic.Combat;
 using Lysogenic.Immune;
 using Lysogenic.Infection;
 using Lysogenic.Progression;
@@ -66,6 +67,8 @@ namespace Lysogenic.Species
 
         /// <summary>How long skills take to come back, compared with usual: less once the liver is yours (28.4).</summary>
         public static float SkillWait { get; set; } = 1f;
+        /// <summary>Seconds <paramref name="s"/>'s skill takes to come back, with all you've grown.</summary>
+        public static float CooldownOf(SpeciesInfo s) => s.SkillCooldown * SkillWait * (s.Id == PlayerSpecies.CurrentId ? Genome.SkillShare : 1f);
         public float SkillCooldownLeft => Mathf.Max(0f, skillReadyAt - Time.time);
         public bool SkillReady => SkillCooldownLeft <= 0f;
         /// <summary>Free to use an ability: not docking, in a cell, resting, absorbing or swallowed.</summary>
@@ -91,6 +94,7 @@ namespace Lysogenic.Species
             docker = GetComponent<DockingController>();
             target = GetComponent<ImmuneTarget>();
             swarm = GetComponent<SwarmController>();
+            if (GetComponent<MutationPowers>() == null) gameObject.AddComponent<MutationPowers>();
         }
 
         private void OnEnable()
@@ -111,7 +115,7 @@ namespace Lysogenic.Species
 
         private static void OnColonyPlanted(Colony c) => PlayerSpecies.AddCharge(PlayerSpecies.ChargePerInfection);
 
-        private static void OnCellTaken(HostCell cell, ReceptorShape spike) => PlayerSpecies.AddCharge(PlayerSpecies.ChargePerInfection);
+        private static void OnCellTaken(HostCell cell, ReceptorShape spike) => PlayerSpecies.AddCharge(PlayerSpecies.ChargePerInfection * Genome.CellCharge);
         private static void OnPopped(ImmuneAgent agent) => PlayerSpecies.AddCharge(PlayerSpecies.ChargePerPop);
         private static void OnSlippedPast(ImmuneAgent agent, int exp) => PlayerSpecies.AddCharge(PlayerSpecies.ChargePerSlipPast);
 
@@ -148,7 +152,7 @@ namespace Lysogenic.Species
                 _ => false,
             };
             if (!used) return false;
-            skillReadyAt = Time.time + s.SkillCooldown * SkillWait;
+            skillReadyAt = Time.time + CooldownOf(s);
             Used?.Invoke(s.Skill);
             return true;
         }
@@ -176,7 +180,7 @@ namespace Lysogenic.Species
         private bool Decoys()
         {
             if (swarm == null) return false;
-            swarm.ShedDecoys(transform.position, decoys, decoyDistance);
+            swarm.ShedDecoys(transform.position, decoys + Genome.ExtraDecoys, decoyDistance);
             Sound.Play(Sfx.Send, 0.6f);
             return true;
         }
@@ -187,7 +191,7 @@ namespace Lysogenic.Species
             // Snapshot first: bursting changes the cells' states (and spawns the copies that then attack).
             var sleeping = new System.Collections.Generic.List<HostCell>();
             foreach (HostCell c in HostCell.Cells)
-                if (c.State == HostCell.CellState.Sleeping && (c.transform.position - at).sqrMagnitude <= stormBurstRange * stormBurstRange)
+                if (c.State == HostCell.CellState.Sleeping && (c.transform.position - at).sqrMagnitude <= stormBurstRange * stormBurstRange * Genome.StormReach * Genome.StormReach)
                     sleeping.Add(c);
             foreach (HostCell c in sleeping) c.Burst();
             if (swarm != null) swarm.Storm(stormAttackRange, stormSeconds);
@@ -211,19 +215,20 @@ namespace Lysogenic.Species
             LastShiftedTo = docker != null && docker.ShiftSpike() ? docker.Spike : null;
             if (target != null) target.Shed();
             Disguise.LoseAntibodies(Genome.ShiftLostSeconds);
+            if (Genome.LeavesOldSkin && swarm != null) swarm.ShedDecoys(transform.position, 1, 2.5f);
             Sound.Play(Sfx.Fit, 0.7f);
             return true;
         }
 
         // ---- The bacterium ----
 
-        public float ShieldSeconds => shieldSeconds;
+        public float ShieldSeconds => shieldSeconds * Genome.ShieldTime;
 
         private bool SlimeShield()
         {
             if (target == null) return false;
             var look = GetComponentInChildren<Movement.PlayerVisual>();
-            target.RaiseShield(shieldSeconds, look != null ? look.transform : transform);
+            target.RaiseShield(ShieldSeconds, look != null ? look.transform : transform);
             Sound.Play(Sfx.Fit, 0.6f);
             return true;
         }

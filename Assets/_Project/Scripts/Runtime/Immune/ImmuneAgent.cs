@@ -360,6 +360,24 @@ namespace Lysogenic.Immune
             if (Health <= 0) Pop();
         }
 
+        /// <summary>Leave it dizzy for <paramref name="seconds"/> without a hit (a popped decoy, a sticky shield). An elite shakes it off.</summary>
+        public void Daze(float seconds)
+        {
+            if (!CanBeHit || elite || seconds * StunShare <= 0f) return;
+            stunnedUntil = Mathf.Max(stunnedUntil, Time.time + seconds * StunShare);
+            velocity = Vector3.zero;
+            if (State == Mode.Scrape) SetMode(Mode.Search);
+        }
+
+        /// <summary>Poison eats <paramref name="damage"/> of its health where it is. It does nothing to what only its weak spot can hurt.</summary>
+        public void Poison(int damage)
+        {
+            if (!CanBeHit || OnlyWeakSpotHurts || damage <= 0) return;
+            Health = Mathf.Max(0, Health - damage);
+            AnyHit?.Invoke(this, damage);
+            if (Health <= 0) Pop();
+        }
+
         /// <summary>
         /// One of your copies attacking from <paramref name="from"/> reached it. Return true if this cell dealt with it
         /// itself (the dust keeper is distracted, not hurt); false and the copy rams it like a tiny you.
@@ -538,10 +556,17 @@ namespace Lysogenic.Immune
         protected bool TryCatch(float extraReach = 0.2f)
         {
             SwarmController swarm = SwarmController.Current;
-            if (swarm != null && swarm.EatWithin(transform.position, bodyRadius + 0.2f + extraReach) > 0)
+            int decoysEaten = 0;
+            if (swarm != null && swarm.EatWithin(transform.position, bodyRadius + 0.2f + extraReach, out decoysEaten) > 0)
             {
                 Sound.PlayNear(Sfx.Swallowed, transform.position, 0.35f);
                 OnAteCopies();
+            }
+            // Popping decoys: it goes off inside.
+            if (decoysEaten > 0 && Progression.Genome.DecoyDaze > 0f)
+            {
+                Daze(Progression.Genome.DecoyDaze);
+                return false;
             }
             ImmuneTarget player = ImmuneTarget.Current;
             if (player == null || !player.CanBeCaught || !CaresAboutPlayer) return false;

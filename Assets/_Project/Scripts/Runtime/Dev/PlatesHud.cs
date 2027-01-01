@@ -178,6 +178,28 @@ namespace Lysogenic.Dev
             toastAt = Time.unscaledTime;
         }
 
+        /// <summary>The corner your plates and level take, as last drawn.</summary>
+        public static Rect Corner { get; private set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ForgetCorner() => Corner = default;
+
+        /// <summary>
+        /// Where a card along the top goes (the goal, a hint, a step of the guided start) so it never sits on your plates:
+        /// in the middle, narrower if it must be, then a little to the right, and on a small screen under them.
+        /// </summary>
+        public static void TopCard(float screen, Rect corner, float want, ref float top, out float x, out float width)
+        {
+            const float gap = 12f, least = 420f;
+            width = Mathf.Min(want, screen - 40f);
+            x = (screen - width) * 0.5f;
+            if (corner.width <= 0f || x >= corner.xMax + gap || top >= corner.yMax) return;
+            float middle = screen - 2f * (corner.xMax + gap);
+            if (middle >= least) { width = Mathf.Min(want, middle); x = (screen - width) * 0.5f; return; }
+            if (screen - corner.xMax - gap - 16f >= least) { width = least; x = corner.xMax + gap; return; }
+            top = corner.yMax + 8f;
+        }
+
         private void OnGUI()
         {
             UiStyle.Begin();
@@ -188,6 +210,7 @@ namespace Lysogenic.Dev
             float x = 16f, y = dev != null && dev.Visible ? 124f : 16f;
 
             var panel = new Rect(x, y, plates.Max * (Size + Gap) + 96f, Size + 16f);
+            Corner = new Rect(panel.x, panel.y, panel.width, panel.height + 22f);
             UiStyle.PlateAt(panel);
             float sinceHit = Time.time - plates.LastHitAt;
             bool flashing = sinceHit < FlashTime && Mathf.Repeat(sinceHit * 10f, 2f) < 1f;

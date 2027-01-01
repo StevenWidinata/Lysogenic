@@ -24,6 +24,7 @@ namespace Lysogenic.Game
         private string selected;
         private int closedFrame = -10;
         private Vector2 listScroll, pageScroll;
+        private bool bring;
         private readonly HashSet<string> seen = new();
         private GUIStyle head, section, item, itemSelected, blank, title, lettering, body, small, smallRight, none;
 
@@ -99,6 +100,7 @@ namespace Lysogenic.Game
             foreach (EncyclopediaEntry e in Encyclopedia.Entries)
                 if (!seen.Contains(e.id)) newest = e.id;
             if (newest != null || selected == null) Select(newest ?? FirstFound());
+            bring = true;
         }
 
         public void Close()
@@ -118,6 +120,19 @@ namespace Lysogenic.Game
             selected = id;
             pageScroll = Vector2.zero;
             if (Encyclopedia.IsKnown(id)) seen.Add(id);
+        }
+
+        /// <summary>How many of a section's pages you have: "2 / 9".</summary>
+        private static string Found(NotebookSection section)
+        {
+            int have = 0, all = 0;
+            foreach (NotebookSlot s in NotebookCatalog.All)
+            {
+                if (s.Section != section) continue;
+                all++;
+                if (Encyclopedia.IsKnown(s.Id)) have++;
+            }
+            return $"{have} / {all}";
         }
 
         private static string FirstFound()
@@ -172,17 +187,24 @@ namespace Lysogenic.Game
                     UiStyle.Box(bar, Look(s.Section).Colour);
                     UiStyle.Picture(Look(s.Section).Icon, new Vector2(bar.x + 15f, bar.center.y - 1f), 1);
                     UiStyle.Write(new Rect(bar.x + 28f, bar.y, bar.width - 32f, bar.height - 2f), NotebookCatalog.SectionTitle(s.Section), UiStyle.Body, UiStyle.Ink);
+                    UiStyle.Write(new Rect(bar.x, bar.y, bar.width - 8f, bar.height - 2f), Found(s.Section), UiStyle.Small, UiStyle.Ink, TextAnchor.MiddleRight);
                     y += headH;
                     last = s.Section;
                 }
                 var row = new Rect(0f, y, r.width - 18f, rowH - 2f);
                 bool known = Encyclopedia.IsKnown(s.Id);
                 bool isNew = known && !seen.Contains(s.Id);
-                string label = known ? Encyclopedia.Lookup(s.Id)?.title ?? s.Id : "?";
+                string label = known ? Encyclopedia.Lookup(s.Id)?.title ?? s.Id : "Not found yet";
                 GUIStyle style = s.Id == selected ? itemSelected : known ? item : blank;
                 if (GUI.Button(row, label, style)) Select(s.Id);
                 if (s.Id == selected) UiStyle.Picture("cursor", new Vector2(row.x + 9f, row.center.y), 1);
                 if (isNew) UiStyle.Tag(new Vector2(row.xMax - UiStyle.TagWidth("new") - 2f, row.y + 1f), "ultimate", "new", UiStyle.Gold);
+                if (bring && s.Id == selected && Event.current.type == EventType.Repaint)
+                {
+                    // Opened: have the page you're on in the middle of the list.
+                    bring = false;
+                    listScroll.y = Mathf.Clamp(y - r.height * 0.5f, 0f, Mathf.Max(0f, contentH - r.height));
+                }
                 int nav = UiNav.Register(row);
                 if (UiNav.IsFocused(nav) && selected != s.Id && Event.current.type == EventType.Repaint) Select(s.Id);
                 y += rowH;

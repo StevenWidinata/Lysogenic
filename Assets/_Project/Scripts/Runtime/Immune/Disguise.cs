@@ -34,9 +34,15 @@ namespace Lysogenic.Immune
         public static void LoseAntibodies(float seconds) => LoseAntibodies(seconds, Time.time);
         public static void LoseAntibodies(float seconds, float now) => LostUntil = Mathf.Max(LostUntil, now + Mathf.Max(0f, seconds));
 
+        /// <summary>When a stolen face wears off (game time): until then immune cells take you for one of them.</summary>
+        public static float FaceUntil { get; private set; } = -1f;
+        public static bool WearsFace => Time.time < FaceUntil;
+        public static void WearFace(float seconds) => FaceUntil = Mathf.Max(FaceUntil, Time.time + Mathf.Max(0f, seconds));
+
         /// <summary>Everything off (a new game, tests).</summary>
         public static void Clear()
         {
+            FaceUntil = -1f;
             FreshUntil = -1f;
             LostUntil = -1f;
         }

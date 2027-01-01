@@ -36,9 +36,9 @@ namespace Lysogenic.Game
             charge >= 1f ? "Ready" : $"{Mathf.Clamp(Mathf.FloorToInt(charge * 100f + 0.001f), 0, 99)}%";
 
         /// <summary>Where both go on a screen this size: the skill first, then the ultimate. No skill plate if there's no room.</summary>
-        public static void Place(float width, float height, out Rect skill, out Rect ultimate)
+        public static void Place(float width, float height, out Rect skill, out Rect ultimate, float leftRoom = LeftRoom)
         {
-            float left = Mathf.Max((width - Wide) * 0.5f, LeftRoom);
+            float left = Mathf.Max((width - Wide) * 0.5f, leftRoom);
             float right = Mathf.Min(left + Wide, width - RightRoom);
             float y = height - Height - 6f;
             float room = right - left;
@@ -49,7 +49,7 @@ namespace Lysogenic.Game
                 ultimate = new Rect(Mathf.Max(8f, right - w), y, w, Height);
                 return;
             }
-            float s = Mathf.Round(room * 0.34f);
+            float s = Mathf.Round(room * 0.4f);
             skill = new Rect(left, y, s, Height);
             ultimate = new Rect(left + s + Gap, y, room - s - Gap, Height);
         }
@@ -58,7 +58,7 @@ namespace Lysogenic.Game
         {
             if (Event.current.type != EventType.Repaint) return;
             MakeStyles();
-            Place(Screen.width, Screen.height, out Rect skill, out Rect ultimate);
+            Place(Screen.width, Screen.height, out Rect skill, out Rect ultimate, Mathf.Max(LeftRoom, Lysogenic.Dev.CombatHud.ReadyRight + 8f));
             SpeciesInfo s = PlayerSpecies.Current;
             if (skill.width > 0f) Skill(skill, s, abilities, shieldUp);
             Ultimate(ultimate, s, abilities);
@@ -67,12 +67,13 @@ namespace Lysogenic.Game
         private static void Skill(Rect r, SpeciesInfo s, SpeciesAbilities abilities, bool shieldUp)
         {
             float left = abilities != null ? abilities.SkillCooldownLeft : 0f;
-            float span = Mathf.Max(0.01f, s.SkillCooldown * SpeciesAbilities.SkillWait);
+            float span = Mathf.Max(0.01f, SpeciesAbilities.CooldownOf(s));
             bool ready = left <= 0f;
             string when = shieldUp ? "On" : ready ? "Ready" : $"{Mathf.CeilToInt(left)} s";
-            Row(r, $"{{Skill}}  {s.Skill}", when, shieldUp || ready ? UiStyle.MintLight : UiStyle.PlateTextSoft);
+            // The menus' colours: blue is your skill, gold your ultimate. Dim while it fills, bright when it's ready.
+            Row(r, "skill", $"{{Skill}}  {s.Skill}", s.Skill, when, shieldUp || ready ? Color.Lerp(UiStyle.SkillBlue, Color.white, 0.5f) : UiStyle.PlateTextSoft);
             Rect bar = Track(r);
-            UiStyle.Bar(bar, 1f - Mathf.Clamp01(left / span), ready ? UiStyle.Mint : UiStyle.MintDark, Color.clear);
+            UiStyle.Bar(bar, 1f - Mathf.Clamp01(left / span), ready ? UiStyle.SkillBlue : Color.Lerp(UiStyle.Plate, UiStyle.SkillBlue, 0.55f), Color.clear);
         }
 
         private static void Ultimate(Rect r, SpeciesInfo s, SpeciesAbilities abilities)
@@ -88,7 +89,7 @@ namespace Lysogenic.Game
             bool running = Disguise.AllFresh;
             string name = Facts.Held ? "Fills as you fight, take cells and sneak past" : $"{{Ultimate}}  Ultimate: {s.Ultimate}";
             string how = running ? $"{Mathf.CeilToInt(Disguise.FreshLeft)} s left" : Amount(charge);
-            Row(r, name, how, running || ready ? UiStyle.Gold : UiStyle.PlateText);
+            Row(r, "ultimate", name, $"{{Ultimate}}  {s.Ultimate}", how, running || ready ? UiStyle.Gold : UiStyle.PlateText);
 
             Rect bar = Track(r);
             if (running)
@@ -97,16 +98,22 @@ namespace Lysogenic.Game
                 UiStyle.Bar(bar, Mathf.Clamp01(Disguise.FreshLeft / span), UiStyle.Gold, Color.clear);
                 return;
             }
-            if (charge > shown + 0.002f) UiStyle.Bar(bar, charge, UiStyle.MintLight, Color.clear);
-            UiStyle.Bar(bar, shown, ready ? UiStyle.Gold : UiStyle.Mint, Color.clear);
+            if (charge > shown + 0.002f) UiStyle.Bar(bar, charge, Color.Lerp(UiStyle.UltimateGold, Color.white, 0.6f), Color.clear);
+            UiStyle.Bar(bar, shown, ready ? UiStyle.UltimateGold : Filling, Color.clear);
             float flash = GameSettings.ReduceMotion ? 0f : 1f - (Time.unscaledTime - readyAt) / FlashTime;
             if (ready && flash > 0f) UiStyle.Rounded(bar, new Color(1f, 1f, 1f, 0.8f * flash), bar.height * 0.5f);
         }
 
-        private static void Row(Rect r, string left, string right, Color rightColour)
+        private static readonly Color Filling = UiStyle.Hex(0xC08A2E);
+
+        private static void Row(Rect r, string icon, string left, string shorter, string right, Color rightColour)
         {
             UiStyle.PlateAt(r);
-            UiStyle.Print(new Rect(r.x + 12f, r.y + 3f, r.width - 24f, 18f), left, label);
+            // Never one word over the other: a shorter name when both don't fit.
+            float room = r.width - 50f - value.CalcSize(new GUIContent($"<b>{right}</b>")).x;
+            if (label.CalcSize(new GUIContent(Prompts.Fill(left))).x > room) left = shorter;
+            UiStyle.Picture(icon, new Vector2(r.x + 18f, r.y + 12f), 1);
+            UiStyle.Print(new Rect(r.x + 30f, r.y + 3f, r.width - 42f, 18f), left, label);
             value.normal.textColor = rightColour;
             UiStyle.Print(new Rect(r.x + 12f, r.y + 3f, r.width - 24f, 18f), $"<b>{right}</b>", value);
         }

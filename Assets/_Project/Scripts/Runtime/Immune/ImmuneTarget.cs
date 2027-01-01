@@ -120,7 +120,7 @@ namespace Lysogenic.Immune
         public bool Unnoticed { get; set; }
         /// <summary>How visible you are in every zone, compared with usual: less once the gut is yours (27.5).</summary>
         public static float Quiet { get; set; } = 1f;
-        public float Visibility => IsHidden || IsSwallowed || Unnoticed ? 0f
+        public float Visibility => IsHidden || IsSwallowed || Unnoticed || Disguise.WearsFace ? 0f
             : (swimmer.IsCrawling ? crawlVisibility : 1f) * (1f + visibilityPerAntibody * Genome.AntibodyEffect * Stuck)
               * (InMucus ? mucusVisibility : 1f) * (IsFrozen ? frozenVisibility : 1f) * Genome.Visibility
               * (GutCrowd.At(transform.position, GutCrowd.Side.Squatters) != null ? GutCrowdMath.HiddenShare : 1f)
@@ -202,6 +202,7 @@ namespace Lysogenic.Immune
         }
 
         public void DropShield() => shieldUntil = -1f;
+        private bool pumped;
 
         /// <summary>True (and counted) if the shield is up and the attack comes from in front of you.</summary>
         private bool ShieldStops(Vector3 from, string by)
@@ -209,8 +210,16 @@ namespace Lysogenic.Immune
             if (!ShieldUp || !CombatMath.ShieldBlocks(ShieldDirection, transform.position, from)) return false;
             LastBlockedAt = Time.time;
             Sound.Play(Sfx.Shield, 0.6f);
+            if (Genome.ShieldDaze > 0f) DazeAt(from, Genome.ShieldDaze);
             Blocked?.Invoke(by);
             return true;
+        }
+
+        /// <summary>Sticky slime: whoever hit the shield from <paramref name="from"/> is stuck to it for a moment.</summary>
+        private static void DazeAt(Vector3 from, float seconds)
+        {
+            foreach (ImmuneAgent a in ImmuneAgent.All)
+                if (a != null && (a.transform.position - from).sqrMagnitude < 0.25f) a.Daze(seconds);
         }
 
         public void Stick() => Stuck++;
@@ -290,7 +299,7 @@ namespace Lysogenic.Immune
             LastCaughtAt = Time.time;
             Shed();
             swallower = by;
-            struggle = new BreakFreeMeter(pressesToBreakFree, DifficultyMath.BreakFreeTime(struggleTime, GameSettings.Difficulty));
+            struggle = new BreakFreeMeter(Mathf.CeilToInt(pressesToBreakFree * Genome.BreakFreeShare), DifficultyMath.BreakFreeTime(struggleTime, GameSettings.Difficulty), BreakFreeMeter.DefaultHoldSeconds * Genome.BreakFreeShare);
             StruggleHelpers = 0;
             swimmer.HoldAt(by.transform);
             Caught?.Invoke();
@@ -412,6 +421,12 @@ namespace Lysogenic.Immune
         public bool Burn(int damage, string by)
         {
             if (!CanBeCaught) return false;
+            // Drug pump: every second one is pumped straight back out.
+            if (Genome.PumpsPoison && !plates.JustHit && (pumped = !pumped))
+            {
+                Sound.Play(Sfx.Shield, 0.4f);
+                return true;
+            }
             if (!plates.TakeHit(DifficultyMath.Plates(damage, GameSettings.Difficulty), by)) return false;
             LastStruckBy = by;
             LastStruckAt = Time.time;

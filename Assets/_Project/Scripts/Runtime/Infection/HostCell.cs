@@ -165,7 +165,7 @@ namespace Lysogenic.Infection
         public float ShieldTimeLeft => State == CellState.Shielded ? Mathf.Max(0f, shieldUntil - Time.time) : 0f;
         /// <summary>Seconds until this cell's alarm goes out, or -1 if none is pending.</summary>
         public float WarningTimeLeft => pendingWarning != null ? Mathf.Max(0f, warnAt - Time.time) : -1f;
-        public int CopiesOnBurst => copiesOnBurst;
+        public int CopiesOnBurst => copiesOnBurst + Genome.ExtraCopies;
         public int VirionsNeeded => type != null ? Mathf.Max(1, type.virionsNeeded - Genome.FewerVirions) : 1;
         public Transform Receptor => receptor;
         public Transform DockPoint => dockPoint;
@@ -395,7 +395,7 @@ namespace Lysogenic.Infection
             if (socketRenderer != null) socketRenderer.enabled = false;
             Sound.PlayNear(Sfx.Burst, transform.position, 0.8f);
             NoiseEvents.Emit(transform.position, (NoiseEvents.Burst.radius * Genome.BurstReach, NoiseEvents.Burst.alert * Genome.BurstAlert));
-            BurstOpen?.Invoke(this, copiesOnBurst);
+            BurstOpen?.Invoke(this, CopiesOnBurst);
             StartCoroutine(Alarm(burstAlarmDelay, 0, warnRadius * burstRadiusScale, maxHops + 1, false));
             return true;
         }

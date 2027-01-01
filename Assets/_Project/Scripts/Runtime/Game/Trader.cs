@@ -15,7 +15,7 @@ namespace Lysogenic.Game
     public sealed class Trader : MonoBehaviour
     {
         /// <summary>How near you have to be to talk, m.</summary>
-        public const float Reach = 3.4f;
+        public const float Reach = 4.5f;
         private const float Size = 1.25f;
 
         private static readonly List<Trader> all = new();

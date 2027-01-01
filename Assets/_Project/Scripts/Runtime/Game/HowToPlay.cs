@@ -65,6 +65,9 @@ namespace Lysogenic.Game
             float footH = footer.CalcHeight(new GUIContent(Lysogenic.Core.Prompts.Fill(Footer)), inner);
             bool fromTitle = Showing == From.Title;
             float rest = UiStyle.TitleH + 24f + goalH + 14f + 12f + footH + 16f + 48f + 22f;
+            // A low window: the note at the foot goes first.
+            bool foot = rest + Rows.Length * 24f <= Screen.height - 24f;
+            if (!foot) rest -= footH + 16f;
             float rowH = Mathf.Clamp((Screen.height - 24f - rest) / Rows.Length, 24f, 40f);
             float h = rest + Rows.Length * rowH;
             var r = new Rect((Screen.width - w) * 0.5f, Mathf.Max(12f, (Screen.height - h) * 0.5f), w, h);
@@ -86,8 +89,11 @@ namespace Lysogenic.Game
                 y += rowH;
             }
             y += 12f;
-            UiStyle.Print(new Rect(x, y, inner, footH), Footer, footer);
-            y += footH + 16f;
+            if (foot)
+            {
+                UiStyle.Print(new Rect(x, y, inner, footH), Footer, footer);
+                y += footH + 16f;
+            }
 
             Choice choice = Choice.None;
             float half = (inner - 12f) * 0.5f;

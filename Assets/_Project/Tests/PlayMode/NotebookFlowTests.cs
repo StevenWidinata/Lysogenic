@@ -175,6 +175,35 @@ namespace Lysogenic.Tests
             tree.Close();
         }
 
+        [UnityTest]
+        public IEnumerator ClosingWhatYouOpenedFromTheEscMenuBringsTheMenuBack()
+        {
+            yield return NewGame();
+            var menus = Object.FindAnyObjectByType<GameMenus>();
+            menus.SetPaused(true);
+            yield return null;
+            NotebookScreen book = NotebookScreen.Current;
+            menus.GoTo(book.Open, () => book.IsOpen);
+            yield return null;
+            Assert.That(book.IsOpen, Is.True);
+            Assert.That(menus.Paused, Is.False, "the notebook has the screen to itself");
+            book.Close();
+            yield return null;
+            yield return null;
+            Assert.That(menus.Paused, Is.True, "and Back leads to the menu");
+            Assert.That(Time.timeScale, Is.EqualTo(0f));
+            menus.SetPaused(false);
+            yield return null;
+            yield return null;
+            Assert.That(menus.Paused, Is.False, "once only");
+            book.Open();
+            yield return null;
+            book.Close();
+            yield return null;
+            yield return null;
+            Assert.That(menus.Paused, Is.False, "opened while playing, it goes back to playing");
+        }
+
         private static T Find<T>(string name) where T : Component
         {
             GameObject go = GameObject.Find(name);

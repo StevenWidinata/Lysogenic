@@ -84,6 +84,9 @@ namespace Lysogenic.Combat
         /// <summary>How near you that cell must be, and how far from its middle the burst hits, m.</summary>
         public const float CellBurstNear = 8f, CellBurstReach = 9f;
 
+        /// <summary>Seconds after a perfect dodge that a hit still counts as the counter.</summary>
+        public const float CounterWindow = 2.5f;
+
         /// <summary>How far a skewer runs through past the first cell it meets, m.</summary>
         public const float SkewerLength = 6f;
 

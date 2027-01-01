@@ -52,6 +52,8 @@ namespace Lysogenic.Infection
             public bool Decoy;
             public ImmuneAgent Target;
             public float AttackUntil;
+            /// <summary>What its ram knocks off, against the usual.</summary>
+            public int Strength;
         }
 
         [SerializeField] private Transform cameraTransform;
@@ -215,6 +217,24 @@ namespace Lysogenic.Infection
                 c.Target = t;
                 c.Cell = null;
                 c.AttackUntil = Time.time + seconds;
+                c.Strength = Genome.StormDamage;
+                n++;
+            }
+            return n;
+        }
+
+        /// <summary>Pack hunt: up to <paramref name="count"/> copies following you rush at <paramref name="at"/>. Returns how many went.</summary>
+        public int Hunt(ImmuneAgent at, int count)
+        {
+            if (at == null || !at.CanBeHit) return 0;
+            int n = 0;
+            foreach (Copy c in new List<Copy>(NearestFollowing(at.transform.position, count)))
+            {
+                c.State = CopyState.Attacking;
+                c.Target = at;
+                c.Cell = null;
+                c.AttackUntil = Time.time + 6f;
+                c.Strength = 1;
                 n++;
             }
             return n;
@@ -350,15 +370,20 @@ namespace Lysogenic.Infection
         }
 
         /// <summary>An immune cell swallows every copy within <paramref name="radius"/> (not ones attacking it). Returns how many.</summary>
-        public int EatWithin(Vector3 at, float radius)
+        public int EatWithin(Vector3 at, float radius) => EatWithin(at, radius, out _);
+
+        /// <summary>The same, and how many of them were decoys from your skill.</summary>
+        public int EatWithin(Vector3 at, float radius, out int decoysEaten)
         {
             int n = 0;
+            decoysEaten = 0;
             float r2 = radius * radius;
             for (int i = copies.Count - 1; i >= 0; i--)
             {
                 // Copies charging in the lytic storm hit before they can be eaten.
                 if (copies[i].State == CopyState.Attacking) continue;
                 if ((copies[i].Body.position - at).sqrMagnitude > r2) continue;
+                if (copies[i].Decoy) decoysEaten++;
                 Remove(copies[i]);
                 n++;
             }
@@ -481,7 +506,7 @@ namespace Lysogenic.Infection
                     if ((target - c.Body.position).sqrMagnitude <= Sq(c.Target.BodyRadius + 0.6f))
                     {
                         // The dust keeper is distracted by copies rather than hurt (17.4).
-                        if (!c.Target.TakeCopyHit(c.Body.position)) c.Target.TakeRam(CopyDamage, c.Body.position, 4f, 0.8f, heavy: false);
+                        if (!c.Target.TakeCopyHit(c.Body.position)) c.Target.TakeRam(CopyDamage * Mathf.Max(1, c.Strength), c.Body.position, 4f, 0.8f, heavy: false);
                         Sound.PlayNear(Sfx.Hit, c.Body.position, 0.3f);
                         Remove(c);
                         return false;

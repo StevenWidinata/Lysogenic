@@ -232,6 +232,8 @@ namespace Lysogenic.Game
             {
                 Color text = enabled ? Ink : InkSoft;
                 var room = new Rect(face.x + 10f, face.y, face.width - 20f, face.height - (down ? u : 2 * u));
+                // No room for the words beside the picture: the words matter more.
+                if (icon != null && Kept(Body, text, TextAnchor.MiddleLeft).CalcSize(new GUIContent(label)).x > room.width - (r.height >= 40f ? 40f : 24f)) icon = null;
                 if (icon == null) Write(room, label, Mathf.Max(size, r.height >= 40f ? Large : Small), text, TextAnchor.MiddleCenter);
                 else
                 {

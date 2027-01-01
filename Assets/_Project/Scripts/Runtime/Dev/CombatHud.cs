@@ -105,9 +105,10 @@ namespace Lysogenic.Dev
             // Each plate as wide as its words (the key's name changes with the device and any remap).
             string attack = Prompts.Fill($"{Lysogenic.Progression.PlayerSpecies.Current.AttackName} ({{Ram}})");
             string dodge = Prompts.Fill("Dodge ({Dash})");
-            float aw = centred.CalcSize(new GUIContent(attack)).x + 20f, dw = centred.CalcSize(new GUIContent(dodge)).x + 20f;
-            Ready(new Rect(16f, y, aw, 22f), attack, ram != null ? ReadyShare(ram.ReadyAt, ram.Cooldown + 0.25f) : 1f);
-            Ready(new Rect(22f + aw, y, dw, 22f), dodge, dash != null ? ReadyShare(dash.ReadyAt, dash.Cooldown + 0.18f) : 1f);
+            float aw = centred.CalcSize(new GUIContent(attack)).x + 40f, dw = centred.CalcSize(new GUIContent(dodge)).x + 40f;
+            ReadyRight = 22f + aw + dw;
+            Ready(new Rect(16f, y, aw, 22f), "attack", UiStyle.AttackRed, attack, ram != null ? ReadyShare(ram.ReadyAt, ram.Cooldown + 0.25f) : 1f);
+            Ready(new Rect(22f + aw, y, dw, 22f), "t-moving", TraitLook.Colour(Lysogenic.Progression.Trait.Moving), dodge, dash != null ? ReadyShare(dash.ReadyAt, dash.Cooldown + 0.18f) : 1f);
         }
 
         /// <summary>
@@ -167,14 +168,18 @@ namespace Lysogenic.Dev
                 UiStyle.Print(new Rect(x - 80f, y - half - 44f, 160f, 20f), "<b>critical!</b>", centred);
         }
 
+        /// <summary>Where the attack and dodge plates end, so the skill bar can start after them.</summary>
+        public static float ReadyRight { get; private set; }
+
         private static float ReadyShare(float readyAt, float span) =>
             span <= 0f ? 1f : Mathf.Clamp01(1f - (readyAt - Time.time) / span);
 
-        private void Ready(Rect r, string label, float share)
+        private void Ready(Rect r, string icon, Color colour, string label, float share)
         {
             UiStyle.PlateAt(r);
-            Fill(new Rect(r.x, r.yMax - 3f, r.width * share, 3f), share >= 1f ? Mint : Spent);
-            UiStyle.Print(r, label, centred);
+            Fill(new Rect(r.x, r.yMax - 3f, r.width * share, 3f), share >= 1f ? colour : Spent);
+            UiStyle.Picture(icon, new Vector2(r.x + 13f, r.center.y - 1f), 1);
+            UiStyle.Print(new Rect(r.x + 22f, r.y, r.width - 26f, r.height), label, centred);
         }
 
         private void MakeStyles()

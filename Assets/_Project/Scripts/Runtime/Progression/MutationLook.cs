@@ -99,6 +99,7 @@ namespace Lysogenic.Progression
         {
             Genome.Changed += Refresh;
             Genome.Bought += OnBought;
+            PlayerSpecies.Changed += Refresh;
             Refresh();
         }
 
@@ -106,6 +107,7 @@ namespace Lysogenic.Progression
         {
             Genome.Changed -= Refresh;
             Genome.Bought -= OnBought;
+            PlayerSpecies.Changed -= Refresh;
         }
 
         /// <summary>Take every grown part off a copy of a body: it's somebody else, with none of your mutations.</summary>
@@ -166,9 +168,10 @@ namespace Lysogenic.Progression
         {
             if (body == null && fibers.Length == 0) return;
             EnsureBuilt();
+            GrowStuds();
             foreach (KeyValuePair<string, List<Transform>> p in parts)
             {
-                bool on = Genome.Has(p.Key);
+                bool on = Genome.Works(p.Key);
                 foreach (Transform t in p.Value)
                     if (t != null && t.gameObject.activeSelf != on) t.gameObject.SetActive(on);
             }
@@ -246,6 +249,33 @@ namespace Lysogenic.Progression
             }
             foreach (Mutation m in MutationTree.All)
                 if (!parts.ContainsKey(m.Id)) Make(m.Id);
+        }
+
+        // ---- A germ's own powers (Phase 36.3)
+
+        /// <summary>Where the eight sit: round the back and the sides, high and low by turns, never over the face. Degrees round from the front, and up.</summary>
+        private static readonly Vector2[] StudAt = { new(105f, 34f), new(140f, -8f), new(180f, 40f), new(220f, -8f), new(255f, 34f), new(90f, -14f), new(180f, -4f), new(270f, -14f) };
+
+        /// <summary>Make a part for each of this germ's own powers the first time it works. Small copies of you do without.</summary>
+        private void GrowStuds()
+        {
+            if (size < 1f || body == null) return;
+            int i = 0;
+            foreach (Mutation m in MutationTree.All)
+            {
+                if (m.Own == null || m.Own != PlayerSpecies.CurrentId) continue;
+                Vector2 at = StudAt[i++ % StudAt.Length];
+                if (!Genome.Has(m.Id) || parts.ContainsKey(m.Id)) continue;
+                Vector3 d = Quaternion.Euler(-at.y, at.x, 0f) * Vector3.forward;
+                // On the shell's own surface, near enough: the ball that fits its box.
+                Bounds b = body.localBounds;
+                Vector3 p = transform.InverseTransformPoint(body.transform.TransformPoint(b.center + Vector3.Scale(d, b.extents) * 0.93f));
+                Vector3 c = transform.InverseTransformPoint(body.transform.TransformPoint(b.center));
+                Transform g = MutationStuds.Make(m.Trait, transform);
+                g.name = PartPrefix + m.Id;
+                g.SetLocalPositionAndRotation(p, Quaternion.FromToRotation(Vector3.up, (p - c).normalized));
+                Add(m.Id, g);
+            }
         }
 
         /// <summary>The mutation a model piece belongs to (<c>MU_VR_quick-lock_Gold_1</c> → quick-lock), or null.</summary>

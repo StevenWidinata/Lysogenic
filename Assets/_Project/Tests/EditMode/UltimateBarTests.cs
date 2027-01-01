@@ -38,5 +38,24 @@ namespace Lysogenic.Tests
             Assert.That(ultimate.xMax, Is.LessThanOrEqualTo(w - 236f), "the alert is bottom right");
             if (skill.width > 0f) Assert.That(skill.xMax, Is.LessThan(ultimate.xMin));
         }
+
+        // Screen width, plates: five for a virus, up to nine for a grown bacterium.
+        [TestCase(1920f, 5)]
+        [TestCase(1280f, 6)]
+        [TestCase(1280f, 9)]
+        [TestCase(1024f, 6)]
+        [TestCase(800f, 8)]
+        [TestCase(640f, 5)]
+        [TestCase(360f, 5)]
+        public void ACardAlongTheTopNeverSitsOnYourPlates(float screen, int plates)
+        {
+            var corner = new Rect(16f, 16f, plates * 36f + 96f, 66f);
+            float top = 14f;
+            Lysogenic.Dev.PlatesHud.TopCard(screen, corner, 620f, ref top, out float x, out float w);
+            Assert.That(new Rect(x, top, w, 44f).Overlaps(corner), Is.False);
+            Assert.That(x, Is.GreaterThanOrEqualTo(0f));
+            Assert.That(x + w, Is.LessThanOrEqualTo(screen));
+            Assert.That(w, Is.GreaterThanOrEqualTo(Mathf.Min(420f, screen - 40f)), "room to read");
+        }
     }
 }

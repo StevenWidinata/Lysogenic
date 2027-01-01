@@ -126,6 +126,8 @@ namespace Lysogenic.Combat
         /// <summary>The cell your last ram hit first, and when.</summary>
         public ImmuneAgent LastHit { get; private set; }
         public float LastHitAt { get; private set; } = -100f;
+        /// <summary>An immune cell took a hit that hurt, one event for each cell.</summary>
+        public event Action<ImmuneAgent> Hurt;
         /// <summary>A ram landed: the cell it hit first, how it hit, and how many cells it hit in all.</summary>
         public event Action<ImmuneAgent, RamStats, int> Landed;
 
@@ -294,7 +296,7 @@ namespace Lysogenic.Combat
             if (swimmer.IsBursting || !swimmer.Burst(direction * howFast, howLong)) return false;
             LungeTime = howLong;
             endsAt = Time.time + howLong;
-            readyAt = endsAt + (jab ? jabCooldown : cooldown);
+            readyAt = endsAt + (jab ? jabCooldown : cooldown) * Genome.AttackWait;
             LastRamAt = Time.time;
             Sound.Play(Sfx.Ram, jab ? 0.35f : 0.5f);
             return true;
@@ -308,6 +310,7 @@ namespace Lysogenic.Combat
         {
             RamStats stats = LevelMath.Ram(ComboMath.Shape(CombatMath.Lash, pending, Hits), Experience.Level);
             (float sweepReach, float halfAngle) = ComboMath.Sweep(pending);
+            sweepReach += Genome.LashExtra;
             Vector3 from = transform.position;
             ImmuneAgent first = null;
             float firstD = float.MaxValue;
@@ -468,10 +471,29 @@ namespace Lysogenic.Combat
                 from = a.transform.position - (Vector3.up * 0.85f + direction * 0.4f).normalized * d;
             }
             int before = a.Health;
-            a.TakeRam(stats.Damage, from, stats.Knockback * share, stats.Stun, ComboMath.EndsChain(pending));
+            a.TakeRam(Damage(a, stats.Damage), from, stats.Knockback * share, stats.Stun, ComboMath.EndsChain(pending));
             if (a.CanBeHit && a.Health >= before) return;
             run.Add(1, Time.time);
             PlayerSpecies.AddCharge(ComboMath.Charge(Hits));
+            Hurt?.Invoke(a);
+        }
+
+        private float counteredAt = -100f;
+
+        /// <summary>What a hit does to <paramref name="a"/> with what your germ has grown.</summary>
+        private int Damage(ImmuneAgent a, int damage)
+        {
+            if (damage <= 0) return damage;
+            damage += Genome.QuorumDamage;
+            if (ComboMath.EndsChain(pending)) damage += Genome.FinisherDamage;
+            // Counter: once for each perfect dodge, while it still counts.
+            if (Genome.CounterDamage > 0 && dash != null && dash.LastPerfectAt > counteredAt && Time.time - dash.LastPerfectAt <= ComboMath.CounterWindow)
+            {
+                counteredAt = Time.time;
+                damage += Genome.CounterDamage;
+            }
+            if (Genome.Ambushes && !a.IsAfterYou && a.Awareness < 1f && a.Health >= a.MaxHealth) damage *= 2;
+            return damage;
         }
 
         /// <summary>A hit landed: the chain goes on, or a finisher closes it and the cell gets its turn.</summary>
@@ -480,7 +502,7 @@ namespace Lysogenic.Combat
             bool ends = ComboMath.EndsChain(pending);
             step = ComboMath.StepAfter(pending, Step);
             chainUntil = ends ? -1f : Time.time + chainWindow;
-            readyAt = Time.time + (ends ? finisherCooldown : soon);
+            readyAt = Time.time + (ends ? finisherCooldown : soon) * Genome.AttackWait;
             if (pending == ComboMove.Hit) return;
             LastFinisher = pending;
             LastFinisherAt = Time.time;
